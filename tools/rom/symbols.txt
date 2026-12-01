@@ -428,6 +428,8 @@ Data_004_4FAE
 Data_004_4FEE
 
 GrandmaUlrira1SpriteVariants
+GrandmaUlrira2SpriteVariants
+GrandmaUlrira3SpriteVariants
 FrameCounterToLinkDirection
 Data_002_7C40
 Data_002_7C48

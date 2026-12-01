@@ -125,7 +125,8 @@ public final class InputRouter implements DebugScroll {
         // ApplyGotItem bypasses InitGotItemSequence ($00:1040-1077),
         // including its inventory/map and normal interaction input.
         if (player.link().animation().dialogGotItemActive()
-                || world.roomSession().entityState().saleTradeInProgress()) return;
+                || world.roomSession().entityState().saleTradeInProgress()
+                || world.roomSession().rooms().scriptedInteractionLocked()) return;
 
         if (actions.story().tryOpenTarinShieldDialog(key)) {
             return;
@@ -306,7 +307,8 @@ public final class InputRouter implements DebugScroll {
     }
 
     public boolean canPresentFileSave() {
-        return !player.link().status().recoveryBlocksInput()
+        return !world.roomSession().rooms().scriptedInteractionLocked()
+                && !player.link().status().recoveryBlocksInput()
                 && player.link().airborne().romMotionState() != 0x0A
                 && !player.link().airborne().warpHoleControlsLink()
                 && !world.scrollController().isActive()

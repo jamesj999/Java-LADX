@@ -352,6 +352,14 @@ public final class EntityStoryController {
         return state.readHouseInstrument3Flags();
     }
 
+    public void setScriptedInteractionLocked(boolean locked) {
+        state.setScriptedInteractionLocked(locked);
+    }
+
+    public boolean hasInstrument5() {
+        return state.hasInstrument5();
+    }
+
     public SavedRoomStatusView savedRoomStatus() {
         return state.readSavedRoomStatus();
     }

@@ -27,6 +27,11 @@ final class EntityStoryState {
     private int[] tradingItemDialogs = new int[0];
     private SavedRoomStatusView savedRoomStatus = SavedRoomStatusView.NONE;
     private int houseInstrument3Flags;
+    private boolean hasInstrument5;
+
+    // wC167 blocks equipment, inventory, map and save inputs during scripted exchanges.
+    private boolean scriptedInteractionLocked;
+
     private int houseWalrusStatus;
     private final OwlEventState owl = new OwlEventState();
 
@@ -249,6 +254,22 @@ final class EntityStoryState {
 
     void writeSavedRoomStatus(SavedRoomStatusView value) {
         savedRoomStatus = Objects.requireNonNull(value, "savedRoomStatus");
+    }
+
+    boolean scriptedInteractionLocked() {
+        return scriptedInteractionLocked;
+    }
+
+    void setScriptedInteractionLocked(boolean locked) {
+        scriptedInteractionLocked = locked;
+    }
+
+    boolean hasInstrument5() {
+        return hasInstrument5;
+    }
+
+    void setHasInstrument5(boolean collected) {
+        hasInstrument5 = collected;
     }
 
     int readHouseInstrument3Flags() {

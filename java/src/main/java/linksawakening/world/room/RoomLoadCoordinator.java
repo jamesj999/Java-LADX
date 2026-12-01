@@ -127,6 +127,11 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     @Override
+    public boolean scriptedInteractionLocked() {
+        return rooms.test(room -> room.entities().inspection().scriptedInteractionLocked());
+    }
+
+    @Override
     public int shopItemInHand() {
         return rooms.readOr(-1, r -> r.entities().inspection().shopItemInHand());
     }

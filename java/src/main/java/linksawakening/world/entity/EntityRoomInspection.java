@@ -42,6 +42,10 @@ public final class EntityRoomInspection {
         return endingReached;
     }
 
+    public boolean scriptedInteractionLocked() {
+        return story.scriptedInteractionLocked();
+    }
+
     public boolean npcTalkReservesA() {
         return linkState.readNpcTalkReservesA();
     }

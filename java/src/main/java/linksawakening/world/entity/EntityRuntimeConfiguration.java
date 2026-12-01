@@ -282,6 +282,10 @@ public final class EntityRuntimeConfiguration {
         secretSeashellMotion.writeSecretSeashellPegasusCollisionY(collisionY);
     }
 
+    public void setHasInstrument5(boolean collected) {
+        story.setHasInstrument5(collected);
+    }
+
     public void setHouseNpcStoryState(int tarinFlag, int tradeItem, int instrument3Flags, int walrusStatus) {
         EntitySlotValidation.validateByte(tarinFlag, "Tarin flag");
         EntitySlotValidation.validateByte(tradeItem, "Trade item");

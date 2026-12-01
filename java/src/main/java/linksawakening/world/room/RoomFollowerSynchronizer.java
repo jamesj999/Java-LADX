@@ -179,6 +179,9 @@ final class RoomFollowerSynchronizer {
     void configureHouseNpcStoryState(RoomRuntime loaded) {
         loaded.entities()
                 .configuration()
+                .setHasInstrument5((dependencies.roomState().dungeonProgressFlags()[4] & 2) != 0);
+        loaded.entities()
+                .configuration()
                 .setHouseNpcStoryState(
                         dependencies.followers().tarinFlag(),
                         dependencies.followers().houseNpcTradeItem(),

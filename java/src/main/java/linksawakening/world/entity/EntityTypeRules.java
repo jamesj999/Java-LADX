@@ -184,6 +184,7 @@ public final class EntityTypeRules {
     static boolean usesTradeNpcTimerGate(int type) {
         return switch (type) {
             case EntityRomConstants.ENTITY_TRADING_ITEM,
+                    RoomEntityCombatRules.ENTITY_GRANDMA_ULRIRA,
                     EntityRomConstants.ENTITY_YIP_YIP,
                     EntityRomConstants.ENTITY_PAPAHL,
                     EntityRomConstants.ENTITY_BEAR,
@@ -415,7 +416,7 @@ public final class EntityTypeRules {
             case ENTITY_GHINI -> ((frameCounter >>> 4) ^ entity.slot()) & 0x01;
             case ENTITY_HARDHAT_BEETLE -> (frameCounter >>> 3) & 0x01;
             case ENTITY_SPARK_COUNTER_CLOCKWISE, ENTITY_SPARK_CLOCKWISE -> (frameCounter >>> 1) & 0x01;
-            case 0x70, 0x73, 0x75 -> (frameCounter >>> 4) & 0x01;
+            case 0x70, 0x73 -> (frameCounter >>> 4) & 0x01;
             default -> entity.spriteVariant();
         };
     }
