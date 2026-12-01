@@ -155,8 +155,7 @@ final class RoomLiftInteractions {
         linksawakening.world.entity.RoomEntity statue = null;
         if (!outdoor) {
             for (var entity : loaded.entities().inspection().view().loadedEntities()) {
-                if (entity.type() == 0x9D
-                        && entity.status() == linksawakening.world.entity.EntityStatus.ACTIVE
+                if (loaded.entities().inspection().canGrabStandingStatue(entity)
                         && (((linkPixelX + 8) - entity.x() + 0x10) & 0xFF) < 0x20
                         && (((linkPixelY + 16) - entity.y() + 0x20) & 0xFF) < 0x30) {
                     statue = entity;

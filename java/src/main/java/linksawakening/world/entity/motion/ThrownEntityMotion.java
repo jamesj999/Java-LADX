@@ -89,6 +89,16 @@ public final class ThrownEntityMotion {
         active[slot] = true;
     }
 
+    /** Bank $19 moves statues and rubble without the generic thrown object's floor rebound. */
+    public RoomEntity advanceStatue(RoomEntity entity) {
+        int slot = entity.slot();
+        int x = addSpeedToPosition(entity.x(), speedX[slot], speedXAccumulator, slot);
+        int y = addSpeedToPosition(entity.y(), speedY[slot], speedYAccumulator, slot);
+        int z = addSpeedToPosition(entity.z(), speedZ[slot], speedZAccumulator, slot);
+        speedZ[slot] = (speedZ[slot] - 2) & 0xFF;
+        return withPosition(entity, x, y, z);
+    }
+
     /** Applies bank-$03 BouncingEntityPhysics and BombEntityHandler.BounceOffWalls. */
     public Update advance(RoomEntity entity, boolean sideScrolling, RoomEntityBackgroundCollision backgroundCollision) {
         backgroundCollision = RoomEntityBackgroundCollision.orOpen(backgroundCollision);
@@ -170,6 +180,10 @@ public final class ThrownEntityMotion {
         }
 
         return new Update(withPosition(entity, x, y, z), blockedX, blockedY);
+    }
+
+    public boolean active(int slot) {
+        return active[slot];
     }
 
     public int speedX(int slot) {

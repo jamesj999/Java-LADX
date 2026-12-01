@@ -265,3 +265,51 @@ compare the scroll and impact frames pixel by pixel.
 The Java opening-house replay completed 22 checkpoints, ending outdoors in
 room `$A2` at (88,82) with the shield and 24 health. The route SHA-256 was
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+
+## Face Shrine statue and south shutter
+
+Indoor A room `$BD` on map `$05` has event byte `$2B` at
+`DungeonEventsTable + $BD` (`$14:40BD`). Its object stream places `$F1` at
+`$74`, the two-tile south shutter, and its first two entities are statues
+at ROM pixel coordinates (40,64) and (120,64).
+[Event table](../../LADX-Disassembly/src/data/events/dungeons.asm),
+[room objects](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L5093)
+and [entity list](../../LADX-Disassembly/src/data/entities/indoors_a.asm#L1129).
+
+The level-two bracelet pull enters lifted status `$07`. Release sets
+status `$05` (active), state 2, and directional throw speeds.
+The statue handler breaks it on an XY collision or a negative Z byte.
+It allocates up to six harmless pieces in free slots while the source
+slot is still occupied, issues noise `$29` and two poofs, then clears
+the statue. Rubble inherits impact Z, ignores walls, and expires on
+negative Z after moving. The door trigger requires event bits `$0B`
+and a collided object in `$35–$3C` on either axis. The room effect
+`$20` opens the shutters.
+[Bracelet, impact and rubble](../../LADX-Disassembly/src/code/entities/19_liftable_statue.asm),
+[release](../../LADX-Disassembly/src/code/bank14.asm#L1214)
+and [shutter effect](../../LADX-Disassembly/src/code/events.asm#L181).
+
+**Controlled setup.** PyBoy ran the English DX v1.0 ROM with a blank save.
+The opening-house exit warp was redirected to map 5, room `$BD`, the
+house actors cleared, and Link placed at the exit to invoke the ROM loader.
+After the room settled, Link's position (55,64), left facing, B-slot bracelet
+and level 2 were staged. Java used a new headless game, debug teleport to
+the same coordinates, and the same equipment. Both runs then used only
+buttons. Positions and frame counts below are decimal.
+
+| Input and observation | Java and PyBoy |
+| --- | --- |
+| Left 4 frames, B 3, continue B with Right 8, release both and wait 20 | Left statue reaches full carry. The right statue stays in place. |
+| Right 30, Down 23, tap B for 1 | Southward throw from Y 87. Link's X was 83 in Java and 81 in PyBoy. |
+| Wait 10 frames after release | Six rubble pieces at Z 10. PyBoy sets the resolved flag on this frame with the shutter still closed. |
+| Wait another 25, then Down 80 | The left shutter tile changes from `$37` to `$8C`. Link exits south into room `$C5` in both games. |
+| Separate floor throw from the same pickup, Right 1, B 1, wait 18 | Six pieces inherit Z `$FF`, rise to zero on the next frame, then expire. The south shutter stays closed. |
+
+The comparison covers the room interaction and destination. The two-pixel
+approach difference remains, and the runs did not compare framebuffer or
+sound output. The separate fresh-game Java opening replay completed all 22
+house-route checkpoints and reached overworld `$A2` at (88,82) with the shield
+and 24 health. Route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+[Game-loop regression](../../java/src/test/java/linksawakening/app/FaceShrineStatueGameplayTest.java)
+and [opening inputs](../../tools/opening/house-route.tsv).

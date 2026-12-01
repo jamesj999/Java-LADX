@@ -44,6 +44,7 @@ final class RoomEntityLiftThrowRuntimeTest {
         runtime.configuration()
                 .setBackgroundInteraction((e, d, x, y) -> EntityBackgroundCollisionResult.blocked(d, 0x35, 3, x, y));
         runtime.tick(EntityTestFrames.frame(runtime, 12, 0x50, 0x60, () -> 0));
+        runtime.tick(EntityTestFrames.frame(runtime, 13, 0x50, 0x60, () -> 0));
         var pieces = runtime.inspection().snapshot().loadedEntities();
         assertEquals(6, pieces.size());
         for (var piece : pieces) {
@@ -52,7 +53,7 @@ final class RoomEntityLiftThrowRuntimeTest {
                     piece.spriteDefinition().shape());
             assertEquals(0x16, piece.spriteDefinition().variant(0).first().tile());
         }
-        for (int frame = 13; frame < 80; frame++) {
+        for (int frame = 14; frame < 80; frame++) {
             runtime.tick(EntityTestFrames.frame(runtime, frame, 0x50, 0x60, () -> 0));
         }
         assertTrue(runtime.inspection().snapshot().loadedEntities().isEmpty());

@@ -124,59 +124,83 @@ public final class EntityLiftThrowController {
                 false);
     }
 
-    boolean advanceStatueRubble(RoomEntity entity, boolean interactive) {
-        if (entity.type() != 0x9D || entity.spriteDefinition().shape() != EntitySpriteDefinition.Shape.SINGLE)
+    boolean advanceAirborneStatue(
+            RoomEntity entity, boolean interactive, RoomEntityBackgroundInteraction background, int frame) {
+        if (entity.type() != EntityRomConstants.ENTITY_LIFTABLE_STATUE || entity.status() != EntityStatus.ACTIVE)
             return false;
+        int slot = entity.slot();
+        boolean rubble = entity.sourceLoadOrder() < 0;
+        if (!rubble && !state.readThrownMotionInitialized(slot)) return false;
         if (!interactive) return true;
-        var update = this.motions
-                .get(ThrownEntityMotion.class, ThrownEntityMotion::new)
-                .advance(entity, false, linksawakening.world.entity.RoomEntityBackgroundCollision.OPEN);
-        this.slots.replace(
-                entity.slot(), update.entity().z() == 0 ? RoomEntity.disabled(entity.slot()) : update.entity());
+        var motion = motions.get(ThrownEntityMotion.class, ThrownEntityMotion::new);
+        if (!rubble && !motion.active(slot)) {
+            motion.start(slot, state.readThrownDirection(slot), entity.type(), false);
+            return true;
+        }
+        var moved = motion.advanceStatue(entity);
+        if (rubble) {
+            if ((moved.z() & 0x80) != 0) lifecycle.disableEntityWithoutPersistence(slot);
+            else slots.replace(slot, moved);
+            return true;
+        }
+
+        // A top-down throw has one nonzero planar speed. The background handler restores
+        // that axis to its pre-move position on contact ($03:7A56/$03:7A7D).
+        int direction = state.readThrownDirection(slot);
+        var contact = background.probe(
+                moved, direction, moved.x(), moved.y(), combatTables.readEnemyIgnoreHitsCountdown(slot), frame);
+        if (contact.blocked()) {
+            moved = moved.withPosition(entity.x(), entity.y());
+            events.thrownBackgroundCollision(new linksawakening.world.entity.event.ThrownBackgroundCollisionEvent(
+                    slot, entity.type(), direction, contact.objectId()));
+        } else if ((moved.z() & 0x80) == 0) {
+            slots.replace(slot, moved);
+            return true;
+        }
+        smashStatue(moved, entity);
+        lifecycle.disableEntityWithoutPersistence(slot);
         return true;
     }
 
-    void smashStatue(RoomEntity entity) {
+    private void smashStatue(RoomEntity entity, RoomEntity beforeMotion) {
         // LiftableStatue_SpawnRubble ($19:4165-$41FE).
         int[] xs = {0, 8, 0, 8, 0, 8};
         int[] ys = {-8, -8, 0, 0, 8, 8};
         int[] vx = {0xFC, 5, 0xFA, 6, 0xFB, 4};
         int[] vy = {0xFC, 0xF8, 0xFE, 0xFF, 3, 2};
         int[] vz = {0x18, 0x14, 0x13, 0x16, 0x12, 0x14};
-        if (this.spriteHandlers.supportsPresentation()) {
-            var definition = this.spriteHandlers.decodeSingle(0x9D, 0x19, 0x4020, 1, 0);
-            for (int piece = 0; piece < 6; piece++) {
-                int slot = this.slots.findFree(this.slots.size() - 1);
-                if (slot < 0) break;
-                this.slots.replace(
-                        slot,
-                        new RoomEntity(
-                                slot,
-                                -1,
-                                0x9D,
-                                (entity.x() + xs[piece]) & 255,
-                                (entity.y() + ys[piece]) & 255,
-                                EntityStatus.ACTIVE,
-                                definition,
-                                0,
-                                0,
-                                0,
-                                entity.z(),
-                                -1,
-                                false));
-                this.lifecycle.initializeHealthGroup(slot);
-                this.physicsTables.writeEnemyPhysicsFlags(slot, 0xC1);
-                this.combatTables.writeEnemyHitboxFlags(slot, 0);
-                this.physicsTables.writeDynamicEntitySpawnedThisFrame(slot, true);
-                var thrownEntityMotion = this.motions.get(ThrownEntityMotion.class, ThrownEntityMotion::new);
-                thrownEntityMotion.startEnemyBomb(slot, vx[piece], vy[piece], vz[piece]);
-            }
+        var definition = this.spriteHandlers.decodeSingle(0x9D, 0x19, 0x4020, 1, 0);
+        for (int piece = 0; piece < 6; piece++) {
+            int slot = this.slots.findFree(this.slots.size() - 1);
+            if (slot < 0) break;
+            this.slots.replace(
+                    slot,
+                    new RoomEntity(
+                            slot,
+                            -1,
+                            0x9D,
+                            (entity.x() + xs[piece]) & 255,
+                            (entity.y() + ys[piece]) & 255,
+                            EntityStatus.ACTIVE,
+                            definition,
+                            0,
+                            0,
+                            0,
+                            entity.z(),
+                            -1,
+                            false));
+            this.lifecycle.initializeHealthGroup(slot);
+            this.physicsTables.writeEnemyPhysicsFlags(slot, 0xC1);
+            this.combatTables.writeEnemyHitboxFlags(slot, 0);
+            this.physicsTables.writeDynamicEntitySpawnedThisFrame(slot, true);
+            var thrownEntityMotion = this.motions.get(ThrownEntityMotion.class, ThrownEntityMotion::new);
+            thrownEntityMotion.startEnemyBomb(slot, vx[piece], vy[piece], vz[piece]);
         }
-        int visualY = (entity.y() - entity.z()) & 255;
+        int visualY = (beforeMotion.y() - beforeMotion.z()) & 255;
         this.events.vfx(new linksawakening.world.entity.event.TransientVfxRequest(
-                linksawakening.vfx.TransientVfxType.POOF, entity.x(), visualY));
+                linksawakening.vfx.TransientVfxType.POOF, beforeMotion.x(), visualY));
         this.events.vfx(new linksawakening.world.entity.event.TransientVfxRequest(
-                linksawakening.vfx.TransientVfxType.POOF, entity.x(), (visualY - 16) & 255));
+                linksawakening.vfx.TransientVfxType.POOF, beforeMotion.x(), (visualY - 16) & 255));
         this.events.sound(entity.slot(), 0x9D, EntityCombatEvent.SoundChannel.NOISE, 0x29);
     }
 
@@ -204,13 +228,6 @@ public final class EntityLiftThrowController {
             if (updated.status() == EntityStatus.ACTIVE) {
                 return updated;
             }
-        }
-        if (entity.type() == 0x9D && (update.blockedX() || update.blockedY() || updated.z() == 0)) {
-            this.slots.clear(slot);
-            resolvedThrownEntityMotion.clear(slot);
-            this.state.writeThrownMotionInitialized(slot, false);
-            this.smashStatue(updated);
-            return this.slots.get(slot);
         }
         if (entity.type() == EntityRomConstants.ENTITY_LIFTABLE_ROCK
                 && (update.blockedX() || update.blockedY() || updated.z() == 0)) {

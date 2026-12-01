@@ -352,10 +352,7 @@ public final class EntityTypeRules {
                     | ENTITY_PHYSICS_HARMLESS
                     | ENTITY_PHYSICS_PROJECTILE_NOCLIP
                     | ENTITY_PHYSICS_SHADOW;
-            case ENTITY_LIFTABLE_ROCK,
-                    ENTITY_LIFTABLE_STATUE,
-                    ENTITY_SIDE_VIEW_POT,
-                    ENTITY_HORSE_PIECE -> ENTITY_PHYSICS_GRABBABLE;
+            case ENTITY_LIFTABLE_ROCK, ENTITY_SIDE_VIEW_POT, ENTITY_HORSE_PIECE -> ENTITY_PHYSICS_GRABBABLE;
             default -> romDefaults.applyAsInt(type);
         };
     }
