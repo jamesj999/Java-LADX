@@ -106,7 +106,8 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
   warp. Taking his late uppercut sends Link back to entrance room `$5D`.
   The controls-only dungeon route remains open. [Fight checkpoints](evidence/turtle-rock-encounters.md)
 - From a staged opened Egg, normal controls solve the repeating maze and reach the
-  Nightmare arena. Java completed the default clue and PyBoy completed all four.
+  Nightmare arena. Java and PyBoy completed all four patterns. Java also followed
+  the arrows read in the library after reopening a save.
   [Maze and pit checkpoints](evidence/final-nightmare.md#open-egg-to-the-nightmare-arena)
 - The [Final Nightmare encounter](evidence/final-nightmare.md) runs in the Egg arena.
   Controlled Java attacks clear all six shadows and reach the ending stairs.

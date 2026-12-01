@@ -103,3 +103,18 @@ intervals from frame 267 to 491. Track $47 began at frame 587, the doorway
 object changed to $CB at frame 3003, and the saved open flag was first set at
 3054. With just the first three instruments, track $42 began at frame 587.
 Pressing A at frame 650 ended that performance with the Egg closed.
+
+### Following the saved library clue
+
+The integrated Java check enters the Mabe library through its door, reads
+Dark Secrets with the Lens, saves, and reopens the slot. After rereading the
+book, it takes the eight arrows from the visible dialog and uses them as
+movement inputs in the Egg. Travel from the library to the opened Egg is
+staged. From the Egg exterior the route uses only buttons, includes a wrong
+turn and ends in $74. A separate parameterized run walks each of the four
+saved book patterns through the same doorway, maze and pit.
+
+The opening-house route still ended at checkpoint 22 in $A2 and reproduced
+the Java trace SHA-256 recorded above. The original-ROM maze walker covers
+the same four offsets. The bank 15 book comparison and the maze walker
+started from separate staged locations.

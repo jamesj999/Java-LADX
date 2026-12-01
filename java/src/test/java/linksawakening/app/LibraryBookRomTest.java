@@ -1,8 +1,13 @@
 package linksawakening.app;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import linksawakening.render.RenderScreen;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomSymbols;
@@ -61,7 +66,11 @@ final class LibraryBookRomTest {
             assertEquals(offset, dungeon.eggMazeSequenceOffset());
             enterAndApproach(h, 136);
             read(h, 0x20D, 0);
-            finish(h, dialog, 0);
+            assertTrue(h.runUntilDialog(60));
+            assertEquals(dialog, h.d().dialogController().romDialogId());
+            List<String> route = assertVisibleRoute(h, offset);
+            h.finishDialog(0);
+            EggMazeGameplayTest.walkFromOpenEgg(game, route);
         }
     }
 
@@ -83,7 +92,7 @@ final class LibraryBookRomTest {
         }
     }
 
-    private static void assertVisibleRoute(TradeSequenceHarness h, int offset) throws Exception {
+    private static List<String> assertVisibleRoute(TradeSequenceHarness h, int offset) throws Exception {
         var arrows = new StringBuilder();
         try (var stream = TestRom.open()) {
             var rom = Rom.of(stream.readAllBytes());
@@ -95,11 +104,23 @@ final class LibraryBookRomTest {
         }
         var dialog = h.d().dialogController();
         for (int frame = 0; frame < 1000 && dialog.isActive(); frame++) {
-            if (dialog.visibleText().contains(arrows)) return;
+            if (dialog.visibleText().contains(arrows)) {
+                var route = new ArrayList<String>();
+                for (char glyph : dialog.visibleText().toCharArray()) {
+                    switch (glyph) {
+                        case 0xF0 -> route.add("up");
+                        case 0xF1 -> route.add("down");
+                        case 0xF2 -> route.add("left");
+                        case 0xF3 -> route.add("right");
+                    }
+                }
+                assertEquals(8, route.size());
+                return route;
+            }
             if (dialog.isWaitingForPageAdvance()) h.press("a");
             h.frames(1);
         }
-        fail("Expected eight visible arrows matching the selected WindFishEggMazeSequence entry");
+        return fail("Expected eight visible arrows matching the selected WindFishEggMazeSequence entry");
     }
 
     private static void enterAndApproach(TradeSequenceHarness h, int x) {
