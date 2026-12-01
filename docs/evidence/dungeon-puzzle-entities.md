@@ -182,8 +182,7 @@ rotoswitch solutions remain unverified. Boulder contact damage and exact
 sprite timing remain unverified.
 
 The [Face Shrine statue](#face-shrine-statue-and-south-shutter) opens the
-south shutter with a bracelet throw. The Java flying tiles `$9A` and tile
-glints `$8A/$8B` remain open. The [Angler Key waterfall route](angler-key-waterfall.md)
+south shutter with a bracelet throw. The [flying-tile rooms](#flying-tile-rooms-in-the-original-game) now resolve their Java room events. The Java tile glints `$8A/$8B` remain open. The [Angler Key waterfall route](angler-key-waterfall.md)
 now reaches the dungeon and repeats the crossing after reopening the save. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
 They were skipped. The [hole-filler routes](dungeon-traps-enemies.md#turtle-rock-hole-filler)
@@ -232,6 +231,32 @@ for 44 (two released frames after each input) took Link through the
 north shutter into `$D0`. After the scroll he stood at (79,127) with
 24 health. Position and health were untouched after entry in this run.
 Key collection in `$C3` remains outside these probes.
+
+### Java room and control checks
+
+On English DX v1.0, the room tests saw all 16 measured coordinates in each
+wave. The first tile spawned 128 updates after spawner initialization and
+the rest followed at 48-update intervals. Each cell still contained `$DA`
+on its spawn frame. After the wave, the exposed objects and tile-map
+columns matched the source draw data. The room event stayed pending
+while a spawner or child occupied a slot. The Eagle’s Tower and Face Shrine
+shutters opened, and collecting the dropped C3 key through the room pickup
+handler set the room’s collection bit.
+
+Separate D6 contact checks placed Link against a flying child. An exposed
+hit dealt four health units. Shield contact produced jingle `$09` with
+zero damage. Both contacts replaced the child with rock fragments.
+The game-loop route started at (24,32) with a level-one shield equipped on B.
+Holding B through the wave and walking Down, Right and Up reached D0 with
+24 health. These checks cover staged room entry. C3 key collection used a
+positioned pickup, and exact impact frames and pixel parity were unmeasured.
+
+The fresh-game opening replay cleared all 22 checkpoints and reached
+overworld A2 at (88,82) with the shield and 24 health. Route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+[Room checks](../../java/src/test/java/linksawakening/world/room/FlyingTileRoomsTest.java),
+[shield route](../../java/src/test/java/linksawakening/app/FlyingTileShieldRouteTest.java),
+[opening inputs](../../tools/opening/house-route.tsv).
 
 ## Angler’s Tunnel glint sequences
 

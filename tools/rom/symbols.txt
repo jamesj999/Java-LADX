@@ -625,3 +625,12 @@ Data_018_73FA
 Data_018_7400
 Data_018_7406
 TurtleRockHeadSpriteVariants
+
+# Flying tile spawner and Facade's floor draw columns
+Data_007_741F
+Data_007_749F
+FacadeFlyingTileSpriteVariants2
+Data_004_55F3
+Data_004_55F7
+Data_004_55FF
+Data_004_5603

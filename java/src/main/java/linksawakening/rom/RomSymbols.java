@@ -476,4 +476,11 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_018_7400 = new RomAddress(0x18, 0x7400);
     public static final RomAddress Data_018_7406 = new RomAddress(0x18, 0x7406);
     public static final RomAddress TurtleRockHeadSpriteVariants = new RomAddress(0x18, 0x7666);
+    public static final RomAddress Data_007_741F = new RomAddress(0x07, 0x741F);
+    public static final RomAddress Data_007_749F = new RomAddress(0x07, 0x749F);
+    public static final RomAddress FacadeFlyingTileSpriteVariants2 = new RomAddress(0x04, 0x5501);
+    public static final RomAddress Data_004_55F3 = new RomAddress(0x04, 0x55F3);
+    public static final RomAddress Data_004_55F7 = new RomAddress(0x04, 0x55F7);
+    public static final RomAddress Data_004_55FF = new RomAddress(0x04, 0x55FF);
+    public static final RomAddress Data_004_5603 = new RomAddress(0x04, 0x5603);
 }

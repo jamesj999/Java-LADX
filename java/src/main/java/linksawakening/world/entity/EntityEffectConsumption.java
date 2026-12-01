@@ -8,6 +8,7 @@ import linksawakening.world.entity.event.ChestRewardEvent;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
+import linksawakening.world.entity.event.FacadeFloor;
 import linksawakening.world.entity.event.HeartContainerRewardEvent;
 import linksawakening.world.entity.event.HeartPiecePickupUpdate;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
@@ -146,6 +147,10 @@ public final class EntityEffectConsumption {
         events.clearPendingPreTickLinkAttackStepRequests();
         events.clearPendingLinkAttackStepRequests();
         return List.copyOf(pending);
+    }
+
+    public List<FacadeFloor> consumeFacadeFloors() {
+        return events.drainChannel(FacadeFloor.class, "facadeFloors");
     }
 
     public List<HoleFilled> consumeHolesFilled() {

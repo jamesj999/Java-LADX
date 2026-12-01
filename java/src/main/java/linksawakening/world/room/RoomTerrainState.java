@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import linksawakening.world.entity.event.FacadeFloor;
 import linksawakening.world.entity.event.HookshotBridgeUpdate;
 
 /** Link ground registers and switch state persist across room changes. */
@@ -22,6 +23,12 @@ final class RoomTerrainState {
     private int switchableObjectAnimationStage;
 
     static final class Overrides {
+        private final Map<Integer, FacadeFloor> facadeFloors = new HashMap<>();
+
+        Map<Integer, FacadeFloor> facadeFloors() {
+            return facadeFloors;
+        }
+
         private final Map<Integer, Integer> facadePits = new HashMap<>();
 
         Map<Integer, Integer> facadePits() {

@@ -781,6 +781,15 @@ final class RoomObjectMutations implements RoomTerrain {
                                 contents.room().roomId(),
                                 contents.room().roomObjectsArea());
         contents.room().replaceTilemap(tilemap.tileIds(), tilemap.tileAttrs());
+        for (var floor : contents.overrides().facadeFloors().values()) {
+            if (contents.room().roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + floor.location()] != floor.object())
+                continue;
+            int topLeft = (floor.location() >> 4) * 2 * RoomConstants.ROOM_TILE_WIDTH + (floor.location() & 15) * 2;
+            for (int i = 0; i < 4; i++) {
+                contents.room().tileIds()[topLeft + (i & 1) * RoomConstants.ROOM_TILE_WIDTH + (i >> 1)] =
+                        dependencies.romData().u8(floor.tileColumns().plus(i));
+            }
+        }
         contents.overrides().slimeEel().draw(contents);
         this.applyHookshotBridgeTileOverrides(contents);
         this.applyBombedWallTileOverrides(contents);
@@ -791,31 +800,22 @@ final class RoomObjectMutations implements RoomTerrain {
             drawMovingShutter(contents);
     }
 
-    // Facade's tiles and pots leave floor $0D. Open holes use indoor pit collision
-    // while their ROM sprite supplies the appearance. Restore the displaced cell on closure.
     void advanceFacadeTerrain(RoomRuntime loaded) {
-        if (loaded.room().mapCategory() != Warp.CATEGORY_INDOOR
-                || loaded.room().mapId() != 5
-                || loaded.room().roomId() != 0xBC) return;
         var cells = loaded.room().roomObjectsArea();
         var pits = loaded.contents().overrides().facadePits();
         for (var entry : pits.entrySet()) cells[entry.getKey()] = entry.getValue();
         pits.clear();
         var entities = loaded.entities();
-        var slots = entities.inspection().view().slots();
-        boolean redraw = false;
-        for (var child : slots) {
-            if (!child.loaded() || child.type() != EntityRomConstants.ENTITY_FACADE || child.sourceLoadOrder() >= 0)
-                continue;
-            int location = ((child.y() - 15) & 0xF0) | ((child.x() - 7) >> 4);
-            if (entities.enemies().transitionCountdown(child.slot()) == 0x60
-                    && entities.enemies().physicsFlags(child.slot()) == 0x92) {
-                int index = RoomConstants.ROOM_OBJECTS_BASE + location;
-                cells[index] = 0x0D;
-                redraw = true;
-            }
+        var floors = entities.outbox().consumeFacadeFloors();
+        for (var floor : floors) {
+            cells[RoomConstants.ROOM_OBJECTS_BASE + floor.location()] = floor.object();
+            loaded.contents().overrides().facadeFloors().put(floor.location(), floor);
         }
-        if (redraw) refreshActiveRoomTilemap(loaded.contents());
+        if (!floors.isEmpty()) refreshActiveRoomTilemap(loaded.contents());
+        if (loaded.room().mapCategory() != Warp.CATEGORY_INDOOR
+                || loaded.room().mapId() != 5
+                || loaded.room().roomId() != 0xBC) return;
+        var slots = entities.inspection().view().slots();
         for (var child : slots) {
             if (!child.loaded()
                     || child.type() != EntityRomConstants.ENTITY_FACADE

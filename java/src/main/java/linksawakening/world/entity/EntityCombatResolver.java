@@ -268,7 +268,10 @@ public final class EntityCombatResolver {
                 && (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_FACADE
                 && (slot.entity.sourceLoadOrder() >= 0
-                        || runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) != 0x12)) return false;
+                        || runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) == 0xC2
+                        || (slot.entity.z() == 0
+                                && runtime.physicsTables.readEnemyTransitionCountdown(slot.entity.slot()) == 0)))
+            return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_SMASHER
                 && slot.entity.sourceLoadOrder() < 0
                 && runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) != 0x12) return false;
@@ -506,6 +509,10 @@ public final class EntityCombatResolver {
                     && slot.hidingZolLinkCollision
                     && RoomEntityCombatRules.overlapsLink(slot.entity, frame.linkEntityX(), frame.linkEntityY());
         }
+        // $04:5569 checks weapons as the tile rises. Body contact starts in flight ($5586).
+        if (slot.entity.type() == EntityRomConstants.ENTITY_FACADE
+                && runtime.physicsTables.readEnemyTransitionCountdown(slot.entity.slot()) != 0)
+            slot.linkCollision = false;
         // $05:5590 marks Link immune during the Angler Fish destruction sequence.
         if (slot.linkCollision
                 && slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
@@ -677,6 +684,7 @@ public final class EntityCombatResolver {
                         && type != EntityRomConstants.ENTITY_OCTOROK
                         && type != EntityRomConstants.ENTITY_LEEVER
                         && type != EntityRomConstants.ENTITY_HARDHAT_BEETLE
+                        && type != EntityRomConstants.ENTITY_FACADE
                         && type != EntityRomConstants.ENTITY_SPIKED_BEETLE)
                 || runtime.swordHitTarget == slot.entity.slot() + 1
                 || !frame.linkInteractive()
@@ -704,16 +712,20 @@ public final class EntityCombatResolver {
         }
 
         int index = slot.entity.slot();
-        if (type != EntityRomConstants.ENTITY_SPIKED_BEETLE) {
+        if (type != EntityRomConstants.ENTITY_SPIKED_BEETLE && slot.linkCollision) {
             // The shared handler checks body contact before the shield rectangle.
-            if (slot.linkCollision) {
-                prepareLinkContact(slot);
-                applyLinkContactRecoil(slot);
-                slot.events.add(EntityCombatEvent.builder(index, type)
-                        .linkDamage(slot.linkDamage)
-                        .linkCollisionResponse(slot.linkCollisionResponse)
-                        .build());
-            }
+            prepareLinkContact(slot);
+            applyLinkContactRecoil(slot);
+            slot.events.add(EntityCombatEvent.builder(index, type)
+                    .linkDamage(slot.linkDamage)
+                    .linkCollisionResponse(slot.linkCollisionResponse)
+                    .build());
+        }
+        if (type == EntityRomConstants.ENTITY_FACADE) {
+            // $03:6F8E sets the collision byte. Only the flight state tests it after contact.
+            if (runtime.physicsTables.readEnemyTransitionCountdown(index) == 0)
+                runtime.combatTables.writeEnemyFlashCountdown(index, 2);
+        } else if (type != EntityRomConstants.ENTITY_SPIKED_BEETLE) {
             runtime.contactLinkX[index] = frame.linkEntityX();
             runtime.contactLinkY[index] = frame.linkEntityY();
             // $03:6FC5 loads $08 immediately before OR [HL], so JR Z never takes the short recoil path.

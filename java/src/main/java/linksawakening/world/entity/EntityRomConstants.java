@@ -60,6 +60,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_GRIM_CREEPER = 0xBC;
     public static final int ENTITY_FINAL_NIGHTMARE = 0xE6;
     public static final int ENTITY_TURTLE_ROCK_HEAD = 0x7F;
+    public static final int ENTITY_FLYING_TILES = 0x9A;
     public static final int ENTITY_FACADE = 0x5A;
     public static final int ENTITY_SMASHER = 0x92;
     public static final int ENTITY_SLIME_EEL = 0x5D;
