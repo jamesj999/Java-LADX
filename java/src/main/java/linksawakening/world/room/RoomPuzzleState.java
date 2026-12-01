@@ -44,6 +44,7 @@ final class RoomPuzzleState {
         private boolean shutterCloseStarted;
         private int pendingShutterOpenMask;
         private boolean shutterOpening;
+        FaceShrineOpening faceShrineOpening;
         private int tailCaveKeyholeCountdown;
         private boolean tailCaveFinalMotionBlockPending;
         private int nextWorldMusicTrackCountdown;

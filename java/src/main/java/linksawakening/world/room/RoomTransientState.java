@@ -127,6 +127,7 @@ final class RoomTransientState {
         contents.puzzles().pushedBlockEntitySlot(-1);
         contents.puzzles().pushedBlocksTriggerEffectPending(false);
         dependencies.entityFrame().worldLinkMotionBlockPending(false);
+        contents.puzzles().faceShrineOpening = null;
         contents.puzzles().tailCaveKeyholeCountdown(0);
         contents.puzzles().tailCaveFinalMotionBlockPending(false);
         contents.puzzles().nextWorldMusicTrackCountdown(0);

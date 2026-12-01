@@ -443,6 +443,12 @@ Data_015_43BE
 Data_015_43C2
 Data_015_43C6
 Overworld79Alt
+Overworld8CAlt
+RoomGBCOverlay8CAlt
+Data_019_6821
+Data_019_6829
+Data_019_6831
+Data_019_6839
 MovingBlockSpriteVariants
 MovingBlockMoverHandleSpriteVariants
 MovingBlockMoverRodSpriteVariants

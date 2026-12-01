@@ -751,7 +751,10 @@ final class RoomObjectMutations implements RoomTerrain {
                 ? dependencies
                         .roomTilemapBuilder()
                         .buildOverworld(
-                                contents.room().roomId(), contents.room().roomObjectsArea())
+                                contents.room().roomId(),
+                                contents.room().roomObjectsArea(),
+                                contents.room().roomId() == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE
+                                        && contents.room().hasWarps())
                 : dependencies
                         .roomTilemapBuilder()
                         .buildIndoor(
