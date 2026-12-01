@@ -185,7 +185,12 @@ public final class Sword implements EquipmentItem {
         }
     }
 
-    /** CheckItemsToUse cannot renew a held sword while a Gel is attached. */
+    /** $00:1321 can establish a hold without another swing when the talk context clears. */
+    void resumeHoldAfterNpc() {
+        if (state == STATE_NONE && !holdBlockedUntilPress && !spin.active() && !spin.queued()) state = STATE_HOLDING;
+    }
+
+    /** Lower a held sword without converting its charge into a spin. */
     public void releaseHoldWithoutSpin() {
         if (state == STATE_HOLDING) {
             state = STATE_NONE;

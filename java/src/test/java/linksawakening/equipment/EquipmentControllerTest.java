@@ -127,6 +127,35 @@ final class EquipmentControllerTest {
     }
 
     @Test
+    void bSwordSwingsNearAnNpcAndChargesOnlyOutsideTalkRange() {
+        InputState input = new InputState();
+        InputConfig keys = new InputConfig(1, 2, 3, 4, 5, GLFW_KEY_A, GLFW_KEY_B);
+        PlayerState player = new PlayerState();
+        player.inventory().setItemB(InventoryItem.SWORD.romValue());
+        ItemRegistry registry = new ItemRegistry();
+        Sword sword = new Sword(Sword.Assets.animationOnly());
+        registry.register(InventoryItem.SWORD.romValue(), sword);
+        EquipmentController controller = new EquipmentController(input, keys, player, registry);
+
+        input.onKeyEvent(GLFW_KEY_B, GLFW_PRESS);
+        controller.dispatchButtonEdges(true);
+        assertEquals(Sword.STATE_DRAW, sword.state());
+        input.tickEdges();
+        for (int i = 0; i < 60; i++) controller.tickEquippedItems(i, true);
+        assertEquals(Sword.STATE_NONE, sword.state());
+        assertEquals(0, sword.charge());
+
+        for (int i = 60; i < 100; i++) controller.tickEquippedItems(i, false);
+        assertEquals(Sword.MAX_CHARGE, sword.charge());
+        input.onKeyEvent(GLFW_KEY_B, GLFW_RELEASE);
+        controller.dispatchButtonEdges(true);
+        controller.tickEquippedItems(100, true);
+        assertEquals(Sword.STATE_NONE, sword.state());
+        assertEquals(0, sword.charge());
+        assertFalse(sword.spinAttackActive());
+    }
+
+    @Test
     void blockedItemInputLetsASwingFinishWithoutHoldingOrStartingASpin() {
         PlayerState player = new PlayerState();
         player.inventory().setItemA(InventoryItem.SWORD.romValue());

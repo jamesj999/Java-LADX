@@ -3,6 +3,7 @@ package linksawakening.equipment;
 import java.util.Objects;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;
+import linksawakening.state.InventoryItem;
 import linksawakening.state.PlayerState;
 
 /** Dispatches held and edge input in CheckItemsToUse order. */
@@ -12,6 +13,8 @@ public final class EquipmentController {
     private final InputConfig inputConfig;
     private final PlayerState playerState;
     private final ItemRegistry itemRegistry;
+
+    private boolean npcBlockedSwordHold;
 
     public EquipmentController(
             InputState inputState, InputConfig inputConfig, PlayerState playerState, ItemRegistry itemRegistry) {
@@ -26,6 +29,10 @@ public final class EquipmentController {
     }
 
     public void dispatchButtonEdges(boolean talkTakesA) {
+        if (talkTakesA) {
+            Sword sword = activeSword();
+            if (sword != null) sword.releaseHoldWithoutSpin();
+        }
         dispatchButtonEdges(inputConfig.aKey(), playerState.inventory().itemA(), talkTakesA);
         dispatchButtonEdges(inputConfig.bKey(), playerState.inventory().itemB(), false);
     }
@@ -44,6 +51,7 @@ public final class EquipmentController {
 
     /** Finish existing animations without activating or holding equipment. */
     public void tickEquippedItemsWithoutInput(int frameCounter) {
+        npcBlockedSwordHold = false;
         itemRegistry.tickWithoutInput(playerState, frameCounter);
     }
 
@@ -52,8 +60,19 @@ public final class EquipmentController {
     }
 
     private void tickEquippedItems(boolean hasFrame, int frameCounter, boolean talkTakesA) {
-        boolean aHeld = !talkTakesA && inputState.isDown(inputConfig.aKey());
-        boolean bHeld = inputState.isDown(inputConfig.bKey());
+        boolean aDown = inputState.isDown(inputConfig.aKey());
+        boolean bDown = inputState.isDown(inputConfig.bKey());
+        int swordId = InventoryItem.SWORD.romValue();
+        boolean swordOnB = playerState.inventory().itemB() == swordId;
+        boolean swordDown = (aDown && playerState.inventory().itemA() == swordId) || (bDown && swordOnB);
+        if (npcBlockedSwordHold && !talkTakesA && swordDown) {
+            Sword sword = activeSword();
+            if (sword != null) sword.resumeHoldAfterNpc();
+        }
+        npcBlockedSwordHold = talkTakesA && swordDown;
+        boolean aHeld = aDown && !talkTakesA;
+        // $00:1251 permits the B press near an NPC. $00:1327 gates the sword hold on either button.
+        boolean bHeld = bDown && !(talkTakesA && swordOnB);
         if (!hasFrame) {
             itemRegistry.tickAll(
                     aHeld,

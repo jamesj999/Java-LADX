@@ -289,9 +289,19 @@ Frames are relative to the talk press and depend on dialog advance inputs.
 The comparison covers actor and inventory state, sprite-pair selection
 and dialog order. Exact wandering trajectories, full framebuffer and
 audio timing remain unverified. The Java A-button gate covers equipped
-items dispatched by the equipment controller. The ROM also checks the
-NPC context when entering the sword-hold pose with B, a separate edge
-from opening the exchange.
+items dispatched by the equipment controller. A fresh B press still swings the sword in talk range. Bank $00:$1327
+then gates the held pose on the NPC context for either button. The Java
+equipment test checks that holding B across the range boundary starts charging
+and that releasing beside the NPC lowers a charged sword without a spin.
+
+In PyBoy, Link and the B sword were staged next to the moving main-house pet.
+With B held continuously, the swing ended at frame 14. The hold instruction
+at $00:$1337 first ran at frame 103, after YipYip left talking range. Charge
+reached 37 at frame 139. In the same room starting away from the pet, the
+hold instruction ran at frame 15 and charge reached its maximum of 40.
+A preliminary Java change renewed any held sword from idle and blocked the
+Witch interaction after checkpoint 188. Limiting renewal to a hold suppressed
+by NPC talk restored the full 1687-checkpoint prairie trace byte for byte.
 
 The focused Gradle run passed all 40 tests, covering the two pet rooms,
 existing trade and BowWow flows, warp entrances, dialog input, equipment
