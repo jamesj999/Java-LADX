@@ -1,10 +1,10 @@
 right+a 55 32
 right+a* 64 16
-up 31 16
-left 27 1
-right+a 48 1
-a* 66 32
-a 56 16
-left 49 1
-down+a* 62 1
-left 42 1
+up y=69 0 up 31 16
+none 0 0 left 27 1
+right+a* x=139 0 right+a 48 1
+a* 120 0 a* 66 32
+left+a* x=55 5 a 56 16
+left+a* x=40 0 left 49 1
+up y=61 1 down+a* 62 1
+left x=12 1 left 42 1

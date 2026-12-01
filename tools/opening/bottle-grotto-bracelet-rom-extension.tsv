@@ -10,28 +10,28 @@ down 43 1
 left 9 1
 down 2 1
 a 1 26
-left 44 1
-down 12 1
+left x=72 0 left 44 1
+down+a* y=104 0 down 12 1
+left+a* x=57 0 a 1 38
+up y=90 0 a* 190 32
+none 0 0 right 21 1
+none 0 0 down 25 1
+none 0 0 left 5 1
+none 0 0 a 1 32
+none 0 0 a* 130 20
+none 0 0 left 12 1
+none 0 0 a 1 38
+none 0 0 a* 190 32
+none 0 0 left 4 1
+none 0 0 down 14 1
+none 0 0 up 1 1
+none 0 0 a 1 38
+none 0 0 a* 130 20
+none 0 0 up 22 2
 a 1 38
-a* 190 32
-right 21 1
-down 25 1
-left 5 1
-a 1 32
-a* 130 20
-left 12 1
-a 1 38
-a* 190 32
-left 4 1
-down 14 1
-up 1 1
-a 1 38
-a* 130 20
-up 22 2
-a 1 38
-a* 130 20
-right 110 44
-a* 480 44
+a* 490 32 a* 130 20
+none 0 0 right 110 44
+none 0 0 a* 480 44
 down 14 1
 right 68 2
 up 15 1

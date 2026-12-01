@@ -5,15 +5,14 @@ Never commit or distribute ROMs or extracted original assets.
 
 ## Implemented and verified scope
 
-On the recorded November rescue revision, fresh Java and PyBoy games complete
-the BowWow rescue. With the December equipment correction on that revision,
-both enter Bottle Grotto. On current develop, fresh Java and PyBoy runs again collect the Full Moon Cello,
-defeat the Moblin King, rescue BowWow, and enter Bottle Grotto with 28 health. Both
-light the entrance torches and earn the first small key.
+From the opening house, both Java and PyBoy collect the Full Moon Cello, rescue
+BowWow and collect three small keys in Bottle Grotto. Both finish the rescue
+with 32 health. Java enters Bottle Grotto with 32 health and PyBoy with 28.
+The recordings use separate combat inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-three-small-keys)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
-- The [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
+- The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
   the opening house through the beach sword, forest, Tail Key, Tail Cave,
   Full Moon Cello and Moblin Hideout. Both engines finish in overworld
   `$35` at (104,80) with BowWow. Java has 12 health and the ROM has 32. The route records
@@ -103,9 +102,9 @@ light the entrance torches and earn the first small key.
 
 ## Pending
 
-- Continue the fresh Bottle Grotto route through room `$38`. Java enters with
-  the first small key and 28 health, then dies during checkpoint 1037. PyBoy
-  completes the Bracelet route. [Fresh dungeon checkpoints](evidence/room-44-feather-landing.md#fresh-rescue-through-bottle-grottos-first-key)
+- Continue the fresh Bottle Grotto run from the third key in room `$39`.
+  On the return jump, Java falls into the pit while the ROM reaches the north
+  exit and continues to the Power Bracelet. [Jump checkpoints](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-three-small-keys)
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

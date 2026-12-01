@@ -359,3 +359,31 @@ After closing the reward dialog, Link walked down to Y105, right to X124,
 up to Y90 and east into `$39` with all 24 health. The original recording
 earns its key at 1039, going from one to two, and enters `$39` at 1046.
 These fight inputs differ. The Java room check used a staged entry.
+
+### Fresh route through three small keys
+
+On engine revision `ba91a25c`, the combined rescue, swamp, torches,
+first-key and bracelet recordings contain 1,231 checkpoints. Replay them in
+that order from the opening house. Both captures use controller input
+throughout. The Java recording adapts to enemy positions in the forest,
+Moldorm and Moblin King fights, and Bottle Grotto. Forty-one additional
+checkpoints advance Java alone. The combined route SHA-256 is
+`06fd244ca14786907b2ae39428b2b0fb9b7902b21943ecf6f53c967875dd3aee`.
+The Java frame trace hashes to
+`840eb79a73736da1e025228c08dfa3336bb9a3cbae0b9f25d0c56365fbcf17c8`.
+The English DX v1.0 emulator frame trace remains byte-identical to the
+1,190-checkpoint run recorded above.
+
+| Checkpoint (one-based) | Java observation |
+| --- | --- |
+| 940 | Ends the rescue in overworld `$35` at (104,80) with BowWow and 32 health, matching the ROM. |
+| 1020 | Enters Bottle Grotto `$36` at (80,124) with 32 health. The ROM has 28 health at the same position. |
+| 1047 | Collects the key from (40,60) in `$32` after defeating both Stalfos. |
+| 1080 | Opens the chest in `$38` at (57,90) with 32 health. The small-key count goes from one to two. |
+| 1104 | Opens the chest in `$39` at (140,58) with 32 health. The small-key count goes from two to three. |
+| 1112 | Both engines reach (131,96) after the third key. |
+| 1113–1117 | The diagonal Feather jump ends at (115,65) in Java and (110,61) in the ROM. By 1117 Java has fallen and respawned in `$39` with 28 health. The ROM has entered `$34`. |
+
+The remaining fixed-duration inputs finish with Java in `$39` at (28,90)
+and the original game at the Power Bracelet in `$20`. The fresh Java
+recording verifies progression through the third key.
