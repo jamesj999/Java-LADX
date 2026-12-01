@@ -324,4 +324,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_005_5982 = new RomAddress(0x05, 0x5982);
     public static final RomAddress Unknown013SpriteVariants = new RomAddress(0x05, 0x5932);
     public static final RomAddress Unknown014SpriteVariants = new RomAddress(0x05, 0x5978);
+    public static final RomAddress Data_005_7B51 = new RomAddress(0x05, 0x7B51);
+    public static final RomAddress Data_005_7B53 = new RomAddress(0x05, 0x7B53);
+    public static final RomAddress Data_005_7B55 = new RomAddress(0x05, 0x7B55);
 }

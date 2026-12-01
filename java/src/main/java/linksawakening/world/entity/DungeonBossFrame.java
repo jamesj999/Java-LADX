@@ -8,6 +8,11 @@ import linksawakening.world.entity.motion.BossIntroMotion;
 final class DungeonBossFrame {
     private DungeonBossFrame() {}
 
+    static void decrementIgnoreHits(EntityFrameExecution frame, int slot) {
+        int ignore = frame.slot().ignoreHits(slot);
+        if (ignore != 0) frame.slot().setIgnoreHits(slot, ignore - 1);
+    }
+
     static void intro(EntityFrameExecution frame, RoomEntity entity) {
         var intro = frame.motion(BossIntroMotion.class, BossIntroMotion::new)
                 .advance(

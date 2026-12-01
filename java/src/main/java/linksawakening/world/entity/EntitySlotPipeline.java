@@ -492,6 +492,7 @@ final class EntitySlotPipeline {
                                 && type != EntityRomConstants.ENTITY_MOLDORM
                                 && type != EntityRomConstants.ENTITY_SPIKE_TRAP
                                 && type != EntityRomConstants.ENTITY_CUE_BALL
+                                && type != EntityRomConstants.ENTITY_GHOMA
                                 && type != EntityRomConstants.ENTITY_ANGLER_FISH
                                 && type != EntityRomConstants.ENTITY_GOOMBA));
         timerGates.ignoreHitsDecrementedBeforeHandler(advanceTimers
@@ -506,7 +507,10 @@ final class EntitySlotPipeline {
                                         && type != EntityRomConstants.ENTITY_BOW_WOW
                                         && type != EntityRomConstants.ENTITY_MOLDORM
                                         && type != EntityRomConstants.ENTITY_SPIKE_TRAP
-                                        && type != EntityRomConstants.ENTITY_SLIME_EYE));
+                                        && type != EntityRomConstants.ENTITY_SLIME_EYE
+                                        && type != EntityRomConstants.ENTITY_GHOMA
+                                        && type != EntityRomConstants.ENTITY_CUE_BALL
+                                        && type != EntityRomConstants.ENTITY_ANGLER_FISH));
         if (advanceTimers) {
             state.lifecycle()
                     .decrementEnemyStatusCountdowns(slotState.entity().slot(), !slotState.finishingLethalSwordHit());

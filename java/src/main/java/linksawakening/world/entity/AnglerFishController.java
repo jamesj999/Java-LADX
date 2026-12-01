@@ -70,7 +70,10 @@ public final class AnglerFishController {
         }
         if (role[s] != 0) {
             if (e.status() != EntityStatus.ACTIVE) return true;
-            if (f.gates().handlerInteractive()) advanceChild(f, e);
+            if (f.gates().handlerInteractive()) {
+                if (role[s] != BUBBLE) DungeonBossFrame.decrementIgnoreHits(f, s);
+                advanceChild(f, e);
+            }
             return false;
         }
         if (!f.link().inventoryAppearing() && !f.roomInspection().roomTransitionActive()) DungeonBossFrame.intro(f, e);
@@ -85,6 +88,7 @@ public final class AnglerFishController {
             advanceDeath(f, e);
         } else if (e.status() == EntityStatus.ACTIVE && f.gates().handlerInteractive()) {
             spawnChildren(f, e);
+            DungeonBossFrame.decrementIgnoreHits(f, s);
             bodyVariant = (inertia[s] >> 3) & 1;
             inertia[s] = (inertia[s] + 1) & 255;
             f.slot().setHitboxFlags(s, 0x14);

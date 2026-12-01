@@ -776,6 +776,7 @@ public final class EntityCombatResolver {
                         (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
                                         && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0)
                                 || slot.peaHatSwordClink
+                                || slot.entity.type() == EntityRomConstants.ENTITY_GHOMA
                                 || slot.spikedBeetleSwordClink
                                 || slot.maskedMimicSwordClink
                                 || slot.rollingBonesBarSwordClink

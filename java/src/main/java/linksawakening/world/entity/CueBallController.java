@@ -62,6 +62,7 @@ public final class CueBallController {
             return false;
         }
         DungeonBossFrame.intro(f, entity);
+        DungeonBossFrame.decrementIgnoreHits(f, slot);
         DungeonBossFrame.Motion speed = motion[slot];
         RoomEntity moved = speed.move(entity);
         if (spinning) {

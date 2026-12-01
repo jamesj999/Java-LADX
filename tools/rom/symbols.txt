@@ -459,3 +459,7 @@ Data_005_5980
 Data_005_5982
 Unknown013SpriteVariants
 Unknown014SpriteVariants
+
+Data_005_7B51
+Data_005_7B53
+Data_005_7B55

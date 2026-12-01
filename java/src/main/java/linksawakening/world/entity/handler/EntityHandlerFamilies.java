@@ -11,6 +11,7 @@ import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.GenieEntityController;
+import linksawakening.world.entity.GhomaController;
 import linksawakening.world.entity.SlimeEyeController;
 
 /** Ordered family registration; the slot phases establish tick execution order. */
@@ -122,6 +123,10 @@ public final class EntityHandlerFamilies {
             ButterflyHandler::install);
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                EntityRomConstants.ENTITY_GHOMA, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                                GhomaController.class, () -> new GhomaController(rom))
+                        .advance(f));
         registry.registerTick(
                 EntityRomConstants.ENTITY_ANGLER_FISH,
                 EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,

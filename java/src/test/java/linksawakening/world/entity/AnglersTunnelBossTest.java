@@ -7,37 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import linksawakening.entity.EntitySpriteDefinition;
-import linksawakening.entity.EntitySpriteHandlerCatalog;
-import linksawakening.rom.Rom;
-import linksawakening.rom.RomTables;
 import linksawakening.testing.RequiresRom;
-import linksawakening.testing.TestRom;
 import linksawakening.world.entity.event.DialogRequest;
-import linksawakening.world.room.ChestContentsTable;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
 final class AnglersTunnelBossTest {
     private int frame;
-
-    private RoomEntityRuntime room(int id) throws Exception {
-        Rom rom;
-        try (var input = TestRom.open()) {
-            rom = Rom.of(input.readAllBytes());
-        }
-        var snapshot = new EntityRoomLoader(rom).load(EntityRoomLoader.RoomTable.INDOORS_A, id, 0, 3);
-        var runtime = new RoomEntityRuntimeBuilder(snapshot)
-                .indoorRoom(true)
-                .spriteHandlers(new EntitySpriteHandlerCatalog(rom))
-                .enemyCombatTables(new RomEnemyCombatTables(rom))
-                .chestContentsTable(new ChestContentsTable(rom))
-                .romTables(RomTables.load(rom))
-                .rom(rom)
-                .build();
-        runtime.configuration().setEntityMapId(3);
-        runtime.configuration().setEntityRoomId(id);
-        return runtime;
-    }
 
     private void tick(RoomEntityRuntime runtime) {
         runtime.tick(EntityTestFrames.frame(runtime, frame++ & 255, 0x50, 0x68, () -> 0));
@@ -61,7 +37,7 @@ final class AnglersTunnelBossTest {
 
     @Test
     void cueBallTurnsAtTheArenaWallAndTakesEightSwordDamageBeforeClearingTheRoom() throws Exception {
-        var r = room(0x64);
+        var r = DungeonBossRooms.load(3, 0x64);
         var slots = r.inspection().slots();
         assertEquals(ENTITY_CUE_BALL, slots.get(0).type());
         assertEquals(0x20, slots.get(0).x());
@@ -99,7 +75,7 @@ final class AnglersTunnelBossTest {
 
     @Test
     void anglerUsesTheLureHitboxSpawnsAllThreeChildrenAndDropsOneHeart() throws Exception {
-        var r = room(0xFF);
+        var r = DungeonBossRooms.load(3, 0xFF);
         r.configuration().setGroundInteractionSideScrolling(true);
         var slots = r.inspection().slots();
         tick(r);
