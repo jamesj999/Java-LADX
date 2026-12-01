@@ -1,0 +1,14 @@
+# Shared inputs after the platform-specific room-54 continuation.
+up 130 upper-junction
+right 60
+b 2
+b+left 14
+none 24
+right 10
+b 3
+none 30
+right 26
+b 2
+b+left 14
+none 24
+right 25 first-bomb

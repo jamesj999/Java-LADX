@@ -97,3 +97,16 @@ The continuations are [room-54-rom.tsv](../../tools/key-cavern/room-54-rom.tsv)
 (SHA-256 `652a6e166466177a2dae93d8ced8c0ac797ce960450a59989c946861f95e07b2`)
 and [room-54-java.tsv](../../tools/key-cavern/room-54-java.tsv)
 (SHA-256 `5cb470afdc73e717504842430a2b482624a21aa9ab9a3ccd9387248647f9e7ec`).
+
+## Upper-floor pot pickups
+
+From the existing upper-stairs checkpoint, both engines accept the same
+[upper-floor inputs](../../tools/key-cavern/upper-floor.tsv). Holding Up for
+130 frames takes Link into the south entrance of `$4A` at (72,107).
+He lifts the southeast pots with the Bracelet and collects their placed heart
+and bomb. On PyBoy frame 4155 and Java frame 4224 he stands at (140,107)
+holding the second pot, with one bomb in inventory and zero small keys.
+Health is 24 on PyBoy and 16 on Java. The input file SHA-256 is
+`9b897798c5764139f5725331b9a43b2059250c892e60225c56f1b19cdd98d4bb`.
+Append `--extension tools/key-cavern/upper-floor.tsv` to the PyBoy command
+above. The Java controls test includes the extension.

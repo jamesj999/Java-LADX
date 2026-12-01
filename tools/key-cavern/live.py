@@ -63,6 +63,8 @@ def snapshot(m):
         "room_event_resolved": m[0xC18F],
         "scroll": m[0xC124],
         "chest_tile": m[0xD739],
+        "bombs": m[0xDB4D],
+        "inventory": list(m[0xDB00:0xDB0C]),
         "small_keys": m[0xDBD0],
         "room_status": m[0xD900 + m[0xFFF6]],
         "entities": [
@@ -83,7 +85,11 @@ def main():
     parser.add_argument("--rom", type=Path, default=ROOT / "java/src/main/resources/rom/azle.gbc")
     parser.add_argument("--route", type=Path, default=Path(__file__).with_name("entrance.tsv"))
     parser.add_argument(
-        "--extension", type=Path, help="optional continuation after the entrance route"
+        "--extension",
+        type=Path,
+        action="append",
+        default=[],
+        help="append a continuation, in order",
     )
     parser.add_argument(
         "--trace-stalfos", action="store_true", help="record $54 background collision corrections"
@@ -101,8 +107,8 @@ def main():
     checkpoints = {}
     frame = 0
     steps = args.route.read_text().splitlines()
-    if args.extension:
-        steps.extend(args.extension.read_text().splitlines())
+    for extension in args.extension:
+        steps.extend(extension.read_text().splitlines())
     stalfos_collisions = []
     pending_stalfos = None
 
@@ -164,9 +170,12 @@ def main():
             {
                 "rom_sha256": hashlib.sha256(args.rom.read_bytes()).hexdigest(),
                 "route_sha256": hashlib.sha256(args.route.read_bytes()).hexdigest(),
-                "extension_sha256": hashlib.sha256(args.extension.read_bytes()).hexdigest()
+                "extension_sha256": hashlib.sha256(args.extension[0].read_bytes()).hexdigest()
                 if args.extension
                 else None,
+                "extension_hashes": [
+                    hashlib.sha256(path.read_bytes()).hexdigest() for path in args.extension
+                ],
                 "setup": "D3 entrance via redirected house exit, then level-one equipment and entry pose",
                 "start": start,
                 "checkpoints": checkpoints,

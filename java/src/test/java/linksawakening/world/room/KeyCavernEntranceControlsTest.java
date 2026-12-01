@@ -44,6 +44,8 @@ final class KeyCavernEntranceControlsTest {
             List<String> checkpoints = new ArrayList<>();
             replay(game, session, "entrance.tsv", checkpoints);
             replay(game, session, "room-54-java.tsv", checkpoints);
+            replay(game, session, "upper-floor.tsv", checkpoints);
+            assertEquals(1, player.ammunition().bombCount());
             assertEquals(
                     List.of(
                             "pot-held",
@@ -62,7 +64,9 @@ final class KeyCavernEntranceControlsTest {
                             "second-key",
                             "returned-to-basement",
                             "second-door-crossed",
-                            "upper-stairs"),
+                            "upper-stairs",
+                            "upper-junction",
+                            "first-bomb"),
                     checkpoints);
             assertTrue(player.vitals().health() > 0);
         }
@@ -167,6 +171,7 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(0x4D, room.roomId());
                 assertEquals(0, keys);
             }
+            case "upper-junction", "first-bomb" -> assertEquals(0x4A, room.roomId());
             default -> throw new AssertionError(checkpoint);
         }
     }
