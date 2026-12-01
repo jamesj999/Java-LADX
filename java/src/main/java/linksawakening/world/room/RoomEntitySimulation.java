@@ -352,6 +352,7 @@ final class RoomEntitySimulation {
         effects.roomEntityRewards().harvestInstrumentCompletions(loaded);
         effects.roomEntityRewards().harvestRichardProgressEvents(loaded);
         effects.roomEntityRewards().harvestWitchEvents(loaded);
+        effects.roomEntityRewards().harvestTradeSequenceEvents(loaded);
         effects.roomEntityRewards().harvestOwlEventCompletions(loaded);
         return bombExplosionEvents;
     }

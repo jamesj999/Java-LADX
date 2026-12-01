@@ -154,6 +154,7 @@ public final class EntityEnemyInspection {
         return !this.linkState.readDialogActive()
                 && !this.linkState.readInventoryAppearing()
                 && !this.inspection.witchGotItemPresentationActive()
+                && this.roomVariables.readItemGetLockLatch() == 0
                 && !this.roomVariables.readRoomTransitionActive();
     }
 

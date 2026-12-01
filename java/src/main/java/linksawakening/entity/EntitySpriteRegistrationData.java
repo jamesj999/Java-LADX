@@ -1287,6 +1287,12 @@ final class EntitySpriteRegistrationData {
         if (entityType == ENTITY_RICHARD) {
             return EntitySpriteRecipe.pair(entityType, 0x06, 0x4000, 8, 0);
         }
+        if (entityType == 0xAF) {
+            // TradingItem3SpriteVariants ($07:54D8): the GBC path indexes one pair per trade item.
+            // Tiles $9A/$9C are the inventory trade-item tiles written by ReplaceTradingItemTiles.
+            return EntitySpriteRecipe.pair(
+                    entityType, 0x07, 0x54D8, 14, 0, EntitySpriteDefinition.DynamicSprite.TileSource.GPU);
+        }
         if (entityType == ENTITY_RICHARD_FROG) {
             return EntitySpriteRecipe.pair(entityType, 0x19, 0x5BA0, 8, 0);
         }

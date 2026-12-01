@@ -5,6 +5,7 @@ public record ProgressInputs(
         boolean birdKey,
         boolean tailKey,
         int tradeItem,
+        int exchangingTradeItem,
         boolean hasToadstool,
         int powder,
         int leaves) {}

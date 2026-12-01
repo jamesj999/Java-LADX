@@ -214,6 +214,12 @@ final class EntitySlotPipeline {
         state.gates()
                 .threeOfAKindInteractive(state.gates().handlerLinkCollisionEnabled()
                         && state.background().entityTimersInteractive());
+        // $00:399B: while no dialog is open, wC1A8 takes wC111 and a nonzero wC111 counts down.
+        if (!state.linkState().readDialogActive()) {
+            int itemGetLock = state.roomVariables().readItemGetLockCountdown();
+            state.roomVariables().writeItemGetLockLatch(itemGetLock);
+            if (itemGetLock != 0) state.roomVariables().writeItemGetLockCountdown(itemGetLock - 1);
+        }
         state.gates()
                 .handlerInteractive(state.background()
                         .entityHandlerInteractive(state.inputs().creditsGameplay()));
@@ -337,6 +343,7 @@ final class EntitySlotPipeline {
         }
         state.events().clearPendingWitchExchangeEvents();
         state.events().clearPendingWitchRewardEvents();
+        state.events().clearPendingTradeSequenceEvents();
         state.events().clearPendingOwlEventCompletions();
         state.events().clearPendingSlimeKeyRewardEvents();
         state.events().clearPendingKeyQuicksandEvents();
@@ -463,6 +470,9 @@ final class EntitySlotPipeline {
                         || state.roomInspection().witchGotItemPresentationActive()));
         timerGates.freezeWitchTimers(slotState.entity().type() == EntityRomConstants.ENTITY_WITCH
                 && !timerGates.projectileTimersInteractive());
+        timerGates.freezeTradeNpcTimers(
+                EntityTypeRules.usesTradeNpcTimerGate(slotState.entity().type())
+                        && !timerGates.projectileTimersInteractive());
         timerGates.freezePowderTimers(slotState.entity().type() == EntityRomConstants.ENTITY_MAGIC_POWDER_SPRINKLE
                 && !timerGates.projectileTimersInteractive());
         timerGates.freezeBooBuddyTimers(slotState.entity().type() == EntityRomConstants.ENTITY_BOO_BUDDY
@@ -483,6 +493,7 @@ final class EntitySlotPipeline {
                 && !timerGates.freezeHinoxTimers()
                 && !timerGates.freezeGenieTimers()
                 && !timerGates.freezeWitchTimers()
+                && !timerGates.freezeTradeNpcTimers()
                 && !timerGates.freezePowderTimers()
                 && !timerGates.freezeBooBuddyTimers()
                 && !timerGates.freezeBowWowTimers()

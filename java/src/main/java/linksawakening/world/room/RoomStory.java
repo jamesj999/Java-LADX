@@ -46,6 +46,8 @@ public interface RoomStory {
 
     void setHouseNpcTradeItem(int tradeItem);
 
+    void setTradeSequenceExchanging(int value);
+
     void setChestPlayerLevels(int shieldLevel, int swordLevel, int powerBraceletLevel);
 
     void setEntityDefaultMusicTrack(int trackId);

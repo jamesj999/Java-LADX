@@ -61,6 +61,7 @@ public final class PlayerInitialization {
         progression.seashells = 0;
         progression.hasFlippers = false;
         progression.tradeSequenceItem = 0;
+        progression.exchangingTradeSequenceItem = 0;
         progression.medicineCount = 0;
         progression.tailKeyCount = 0;
         progression.anglerKeyCount = 0;

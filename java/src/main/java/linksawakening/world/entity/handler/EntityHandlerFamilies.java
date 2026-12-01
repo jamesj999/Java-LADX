@@ -112,7 +112,8 @@ public final class EntityHandlerFamilies {
             TektiteHandler::install,
             AntiFairyHandler::install,
             GibdoHandler::install,
-            ButterflyHandler::install);
+            ButterflyHandler::install,
+            TradingItemHandler::install);
 
     public static void install(
             EntityHandlerRegistry registry, GenieEntityController genie, SlimeEyeController slimeEye) {

@@ -99,6 +99,11 @@ final class RoomStoryState implements RoomStory {
     }
 
     @Override
+    public void setTradeSequenceExchanging(int value) {
+        rooms.update(this, (room, story) -> room.entities().configuration().setTradeSequenceExchanging(value));
+    }
+
+    @Override
     public void setEntityDefaultMusicTrack(int trackId) {
         rememberEntityDefaultMusicTrack(trackId);
         rooms.update(this, (room, story) -> story.updateWitchEnvironment(room));

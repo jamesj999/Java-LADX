@@ -20,6 +20,7 @@ import linksawakening.world.entity.RomEnemyCombatTables;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.RoomEntityRuntimeBuilder;
 import linksawakening.world.entity.RoomEntitySnapshot;
+import linksawakening.world.entity.SavedRoomStatusView;
 import linksawakening.world.entity.event.LiftedEntityState;
 import linksawakening.world.object.SwitchBlockAnimation;
 import linksawakening.world.transition.ScrollController;
@@ -581,6 +582,10 @@ final class RoomLoadCoordinator implements RoomRooms {
                                 & 0x01)
                         != 0);
         configuration.setTailKeyOwned(dependencies.followers().hasTailKey());
+        configuration.setSavedRoomStatus(SavedRoomStatusView.of(
+                dependencies.roomState().overworldRoomStatus(),
+                dependencies.roomState().indoorARoomStatus(),
+                dependencies.roomState().indoorBRoomStatus()));
         configuration.setOwlInstrumentFlags(
                 Byte.toUnsignedInt(dependencies.roomState().dungeonProgressFlags()[0]),
                 Byte.toUnsignedInt(dependencies.roomState().dungeonProgressFlags()[1]));

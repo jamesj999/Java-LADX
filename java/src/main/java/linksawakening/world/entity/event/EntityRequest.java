@@ -37,6 +37,7 @@ public sealed interface EntityRequest extends EntityRequestBridge
                 SwordPickupRewardEvent,
                 ThrownBackgroundCollisionEvent,
                 ToadstoolRewardEvent,
+                TradeSequenceEvent,
                 TransientVfxRequest,
                 WarpLinkStateRequest,
                 WitchExchangeEvent,

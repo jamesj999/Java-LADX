@@ -176,6 +176,20 @@ public final class EntityTypeRules {
         return type == ENTITY_HIDING_GHINI || type == ENTITY_GIANT_GHINI;
     }
 
+    /**
+     * Ported trading-sequence actors whose countdowns follow UpdateEntityTimers ($14:4D73): no decrement
+     * during dialogs, inventory, room transitions or ocarina playback.
+     */
+    static boolean usesTradeNpcTimerGate(int type) {
+        return switch (type) {
+            case EntityRomConstants.ENTITY_TRADING_ITEM,
+                    EntityRomConstants.ENTITY_PAPAHL,
+                    EntityRomConstants.ENTITY_BEAR,
+                    EntityRomConstants.ENTITY_MERMAID_STATUE -> true;
+            default -> false;
+        };
+    }
+
     public static boolean isSparkType(int type) {
         return type == ENTITY_SPARK_COUNTER_CLOCKWISE || type == ENTITY_SPARK_CLOCKWISE;
     }

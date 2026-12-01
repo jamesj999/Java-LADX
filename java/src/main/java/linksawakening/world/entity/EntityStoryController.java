@@ -18,6 +18,7 @@ import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.MadamMeowMeowFullHealRequest;
 import linksawakening.world.entity.event.OwlEventCompletion;
 import linksawakening.world.entity.event.RichardProgressEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.motion.BooBuddyMotion;
 import linksawakening.world.entity.motion.BowWowMotion;
 import linksawakening.world.entity.motion.EnemyRecoilMotion;
@@ -301,6 +302,69 @@ public final class EntityStoryController {
     public void markBowWowRescued() {
         var bowWowMotion = this.motions.get(BowWowMotion.class, BowWowMotion::new);
         bowWowMotion.writeBowWowState(0x01);
+    }
+
+    /** {@code wTradeSequenceItem} ($DB0E), including writes made earlier in this frame. */
+    public int tradeSequenceItem() {
+        return state.readHouseTradeItem();
+    }
+
+    /** {@code wExchangingTradeSequenceItem} ($DB7F), including writes made earlier in this frame. */
+    public int tradeSequenceExchanging() {
+        return state.readTradeExchanging();
+    }
+
+    /**
+     * TradingItemDialogs[wTradeSequenceItem - 1] ($07:55A4) as a global dialog id: Dialog09D and Dialog044
+     * open from table 0, every other entry from table 1. Returns -1 for a ROM-free runtime or an item
+     * outside the table.
+     */
+    public int tradingItemDialog(int item) {
+        int[] table = state.readTradingItemDialogs();
+        int index = (item - 1) & 0xFF;
+        if (index >= table.length) return -1;
+        int low = table[index];
+        return low == 0x9D || low == 0x44 ? low : 0x100 | low;
+    }
+
+    /** CheckLinkCollisionWithEnemy for an HITFLAGS_HITBOX_PICKUP entity. */
+    public boolean pickupOverlapsLink(RoomEntity entity, int linkX, int linkY) {
+        return RoomEntityPickupRules.overlapsLink(entity, linkX, linkY);
+    }
+
+    public SavedRoomStatusView savedRoomStatus() {
+        return state.readSavedRoomStatus();
+    }
+
+    /** {@code ld [wTradeSequenceItem], a}, optionally followed by {@code hReplaceTiles = REPLACE_TILES_TRADING_ITEM}. */
+    public void writeTradeSequenceItem(int slot, int item, boolean replaceTiles) {
+        state.writeHouseTradeItem(item & 0xFF);
+        events.tradeSequence(TradeSequenceEvent.tradeItem(slot, item & 0xFF, replaceTiles));
+    }
+
+    public void writeTradeSequenceExchanging(int slot, int value) {
+        state.writeTradeExchanging(value & 0xFF);
+        events.tradeSequence(TradeSequenceEvent.exchanging(slot, value & 0xFF));
+    }
+
+    /** SetRoomStatus20-style write: the saved current-room byte and the live hRoomStatus copy. */
+    public void orCurrentRoomStatus(int slot, int mask) {
+        roomVariables.writeEntityRoomStatus(roomVariables.readEntityRoomStatus() | (mask & 0xFF));
+        events.tradeSequence(TradeSequenceEvent.currentRoomStatus(slot, mask & 0xFF));
+    }
+
+    /** func_007_560D-style write: only the saved current-room byte; hRoomStatus keeps its loaded value. */
+    public void orCurrentRoomTable(int slot, int mask) {
+        events.tradeSequence(TradeSequenceEvent.currentRoomTable(slot, mask & 0xFF));
+    }
+
+    public void orOverworldRoomStatus(int slot, int roomId, int mask) {
+        events.tradeSequence(TradeSequenceEvent.overworldRoomStatus(slot, roomId & 0xFF, mask & 0xFF));
+    }
+
+    /** {@code ld [wC111], a}: suppress ReturnIfNonInteractive_* handlers while the latch copies it. */
+    public void startItemGetLock(int frames) {
+        roomVariables.writeItemGetLockCountdown(frames);
     }
 
     public void consumeToadstool() {

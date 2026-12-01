@@ -19,6 +19,7 @@ import linksawakening.world.entity.event.RichardProgressEvent;
 import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.room.RoomFrameDrain;
@@ -88,6 +89,7 @@ public final class EntityRewardApplier implements RoomFrameDrain<EntityRequest> 
         rewards.drainMadamMeowMeowFullHealRequests(this);
         rewards.drainRichardProgressEvents(this);
         rewards.drainSwordPickupRewards(this);
+        rewards.drainTradeSequenceEvents(this);
     }
 
     public void applyWitchRewards() {
@@ -95,6 +97,21 @@ public final class EntityRewardApplier implements RoomFrameDrain<EntityRequest> 
         rewards.drainToadstoolRewards(this);
         rewards.drainWitchExchangeEvents(this);
         rewards.drainWitchRewardEvents(this);
+    }
+
+    private void applyTradeSequence(TradeSequenceEvent event) {
+        switch (event.kind()) {
+            case TRADE_ITEM -> this.playerState.progression().setTradeSequenceItem(event.value());
+            case TRADE_ITEM_WITH_TILES -> {
+                this.playerState.progression().setTradeSequenceItem(event.value());
+                // hReplaceTiles = REPLACE_TILES_TRADING_ITEM runs ReplaceTradingItemTiles ($00:1E01).
+                this.gpu.updateTradingItemTiles(this.rom, event.value());
+            }
+            case EXCHANGING -> this.playerState.progression().setExchangingTradeSequenceItem(event.value());
+            case CURRENT_ROOM_STATUS, CURRENT_ROOM_TABLE, OVERWORLD_ROOM_STATUS -> {
+                // Applied to the room tables by the world harvest.
+            }
+        }
     }
 
     @Override
@@ -129,6 +146,7 @@ public final class EntityRewardApplier implements RoomFrameDrain<EntityRequest> 
                 if (r.inventorySlot() == 0) this.playerLink.animation().clearDialogGotItem();
             }
             case WitchRewardEvent r -> playerState.playerRewards().applyWitchMagicPowderReward();
+            case TradeSequenceEvent r -> applyTradeSequence(r);
             default -> throw new IllegalStateException("Unexpected room reward: " + request);
         }
     }

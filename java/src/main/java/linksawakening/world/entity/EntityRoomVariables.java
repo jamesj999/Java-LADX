@@ -168,4 +168,25 @@ final class EntityRoomVariables {
         entityRoomStatus = value;
         return entityRoomStatus;
     }
+
+    /** {@code wC111}: frames during which the item-get presentation suppresses entity handlers. */
+    int readItemGetLockCountdown() {
+        return itemGetLockCountdown;
+    }
+
+    void writeItemGetLockCountdown(int value) {
+        itemGetLockCountdown = value & 0xFF;
+    }
+
+    /** {@code wC1A8}: this frame's copy of {@code wC111}, tested by ReturnIfNonInteractive_*. */
+    int readItemGetLockLatch() {
+        return itemGetLockLatch;
+    }
+
+    void writeItemGetLockLatch(int value) {
+        itemGetLockLatch = value & 0xFF;
+    }
+
+    private int itemGetLockCountdown;
+    private int itemGetLockLatch;
 }

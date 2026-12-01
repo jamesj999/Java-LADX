@@ -154,6 +154,7 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
                         p.progression().birdKeyCount() != 0,
                         p.progression().tailKeyCount() != 0,
                         p.progression().tradeSequenceItem(),
+                        p.progression().exchangingTradeSequenceItem(),
                         p.ammunition().hasToadstool(),
                         p.ammunition().magicPowderCount(),
                         p.progression().goldenLeavesCount()),

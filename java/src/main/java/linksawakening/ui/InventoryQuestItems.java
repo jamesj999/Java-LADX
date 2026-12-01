@@ -66,7 +66,8 @@ final class InventoryQuestItems {
 
         items[0] = progress.hasFlippers() ? 1 : 0;
         items[1] = progress.medicineCount();
-        items[2] = trade;
+        // $20:5A2E: a nonzero wExchangingTradeSequenceItem takes the same $7F blanking path as an empty slot.
+        items[2] = progress.exchangingTradeSequenceItem() != 0 ? 0 : trade;
         items[3] = progress.seashells();
         items[4] = progress.tailKeyCount();
         items[5] = progress.anglerKeyCount();

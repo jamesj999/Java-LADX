@@ -1,5 +1,7 @@
 package linksawakening.world.entity;
 
+import java.util.Objects;
+
 /** Shared story slot state, independent of behavior dispatch and construction order. */
 final class EntityStoryState {
     private boolean shouldGetLostInMysteriousWoods;
@@ -21,6 +23,9 @@ final class EntityStoryState {
     private boolean playerHasTailKey;
     private int houseTarinFlag;
     private int houseTradeItem;
+    private int tradeExchanging;
+    private int[] tradingItemDialogs = new int[0];
+    private SavedRoomStatusView savedRoomStatus = SavedRoomStatusView.NONE;
     private int houseInstrument3Flags;
     private int houseWalrusStatus;
     private final OwlEventState owl = new OwlEventState();
@@ -217,6 +222,33 @@ final class EntityStoryState {
     int writeHouseTradeItem(int value) {
         houseTradeItem = value;
         return houseTradeItem;
+    }
+
+    /** {@code wExchangingTradeSequenceItem} ($DB7F) as seen by entity handlers during the current frame. */
+    int readTradeExchanging() {
+        return tradeExchanging;
+    }
+
+    int writeTradeExchanging(int value) {
+        tradeExchanging = value;
+        return tradeExchanging;
+    }
+
+    /** TradingItemDialogs ($07:54C2); empty when the runtime was built without a ROM. */
+    int[] readTradingItemDialogs() {
+        return tradingItemDialogs;
+    }
+
+    void writeTradingItemDialogs(int[] value) {
+        tradingItemDialogs = value.clone();
+    }
+
+    SavedRoomStatusView readSavedRoomStatus() {
+        return savedRoomStatus;
+    }
+
+    void writeSavedRoomStatus(SavedRoomStatusView value) {
+        savedRoomStatus = Objects.requireNonNull(value, "savedRoomStatus");
     }
 
     int readHouseInstrument3Flags() {
