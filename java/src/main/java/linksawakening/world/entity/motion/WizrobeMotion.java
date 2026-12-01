@@ -101,7 +101,8 @@ public final class WizrobeMotion {
     }
 
     static int normalizeVariant(int variant) {
-        return variant == 0xFF ? -1 : variant & 0xFF;
+        int romVariant = variant & 0xFF;
+        return romVariant == 0xFF ? -1 : romVariant;
     }
 
     private static int signedByte(int value) {

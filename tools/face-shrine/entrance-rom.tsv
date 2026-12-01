@@ -1,0 +1,53 @@
+# buttons frames [checkpoint]
+none 1
+up 83
+left 56
+down 23
+left 148 wizrobes
+down 2
+a 1
+right 55
+none 161 shutter
+left 7
+up 120
+up 7
+up+b 20
+a 1
+none 145
+a 1
+none 150
+a 1
+none 40
+a 1
+none 40 rupees
+down+b 35
+down 120
+left 98
+up 49
+right 16
+up 110
+left+b 15
+up 39
+right 20
+up 163
+left 70
+none 65 crystal-room
+down 10
+left 78
+up 34
+left 40
+up 42
+right 9
+a 1
+left 10
+up 115
+none 80
+right 44
+up 34
+right 49
+a 1
+down 27
+none 165
+up 14
+right 100
+none 70 hidden-room
