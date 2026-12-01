@@ -419,3 +419,47 @@ produced bombs at (101,30), (124,49) and (126,46), respectively.
 Before this fix Java reused a previous charge dust position after a puff.
 The regression now moves Hinox between a charge puff and a throw and
 checks that the child starts relative to his new position.
+
+### Fresh route through Hinox
+
+The fresh run on engine `107262ad` starts at the opening house and reaches
+the room after the Hinox reward without stage setup. It uses the same five
+route files listed above. The bracelet extension now includes separate
+Java inputs for the return jump, paired blocks and sword fight. The
+combined 1,269-checkpoint route hashes to
+`cb6e60f95c6cfda7a64c1b58e9b22ab26734d0c230cf2ece1104aa44ed3d8d4b`
+and the Java frame trace to
+`0cca0eacee127f0de7502f633bb8ab2cfbd6af4b8c6bad1b10ddcb08a1d6f265`.
+The full PyBoy frame trace is byte-identical to the previous recording
+(`a147806334b499958f6cb4fa66abc04adc9fc425e0cfb36e1c7e862757777569`).
+
+| Checkpoint | Java | Original game |
+| --- | --- | --- |
+| 1117 | Crossed the pit and entered `$34` with three keys | Same room and keys |
+| 1123 | Spent a key and entered `$2F` at (125,94) | (124,94) with two keys |
+| 1140 | Pushed both blocks and took the stairs to `$3F` | Takes these stairs at 1145 |
+| 1154 | Climbed through both platform rooms to `$2C` at (120,112) | Same room and position |
+| 1162 | Entered Hinox's room `$28` at (80,111) with 20 health | (80,110) with 20 health |
+| 1207 | Final sword hit, Hinox dying at (84,114), Link at 20 health | Separate fight inputs |
+| 1211 | Fairy restored Link to 32 health | Same health |
+| 1214 | Took the east shutter into `$29` at (39,104) with two keys | (38,104) with two keys |
+| 1226 | Entered `$26` at (126,122) with 32 health | (126,121) with 32 health |
+| 1227 | Ends the upward Feather jump at (126,89) | Pulled left to (113,89) |
+
+The two engines' jump velocity and Z traces in `$39` match on all
+33 airborne frames before the input adjustment. At landing Java reaches
+(112,62), with a later pit pull to (115,65). The ROM lands on safe floor
+at (110,61). Two extra frames walking north before the Java jump clear
+that edge. A separate trial updated both XY fractions before testing
+vertical and horizontal collisions in ROM order (`$00:21A8`,
+`$02:6E45`). It changed the first ledge animation's OAM position and
+the fresh forest recording stalled at checkpoint 86. That trial was
+excluded. The underlying movement difference remains open.
+
+Room `$26` contains entity `$52`, the tractor device, at (24,112).
+Its active handler applies a temporary vector to Link and moves other
+entities on alternate frames (`04_tractordevice.asm`). On the captured
+upward jump the ROM also draws the two northern Keese away from their
+starting positions. Java leaves those Keese at (72,48) and (88,64) and
+applies no horizontal pull to Link. The native run goes on to collect
+the Power Bracelet. Java ends in `$26`.

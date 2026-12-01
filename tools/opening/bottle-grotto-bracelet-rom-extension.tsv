@@ -60,41 +60,41 @@ down 27 2
 right+b 29 30
 down 20 2
 a 1 26
-up 7 1
+up 9 1 up 7 1
 left+up+b 31 16
 left 6 1
 up+b 29 20
 left 25 2
 up 75 44
-up 44 2
+up y=73 2 up 44 2
 right 118 45
 up 43 2
 right+b 29 15
-right 75 2
+right x=125 2 right 75 2
 up 100 44
-up 30 2
+up y=63 2 up 30 2
 left 50 4
-down 24 1
-left 72 1
-up 24 1
-right 55 35
-a* 430 30
-left 53 2
-up 25 2
-right 60 18
-down 15 2
-left 84 2
-up 15 2
-right 53 25
-down 14 2
-right+b 29 15
-right+b 29 15
-right 8 2
-up+b 29 15
-right+up+b 14 65
-left 4 2
-down 20 65
-none 1 74
+down 11 2 down 24 1
+left+a+b 29 15 left 72 1
+left+a+b 29 15 up 24 1
+left 7 1 right 55 35
+left 18 2 a* 430 30
+up 8 2 left 53 2
+right 53 25 up 25 2
+down 14 2 right 60 18
+right+a+b 29 15 down 15 2
+right+b 29 15 left 84 2
+right 8 2 up 15 2
+up+b 29 15 right 53 25
+right+up+b 14 65 down 14 2
+left 4 2 right+b 29 15
+down 20 65 right+b 29 15
+none 0 0 right 8 2
+none 0 0 up+b 29 15
+none 0 0 right+up+b 14 65
+none 0 0 left 4 2
+none 0 0 down 20 65
+none 0 0 none 1 74
 down 60 3
 left+b* 175 35
 none 1 36
@@ -111,19 +111,57 @@ right 16 2
 up 15 2
 right 40 2
 up 105 45
-up+a+b 53 1
-a* 48 12
-up+a+b 38 1
-right+a* 53 1
-down+a 64 8
-right 48 4
-up+a* 38 26
-none 1 419
-up 20 1
-right 12 25
-none 1 90
-down 11 2
-right 48 2
+up+a+b 2 0 up+a+b 53 1
+up+a 4 0 a* 48 12
+up 10 0 up+a+b 38 1
+up+a 6 0 right+a* 53 1
+up 8 0 down+a 64 8
+right+up 2 0 right 48 4
+right+up+a 6 0 up+a* 38 26
+right+up+b 2 0 none 0 0
+up 8 0 none 0 0
+up+a 6 0 none 0 0
+up 10 0 none 0 0
+up+a 6 0 none 0 0
+up 2 0 none 0 0
+left+up 4 0 none 0 0
+left+up+b 2 0 none 0 0
+left+up 2 0 none 0 0
+left+a 6 0 none 0 0
+left 10 0 none 0 0
+a 6 4 none 0 0
+left+down 6 0 none 0 0
+left+down+a 2 0 none 0 0
+left+down+a+b 2 0 none 0 0
+left+down+a 2 0 none 0 0
+left+down 10 0 none 0 0
+left+down+a 2 0 none 0 0
+down+a 4 0 none 0 0
+down 2 8 none 0 0
+down+a 6 0 none 0 0
+down 2 0 none 0 0
+down+b 2 0 none 0 0
+down 6 0 none 0 0
+down+a 6 0 none 0 0
+down 10 0 none 0 0
+right+down+a 6 0 none 0 0
+right+down 2 0 none 0 0
+down 6 0 none 0 0
+down+b 2 0 none 0 0
+down+a 6 0 none 0 0
+down 2 0 none 0 0
+right 8 0 none 0 0
+right+a 6 0 none 0 0
+right 10 0 none 0 0
+right+a 4 0 none 0 0
+right+a+b 2 0 none 0 0
+right 2 0 none 0 0
+none 1 45 none 1 419
+left x=84 390 up 20 1
+up y=104 2 right 12 25
+none 1 60 none 1 90
+none 0 0 down 11 2
+right x=140 2 right 48 2
 right 90 45
 left 14 2
 up+b 29 15

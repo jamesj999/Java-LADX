@@ -5,10 +5,10 @@ Never commit or distribute ROMs or extracted original assets.
 
 ## Implemented and verified scope
 
-From the opening house, both Java and PyBoy collect the Full Moon Cello, rescue
-BowWow and collect three small keys in Bottle Grotto. Both finish the rescue
-with 32 health. Java enters Bottle Grotto with 32 health and PyBoy with 28.
-The recordings use separate combat inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-three-small-keys)
+From the opening house, Java and PyBoy collect the Full Moon Cello, rescue
+BowWow, and reach Hinox in Bottle Grotto with 20 health. Both defeat Hinox,
+collect his Fairy, and reach room `$26` with full health and two keys.
+The recordings use separate combat inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-hinox)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -102,9 +102,9 @@ The recordings use separate combat inputs. [Fresh route and comparison](evidence
 
 ## Pending
 
-- Continue the fresh Bottle Grotto run from the third key in room `$39`.
-  On the return jump, Java falls into the pit while the ROM reaches the north
-  exit and continues to the Power Bracelet. [Jump checkpoints](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-three-small-keys)
+- Implement the tractor device in Bottle Grotto room `$26`. During the first
+  upward jump Java stays at X126 while the ROM pulls Link to X113. The
+  original game continues to the Power Bracelet. [Tractor device and route evidence](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-hinox)
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
