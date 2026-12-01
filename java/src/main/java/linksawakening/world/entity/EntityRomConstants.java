@@ -2,7 +2,6 @@ package linksawakening.world.entity;
 
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.world.entity.event.BombExplosionEvent;
-import linksawakening.world.entity.motion.BeetleSpawnerMotion;
 import linksawakening.world.entity.motion.BooBuddyMotion;
 import linksawakening.world.entity.motion.BoomerangMotion;
 import linksawakening.world.entity.motion.BuzzBlobMotion;
@@ -280,7 +279,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_WRECKING_BALL = 0xA8;
     public static final int ENTITY_FIREBALL_SHOOTER = FireballShooterMotion.ENTITY_TYPE;
     public static final int ENTITY_THWIMP = ThwimpMotion.ENTITY_TYPE;
-    public static final int ENTITY_BEETLE_SPAWNER = BeetleSpawnerMotion.ENTITY_TYPE;
+    public static final int ENTITY_BEETLE_SPAWNER = 0xB2;
     public static final int ENTITY_SIDE_VIEW_POT = 0xD6;
     public static final int ENTITY_CUCCO = 0x6C;
     public static final int ENTITY_GOPONGA_FLOWER = GopongaFlowerMotion.ENTITY_TYPE;
