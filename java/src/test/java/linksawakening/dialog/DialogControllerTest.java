@@ -378,6 +378,31 @@ final class DialogControllerTest {
         assertEquals(0, dialog.choiceSelectionIndex());
     }
 
+    @Test
+    void gameplayChoiceSoundsOnceAndKeepsItsConfirmedSelectionThroughClosing() {
+        DialogController dialog = DialogController.forGameplay();
+        dialog.openPreformatted("A or B?<ask>");
+        for (int frame = 0; frame < 40 && !dialog.isChoicePrompt(); frame++) {
+            dialog.tick();
+            if (!dialog.isChoicePrompt()) dialog.consumeSoundEvents();
+        }
+        assertTrue(dialog.isChoicePrompt());
+        assertEquals(List.of(DialogController.SoundEvent.DIALOG_BREAK), dialog.consumeSoundEvents());
+
+        tick(dialog, 8);
+        assertEquals(List.of(), dialog.consumeSoundEvents());
+        dialog.moveChoiceSelection(1);
+        assertEquals(List.of(DialogController.SoundEvent.MOVE_SELECTION), dialog.consumeSoundEvents());
+        dialog.advance();
+        assertTrue(dialog.isActive());
+        dialog.moveChoiceSelection(-1);
+        tick(dialog, 8);
+
+        assertFalse(dialog.isActive());
+        assertEquals(1, dialog.choiceSelectionIndex());
+        assertEquals(List.of(), dialog.consumeSoundEvents());
+    }
+
     private static void tick(DialogController dialog, int ticks) {
         for (int i = 0; i < ticks; i++) {
             dialog.tick();
