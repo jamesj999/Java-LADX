@@ -164,7 +164,8 @@ public final class EntityCombatResolver {
         deferredSwordRecoilCountdown[slot] = 0;
         motions.get(EnemyRecoilMotion.class, EnemyRecoilMotion::new)
                 .configure(slot, entity.x(), entity.y(), entity.z(), contactLinkX[slot], contactLinkY[slot], length);
-        boolean bladeClash = entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD
+        boolean bladeClash = entity.type() == EntityRomConstants.ENTITY_BLAINO
+                || entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD
                 || entity.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
         combatTables.writeEnemyIgnoreHitsCountdown(
                 slot, swordCountdown != 0 ? swordCountdown : bladeClash ? 0x08 : 0x0A);
@@ -581,21 +582,34 @@ public final class EntityCombatResolver {
                 runtime.contactLinkY[index] = frame.linkEntityY();
                 runtime.deferredWeaponRecoil[index] = 0x18;
                 int direction = attack.romDirection();
+                boolean boxing = slot.entity.type() == EntityRomConstants.ENTITY_BLAINO;
+                int force = 0x12, ignore = 8;
+                if (boxing) {
+                    var glove = runtime.motions.get(BlainoController.Glove.class, BlainoController.Glove::new);
+                    if (glove.action() == 1 || glove.action() == 2 || glove.action() == 4) {
+                        force = 0x20;
+                        ignore = glove.action() == 2 ? 0x20 : 0x10;
+                    }
+                }
                 var vector = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
                         slot.entity.x(),
                         slot.entity.y(),
                         slot.entity.z(),
                         frame.linkEntityX(),
                         frame.linkEntityY(),
-                        0x12);
+                        force);
                 slot.events.add(EntityCombatEvent.builder(index, slot.entity.type())
                         .soundChannel(EntityCombatEvent.SoundChannel.JINGLE)
-                        .soundId(0x07)
-                        .swordPokeVfx(new EntityCombatEvent.SwordPokeVfx(
-                                (x + BLADE_POKE_X[direction]) & 0xFF, (y + BLADE_POKE_Y[direction]) & 0xFF))
+                        .soundId(boxing ? 0x09 : 0x07)
+                        .swordPokeVfx(
+                                boxing
+                                        ? null
+                                        : new EntityCombatEvent.SwordPokeVfx(
+                                                (x + BLADE_POKE_X[direction]) & 0xFF,
+                                                (y + BLADE_POKE_Y[direction]) & 0xFF))
                         .linkAction(EntityCombatEvent.LinkAction.SWORD_MOBLIN_BLADE_CLASH)
-                        .linkCollisionResponse(
-                                new EntityCombatEvent.LinkCollisionResponse(vector.x() & 0xFF, vector.y() & 0xFF, 0x08))
+                        .linkCollisionResponse(new EntityCombatEvent.LinkCollisionResponse(
+                                vector.x() & 0xFF, vector.y() & 0xFF, ignore))
                         .build());
                 // The writes to both ignore-hit timers suppress the ordinary pass.
                 return true;
@@ -613,6 +627,21 @@ public final class EntityCombatResolver {
             slot.linkCollision = true;
             prepareLinkContact(slot);
             applyLinkContactRecoil(slot);
+            if (slot.entity.type() == EntityRomConstants.ENTITY_BLAINO
+                    && runtime.motions
+                                    .get(BlainoController.Glove.class, BlainoController.Glove::new)
+                                    .action()
+                            == 2) {
+                var v = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                        slot.entity.x(),
+                        slot.entity.y(),
+                        slot.entity.z(),
+                        frame.linkEntityX(),
+                        frame.linkEntityY(),
+                        0x30);
+                slot.linkCollisionResponse =
+                        new EntityCombatEvent.LinkCollisionResponse(v.x() & 255, v.y() & 255, 0x20);
+            }
             slot.events.add(EntityCombatEvent.builder(index, slot.entity.type())
                     .linkDamage(slot.linkDamage)
                     .linkCollisionResponse(slot.linkCollisionResponse)
@@ -1163,6 +1192,21 @@ public final class EntityCombatResolver {
                     || !slot.inputs.linkInteractive()
                     || slot.runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) != 0) return false;
             if (applyWeaponClash(slot, shield.x(), shield.y(), 8, 6, shield.direction())) return false;
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_HOT_HEAD
+                && slot.entity.sourceLoadOrder() >= 0
+                && !slot.runtime
+                        .motions
+                        .get(HotHeadController.Contact.class, HotHeadController.Contact::new)
+                        .active()) return false;
+        if (slot.entity.type() == EntityRomConstants.ENTITY_BLAINO) {
+            var glove = slot.runtime.motions.get(BlainoController.Glove.class, BlainoController.Glove::new);
+            if (glove.launched() || !slot.inputs.linkInteractive()) return false;
+            boolean clash = applyWeaponClash(slot, glove.x(), glove.y(), 8, 4, glove.direction());
+            if (clash || slot.bladeBodyContact) {
+                glove.onContact(clash);
+                if (clash || glove.launched()) return false;
+            }
         }
         if (!entityCombatGatesAcceptDamageCountdowns(slot)) return false;
         if (!entityCombatOverlapProbeBodyAndSword(slot)) return false;

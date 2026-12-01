@@ -58,6 +58,8 @@ public final class EntityRomConstants {
     public static final int ENTITY_GHOMA = 0x5E;
     public static final int ENTITY_SLIME_EEL = 0x5D;
     public static final int ENTITY_ANGLER_FISH = 0x65;
+    public static final int ENTITY_HOT_HEAD = 0x62;
+    public static final int ENTITY_BLAINO = 0xBE;
     public static final int ENTITY_CUE_BALL = 0x8E;
     public static final int ENTITY_MASTER_STALFOS = 0x5F;
     public static final int ENTITY_SLIME_EYE = 0x5B;

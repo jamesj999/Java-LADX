@@ -248,6 +248,22 @@ final class LinkAirborne {
         }
     }
 
+    private int blainoXStep;
+
+    void startBlainoLaunch(int xStep) {
+        blainoXStep = xStep;
+        linkStateMachine.get().status().motionState(LinkMotionState.UNKNOWN_0A);
+        elevation.airborne(true);
+        elevation.zVelocity(0x30);
+    }
+
+    boolean advanceBlainoLaunch() {
+        var pos = linkMotion.get().position();
+        pos.offsetRomPosition(blainoXStep, 0);
+        elevation.zSubPixels(elevation.zSubPixels() + elevation.zVelocity());
+        return (pos.romEntityX() & 0xF0) == 0xE0 || accessZPixels() >= 0x78;
+    }
+
     void accessSetPitWarpArrival(int z) {
         linkStateMachine.get().status().motionState(LinkMotionState.DEFAULT);
         elevation.zSubPixels(z << SUB_PIXEL_SHIFT);

@@ -76,6 +76,10 @@ public final class ActiveLinkPhase {
         configureRoomMotion();
         playerLink.motion().setGelClinging(this.rooms.entityState().gelClingingToLink(), this.clock.value());
         this.motion.capture(this.playerLink);
+        if (playerLink.airborne().romMotionState() == 0x0A) {
+            roomTransitionCoordinator.handleWarpAndIndoorBoundaries(playerLink);
+            return;
+        }
         if (playerLink.airborne().warpHoleControlsLink()) {
             motion.update(playerLink);
             roomTransitionCoordinator.handleWarpAndIndoorBoundaries(playerLink);

@@ -148,6 +148,8 @@ final class EntityCollisionTypes {
                     ENTITY_ARMOS_STATUE,
                     ENTITY_ARMOS_KNIGHT,
                     EntityRomConstants.ENTITY_MASTER_STALFOS,
+                    EntityRomConstants.ENTITY_HOT_HEAD,
+                    EntityRomConstants.ENTITY_BLAINO,
                     EntityRomConstants.ENTITY_SLIME_EEL,
                     EntityRomConstants.ENTITY_GHOMA,
                     EntityRomConstants.ENTITY_ANGLER_FISH,

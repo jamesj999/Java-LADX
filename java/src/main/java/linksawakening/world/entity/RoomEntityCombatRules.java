@@ -244,7 +244,8 @@ public final class RoomEntityCombatRules {
      * the spike trap and Thwimp take the EnemyCollidedWithSword sword-clink path.
      */
     static boolean swordPokeForSwordCollision(int type) {
-        return (type & 0xFF) == ENTITY_SPIKE_TRAP
+        return (type & 0xFF) == EntityRomConstants.ENTITY_HOT_HEAD
+                || (type & 0xFF) == ENTITY_SPIKE_TRAP
                 || (type & 0xFF) == ENTITY_MOLDORM
                 || (type & 0xFF) == EntityRomConstants.ENTITY_THWIMP;
     }
