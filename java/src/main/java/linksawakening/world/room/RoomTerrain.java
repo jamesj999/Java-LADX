@@ -5,5 +5,7 @@ public interface RoomTerrain {
 
     boolean tickCrackedFloorOnLanding(LinkGroundInputs frame, boolean dialogGotItemActive);
 
+    void activateBushStaircase(int location);
+
     boolean breakIndoorSwordCrystal(int location);
 }

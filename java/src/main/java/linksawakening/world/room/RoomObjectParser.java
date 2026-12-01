@@ -66,6 +66,7 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
 import linksawakening.rom.RomSymbols;
+import linksawakening.world.object.OverworldBushInteraction;
 import linksawakening.world.transition.Warp;
 
 /** LoadRoomObject: owns stream walking, macro expansion, status patching and decode scratch state. */
@@ -81,9 +82,15 @@ final class RoomObjectParser {
     }
 
     public RoomObjectParseResult parseOverworld(int streamOffset, int floorObject, int roomStatusFlags) {
+        return parseOverworld(streamOffset, floorObject, roomStatusFlags, -1);
+    }
+
+    public RoomObjectParseResult parseOverworld(int streamOffset, int floorObject, int roomStatusFlags, int roomId) {
         reset(floorObject);
+        boolean revealedBushStairs = OverworldBushInteraction.roomRevealsStairs(roomId)
+                && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0;
         this.roomStatusFlags = roomStatusFlags;
-        parseRoomObjectStream(streamOffset, false);
+        parseRoomObjectStream(streamOffset, false, revealedBushStairs);
         applyChestStatus();
         applyOverworldLayoutStatus();
         applyOverworldBombableCaveDoorStatus();
@@ -138,7 +145,7 @@ final class RoomObjectParser {
             int[] table = ROOM_TEMPLATE_TABLES[templateIdx];
             applyMacroTable(0, ROOM_TEMPLATE_BANK, table[0], ROOM_TEMPLATE_BANK, table[1]);
         }
-        parseRoomObjectStream(streamOffset, true);
+        parseRoomObjectStream(streamOffset, true, false);
         applyChestStatus();
         applyIndoorBombableBlockStatus(mapId);
         applyIndoorKeyholeBlockStatus();
@@ -259,7 +266,7 @@ final class RoomObjectParser {
         fillRoomMapWithObject(floorObject);
     }
 
-    void parseRoomObjectStream(int pos, boolean isIndoor) {
+    void parseRoomObjectStream(int pos, boolean isIndoor, boolean revealedBushStairs) {
         while (pos < dependencies.romData().size() - 1) {
             int firstByte = readRomByte(pos);
             if (firstByte == RoomConstants.ROOM_END) {
@@ -300,6 +307,9 @@ final class RoomObjectParser {
                 }
                 location = firstByte;
                 type = readRomByte(pos + 1);
+                if (revealedBushStairs && type == OverworldBushInteraction.OBJECT_BUSH_GROUND_STAIRS) {
+                    type = OBJECT_GROUND_STAIRS;
+                }
                 pos += 2;
                 if (isIndoor && type >= INDOOR_DOOR_MACRO_BASE && type <= INDOOR_DOOR_MACRO_LAST) {
                     expandIndoorDoorMacro(type, location);

@@ -88,7 +88,7 @@ public final class RoomLoader {
         }
         int animatedTilesGroup = romData.u8(RomAddress.fromOffset(roomDataOffset));
         int floorObject = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));
-        RoomObjectParseResult parsed = parser.parseOverworld(roomDataOffset + 2, floorObject, roomStatusFlags);
+        RoomObjectParseResult parsed = parser.parseOverworld(roomDataOffset + 2, floorObject, roomStatusFlags, roomId);
         int[] objects = parsed.roomObjectsArea();
         if (roomId == 0x92 && (roomStatusFlags & 0x20) != 0) {
             // LoadRoomObject ($00:330F–3330) moves the weathervane up one cell.

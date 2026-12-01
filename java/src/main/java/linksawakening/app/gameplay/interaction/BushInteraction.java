@@ -8,6 +8,7 @@ import linksawakening.app.services.VisualServices;
 import linksawakening.app.services.WorldServices;
 import linksawakening.app.state.GameplaySounds;
 import linksawakening.equipment.Sword;
+import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.object.OverworldBushInteraction;
 import linksawakening.world.room.ActiveRoom;
@@ -79,15 +80,10 @@ public final class BushInteraction {
             return;
         }
 
-        applyCut(room, location, areaIndex, originalObjectId, cutResult);
+        applyCut(location, originalObjectId, cutResult);
     }
 
-    private void applyCut(
-            ActiveRoom room,
-            int location,
-            int areaIndex,
-            int originalObjectId,
-            OverworldBushInteraction.CutResult cutResult) {
+    private void applyCut(int location, int originalObjectId, OverworldBushInteraction.CutResult cutResult) {
         sounds.sink().play(cutResult.soundEvent());
 
         if (cutResult.bushLeavesVisible()) {
@@ -106,10 +102,9 @@ public final class BushInteraction {
                             world.overworldBushInteraction().effectOriginYForLocation(location));
         }
 
-        if (areaIndex >= 0
-                && areaIndex < room.roomObjectsArea().length
-                && room.roomObjectsArea()[areaIndex] == OBJECT_GROUND_STAIRS) {
-            room.replaceFirstWarpTile(location);
+        if (cutResult.revealedObjectId() == OBJECT_GROUND_STAIRS) {
+            world.roomSession().terrain().activateBushStaircase(location);
+            sounds.sink().play(GameplaySoundEvent.PUZZLE_SOLVED);
         }
     }
 }

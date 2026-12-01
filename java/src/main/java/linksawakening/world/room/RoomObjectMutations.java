@@ -64,6 +64,19 @@ final class RoomObjectMutations implements RoomTerrain {
     }
 
     @Override
+    public void activateBushStaircase(int location) {
+        RoomRuntime loaded = rooms.currentOrNull();
+        if (loaded == null) return;
+        RoomContents contents = loaded.contents();
+        int overlayIndex = (location >> 4) * RoomConstants.OBJECTS_PER_ROW + (location & 15);
+        contents.room().gbcOverlay()[overlayIndex] = RoomObjectFormat.OBJECT_GROUND_STAIRS;
+        contents.room().replaceFirstWarpTile(location);
+        contents.puzzles().configureStaircase(location);
+        dependencies.roomState().overworldRoomStatus()[contents.room().roomId()] |=
+                RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED;
+    }
+
+    @Override
     public boolean breakIndoorSwordCrystal(int location) {
         return rooms.testInt(
                 this,

@@ -30,7 +30,7 @@ public final class OverworldBushInteraction {
     private static final int ROOM_TILE_WIDTH = 20;
 
     private static final int OBJECT_BUSH = 0x5C;
-    private static final int OBJECT_BUSH_GROUND_STAIRS = 0xD3;
+    public static final int OBJECT_BUSH_GROUND_STAIRS = 0xD3;
     private static final int OBJECT_TALL_GRASS = 0x0A;
     private static final int OBJECT_SHORT_GRASS = 0x04;
     private static final int OBJECT_DIRT = 0x03;
@@ -320,7 +320,7 @@ public final class OverworldBushInteraction {
         }
     }
 
-    public boolean roomRevealsStairs(int roomId) {
+    public static boolean roomRevealsStairs(int roomId) {
         return roomId == 0x75 || roomId == 0x07 || roomId == 0xAA || roomId == 0x4A;
     }
 

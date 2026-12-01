@@ -80,6 +80,14 @@ public final class RoomBoundaryController {
         if (state.linkAirborne() && !sideScrolling) {
             return airborneBoundary(x, y);
         }
+        // The two Kanalet ladders end inside the room ($02:6C7D–6C98).
+        if (sideScrolling
+                && state.mapId() == 0x1F
+                && (state.roomId() == 0xEB || state.roomId() == 0xEC)
+                && ((y + 16) & 0xFF) < 0x2C
+                && state.hasWarps()) {
+            return RoomBoundaryDecision.sideScrollVerticalWarp();
+        }
         // Side-view rooms can warp instead of scrolling at a vertical edge ($02:6CD1).
         if (sideScrolling && (y < SCROLL_TOP || y >= SCROLL_BOTTOM)) {
             RoomBoundaryDecision sideViewDecision = sideViewVerticalDecision(state, state.hasWarps());

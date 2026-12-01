@@ -5,6 +5,7 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
 import linksawakening.rom.RomSymbols;
+import linksawakening.world.object.OverworldBushInteraction;
 
 final class RoomTilemapBuilder {
     private int readRomByte(int offset) {
@@ -281,6 +282,8 @@ final class RoomTilemapBuilder {
                     boolean persistentReplacement =
                             (objectId == OBJECT_ROCKY_CAVE_DOOR && renderValue == OBJECT_BOMBABLE_CAVE_DOOR)
                                     || (objectId == OBJECT_CAVE_DOOR && renderValue == OBJECT_CLOSED_GATE)
+                                    || (objectId == RoomObjectFormat.OBJECT_GROUND_STAIRS
+                                            && renderValue == OverworldBushInteraction.OBJECT_BUSH_GROUND_STAIRS)
                                     || (objectId == 0xA1 && renderValue == 0xA0);
                     if (persistentReplacement) {
                         renderValue = objectId;
