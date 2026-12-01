@@ -176,6 +176,8 @@ changing to Up, Left and Down just before the three corners filled every
 gap. On input frame 399 the filler stopped at (24,112) and the event flag
 was set. After 90 more frames the chest occupied packed location `$28`.
 The Java gameplay check uses the same start and turns at the same
-coordinates. It verifies all 12 floor cells and the chest. A separate
-Java route fills all 23 gaps in `$5A` and verifies its small-key drop.
+coordinates. It verifies all 12 floor cells and the chest. In room `$5A` the redirected warp landed at (132,80). Steering through
+23 lava cells completed the PyBoy puzzle on input frame 748. After 90 more
+frames the dropped key occupied slot 15 at (40,60). The Java gameplay
+check steers the same cell sequence and detects the dropped key.
 Neither route traverses the dungeon from its entrance.
