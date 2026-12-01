@@ -87,7 +87,7 @@ final class MoblinSwordMotionTest {
     }
 
     @Test
-    void walkingStateDoesNotDispatchStateTwoOnItsTransitionFrame() {
+    void patrolStopsForFortyEightFramesBeforeReversing() {
         MoblinSwordMotion motion = new MoblinSwordMotion();
         motion.initialize(0, 0x50);
         RoomEntity current = entity(0, 0x50, 0x40);
@@ -106,9 +106,37 @@ final class MoblinSwordMotionTest {
                     .entity();
         }
 
-        assertEquals(2, motion.state(0));
+        assertEquals(0, motion.state(0));
         assertEquals(0x30, motion.transitionCountdown(0));
         assertEquals(0x80, motion.inertia(0));
+        int stoppedX = current.x();
+        for (int frame = 0x81; frame <= 0xB0; frame++) {
+            current = motion.advance(current, 0x10, 0xD0, RoomEntityBackgroundInteraction.NONE, 0, frame)
+                    .entity();
+            assertEquals(stoppedX, current.x());
+        }
+        assertEquals(1, motion.state(0));
+        assertEquals(0xFA, motion.speedX(0));
+    }
+
+    @Test
+    void pursuingMoblinKeepsFacingUntilItsNextVectorUpdate() {
+        var motion = new MoblinSwordMotion();
+        RoomEntity current = entity(0, 0x50, 0x40);
+        current = motion.advance(current, 0x70, 0x40, RoomEntityBackgroundInteraction.NONE, 0, 4, 0)
+                .entity();
+        for (int frame = 1; frame <= 0x10; frame++) {
+            current = motion.advance(current, 0x70, 0x40, RoomEntityBackgroundInteraction.NONE, 0, frame)
+                    .entity();
+        }
+        assertEquals(0, motion.direction(0));
+        for (int frame = 0x11; frame < 0x20; frame++) {
+            current = motion.advance(current, 0x20, 0x40, RoomEntityBackgroundInteraction.NONE, 0, frame)
+                    .entity();
+            assertEquals(0, motion.direction(0));
+        }
+        motion.advance(current, 0x20, 0x40, RoomEntityBackgroundInteraction.NONE, 0, 0x20);
+        assertEquals(1, motion.direction(0));
     }
 
     @Test
@@ -117,17 +145,11 @@ final class MoblinSwordMotionTest {
         motion.initialize(1, 0x50);
         RoomEntity current = entity(1, 0x50, 0x40);
 
-        current = motion.advance(
-                        current, 0xC0, 0x40, linksawakening.world.entity.RoomEntityBackgroundInteraction.NONE, 0, 0)
+        current = motion.advance(current, 0x70, 0x40, RoomEntityBackgroundInteraction.NONE, 0, 4, 0)
                 .entity();
-        for (int frame = 1; frame <= 0xB0; frame++) {
-            current = motion.advance(
-                            current,
-                            0xC0,
-                            0x40,
-                            linksawakening.world.entity.RoomEntityBackgroundInteraction.NONE,
-                            0,
-                            frame)
+        assertEquals(2, motion.state(1));
+        for (int frame = 1; frame <= 0x80; frame++) {
+            current = motion.advance(current, 0xC0, 0x40, RoomEntityBackgroundInteraction.NONE, 0, frame)
                     .entity();
         }
 

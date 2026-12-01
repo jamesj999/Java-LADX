@@ -322,3 +322,40 @@ To repeat the fresh Java continuation after assembling the TSV above:
   -PopeningRoute=/tmp/ladx-bottle-grotto-bracelet.tsv \
   -PopeningOutput=/tmp/ladx-bottle-grotto-java)
 ```
+
+## Sword Moblin patrol in the small-key chest room
+
+In the 1190-row original-ROM recording, Link enters room `$01:$38` at
+checkpoint 1015. At 1017 the sword Moblin (`$14`) stops at (40,109)
+while Link is at (103,64). It is still at (40,109) at checkpoint 1020.
+On Java revision `9ead3486` the Moblin is already at (60,94) by then.
+Link took repeated contact damage and died during checkpoint 1037.
+
+Read-only PyBoy hooks on English DX v1.0 recorded the patrol timeout
+on PyBoy frame 94821. At `$07:79D0` the Moblin is in state 1 with
+timer 0. On return at `$07:79D6` its state is 0 and its timer is 48.
+`IncrementEntityState` returns HL pointing at the slot’s state byte.
+The following store writes zero to that byte. Java had interpreted the
+increment as a transition straight from patrol to pursuit. It now waits
+in state 0, where the guard can detect Link or reverse patrol direction
+after the timer runs down.
+
+The later pursuit uses `$07:7A13–7A26`. Once the initial alert has ended,
+a moving guard updates its pursuit vector and turns on the same dispatch,
+every 16 frames for its slot. The first four vector updates in this room
+were on PyBoy frames 94912, 94928, 94944 and 94960. The separate alert
+pause continues to face Link each frame. The complete read-only PyBoy
+run retained frame-trace SHA-256
+`a147806334b499958f6cb4fa66abc04adc9fc425e0cfb36e1c7e862757777569`.
+
+A Java room check started in `$33` at raw (10,63) with sword on A,
+powder on B, 24 health and zero small keys. It used the original inputs
+from 1010 through 1020 to strike both switches and enter the chest room.
+The guard stopped at (40,109) at checkpoints 1018–1020. From (100,64)
+Link walked left to X72, advanced to Y104 with repeated sword swings,
+then moved left to X57 and up to Y90. The guard died, and an A press
+opened the chest, increasing the small-key count from zero to one.
+After closing the reward dialog, Link walked down to Y105, right to X124,
+up to Y90 and east into `$39` with all 24 health. The original recording
+earns its key at 1039, going from one to two, and enters `$39` at 1046.
+These fight inputs differ. The Java room check used a staged entry.

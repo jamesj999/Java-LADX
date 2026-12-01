@@ -161,8 +161,8 @@ public final class MoblinSwordMotion {
             updated = moveAndRender(entity, backgroundInteraction, ignoreHitsCountdown, frameCounter, true);
             if (transitionCountdown[slot] == 0) {
                 transitionCountdown[slot] = 0x30;
-                state[slot] = 2;
-                enteredStateTwo = true;
+                // $07:79D2 returns HL pointing to the state, then stores B (zero).
+                state[slot] = 0;
             }
         }
         if (state[slot] == 2 && !enteredStateTwo) {
@@ -183,8 +183,8 @@ public final class MoblinSwordMotion {
                 updated = moveAndRender(updated, backgroundInteraction, ignoreHitsCountdown, frameCounter, false);
                 if (((frameCounter ^ slot) & 0x0F) == 0) {
                     applyVectorTowardsLink(slot, updated.x(), updated.y(), linkEntityX, linkEntityY, 0x0A);
+                    updated = faceLink(updated, linkEntityX, linkEntityY);
                 }
-                updated = faceLink(updated, linkEntityX, linkEntityY);
             }
         }
         return new Update(updated, dialogRequested);
