@@ -1,10 +1,18 @@
 package linksawakening.world.entity.handler;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_CUE_BALL;
+
 import java.util.List;
 import java.util.function.Consumer;
 import linksawakening.rom.Rom;
+import linksawakening.world.entity.AnglerFishController;
+import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
+import linksawakening.world.entity.EntityRomConstants;
+import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.GenieEntityController;
+import linksawakening.world.entity.GhomaController;
+import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.SlimeEyeController;
 
 /** Ordered family registration; the slot phases establish tick execution order. */
@@ -122,6 +130,34 @@ public final class EntityHandlerFamilies {
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         BouldersHandler.install(registry, rom);
         MovingBlockHandler.install(registry, rom);
+    }
+
+    public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                EntityRomConstants.ENTITY_MASTER_STALFOS,
+                EntityTickStage.PHASE_1_BOSS_DOORWAY,
+                MoldormHandler::moveLinkInsideArena);
+        registry.registerTick(
+                EntityRomConstants.ENTITY_MASTER_STALFOS,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(MasterStalfosController.class, () -> new MasterStalfosController(rom))
+                        .advance(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_GHOMA, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                                GhomaController.class, () -> new GhomaController(rom))
+                        .advance(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_ANGLER_FISH,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(AnglerFishController.class, () -> new AnglerFishController(rom))
+                        .advance(f));
+        registry.registerTick(
+                ENTITY_CUE_BALL,
+                EntityTickStage.PHASE_1_BOSS_DOORWAY,
+                f -> f.slotFrame().entity().sourceLoadOrder() < 0 || MoldormHandler.moveLinkInsideArena(f));
+        registry.registerTick(ENTITY_CUE_BALL, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                        CueBallController.class, () -> new CueBallController(rom))
+                .advance(f));
     }
 
     public static void install(

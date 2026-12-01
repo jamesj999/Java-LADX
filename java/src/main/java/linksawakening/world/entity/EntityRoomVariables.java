@@ -13,6 +13,16 @@ final class EntityRoomVariables {
         floorSwitchPressed = pressed;
     }
 
+    private int screenShakeCountdown;
+
+    int screenShakeCountdown() {
+        return screenShakeCountdown;
+    }
+
+    void setScreenShakeCountdown(int countdown) {
+        screenShakeCountdown = countdown & 255;
+    }
+
     private boolean switchBlockAnimationActive;
 
     boolean roomEventResolved() {

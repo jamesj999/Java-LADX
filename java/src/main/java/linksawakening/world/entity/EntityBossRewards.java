@@ -319,12 +319,18 @@ public final class EntityBossRewards {
     }
 
     void spawnMoldormHeartContainer(RoomEntity source) {
-        int freeSlot = this.slots.findFree(this.slots.size() - 1);
-        if (freeSlot < 0) {
-            return;
-        }
         int x = Math.max(0x18, Math.min(0x88, source.x()));
         int y = Math.max(0x20, Math.min(0x70, source.y()));
+        spawnHeartContainer(x, y, source.z(), false);
+    }
+
+    void dropAnglerHeart(RoomEntity source) {
+        spawnHeartContainer(source.x(), source.y(), 0, true);
+    }
+
+    private void spawnHeartContainer(int x, int y, int z, boolean angler) {
+        int freeSlot = this.slots.findFree(this.slots.size() - 1);
+        if (freeSlot < 0) return;
         EntitySpriteDefinition definition =
                 this.slotProperties.spriteDefinitionFor(EntityRomConstants.ENTITY_HEART_CONTAINER);
         int variant = definition.supported() ? definition.initialVariant() : -1;
@@ -341,13 +347,17 @@ public final class EntityBossRewards {
                         variant,
                         0,
                         0,
-                        source.z(),
+                        z,
                         -1,
                         false));
         this.lifecycle.initializeHealthGroup(freeSlot);
         this.pickups.resetEnemyDropState(freeSlot);
         var enemyDropMotion = this.motions.get(EnemyDropMotion.class, EnemyDropMotion::new);
-        enemyDropMotion.initialize(freeSlot, this.physicsTables.readGroundInteractionSideScrolling(), 0x10);
+        if (angler) {
+            // $05:75B2 writes speedY to BC (the dying boss), leaving the new heart at rest.
+            enemyDropMotion.initialize(freeSlot, false, 0);
+            state.writeDropPrivateCountdown3(freeSlot, 8);
+        } else enemyDropMotion.initialize(freeSlot, this.physicsTables.readGroundInteractionSideScrolling(), 0x10);
         this.writeEnemyDropActive(freeSlot, true);
         this.physicsTables.writeSlowTransitionCountdown(freeSlot, 0);
         this.physicsTables.writeSlowTimerInitialized(freeSlot, false);
@@ -445,11 +455,19 @@ public final class EntityBossRewards {
         void run() {
 
             slot = source.slot();
-            if (owner.physicsTables.readEnemyTransitionCountdown(slot) != 0) {
+            int timer = owner.physicsTables.readEnemyTransitionCountdown(slot);
+            state = owner.readBossDeathProducerState(slot);
+            boolean timedExplosion = source.type() == EntityRomConstants.ENTITY_CUE_BALL
+                    || source.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
+            if (timer != 0 && !(timedExplosion && state == 0)) {
+                if (timedExplosion && state == 2 && (timer & 7) == 0) {
+                    int x = source.x() + (randomByteSupplier.getAsInt() & 31) - 16;
+                    int y = source.y() - source.z() + (randomByteSupplier.getAsInt() & 31) - 20;
+                    owner.createMoldormPoof(source, x & 255, y & 255);
+                }
                 return;
             }
 
-            state = owner.readBossDeathProducerState(slot);
             if (source.type() == EntityRomConstants.ENTITY_DESERT_LANMOLA) {
                 switch (state) {
                     case 0 -> {
@@ -466,7 +484,8 @@ public final class EntityBossRewards {
             }
 
             if (source.type() == EntityRomConstants.ENTITY_ARMOS_KNIGHT
-                    || source.type() == EntityRomConstants.ENTITY_HINOX) {
+                    || source.type() == EntityRomConstants.ENTITY_HINOX
+                    || source.type() == EntityRomConstants.ENTITY_CUE_BALL) {
                 switch (state) {
                     case 0 -> {
                         if (!advanceState02()) return;
@@ -483,10 +502,10 @@ public final class EntityBossRewards {
 
             switch (state) {
                 case 0 -> {
-                    if (!advanceState03()) return;
+                    if (!advanceState02()) return;
                 }
                 case 1 -> {
-                    if (!advanceState13()) return;
+                    if (!advanceState12()) return;
                 }
                 default -> {
                     if (!advanceDefault3()) return;
@@ -558,22 +577,6 @@ public final class EntityBossRewards {
                 }
             }
             owner.events.sound(slot, source.type(), EntityCombatEvent.SoundChannel.NOISE, 0x1A);
-
-            return true;
-        }
-
-        private boolean advanceState03() {
-            // func_007_7EB6: transition $A0, then private state 2++.
-            owner.writeBossDeathProducerState(slot, 1);
-            owner.physicsTables.writeEnemyTransitionCountdown(slot, 0xA0);
-
-            return true;
-        }
-
-        private boolean advanceState13() {
-            // func_007_7EC7: transition $C0, then private state 2++.
-            owner.writeBossDeathProducerState(slot, 2);
-            owner.physicsTables.writeEnemyTransitionCountdown(slot, 0xC0);
 
             return true;
         }

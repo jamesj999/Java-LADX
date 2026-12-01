@@ -163,11 +163,12 @@ public final class EntityCombatResolver {
         deferredSwordRecoilCountdown[slot] = 0;
         motions.get(EnemyRecoilMotion.class, EnemyRecoilMotion::new)
                 .configure(slot, entity.x(), entity.y(), entity.z(), contactLinkX[slot], contactLinkY[slot], length);
-        boolean bladeClash = entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD;
+        boolean bladeClash = entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD
+                || entity.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
         combatTables.writeEnemyIgnoreHitsCountdown(
                 slot, swordCountdown != 0 ? swordCountdown : bladeClash ? 0x08 : 0x0A);
         if (swordCountdown != 0) combatTables.writeEnemyFlashCountdown(slot, 0x18);
-        if (bladeClash) {
+        if (entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD) {
             motions.get(MoblinSwordMotion.class, MoblinSwordMotion::new).writeSwordMoblinAlertingSoundCounter(0x04);
         }
     }
@@ -263,6 +264,15 @@ public final class EntityCombatResolver {
                                         .state(slot.entity.slot())
                                 != 0)) {
             return false;
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                && slot.entity.sourceLoadOrder() < 0
+                && runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) == 0x41) return false;
+        if (slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL) {
+            if (slot.entity.sourceLoadOrder() < 0) return false;
+            var guard = runtime.motions.get(CueBallController.Guard.class, CueBallController.Guard::new);
+            runtime.physicsTables.writeEntityOptions1Override(
+                    slot.entity.slot(), guard.options(slot.entity, frame.linkEntityX(), frame.linkEntityY()));
         }
         var hinoxMotion = runtime.motions.get(HinoxMotion.class, HinoxMotion::new);
         if (slot.entity.type() == EntityRomConstants.ENTITY_HINOX
@@ -470,6 +480,7 @@ public final class EntityCombatResolver {
         }
         var likeLikeMotion = runtime.motions.get(LikeLikeMotion.class, LikeLikeMotion::new);
         slot.swordHit = frame.swordCollisionActive()
+                && !(slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL && frame.linkAirborne())
                 && runtime.swordHitTarget != slot.entity.slot() + 1
                 && slot.booBuddyAllowsSwordCollision
                 && !runtime.slotProperties.readWingedSwordAttackThisFrame(slot.entity.slot())
@@ -488,19 +499,25 @@ public final class EntityCombatResolver {
 
     private static boolean applySwordMoblinBladeContact(EntityCombatSlot slot) {
         var runtime = slot.runtime;
-        var frame = slot.inputs;
-        var attack = frame.attackContext();
         int variant = slot.entity.spriteVariant();
         if (variant < 0 || variant >= MOBLIN_BLADE_X.length) return false;
+        int direction = runtime.motions
+                .get(MoblinSwordMotion.class, MoblinSwordMotion::new)
+                .direction(slot.entity.slot());
+        return applyWeaponClash(slot, MOBLIN_BLADE_X[variant], MOBLIN_BLADE_Y[variant], 2, 2, direction);
+    }
 
+    /** Shared $03:73EB weapon and shield rectangle, written by the active handler. */
+    private static boolean applyWeaponClash(
+            EntityCombatSlot slot, int offsetX, int offsetY, int halfWidth, int halfHeight, int enemyDirection) {
+        var runtime = slot.runtime;
+        var frame = slot.inputs;
+        var attack = frame.attackContext();
         int index = slot.entity.slot();
-        int bladeX = slot.entity.x() + MOBLIN_BLADE_X[variant];
-        int bladeY = slot.entity.y() - slot.entity.z() + MOBLIN_BLADE_Y[variant];
-        var motion = runtime.motions.get(MoblinSwordMotion.class, MoblinSwordMotion::new);
+        int bladeX = slot.entity.x() + offsetX;
+        int bladeY = slot.entity.y() - slot.entity.z() + offsetY;
         boolean linkIgnoresContact =
                 frame.linkIgnoresContact() || runtime.shieldOrBladeRecoilThisPass || runtime.bodyRecoilThisPass;
-
-        // $07:7969 calls $03:73EB before the ordinary body and weapon tests.
         // A blade clash uses either the sword rectangle or the shield rectangle.
         boolean sword = frame.swordCollisionActive();
         if (!linkIgnoresContact
@@ -508,14 +525,14 @@ public final class EntityCombatResolver {
                 && runtime.swordHitTarget == 0
                 && !attack.spinAttack()
                 && (sword || attack.usingShield())
-                && attack.romDirection() != motion.direction(index)) {
+                && attack.romDirection() != enemyDirection) {
             int x = sword ? frame.swordX() : attack.shieldX(frame.linkEntityX());
             int y = sword ? frame.swordY() : attack.shieldY(frame.linkEntityY());
             int width = sword ? frame.swordWidth() : attack.shieldWidth();
             int height = sword ? frame.swordHeight() : attack.shieldHeight();
             if ((x & 0xFF) != 0
-                    && Math.abs((byte) (bladeX - x)) < width + 2
-                    && Math.abs((byte) (bladeY - y)) < height + 2) {
+                    && Math.abs((byte) (bladeX - x)) < width + halfWidth
+                    && Math.abs((byte) (bladeY - y)) < height + halfHeight) {
                 runtime.shieldOrBladeRecoilThisPass = true;
                 runtime.lastLinkRecoilSlot = index;
                 runtime.contactLinkX[index] = frame.linkEntityX();
@@ -546,8 +563,8 @@ public final class EntityCombatResolver {
         if (!linkIgnoresContact
                 && runtime.linkCanTakeContactDamage
                 && RoomEntityCombatRules.collisionCadenceMatches(frame.frameCounter(), index)
-                && Math.abs((byte) (bladeX - frame.linkEntityX() - 8)) < 6
-                && Math.abs((byte) (bladeY - frame.linkEntityY() - 8)) < 7) {
+                && Math.abs((byte) (bladeX - frame.linkEntityX() - 8)) < halfWidth + 4
+                && Math.abs((byte) (bladeY - frame.linkEntityY() - 8)) < halfHeight + 5) {
             // $03:74EC uses the blade rectangle for body contact when it did
             // not clash, then the handler proceeds with ordinary sword checks.
             slot.bladeBodyContact = true;
@@ -699,7 +716,9 @@ public final class EntityCombatResolver {
             // The handlers at $03:585B, $04:7F49 and $06:4F51 resolve the
             // sword after checking incoming recoil. Leever has already moved.
             runtime.deferSwordRecoil(index, frame.linkEntityX(), frame.linkEntityY(), ignoreHits);
-        } else if (usesSharedRecoil(type) || type == EntityRomConstants.ENTITY_MOBLIN_KING) {
+        } else if (usesSharedRecoil(type)
+                || type == EntityRomConstants.ENTITY_MASTER_STALFOS
+                || type == EntityRomConstants.ENTITY_MOBLIN_KING) {
             // EnemyCollidedWithSword applies the default `$30` recoil
             // before ApplySwordDamagesToEnemy changes health.
             var enemyRecoilMotion = runtime.motions.get(EnemyRecoilMotion.class, EnemyRecoilMotion::new);
@@ -778,11 +797,16 @@ public final class EntityCombatResolver {
         } else if (slot.swordHit
                 && RoomEntityCombatRules.swordPokeForSwordCollision(
                         slot.entity.type(),
-                        slot.peaHatSwordClink
+                        (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                                        && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0)
+                                || slot.peaHatSwordClink
+                                || slot.entity.type() == EntityRomConstants.ENTITY_GHOMA
                                 || slot.spikedBeetleSwordClink
                                 || slot.maskedMimicSwordClink
                                 || slot.rollingBonesBarSwordClink
-                                || slot.moblinKingSwordClink)
+                                || slot.moblinKingSwordClink
+                                || (slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL
+                                        && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0))
                 && !slot.moldormTailSwordHit) {
             entitySwordImpactApplySwordClink(slot);
         } else if (slot.swordHit && slot.entity.type() == EntityRomConstants.ENTITY_BOUNCING_BOMBITE) {
@@ -1087,6 +1111,14 @@ public final class EntityCombatResolver {
         if (slot.entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD) {
             if (slot.runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) != 0) return false;
             if (slot.inputs.linkInteractive() && applySwordMoblinBladeContact(slot)) return false;
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_MASTER_STALFOS) {
+            var shield =
+                    slot.runtime.motions.get(MasterStalfosController.Shield.class, MasterStalfosController.Shield::new);
+            if (!shield.upright()
+                    || !slot.inputs.linkInteractive()
+                    || slot.runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) != 0) return false;
+            if (applyWeaponClash(slot, shield.x(), shield.y(), 8, 6, shield.direction())) return false;
         }
         if (!entityCombatGatesAcceptDamageCountdowns(slot)) return false;
         if (!entityCombatOverlapProbeBodyAndSword(slot)) return false;

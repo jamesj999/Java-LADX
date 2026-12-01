@@ -268,6 +268,10 @@ public final class RoomEntityCombatRules {
         int hitboxWidth = hitboxWidth(entity.type());
         int hitboxY = hitboxY(entity.type());
         int hitboxHeight = hitboxHeight(entity.type());
+        if (entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH && entity.sourceLoadOrder() >= 0) {
+            // Body contact uses HitboxPositions._14 after restoring the cached center.
+            hitboxWidth = hitboxHeight = 0x13;
+        }
         int xDistance = unsignedByteAbs(entity.x() + hitboxX - linkPixelX - LINK_CENTER_OFFSET);
         if (xDistance >= hitboxWidth + LINK_HALF_EXTENT) {
             return false;
@@ -288,6 +292,11 @@ public final class RoomEntityCombatRules {
         int hitboxWidth = hitboxWidth(entity.type());
         int hitboxY = hitboxY(entity.type());
         int hitboxHeight = hitboxHeight(entity.type());
+        if (entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH && entity.sourceLoadOrder() >= 0) {
+            // The sword sees the lure at (x - $10, y - $10) with hitbox entry zero.
+            hitboxX -= 0x10;
+            hitboxY -= 0x10;
+        }
         int xDistance = unsignedByteAbs(entity.x() + hitboxX - swordX);
         if (xDistance >= hitboxWidth + swordWidth) {
             return false;
@@ -305,6 +314,7 @@ public final class RoomEntityCombatRules {
     }
 
     private static int hitboxX(int type) {
+        if (type == EntityRomConstants.ENTITY_MASTER_STALFOS) return 12;
         if (usesBigNpcHitbox(type)) {
             return BIG_NPC_HITBOX_X;
         }
@@ -318,6 +328,7 @@ public final class RoomEntityCombatRules {
     }
 
     private static int hitboxY(int type) {
+        if (type == EntityRomConstants.ENTITY_MASTER_STALFOS) return -4;
         if (type == ENTITY_GRANDPA_ULRIRA) return 0x08;
         if ((type & 0xFF) == ENTITY_WITCH) {
             return 0x0C;

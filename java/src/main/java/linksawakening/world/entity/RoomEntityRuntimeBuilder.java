@@ -506,6 +506,7 @@ public final class RoomEntityRuntimeBuilder {
         if (this.hasRom()) {
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
             roomInitialization.initializeRomPresentation(romData);
+            EntityHandlerFamilies.installRomBosses(entityHandlers, romData);
         }
         warpMotion = this.hasRom() ? new WarpMotion(romData) : WarpMotion.DISABLED;
 

@@ -10,6 +10,8 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ROLLING_BO
 
 import java.util.ArrayList;
 import java.util.List;
+import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.event.MoldormSegmentPosition;
 
 /** Boss body, segment, weapon and shadow composition from decoded source display lists. */
@@ -140,6 +142,55 @@ final class BossSpriteComposer {
         }
         return EntitySpriteDefinition.dynamic(
                 0x5B, bodyAddress.bank(), bodyAddress.address(), 0, List.of(List.copyOf(sprites)));
+    }
+
+    /** func_007_6FB1 allocates sword, slash, shield, upper body, legs, then ground shadow. */
+    EntitySpriteDefinition masterStalfos(MasterStalfosPose pose) {
+        if (pose.z() >= 0x70) return EntitySpriteDefinition.unsupported(0x5F);
+        var sprites = new ArrayList<EntitySpriteDefinition.DynamicSprite>(21);
+        if (pose.sword() >= 0)
+            appendStalfosPart(sprites, RomSymbols.Data_007_6F59, pose.sword(), 2, pose.swordX(), pose.swordY(), false);
+        if (pose.slash())
+            appendStalfosPart(
+                    sprites,
+                    pose.direction() == 0 ? RomSymbols.Data_007_6F79 : RomSymbols.Data_007_6F8D,
+                    0,
+                    5,
+                    0,
+                    0,
+                    false);
+        var shield = RomSymbols.Unknown041SpriteVariants;
+        appendDynamicPairAtOffset(
+                sprites,
+                decoder.decodePair(0x5F, shield.bank(), shield.address(), 1, 0).variant(0),
+                pose.shieldY(),
+                pose.shieldX());
+        appendStalfosPart(sprites, RomSymbols.Data_007_6F19, pose.upper(), 4, 0, pose.upperY(), false);
+        if (pose.upperY() != 0) appendStalfosPart(sprites, RomSymbols.Data_007_6F39, pose.lower(), 4, 0, 0, false);
+        if (pose.z() != 0) appendStalfosPart(sprites, RomSymbols.Data_007_6FA1, 0, 4, 0, pose.z() - 2, true);
+        return EntitySpriteDefinition.dynamic(0x5F, shield.bank(), shield.address(), 0, List.of(sprites));
+    }
+
+    private void appendStalfosPart(
+            List<EntitySpriteDefinition.DynamicSprite> sprites,
+            RomAddress base,
+            int variant,
+            int count,
+            int x,
+            int y,
+            boolean shadow) {
+        var table = base.plus(variant * count * 4);
+        var part = decoder.decodeRectangle(0x5F, table.bank(), table.address(), 1, count, 0);
+        for (var sprite : part.rectangleVariant(0)) {
+            sprites.add(new EntitySpriteDefinition.DynamicSprite(
+                    signedByte(y + sprite.yOffset()),
+                    signedByte(x + sprite.xOffset()),
+                    sprite.oam(),
+                    shadow
+                            ? EntitySpriteDefinition.DynamicSprite.TileSource.GPU
+                            : EntitySpriteDefinition.DynamicSprite.TileSource.ENTITY_SHEETS,
+                    true));
+        }
     }
 
     /** Builds the repeated vertical bar pairs emitted by {@code func_006_6FEA}. */

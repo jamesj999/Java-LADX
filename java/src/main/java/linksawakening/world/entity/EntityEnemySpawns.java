@@ -234,6 +234,11 @@ public final class EntityEnemySpawns {
     }
 
     public void spawnZoraProjectile(ZoraMotion.ProjectileSpawn spawn) {
+        spawnFlashingGopongaProjectile(
+                spawn.x(), spawn.y(), spawn.speedX(), spawn.speedY(), GopongaProjectileMotion.HEALTH_OVERRIDE);
+    }
+
+    void spawnFlashingGopongaProjectile(int x, int y, int speedX, int speedY, int health) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
         if (freeSlot < 0) {
             return;
@@ -246,8 +251,8 @@ public final class EntityEnemySpawns {
                 freeSlot,
                 -1,
                 EntityRomConstants.ENTITY_GOPONGA_FLOWER_PROJECTILE,
-                spawn.x(),
-                spawn.y(),
+                x,
+                y,
                 EntityStatus.ACTIVE,
                 projectileDefinition,
                 projectileVariant,
@@ -265,14 +270,14 @@ public final class EntityEnemySpawns {
         this.combatTables.writeDyingCountdown(freeSlot, 0);
         this.combatTables.writePowerRecoilDeath(freeSlot, false);
         this.physicsTables.writeEnemyPhysicsFlags(freeSlot, GopongaProjectileMotion.INITIAL_PHYSICS_FLAGS);
-        this.combatTables.writeEnemyHealth(freeSlot, GopongaProjectileMotion.HEALTH_OVERRIDE);
+        this.combatTables.writeEnemyHealth(freeSlot, health);
         this.combatTables.writeEnemyFlashCountdown(freeSlot, 0);
         this.combatTables.writeEnemyIgnoreHitsCountdown(
                 freeSlot, GopongaProjectileMotion.INITIAL_IGNORE_HITS_COUNTDOWN);
         var enemyRecoilMotion = this.motions.get(EnemyRecoilMotion.class, EnemyRecoilMotion::new);
         enemyRecoilMotion.clear(freeSlot);
         var gopongaProjectileMotion = this.motions.get(GopongaProjectileMotion.class, GopongaProjectileMotion::new);
-        gopongaProjectileMotion.initializeSpawn(freeSlot, spawn.speedX(), spawn.speedY(), true);
+        gopongaProjectileMotion.initializeSpawn(freeSlot, speedX, speedY, true);
         this.physicsTables.writeDynamicEntitySpawnedThisFrame(freeSlot, true);
     }
 

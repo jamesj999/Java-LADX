@@ -63,8 +63,8 @@ final class EntityRuntimeHookshotTest extends EntityRuntimeTestSupport {
     }
 
     @Test
-    void keyDropPointMasterStalfosRoomUsesHookshotPresentationAndReward() {
-        EntitySpriteHandlerCatalog catalog = new EntitySpriteHandlerCatalog(TestRoms.partial(syntheticRom()));
+    void keyDropPointMasterStalfosRoomUsesHookshotPresentationAndReward() throws IOException {
+        EntitySpriteHandlerCatalog catalog = new EntitySpriteHandlerCatalog(TestRoms.partial(loadRom()));
         EntitySpriteDefinition definition = keyDropDefinition();
         RoomEntityRuntime runtime = new RoomEntityRuntimeBuilder(snapshot(new RoomEntityBuilder()
                         .type(0x30)
@@ -81,11 +81,19 @@ final class EntityRuntimeHookshotTest extends EntityRuntimeTestSupport {
         runtime.tick(EntityTestFrames.frame(runtime, 1, 0x40, 0x50, () -> 0));
 
         RoomEntity held = runtime.inspection().snapshot().slots().get(0);
-        assertEquals(-1, held.spriteDefinition().bank());
-        assertEquals(EntitySpriteDefinition.Shape.PAIR, held.spriteDefinition().shape());
-        assertEquals(0x36, held.spriteDefinition().variant(0).first().tile());
+        assertEquals(3, held.spriteDefinition().bank());
+        assertEquals(0x5C47, held.spriteDefinition().address());
+        assertEquals(
+                EntitySpriteDefinition.Shape.SINGLE, held.spriteDefinition().shape());
+        assertEquals(0x8A, held.spriteDefinition().variant(0).first().tile());
         assertEquals(0x0F, runtime.pickupState().keyDropTransitionCountdown(0));
         assertEquals(List.of(new DialogRequest(0, 0x93)), runtime.outbox().consumePendingDialogRequests());
+        assertEquals(List.of(), runtime.outbox().consumePendingKeyRewardEvents());
+        for (int frame = 1; frame <= 14; frame++)
+            runtime.tick(EntityTestFrames.frame(runtime, frame, 0x40, 0x50, () -> 0));
+        assertEquals(
+                EntityStatus.DISABLED,
+                runtime.inspection().view().slots().get(0).status());
         assertEquals(
                 List.of(new KeyRewardEvent(0, ChestContentsTable.CHEST_HOOKSHOT)),
                 runtime.outbox().consumePendingKeyRewardEvents());

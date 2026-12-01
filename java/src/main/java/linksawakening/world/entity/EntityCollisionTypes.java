@@ -147,6 +147,10 @@ final class EntityCollisionTypes {
                     ENTITY_WIZROBE,
                     ENTITY_ARMOS_STATUE,
                     ENTITY_ARMOS_KNIGHT,
+                    EntityRomConstants.ENTITY_MASTER_STALFOS,
+                    EntityRomConstants.ENTITY_GHOMA,
+                    EntityRomConstants.ENTITY_ANGLER_FISH,
+                    EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX,
                     ENTITY_ROLLING_BONES,
                     ENTITY_ROLLING_BONES_BAR,
@@ -199,6 +203,7 @@ final class EntityCollisionTypes {
     }
 
     static int hitboxWidth(int type) {
+        if (type == EntityRomConstants.ENTITY_MASTER_STALFOS) return 7;
         if (RoomEntityCombatRules.usesBigNpcHitbox(type)) {
             return BIG_NPC_HITBOX_WIDTH;
         }
@@ -220,12 +225,14 @@ final class EntityCollisionTypes {
                     ENTITY_ARMOS_KNIGHT,
                     ENTITY_URCHIN,
                     ENTITY_MOLDORM,
+                    EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX -> BIG_ENEMY_HITBOX_WIDTH;
             default -> HITBOX_WIDTH;
         };
     }
 
     static int hitboxHeight(int type) {
+        if (type == EntityRomConstants.ENTITY_MASTER_STALFOS) return 4;
         if (type == ENTITY_GRANDPA_ULRIRA) return 0x0A;
         if ((type & 0xFF) == ENTITY_WITCH) {
             return 0x0E;
@@ -251,6 +258,7 @@ final class EntityCollisionTypes {
                     ENTITY_ARMOS_KNIGHT,
                     ENTITY_URCHIN,
                     ENTITY_MOLDORM,
+                    EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX -> BIG_ENEMY_HITBOX_HEIGHT;
             default -> HITBOX_HEIGHT;
         };

@@ -32,9 +32,10 @@ final class MoldormHandler {
         registry.registerTick(
                 ENTITY_MOLDORM, EntityTickStage.PHASE_1_BEFORE_BOSS_INTRO, 0, MoldormHandler::tickIgnoreHits);
         registry.registerTick(ENTITY_MOLDORM, EntityTickStage.PHASE_1_BOSS_INTRO, 0, MoldormHandler::phase1Moldorm);
-        registry.registerTick(ENTITY_MOLDORM, EntityTickStage.PHASE_1_BOSS_DOORWAY, 0, MoldormHandler::phase1Moldorm2);
         registry.registerTick(
-                ENTITY_ROLLING_BONES, EntityTickStage.PHASE_1_BOSS_DOORWAY, 0, MoldormHandler::phase1Moldorm2);
+                ENTITY_MOLDORM, EntityTickStage.PHASE_1_BOSS_DOORWAY, 0, MoldormHandler::moveLinkInsideArena);
+        registry.registerTick(
+                ENTITY_ROLLING_BONES, EntityTickStage.PHASE_1_BOSS_DOORWAY, 0, MoldormHandler::moveLinkInsideArena);
         registry.registerTick(
                 ENTITY_MOLDORM, EntityTickStage.PHASE_2_AFTER_RECOIL_APPLICATION, 1, MoldormHandler::phase2Moldorm);
         registry.registerTick(
@@ -84,7 +85,7 @@ final class MoldormHandler {
         return true;
     }
 
-    private static boolean phase1Moldorm2(EntityFrameExecution state) {
+    static boolean moveLinkInsideArena(EntityFrameExecution state) {
         var slotState = state.slotFrame();
         var frameInput = state.inputs();
 
