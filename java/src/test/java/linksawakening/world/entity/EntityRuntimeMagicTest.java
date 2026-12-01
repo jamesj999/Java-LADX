@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntSupplier;
@@ -412,7 +413,7 @@ final class EntityRuntimeMagicTest extends EntityRuntimeTestSupport {
         }
         assertEquals(0xC0, runtime.enemies().transitionCountdown(15));
 
-        var sounds = new java.util.ArrayList<EntityCombatEvent>();
+        var sounds = new ArrayList<EntityCombatEvent>();
         for (int frame = 0xA1; frame <= 0x160; frame++) {
             runtime.tick(EntityTestFrames.frame(runtime, frame, 0, 0, () -> 0));
             sounds.addAll(runtime.outbox().consumePendingEntityEvents());

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import linksawakening.state.Direction;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EnemyAttackContext;
 import linksawakening.world.entity.EntityRomConstants;
@@ -34,7 +35,7 @@ final class CatfishMawStalfosTest {
         assertTrue(hasStalfos());
         fight(0x95, 3);
         session.rooms().loadIndoor(4, 0x96);
-        var chest = session.doors().tryOpenChest(32, 42, linksawakening.state.Direction.UP, true, 1);
+        var chest = session.doors().tryOpenChest(32, 42, Direction.UP, true, 1);
         assertTrue(chest.opened());
         assertEquals(ChestContentsTable.CHEST_MESSAGE, chest.itemType());
         for (int i = 0; i < 120; i++) tick(40, 58);

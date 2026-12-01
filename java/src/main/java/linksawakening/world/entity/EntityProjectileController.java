@@ -1215,6 +1215,7 @@ public final class EntityProjectileController {
                 owner.combatTables.writeEnemyHealth(
                         targetSlot, Math.max(0, owner.combatTables.readEnemyHealth(targetSlot) - enemyDamage));
                 if (owner.combatTables.readEnemyHealth(targetSlot) == 0) {
+                    owner.slotProperties.scheduleDungeonBossDeathCry(target);
                     owner.combatTables.writeDyingCountdown(targetSlot, 0x2F);
                     owner.combatTables.writePowerRecoilDeath(targetSlot, false);
                     owner.slots.replace(

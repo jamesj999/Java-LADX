@@ -463,6 +463,20 @@ public final class EntityCombatResolver {
                     && slot.hidingZolLinkCollision
                     && RoomEntityCombatRules.overlapsLink(slot.entity, frame.linkEntityX(), frame.linkEntityY());
         }
+        // $05:5590 marks Link immune during the Angler Fish destruction sequence.
+        if (slot.linkCollision
+                && slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                && slot.entity.sourceLoadOrder() < 0) {
+            for (int i = 0; i < runtime.slots.size(); i++) {
+                RoomEntity other = runtime.slots.get(i);
+                if (other.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                        && other.sourceLoadOrder() >= 0
+                        && other.status() == EntityStatus.DYING) {
+                    slot.linkCollision = false;
+                    break;
+                }
+            }
+        }
         var likeLikeMotion = runtime.motions.get(LikeLikeMotion.class, LikeLikeMotion::new);
         slot.swordHit = frame.swordCollisionActive()
                 && !(slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL && frame.linkAirborne())
@@ -937,6 +951,7 @@ public final class EntityCombatResolver {
         var runtime = slot.runtime;
         var frame = slot.inputs;
 
+        runtime.slotProperties.scheduleDungeonBossDeathCry(slot.entity);
         // ApplySwordDamagesToEnemy falls through on death to
         // $03:73B6-73E4. Moldorm already received $28/$C8 above;
         // ordinary lethal hits also flash for $18. The recoil
@@ -1157,6 +1172,17 @@ public final class EntityCombatResolver {
         var runtime = slot.runtime;
         var frame = slot.inputs;
 
+        if (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH && slot.swordHit) {
+            int offset = slot.entity.sourceLoadOrder() >= 0 ? 16 : 0;
+            var v = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                    slot.entity.x() - offset,
+                    slot.entity.y() - offset,
+                    slot.entity.z(),
+                    frame.linkEntityX(),
+                    frame.linkEntityY(),
+                    0x14);
+            slot.linkCollisionResponse = new EntityCombatEvent.LinkCollisionResponse(v.x() & 255, v.y() & 255, 8);
+        }
         if (slot.entity.type() == EntityRomConstants.ENTITY_MOLDORM && slot.swordPokeVfx != null) {
             // The head clink ($03:70FF) uses the same Link recoil as body contact
             // without adding damage. It can occur during a Feather jump.

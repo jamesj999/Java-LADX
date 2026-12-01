@@ -112,7 +112,7 @@ public final class CueBallController {
         speed.setSpeedX(rom.s8(RomSymbols.Data_006_4BE8.plus(direction)));
         speed.setSpeedY(rom.s8(RomSymbols.Data_006_4BEC.plus(direction)));
         int index = direction * 2;
-        int variant = rom.u8(RomSymbols.Data_006_4BF0.plus(index + ((f.inputs().frame() >> 2) & 1)));
+        int variant = rom.u8(RomSymbols.Data_006_4BF0.plus(index + ((f.inputs().frame() >> 3) & 1)));
         if ((f.inputs().frame() & 15) == 0) {
             f.events().sound(entity.slot(), ENTITY_CUE_BALL, SoundChannel.NOISE, 0x2F);
             for (int i = index + 1; i >= index; i--) {

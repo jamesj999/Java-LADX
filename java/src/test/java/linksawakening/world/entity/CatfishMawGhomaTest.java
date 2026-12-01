@@ -14,6 +14,10 @@ final class CatfishMawGhomaTest {
         var slots = r.inspection().slots();
         assertEquals(EntityRomConstants.ENTITY_GHOMA, slots.get(0).type());
         assertEquals(EntityRomConstants.ENTITY_GHOMA, slots.get(1).type());
+        assertEquals(40, slots.get(0).x());
+        assertEquals(32, slots.get(0).y());
+        assertEquals(40, slots.get(1).x());
+        assertEquals(80, slots.get(1).y());
         int[] hits = new int[2];
         int[] health = {12, 12};
         boolean sawShot = false;

@@ -330,7 +330,8 @@ final class EntitySlotPipeline {
                 state.events()
                         .sound(
                                 state.bossRewards().readBossAgonySourceSlot(),
-                                EntityRomConstants.ENTITY_GENIE,
+                                state.entityAt(state.bossRewards().readBossAgonySourceSlot())
+                                        .type(),
                                 EntityCombatEvent.SoundChannel.WAVE,
                                 0x10);
             }

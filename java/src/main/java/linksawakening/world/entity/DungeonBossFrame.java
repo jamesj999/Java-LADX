@@ -14,6 +14,7 @@ final class DungeonBossFrame {
     }
 
     static void intro(EntityFrameExecution frame, RoomEntity entity) {
+        if (frame.link().inventoryAppearing() || frame.roomInspection().roomTransitionActive()) return;
         var intro = frame.motion(BossIntroMotion.class, BossIntroMotion::new)
                 .advance(
                         frame.slotProperties().options1(entity.slot()),
