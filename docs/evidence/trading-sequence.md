@@ -190,7 +190,7 @@ item every frame inside the annex.
 
 The inventory write and reward sequence follow
 [YipYipState2Handler and YipYipState3Handler](../../LADX-Disassembly/src/code/entities/06_yip_yip.asm).
-The combined route SHA-256 is `1996c8bda5fad13673beda786bafbdd41b7dd4d08a62262a51bdfc0b370c2cf5`.
+The initial ROM-only combined route SHA-256 was `1996c8bda5fad13673beda786bafbdd41b7dd4d08a62262a51bdfc0b370c2cf5`.
 The PyBoy frame trace SHA-256 is `95446e7035ad3daddad0ea1a8d67f0dc6c70fac43996173f2300b692fd8848c8`.
 
 ## Bananas to stick at Kanalet Castle
@@ -254,7 +254,7 @@ at (72,48) on checkpoint 1644. The recording uses buttons throughout.
 
 The original [Sale handler](../../LADX-Disassembly/src/code/entities/19_bananas_schule_sale.asm)
 writes the new inventory value before spawning the raised trading item.
-The combined route SHA-256 is `5007d6a9a260ca3deacc5a811cf61757c2856d63e934a5bc1772db6b2b537e7c`.
+The initial ROM-only combined route SHA-256 was `5007d6a9a260ca3deacc5a811cf61757c2856d63e934a5bc1772db6b2b537e7c`.
 The PyBoy frame trace SHA-256 is `db31a884fa2a5458ff0390bbb8dd93cc43eb8f784aab20b6862232ff7109c7ed`.
 
 ## Ribbon to Dog Food in Mabe
@@ -311,3 +311,18 @@ either pet.
 | Java opening state trace | `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b` |
 | PyBoy opening state trace | `56e6cb7f4c7958349df7df8a69d39739dcee7c1e3b6a5103c5a363c52da0e77f` |
 | Staged PyBoy text trace | `5fd2bc0f53aab400230e8cc8e90a39541f2ec927524f0568476b4ab99028771a` |
+
+## Fresh-game comparison through Sale’s doorway
+
+With the placed YipYip handler on develop, Java and the ROM both leave the
+annex at checkpoint 1614 in $A1 at (88,66) with Dog Food. At checkpoint
+1613 the Java recording pulses A while walking left to finish a further
+greeting. The ROM uses the original left input. The combined route through
+the annex exit now has SHA-256 `705f5c8224219c25125c160f1189e6e1c71dc01a1eb5e9682b060dc542e69307`.
+The Java frame trace SHA-256 is `48a2dd5b868293f77c3b78ddb680e543b96a723fb8ba3f7449f1a2ac85e89be2`.
+
+The first 25 coastal segments then take both games to indoor room $10:$FE at
+(80,124), checkpoint 1639. Java arrived with 36 health and the ROM with 40.
+A read-only inventory inspection in Java confirmed trade item 3 on entry.
+The updated route including all 30 coastal segments has SHA-256
+`a868b044c7c3322a464e7dcdd3400327164886ec847fcf351d001c3919b943bd`.

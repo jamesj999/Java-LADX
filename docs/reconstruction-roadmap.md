@@ -20,8 +20,10 @@ Both games then win the Yoshi Doll in the Trendy Game and leave the shop at
 checkpoint 1557. They trade it for the Ribbon and leave Papahl’s house at
 checkpoint 1591. [Ribbon exchange](evidence/trading-sequence.md#trading-the-yoshi-doll-for-the-ribbon). [Crane controls and comparison](evidence/trading-sequence.md#winning-the-yoshi-doll-from-a-fresh-game)
 
-With a staged Ribbon, both games complete the Dog Food exchange in Madam
-MeowMeow's annex. The pet in the main house barks.
+Both games trade the earned Ribbon for Dog Food and leave Madam MeowMeow’s annex
+at checkpoint 1614. They reach Sale’s house on Toronbo Shores at checkpoint
+1639. The original-ROM route continues through the Banana handoff and exit.
+[Fresh-game replay](evidence/trading-sequence.md#fresh-game-comparison-through-sales-doorway)
 [Room and dialog checkpoints](evidence/trading-sequence.md#ribbon-to-dog-food-in-mabe)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
@@ -118,7 +120,7 @@ MeowMeow's annex. The pet in the main house barks.
 
 ## Pending
 
-- Trade the Ribbon with YipYip and continue toward Kanalet Castle on the fresh route.
+- Verify Sale’s exchange in the fresh Java route and continue to Kiki’s bridge.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

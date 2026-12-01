@@ -5,5 +5,5 @@ a 5 60
 a* 400 1
 down+a* 110 1
 down+a* 850 1
-left x=80 1
+left+a* x=80 1 left x=80 1
 down room=0xa1 100
