@@ -83,3 +83,34 @@ the uninterrupted mountain route from cave to tower remain unverified.
 The opening replay matched the prior Java baseline at all 22 checkpoints,
 including the frame trace (SHA-256
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).
+
+### Mabe Village rooster grave
+
+Overworld room `$92` places entity `$DC` at the weathervane. The
+outdoor handler at `$19:51D2–5369` checks bracelet level, Link's
+position, upward facing and contact. After 24 consecutive push frames
+it exposes the staircase, plays the rumble and moves the vane up
+16 pixels over 64 frames. The completion jingle and room status bit
+`$20` follow the movement. On a later visit the object loader at
+`$00:330F–3330` restores the shifted vane. Reading its base uses
+dialog `$18E` at `$00:2013`.
+
+In PyBoy on English DX v1.0, the opening-house exit was redirected to
+room `$92` at (88,104). Holding Up for 75 frames with bracelet level
+one stopped Link at (88,90), with the base still closed. After one
+released frame the run set bracelet level two and held Up again.
+The stairs appeared on frame 24, the three cells held
+`$91/$5E/$C6` and the status changed from `$80` to `$A0` on frame
+88, and the map changed to `$1F:$F4` on frame 114.
+
+The Java test stages the same approach and bracelet levels, then uses
+Up to push the vane and enter the grave. It checks the exposed stairs
+while the status bit is still clear, the final vane base 64 frames
+later, the destination map and room, and the three restored cells on
+return to the village. Frame-aligned rendering, audio comparison and
+the subsequent revival in room `$E4` remain open.
+
+The inscription also opened through a normal A press in Java. All
+22 opening replay checkpoints and the Java trace matched the preceding
+Bird Key build (trace SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).

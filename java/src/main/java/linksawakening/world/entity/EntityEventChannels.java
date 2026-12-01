@@ -48,6 +48,7 @@ import linksawakening.world.entity.event.ToadstoolRewardEvent;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
+import linksawakening.world.entity.event.WeatherVaneShift;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
@@ -101,6 +102,13 @@ final class EntityEventChannels {
 
     void facadeFloor(FacadeFloor event) {
         facadeFloors.add(event);
+    }
+
+    private final List<WeatherVaneShift> weatherVaneShifts =
+            outbox.channel(WeatherVaneShift.class, "weatherVaneShifts");
+
+    void weatherVaneShift(WeatherVaneShift event) {
+        weatherVaneShifts.add(event);
     }
 
     private final List<HoleFilled> holesFilled = outbox.channel(HoleFilled.class, "holesFilled");

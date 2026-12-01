@@ -490,4 +490,5 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_61F4 = new RomAddress(0x19, 0x61F4);
     public static final RomAddress Data_019_6334 = new RomAddress(0x19, 0x6334);
     public static final RomAddress Data_019_63A3 = new RomAddress(0x19, 0x63A3);
+    public static final RomAddress Data_019_51AD = new RomAddress(0x19, 0x51AD);
 }

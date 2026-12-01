@@ -435,6 +435,10 @@ final class RoomEntitySimulation {
 
     private void applyObjects(
             RoomRuntime loaded, List<BombExplosionEvent> bombExplosionEvents, int linkEntityX, int linkEntityY) {
+        var shifts = loaded.entities().outbox().consumeWeatherVaneShifts();
+        for (int i = 0; i < shifts.size(); i++) {
+            effects.roomObjectMutations().shiftWeatherVane(loaded.contents(), shifts.get(i));
+        }
         var filled = loaded.entities().outbox().consumeHolesFilled();
         for (int i = 0; i < filled.size(); i++) {
             effects.roomObjectMutations().fillHole(loaded, filled.get(i));

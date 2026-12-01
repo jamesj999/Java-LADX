@@ -71,6 +71,10 @@ public final class EntityPickupController {
     private final EntitySlots slots;
     private final EntityChestContents chestContentsTable;
 
+    public int powerBraceletLevel() {
+        return state.readChestPowerBraceletLevel();
+    }
+
     EntityPickupController(
             EntityPickupState state,
             boolean indoorRoom,

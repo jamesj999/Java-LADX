@@ -642,3 +642,6 @@ Data_019_61F0
 Data_019_61F4
 Data_019_6334
 Data_019_63A3
+
+# Rectangle drawn while the rooster weathervane moves
+Data_019_51AD

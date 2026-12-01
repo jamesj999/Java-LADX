@@ -27,6 +27,7 @@ import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
+import linksawakening.world.entity.event.WeatherVaneShift;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
@@ -272,6 +273,10 @@ public final class EntityFrameExecution {
 
     public void emit(FacadeFloor event) {
         events.facadeFloor(event);
+    }
+
+    public void emit(WeatherVaneShift event) {
+        events.weatherVaneShift(event);
     }
 
     public void emit(HoleFilled event) {

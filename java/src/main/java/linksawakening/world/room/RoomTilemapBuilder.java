@@ -57,7 +57,14 @@ final class RoomTilemapBuilder {
     }
 
     RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea, RomAddress alternateOverlay) {
-        return buildFromOverlay(roomId, roomObjectsArea, loadGbcOverlay(roomId, alternateOverlay));
+        var overlay = loadGbcOverlay(roomId, alternateOverlay);
+        if (roomId == 0x92 && roomObjectsArea[RoomConstants.ROOM_OBJECTS_BASE + 0x45] == 0xC6) {
+            for (int row = 2; row <= 4; row++) {
+                overlay[row * RoomConstants.OBJECTS_PER_ROW + 5] = roomObjectsArea[
+                        RoomConstants.ROOM_OBJECTS_BASE + row * RoomConstants.ROOM_OBJECT_ROW_STRIDE + 5];
+            }
+        }
+        return buildFromOverlay(roomId, roomObjectsArea, overlay);
     }
 
     RoomTilemap rebuildOverworld(ActiveRoom room) {

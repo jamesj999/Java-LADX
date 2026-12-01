@@ -41,6 +41,7 @@ import linksawakening.world.entity.event.ThrownBackgroundCollisionEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
+import linksawakening.world.entity.event.WeatherVaneShift;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 
@@ -151,6 +152,10 @@ public final class EntityEffectConsumption {
 
     public List<FacadeFloor> consumeFacadeFloors() {
         return events.drainChannel(FacadeFloor.class, "facadeFloors");
+    }
+
+    public List<WeatherVaneShift> consumeWeatherVaneShifts() {
+        return events.drainChannel(WeatherVaneShift.class, "weatherVaneShifts");
     }
 
     public List<HoleFilled> consumeHolesFilled() {

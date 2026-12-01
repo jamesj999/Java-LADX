@@ -53,11 +53,12 @@ public final class OverworldDialogInteraction {
         }
 
         int objectId = roomObjectsArea[areaIndex] & 0xFF;
-        if (objectId != OBJECT_SIGNPOST && objectId != OBJECT_OWL_STATUE) {
+        if (objectId != OBJECT_SIGNPOST && objectId != OBJECT_OWL_STATUE && objectId != 0x5E) {
             return false;
         }
 
-        SignpostDialogRef dialogRef = signpostDialogTable.resolve(roomId);
+        SignpostDialogRef dialogRef =
+                objectId == 0x5E ? new SignpostDialogRef(1, 0x8E) : signpostDialogTable.resolve(roomId);
         dialogController.openPreformattedForLinkY(
                 dialogTextLoader.load(dialogRef), LinkDialogPosition.dialogYFromTopLeft(linkPixelY));
         return true;

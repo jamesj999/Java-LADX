@@ -35,6 +35,7 @@ import linksawakening.world.entity.event.HookshotBridgeUpdate;
 import linksawakening.world.entity.event.MagicPowderObjectAction;
 import linksawakening.world.entity.event.MagicPowderObjectRequest;
 import linksawakening.world.entity.event.MagicRodObjectRequest;
+import linksawakening.world.entity.event.WeatherVaneShift;
 import linksawakening.world.entity.motion.HookshotBridgeMotion;
 import linksawakening.world.object.BombObjectInteraction;
 import linksawakening.world.object.OverworldBushInteraction;
@@ -551,6 +552,17 @@ final class RoomObjectMutations implements RoomTerrain {
         this.queuePuzzleSolvedJingle(sourceSlot);
         this.refreshActiveRoomTilemap(contents);
         this.refreshOverworldCollisionAfterObjectMutation(contents);
+    }
+
+    void shiftWeatherVane(RoomContents contents, WeatherVaneShift shift) {
+        if (shift == WeatherVaneShift.START) {
+            writeBombPuzzleObject(contents, 0x35, 0x0C);
+            writeBombPuzzleObject(contents, 0x45, 0xC6);
+        } else {
+            writeBombPuzzleObject(contents, 0x25, 0x91);
+            writeBombPuzzleObject(contents, 0x35, 0x5E);
+        }
+        refreshOverworldCollisionAfterObjectMutation(contents);
     }
 
     void fillHole(RoomRuntime loaded, HoleFilled tile) {

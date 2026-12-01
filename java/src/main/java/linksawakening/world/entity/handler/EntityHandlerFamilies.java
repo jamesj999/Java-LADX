@@ -77,6 +77,7 @@ public final class EntityHandlerFamilies {
             BomberHandler::install,
             MadBomberHandler::install,
             RoosterHandler::install,
+            WeatherVaneHandler::install,
             ColorShellTypeHandler::install,
             MoblinKingHandler::install,
             RollingBonesHandler::install,

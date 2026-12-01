@@ -86,6 +86,12 @@ public final class RoomLoader {
         int floorObject = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));
         RoomObjectParseResult parsed = parser.parseOverworld(roomDataOffset + 2, floorObject, roomStatusFlags);
         int[] objects = parsed.roomObjectsArea();
+        if (roomId == 0x92 && (roomStatusFlags & 0x20) != 0) {
+            // LoadRoomObject ($00:330F–3330) moves the weathervane up one cell.
+            objects[RoomConstants.ROOM_OBJECTS_BASE + 0x25] = 0x91;
+            objects[RoomConstants.ROOM_OBJECTS_BASE + 0x35] = 0x5E;
+            objects[RoomConstants.ROOM_OBJECTS_BASE + 0x45] = 0xC6;
+        }
         RoomTilemap tilemap = tilemapBuilder.buildOverworld(roomId, objects, alternateOverlay);
         RoomEntitySnapshot entities = loadEntities(new RoomEntityLoadInputs(
                 EntityRoomLoader.RoomTable.OVERWORLD,

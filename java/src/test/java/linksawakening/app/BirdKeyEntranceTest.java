@@ -20,6 +20,56 @@ final class BirdKeyEntranceTest {
     private static final Warp TOWER = new Warp(0, 0, 0x0E, 0x38, 0x64, -1);
 
     @Test
+    void readTheInscriptionOnTheClosedWeatherVane() {
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            game.debugTeleport(new Warp(0, 0, 0x92, 88, 104, -1));
+            walk(game, "up", 30);
+            walk(game, "a", 1);
+            frames(game, 55);
+            assertTrue(game.diagnostics().headlessState().dialog());
+            assertTrue(game.diagnostics().headlessState().text().contains("Here Sleeps"));
+        }
+    }
+
+    @Test
+    void pushingTheWeatherVaneOpensTheRoosterGrave() {
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            var village = new Warp(0, 0, 0x92, 88, 104, -1);
+            game.debugTeleport(village);
+            var levels = game.diagnostics().playerState().equipmentLevels();
+            levels.setPowerBraceletLevel(1);
+            walk(game, "up", 75);
+            assertEquals(0x5E, object(game, 0x45));
+            levels.setPowerBraceletLevel(2);
+            game.headlessButton("up", true);
+            int elapsed = 0;
+            while (object(game, 0x45) != 0xC6 && elapsed < 75) {
+                frames(game, 1);
+                elapsed++;
+            }
+            assertEquals(0x0C, object(game, 0x35));
+            assertEquals(0, game.diagnostics().roomSession().dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+            frames(game, 64);
+            assertEquals(0x5E, object(game, 0x35));
+            frames(game, 130);
+            game.headlessButton("up", false);
+            var rooms = game.diagnostics().roomSession();
+            assertEquals(
+                    0xF4,
+                    rooms.rooms().currentRoomId(),
+                    game.diagnostics().headlessState().toString());
+            assertEquals(0x1F, rooms.rooms().mapId());
+            assertEquals(0x20, rooms.dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+            game.debugTeleport(village);
+            assertEquals(0x91, object(game, 0x25));
+            assertEquals(0x5E, object(game, 0x35));
+            assertEquals(0xC6, object(game, 0x45));
+        }
+    }
+
+    @Test
     void roosterCarriesLinkAcrossBothCaveRoomsToTheBirdKey() {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
