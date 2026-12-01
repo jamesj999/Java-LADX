@@ -91,7 +91,7 @@ public final class EntityLinkCollisionRules {
                 // Trading-sequence handlers call PushLinkOutOfEntity_* at the source call site.
             case 0x4F -> NONE; // Only the Trendy Game owner calls the push helper.
             case 0x79 -> NONE; // Madam uses her ground Y even while hopping.
-            case 0xB1, 0xB5, 0xB6, 0xCE -> NONE;
+            case 0x74, 0xB1, 0xB5, 0xB6, 0xCE -> NONE;
             default -> policyFor(type);
         };
     }

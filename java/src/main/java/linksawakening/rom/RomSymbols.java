@@ -553,4 +553,5 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Unknown094SpriteVariants = new RomAddress(0x04, 0x73FA);
     public static final RomAddress Unknown095SpriteVariants = new RomAddress(0x04, 0x74CD);
     public static final RomAddress TrendyPrizeDialogs = new RomAddress(0x04, 0x75B6);
+    public static final RomAddress Data_018_4E2B = new RomAddress(0x18, 0x4E2B);
 }

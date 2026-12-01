@@ -36,6 +36,32 @@ final class TradeSequenceRomTest {
     }
 
     @Test
+    void papahlsWifeExchangesTheDollOnlyAfterLinkAccepts() throws Exception {
+        var h = TradeSequenceHarness.start();
+        var rooms = h.d().roomSession().rooms();
+        var progress = h.d().playerState().progression();
+        progress.setTradeSequenceItem(1);
+        rooms.loadIndoorFromSavedPosition(0x10, 0xA6, 0);
+        talkFromBelow(h, 0x74, 16);
+        expectDialog(h, 0x12B);
+        h.finishDialog(1);
+        expectDialog(h, 0x127);
+        assertEquals(1, progress.tradeSequenceItem());
+        h.finishDialog(0);
+        talkFromBelow(h, 0x74, 16);
+        expectDialog(h, 0x12B);
+        h.finishDialog(0);
+        expectDialog(h, 0x128);
+        assertEquals(2, progress.tradeSequenceItem());
+        h.finishDialog(0);
+        expectDialog(h, 0x129);
+        h.finishDialog(0);
+        rooms.loadIndoorFromSavedPosition(0x10, 0xA6, 0);
+        talkFromBelow(h, 0x74, 16);
+        expectDialog(h, 0x12C);
+    }
+
+    @Test
     void chefAndMountainPapahlTradeThroughTheirPlacedActorsAndItemPickups() throws Exception {
         var h = TradeSequenceHarness.start();
         var player = h.d().playerState().progression();

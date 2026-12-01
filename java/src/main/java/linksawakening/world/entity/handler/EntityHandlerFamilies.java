@@ -141,6 +141,7 @@ public final class EntityHandlerFamilies {
             ButterflyHandler::install,
             TradingItemHandler::install,
             PapahlHandler::install,
+            PapahlsWifeHandler::install,
             BearHandler::install,
             MermaidStatueHandler::install,
             FireballShooterHandler::install,
