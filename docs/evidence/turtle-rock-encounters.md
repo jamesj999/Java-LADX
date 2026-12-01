@@ -51,7 +51,7 @@ enemy position, HP and timers to the ROM. From a staged approach at
 
 The Java game-loop regression plays both songs with B and checks the
 closed approach, shell fragments, 16 sword hits, room flag, dungeon entry
-and absence of the head on overworld re-entry. It stages Link beside
+and absence of the head after reopening the disk save in a new session. It stages Link beside
 the moving head and restores his health during combat. The two runs use
 different attack positions. A controls-only fight and frame-aligned
 comparisons of neck collision, sprites and audio remain open.

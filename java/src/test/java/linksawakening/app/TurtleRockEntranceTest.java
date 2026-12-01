@@ -3,19 +3,27 @@ package linksawakening.app;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
+import linksawakening.save.SaveRamStore;
 import linksawakening.state.Direction;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 @RequiresRom
 final class TurtleRockEntranceTest {
     @Test
-    void frogSongWakesTheHeadAndItsDefeatOpensTheDungeonApproach() {
+    void frogSongWakesTheHeadAndItsDefeatOpensTheDungeonApproach(@TempDir Path dir) throws Exception {
+        var save = dir.resolve("turtle.sav");
+        var outside = new Warp(0, 0, 0x10, 88, 80, -1);
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
-            var outside = new Warp(0, 0, 0x10, 88, 80, -1);
+            var store = SaveRamStore.open(save);
+            store.createNewGame(0, new int[] {1, 0, 0, 0, 0});
+            game.saveState().saveRamStore = store;
+            game.state().screens().selectSaveSlot(0);
             game.debugTeleport(outside);
             var d = game.diagnostics();
             var player = d.playerState();
@@ -78,6 +86,14 @@ final class TurtleRockEntranceTest {
             assertEquals(0x5d, rooms.rooms().requireActiveRoom().roomId());
             game.headlessButton("up", false);
             for (int i = 0; i < 120; i++) game.headlessFrame();
+            game.flows().saves().saveCurrentPlayerState();
+        }
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessIntro();
+            var reopened = SaveRamStore.open(save);
+            game.saveState().saveRamStore = reopened;
+            game.flows().saves().startSavedGame(reopened.readSlot(0));
+            var rooms = game.diagnostics().roomSession();
             game.debugTeleport(outside);
             for (int i = 0; i < 16; i++) game.headlessFrame();
             assertEquals(0x20, rooms.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
