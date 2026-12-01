@@ -384,6 +384,10 @@ final class RoomLoadCoordinator implements RoomRooms {
         dependencies.entityInputs().secretSeashellPegasusCollisionX(0);
         dependencies.entityInputs().secretSeashellPegasusCollisionY(0);
         RoomEntitySnapshot entities = prepareEntities(room, objectPalettes);
+        dependencies
+                .overworldCollision()
+                .setTractorDevicePresent(
+                        entities.loadedEntities().stream().anyMatch(e -> e.type() == 0x52 || e.type() == 0x53));
         scrollTileTransfers.select(
                 dependencies.romData(),
                 dependencies.overworldTilesetTable(),

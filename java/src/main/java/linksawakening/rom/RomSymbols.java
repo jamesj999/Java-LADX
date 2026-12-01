@@ -529,4 +529,6 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress TileGlintSequenceTable = new RomAddress(0x36, 0x6DB7);
     public static final RomAddress Data_036_6DCB = new RomAddress(0x36, 0x6DCB);
     public static final RomAddress Data_036_6DDF = new RomAddress(0x36, 0x6DDF);
+    public static final RomAddress TractorDeviceSpriteVariants = new RomAddress(0x04, 0x6814);
+    public static final RomAddress TractorDeviceBottleGrottoSpriteVariants = new RomAddress(0x04, 0x681C);
 }

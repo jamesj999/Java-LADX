@@ -25,6 +25,7 @@ import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
 import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
 import linksawakening.world.entity.event.SlimeKeyRewardEvent;
+import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
@@ -254,6 +255,10 @@ public final class EntityFrameExecution {
 
     public void emit(LinkAttackClearRequest event) {
         events.linkAttackClear(event);
+    }
+
+    public void emit(TractorPull event) {
+        events.tractorPull(event);
     }
 
     public void emit(LinkFacingRequest event) {

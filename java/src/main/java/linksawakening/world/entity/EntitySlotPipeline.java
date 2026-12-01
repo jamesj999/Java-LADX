@@ -295,6 +295,7 @@ final class EntitySlotPipeline {
         state.events().clearPendingHinoxLinkEffectRequests();
         state.events().clearPendingLinkFallenPoseRequests();
         state.events().clearPendingLinkFacingRequests();
+        state.events().clearPendingTractorPulls();
         state.events().clearPendingLinkAttackStepRequests();
         state.events().linkAttackStep(state.events().pendingPreTickLinkAttackStepRequests());
         state.events().clearPendingPreTickLinkAttackStepRequests();

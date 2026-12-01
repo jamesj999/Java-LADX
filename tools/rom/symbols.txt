@@ -693,3 +693,5 @@ TileGlintSpriteVariants
 TileGlintSequenceTable
 Data_036_6DCB
 Data_036_6DDF
+TractorDeviceSpriteVariants
+TractorDeviceBottleGrottoSpriteVariants

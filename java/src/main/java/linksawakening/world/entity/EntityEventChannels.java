@@ -46,6 +46,7 @@ import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ThrownBackgroundCollisionEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
+import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
@@ -91,6 +92,7 @@ final class EntityEventChannels {
             outbox.channel(HinoxLinkEffectRequest.class, "pendingHinoxLinkEffectRequests");
     private final List<LinkFallenPoseRequest> pendingLinkFallenPoseRequests =
             outbox.channel(LinkFallenPoseRequest.class, "pendingLinkFallenPoseRequests");
+    private final List<TractorPull> pendingTractorPulls = outbox.channel(TractorPull.class, "pendingTractorPulls");
     private final List<LinkFacingRequest> pendingLinkFacingRequests =
             outbox.channel(LinkFacingRequest.class, "pendingLinkFacingRequests");
     private final List<LinkAttackStepRequest> pendingLinkAttackStepRequests =
@@ -290,6 +292,14 @@ final class EntityEventChannels {
 
     void clearPendingLinkAttackClearRequests() {
         pendingLinkAttackClearRequests.clear();
+    }
+
+    void clearPendingTractorPulls() {
+        pendingTractorPulls.clear();
+    }
+
+    void tractorPull(TractorPull event) {
+        pendingTractorPulls.add(event);
     }
 
     void linkFacing(LinkFacingRequest event) {

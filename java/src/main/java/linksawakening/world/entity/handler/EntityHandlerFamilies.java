@@ -96,6 +96,7 @@ public final class EntityHandlerFamilies {
             RollingBonesBarHandler::install,
             IronMaskHandler::install,
             HidingZolHandler::install,
+            linksawakening.world.entity.TractorDevice::install,
             SpikeTrapHandler::install,
             PairoddHandler::install,
             StarHandler::install,

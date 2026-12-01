@@ -31,7 +31,17 @@ public final class OverworldCollision {
     private int[] roomObjectsArea = NO_ROOM;
 
     private int physicsTableIndex = RomTables.PHYSICS_TABLE_OVERWORLD;
+    private boolean tractorDevicePresent;
     private int switchBlocksState;
+
+    public void setTractorDevicePresent(boolean present) {
+        tractorDevicePresent = present;
+    }
+
+    public boolean tractorDevicePresent() {
+        return tractorDevicePresent;
+    }
+
     private boolean linkStandingOnSwitchBlock;
 
     public OverworldCollision(RomTables romTables) {

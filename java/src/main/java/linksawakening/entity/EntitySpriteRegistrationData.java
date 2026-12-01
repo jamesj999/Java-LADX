@@ -649,6 +649,12 @@ final class EntitySpriteRegistrationData {
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.COLOR_SHELL, entityType);
         }
 
+        if (entityType == 0x52 || entityType == 0x53) {
+            var variants = mapId == 1
+                    ? RomSymbols.TractorDeviceBottleGrottoSpriteVariants
+                    : RomSymbols.TractorDeviceSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 2, 0);
+        }
         if (entityType == 0x8A || entityType == 0x8B) {
             var variants = RomSymbols.TileGlintSpriteVariants;
             return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 4, 0);

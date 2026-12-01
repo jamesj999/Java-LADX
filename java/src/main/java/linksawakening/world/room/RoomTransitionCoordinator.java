@@ -74,13 +74,17 @@ public final class RoomTransitionCoordinator {
             link.status().consumePitWarp();
             Warp source = room.firstWarp();
             boolean sideView = source.category() == Warp.CATEGORY_SIDESCROLL;
-            Warp target = new Warp(
-                    source.category(),
-                    source.destMap(),
-                    source.destRoom(),
-                    sideView ? link.position().romEntityY() : (link.position().romEntityX() & 0xF0) + 8,
-                    sideView ? source.destY() : link.position().romEntityY() & 0xF0,
-                    source.tileLocation());
+            Warp target = link.airborne().tractorFall()
+                    ? source
+                    : new Warp(
+                            source.category(),
+                            source.destMap(),
+                            source.destRoom(),
+                            sideView
+                                    ? link.position().romEntityY()
+                                    : (link.position().romEntityX() & 0xF0) + 8,
+                            sideView ? source.destY() : link.position().romEntityY() & 0xF0,
+                            source.tileLocation());
             transitionController.startFadeOut(() -> {
                 applyWarp(target, link);
                 link.airborne().setPitWarpArrival(sideView ? 0 : 0x70);

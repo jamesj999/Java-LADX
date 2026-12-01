@@ -175,6 +175,17 @@ final class LinkPitFall {
         }
     }
 
+    void startTractorFall() {
+        pitSlipPhysicsFlag = 0xFF;
+        if (linkServices.get().itemRegistry.item(linksawakening.state.InventoryItem.SWORD.romValue())
+                instanceof linksawakening.equipment.Sword sword) sword.resetSpinAttack();
+        startPitFall(false);
+    }
+
+    boolean tractorFall() {
+        return pitSlipPhysicsFlag == 0xFF;
+    }
+
     void startPitFall() {
         startPitFall(true);
     }

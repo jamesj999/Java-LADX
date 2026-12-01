@@ -12,6 +12,25 @@ public interface LinkCommand {
         }
     }
 
+    record TractorPull(int speedX, int speedY, int deviceX, int deviceY, int spinDirection) implements LinkCommand {
+        @Override
+        public void applyTo(Link link) {
+            if (speedX != 0) link.linkMotion.tryMoveAxis(speedX, true);
+            if (speedY != 0) link.linkMotion.tryMoveAxis(speedY, false);
+            link.equipment().markRomLinkPushing(0);
+            if (spinDirection < 0) return;
+            var position = link.position();
+            if (!link.airborne().isAirborne()
+                    && ((position.romEntityX() - deviceX + 4) & 255) < 8
+                    && ((position.romEntityY() - deviceY + 4) & 255) < 8) {
+                position.offsetRomPosition(deviceX - position.romEntityX(), deviceY - position.romEntityY());
+                link.linkAirborne.pit().startTractorFall();
+            } else {
+                link.animation().setRomDirection(spinDirection);
+            }
+        }
+    }
+
     /** Immutable facing values. */
     public record Facing(int romDirection, boolean preserveWalkingPhase) implements LinkCommand {
         @Override

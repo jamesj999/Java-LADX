@@ -10,6 +10,7 @@ import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.LinkSwordFinalPoseRequest;
 import linksawakening.world.entity.event.LinkSwordSpinPoseRequest;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
+import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 
 public final class LinkOutputs {
@@ -55,6 +56,10 @@ public final class LinkOutputs {
 
     public List<LinkFallenPoseRequest> consumeLinkFallenPoseRequests() {
         return source.consumeLinkFallenPoseRequests();
+    }
+
+    public List<TractorPull> consumeTractorPulls() {
+        return source.consumeTractorPulls();
     }
 
     public List<LinkFacingRequest> consumeLinkFacingRequests() {

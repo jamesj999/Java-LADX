@@ -102,6 +102,14 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
 
     public void applyMotionWrites() {
         var results = this.rooms.entityFrameResults();
+        var pulls = results.link().consumeTractorPulls();
+        for (int i = 0; i < pulls.size(); i++) {
+            var pull = pulls.get(i);
+            playerLink.apply(new LinkCommand.TractorPull(
+                    pull.speedX(), pull.speedY(), pull.deviceX(), pull.deviceY(), pull.spinDirection()));
+            roomTransitionCoordinator.handleWarpAndIndoorBoundaries(playerLink);
+            roomTransitionCoordinator.handleOverworldBoundary(playerLink);
+        }
         var linkMotionBlockRequests = results.link().consumeLinkMotionBlockRequests();
         for (int requestIndex = 0; requestIndex < linkMotionBlockRequests.size(); requestIndex++) {
             LinkMotionBlockRequest request = linkMotionBlockRequests.get(requestIndex);

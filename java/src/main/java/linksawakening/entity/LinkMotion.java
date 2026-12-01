@@ -210,7 +210,9 @@ final class LinkMotion {
     boolean applyDirectionalLedgeCollision(int physicsFlag, int moveDirection) {
         int ledgeDirection =
                 Direction.fromRomOrUnknown(physicsFlag - PhysicsFlags.CAT_LEDGE).javaIndex();
-        if (linkAirborne.get().elevation().airborne()
+        // $02:7094 checks wD45E even during the device's rest interval.
+        if (linkServices.get().collision.tractorDevicePresent()
+                || linkAirborne.get().elevation().airborne()
                 || linkAnimationState.get().direction.javaIndex() != ledgeDirection
                 || moveDirection != ledgeDirection
                 || (linkControls.get().accessBuildJoypadMask()

@@ -2,6 +2,8 @@ package linksawakening.entity;
 
 /** Airborne operations from LinkMotionDefault and its related ROM routines. */
 public interface LinkAirborneRole {
+    boolean tractorFall();
+
     void startBlainoLaunch(int xStep);
 
     boolean advanceBlainoLaunch();

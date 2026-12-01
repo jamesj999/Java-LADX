@@ -16,6 +16,7 @@ public sealed interface EntityRequest extends EntityRequestBridge
                 LikeLikeEvent,
                 LinkAttackClearRequest,
                 LinkAttackStepRequest,
+                TractorPull,
                 LinkFacingRequest,
                 LinkFallenPoseRequest,
                 LinkFinalPositionRequest,

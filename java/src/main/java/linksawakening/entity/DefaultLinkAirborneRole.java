@@ -9,6 +9,11 @@ final class DefaultLinkAirborneRole implements LinkAirborneRole {
     }
 
     @Override
+    public boolean tractorFall() {
+        return linkAirborne.pit().tractorFall();
+    }
+
+    @Override
     public void startBlainoLaunch(int xStep) {
         linkAirborne.startBlainoLaunch(xStep);
     }

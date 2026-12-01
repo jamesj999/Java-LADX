@@ -18,6 +18,7 @@ import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
 import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
 import linksawakening.world.entity.event.SideViewPotLinkRequest;
+import linksawakening.world.entity.event.TractorPull;
 
 /** Entity-owner drain port; each drain preserves its unloaded default before accessing a runtime. */
 interface RoomEntityOutputSource {
@@ -44,6 +45,8 @@ interface RoomEntityOutputSource {
     List<HinoxLinkEffectRequest> consumeHinoxLinkEffectRequests();
 
     List<LinkFallenPoseRequest> consumeLinkFallenPoseRequests();
+
+    List<TractorPull> consumeTractorPulls();
 
     List<LinkFacingRequest> consumeLinkFacingRequests();
 

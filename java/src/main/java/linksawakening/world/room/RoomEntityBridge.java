@@ -28,6 +28,7 @@ import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
 import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
 import linksawakening.world.entity.event.SideViewPotLinkRequest;
+import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.object.SwitchBlockAnimation;
 
@@ -335,6 +336,11 @@ final class RoomEntityBridge implements RoomEntities, RoomEntityOutputSource {
     @Override
     public List<LinkFallenPoseRequest> consumeLinkFallenPoseRequests() {
         return rooms.drain(room -> room.entities().outbox().consumePendingLinkFallenPoseRequests());
+    }
+
+    @Override
+    public List<TractorPull> consumeTractorPulls() {
+        return rooms.drain(room -> room.entities().outbox().consumePendingTractorPulls());
     }
 
     @Override

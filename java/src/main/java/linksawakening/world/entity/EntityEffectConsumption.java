@@ -40,6 +40,7 @@ import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ThrownBackgroundCollisionEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
+import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
@@ -128,6 +129,10 @@ public final class EntityEffectConsumption {
 
     public List<LinkFallenPoseRequest> consumePendingLinkFallenPoseRequests() {
         return events.drainChannel(LinkFallenPoseRequest.class, "pendingLinkFallenPoseRequests");
+    }
+
+    public List<TractorPull> consumePendingTractorPulls() {
+        return events.drainChannel(TractorPull.class, "pendingTractorPulls");
     }
 
     public List<LinkFacingRequest> consumePendingLinkFacingRequests() {
