@@ -6,7 +6,6 @@ import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
-import linksawakening.world.entity.EntityLinkCollisionRules;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntity;
@@ -54,7 +53,7 @@ final class MrWriteHandler {
         }
         if (!f.gates().handlerInteractive() || f.link().dialogActive()) return;
         switch (state) {
-            case TALK, THANKS -> talk(f, e, x, y);
+            case TALK, THANKS -> talk(f, e);
             case LETTER -> {
                 f.requestLetterPicture();
                 state = State.OFFER;
@@ -75,11 +74,8 @@ final class MrWriteHandler {
         }
     }
 
-    private void talk(EntityFrameExecution f, RoomEntity e, int x, int y) {
-        if (!EntityLinkCollisionRules.withinNpcTalkRange(e, x, y, 0x14, 0x38)
-                || TradeNpcSupport.directionToLink(e, x, y) != (f.inputs().romLinkDirection() ^ 1)) return;
-        f.reserveAForNpcTalk();
-        if (!TradeNpcSupport.talkButtonAvailable(f)) return;
+    private void talk(EntityFrameExecution f, RoomEntity e) {
+        if (!TradeNpcSupport.talkRequested(f, e, 0x38, true)) return;
         int item = f.story().tradeSequenceItem();
         if (state == State.THANKS) TradeNpcSupport.dialog(f, 0x138);
         else if (item == LETTER) {

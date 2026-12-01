@@ -50,11 +50,7 @@ final class ChristineHandler {
             case TALK -> {
                 if (!frame.roomInspection().gameplayWorld()
                         || frame.lifecycle().transitionSequenceCounter() != 4
-                        || !EntityLinkCollisionRules.withinNpcTalkRange(entity, x, y, 0x14, 0x38)
-                        || TradeNpcSupport.directionToLink(entity, x, y)
-                                != (frame.inputs().romLinkDirection() ^ 1)) return true;
-                frame.reserveAForNpcTalk();
-                if (!TradeNpcSupport.talkButtonAvailable(frame)) return true;
+                        || !TradeNpcSupport.talkRequested(frame, entity, 0x38, true)) return true;
                 if (item == HIBISCUS) {
                     TradeNpcSupport.dialog(frame, 0x167);
                     state = State.OFFER;

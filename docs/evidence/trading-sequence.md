@@ -607,3 +607,11 @@ Java trace `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`,
 PyBoy trace `56e6cb7f4c7958349df7df8a69d39739dcee7c1e3b6a5103c5a363c52da0e77f`.
 Fresh travel to Mr. Write and acquisition of the incoming Letter were outside
 the route.
+
+After integrating Christine and Mr. Write, the shared trade interaction reserves A
+while Link faces a nearby speaker. Replaying the fresh bridge route with this input
+handling reached checkpoint 1730 in room $6B at (72,128) with 28 health. The Java
+frame trace SHA-256 is `23f1262b7e170deb8556c95905d28df664b2aaac3b413bb1ab1a0129a4ad6b99`.
+The earlier Java trace had SHA-256
+`9bb1309badd91bc04b303ec571766bfbd2ab3f3a995cd1be06a32744b8e2740f`
+and reached the same checkpoint with the same position and health.

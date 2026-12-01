@@ -2,7 +2,10 @@ package linksawakening.app;
 
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MR_WRITE;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_TRADING_ITEM;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import linksawakening.testing.RequiresRom;
 import org.junit.jupiter.api.Test;

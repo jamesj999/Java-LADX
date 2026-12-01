@@ -6,7 +6,6 @@ import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
-import linksawakening.world.entity.EntityLinkCollisionRules;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntity;
@@ -117,11 +116,7 @@ final class GrandmaUlriraHandler {
 
     private void talk(EntityFrameExecution f, RoomEntity e, int item, boolean missingBroom) {
         if (!f.roomInspection().gameplayWorld() || f.lifecycle().transitionSequenceCounter() != 4) return;
-        int x = f.inputs().linkEntityX(), y = f.inputs().linkEntityY();
-        if (!EntityLinkCollisionRules.withinNpcTalkRange(e, x, y, 0x14, 0x28)
-                || TradeNpcSupport.directionToLink(e, x, y) != (f.inputs().romLinkDirection() ^ 1)) return;
-        f.reserveAForNpcTalk();
-        if (!TradeNpcSupport.talkButtonAvailable(f)) return;
+        if (!TradeNpcSupport.talkRequested(f, e)) return;
         if (f.story().bowWowState() == 0x80) {
             TradeNpcSupport.dialog(f, 0x178);
         } else if (item == BROOM) {

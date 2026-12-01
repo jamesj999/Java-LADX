@@ -61,6 +61,7 @@ final class TradeNpcSupport {
                 && directionToLink(entity, linkX, linkY) != (frame.inputs().romLinkDirection() ^ 0x01)) {
             return false;
         }
+        frame.reserveAForNpcTalk();
         return talkButtonAvailable(frame);
     }
 
