@@ -213,3 +213,43 @@ concatenated in replay order is
 and `e5b697e398ac4be9691c82cc3f42105622fc4249f7abb6e59d05e025b0875d78` (Java).
 These are progression and controller checks. Combat trajectories and frame
 counts differ between the engines.
+
+## Recovery on the current branch
+
+The original ROM reached Sea Lily’s Bell with the staged post-D2 equipment
+and a three-heart start. After setup, the replay sent controller inputs
+only. Append `boss-passage-rom.tsv` and `bell-rom.tsv`, in that order, to
+the command above. Both files are in `tools/key-cavern`.
+
+| Checkpoint | ROM frame | ROM room | Observed state |
+| --- | ---: | --- | --- |
+| Tractor key | 18810 | $53 | Three small keys |
+| Bombite key | 22886 | $41 | Four small keys |
+| Side stairs | 25598 | $AA | All four keys spent |
+| Pairodd shutter | 26815 | $5C | 4 health units |
+| Heart refill | 27467 | $5C | 24 health units |
+| Nightmare door | 28555 | $5A | 24 health units |
+| Slime Eye split | 29414 | $5A | 24 health units |
+| Heart container | 30439 | $5A | Four max hearts |
+| Sea Lily’s Bell | 30841 | $59 | 32 health units, instrument flags $03 |
+
+The ROM SHA-256 is
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+The seven ROM transcripts concatenated in replay order hash to
+`bd230c22a2f580f737952bf72d437f8585edfff5599ab24f6fc621e521ebcc65`.
+
+The production Java replay reaches the Nightmare Key, the Zol key and the
+Tractor key. The original six-frame idle row in room `$48` left the Pairodd
+key on the floor with the counter still at one. With a 120-frame pause,
+the counter reaches two at the same position (35,47); the three-key
+checkpoint in `$53` also passes. The equivalent ROM checkpoint has two
+keys. The six Java transcripts with this pause hash to
+`c6ea8f2bd76347ca1f81420940b6d4463fad14db3a97420609ef59501254d482`.
+
+The focused Java test passes three of four cases. The connected case
+fails at `bombite-key` with room `$43` and three keys, where the assertion
+expects room `$41` and four. In the controller trace, Link enters `$43` at
+(79,95), drops to 7 health at (48,51), and reaches zero health at (21,66)
+after the `right 16` input. This is the first transition to zero health
+in the failing segment. It occurs before the bomb-wall approach and
+prevents the recovered Java route from reaching the later boss checkpoints.
