@@ -255,6 +255,10 @@ public record SaveSlotState(
         return roomStatus(SaveRamLayout.dx2Offset(), SaveRamLayout.DX2_COLOR_DUNGEON_ROOM_STATUS_SIZE);
     }
 
+    public boolean marinInAnimalVillage() {
+        return rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_MARIN_IN_ANIMAL_VILLAGE_OFFSET] != 0;
+    }
+
     public int boomerangTradedItem() {
         return Byte.toUnsignedInt(
                 rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_BOOMERANG_TRADED_ITEM_OFFSET]);

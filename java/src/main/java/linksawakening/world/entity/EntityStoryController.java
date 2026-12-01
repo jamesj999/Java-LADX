@@ -352,6 +352,10 @@ public final class EntityStoryController {
         return state.readHouseInstrument3Flags();
     }
 
+    public int tarinFlag() {
+        return state.readHouseTarinFlag();
+    }
+
     public void setScriptedInteractionLocked(boolean locked) {
         state.setScriptedInteractionLocked(locked);
     }

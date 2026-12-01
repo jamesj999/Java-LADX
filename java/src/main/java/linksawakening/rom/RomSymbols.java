@@ -611,4 +611,8 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_015_7E5F = new RomAddress(0x15, 0x7E5F);
     public static final RomAddress BookSpriteVariants = new RomAddress(0x15, 0x7E6D);
     public static final RomAddress Data_015_7EB0 = new RomAddress(0x15, 0x7EB0);
+    public static final RomAddress MarinCreditsSpriteVariants = new RomAddress(0x05, 0x4E2A);
+    public static final RomAddress Data_005_4E56 = new RomAddress(0x05, 0x4E56);
+    public static final RomAddress Data_005_515F = new RomAddress(0x05, 0x515F);
+    public static final RomAddress EntityVariantForDirection_05 = new RomAddress(0x05, 0x54E6);
 }

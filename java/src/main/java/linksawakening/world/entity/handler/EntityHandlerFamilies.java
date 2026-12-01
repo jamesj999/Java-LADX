@@ -154,6 +154,7 @@ public final class EntityHandlerFamilies {
 
     public static void installOcarinaTeachers(EntityHandlerRegistry registry, Rom rom, OcarinaLessons lesson) {
         MamuHandler.install(registry, rom, lesson);
+        MarinBalladHandler.install(registry, rom, lesson);
         ManboHandler.install(registry, rom, lesson);
     }
 

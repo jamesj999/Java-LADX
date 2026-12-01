@@ -64,6 +64,7 @@ public final class PlayerInitialization {
         progression.seashells = 0;
         progression.hasFlippers = false;
         progression.tradeSequenceItem = 0;
+        progression.setMarinInAnimalVillage(false);
         progression.boomerangTradedItem = 0;
         progression.exchangingTradeSequenceItem = 0;
         progression.medicineCount = 0;

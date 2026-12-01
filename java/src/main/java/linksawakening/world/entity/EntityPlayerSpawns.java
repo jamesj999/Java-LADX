@@ -466,7 +466,7 @@ public final class EntityPlayerSpawns {
         return freeSlot;
     }
 
-    void spawnMusicalNote(int linkEntityX, int linkEntityY, int animationPhase) {
+    public void spawnMusicalNote(int sourceX, int sourceY, int animationPhase) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
         if (freeSlot < 0) {
             return;
@@ -476,13 +476,13 @@ public final class EntityPlayerSpawns {
         EntitySpriteDefinition definition =
                 this.slotProperties.spriteDefinitionFor(EntityRomConstants.ENTITY_MUSICAL_NOTE);
         int variant = definition.supported() ? definition.initialVariant() : -1;
-        int x = linkEntityX + (phase == 0 ? 0x08 : -0x08);
+        int x = sourceX + (phase == 0 ? 0x08 : -0x08);
         RoomEntity note = new RoomEntity(
                 freeSlot,
                 -1,
                 EntityRomConstants.ENTITY_MUSICAL_NOTE,
                 x & 0xFF,
-                (linkEntityY - 0x08) & 0xFF,
+                (sourceY - 0x08) & 0xFF,
                 EntityStatus.ACTIVE,
                 definition,
                 variant,

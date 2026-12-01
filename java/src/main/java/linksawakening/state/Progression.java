@@ -30,6 +30,16 @@ public final class Progression {
         return photos1;
     }
 
+    private boolean marinInAnimalVillage;
+
+    public boolean marinInAnimalVillage() {
+        return marinInAnimalVillage;
+    }
+
+    public void setMarinInAnimalVillage(boolean present) {
+        marinInAnimalVillage = present;
+    }
+
     int boomerangTradedItem;
 
     public int boomerangTradedItem() {

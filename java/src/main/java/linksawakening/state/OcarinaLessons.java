@@ -10,6 +10,10 @@ public final class OcarinaLessons {
         this.player = Objects.requireNonNull(player);
     }
 
+    public boolean marinInAnimalVillage() {
+        return player.progression().marinInAnimalVillage();
+    }
+
     public boolean hasOcarina() {
         return player.inventory().owns(InventoryItem.OCARINA.romValue());
     }

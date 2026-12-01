@@ -54,6 +54,7 @@ public final class SaveRamLayout {
     public static final int DX3_PHOTOS1 = 1;
     // wWindFishEggMazeSequenceOffset ($DB7C).
     public static final int MAIN_EGG_MAZE_SEQUENCE_OFFSET = 0x37C;
+    public static final int MAIN_MARIN_IN_ANIMAL_VILLAGE_OFFSET = 0x374;
     // wBoomerangTradedItem ($DB7D), checked when selecting shop stock.
     public static final int MAIN_BOOMERANG_TRADED_ITEM_OFFSET = 0x37D;
 
