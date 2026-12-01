@@ -35,6 +35,25 @@ final class RoomStoryState implements RoomStory {
         marinArrives = arrive;
     }
 
+    private Runnable startBeach;
+
+    @Override
+    public void onBeachConversation(Runnable start) {
+        startBeach = start;
+    }
+
+    @Override
+    public void recruitShoreMarin(int x, int y) {
+        setFollowingNpcState(
+                followingNpcState().withMarinFollowing(true),
+                x,
+                y,
+                0,
+                0,
+                dependencies.followers().followingLinkDirection());
+        rooms.currentOrNull().entities().inspection().marinJourney().startJoining();
+    }
+
     private static boolean marinStoryRoom(RoomRuntime loaded) {
         int id = loaded.room().roomId();
         return loaded.room().mapCategory() == Warp.CATEGORY_OVERWORLD && (id == 0xF5 || id == 0xFD);
@@ -45,19 +64,10 @@ final class RoomStoryState implements RoomStory {
             loaded.entities().inspection().marinJourney().setInVillage(marinInVillage.getAsBoolean());
     }
 
-    void applyMarinHandoff(RoomRuntime loaded, int x, int y) {
+    void applyMarinHandoff(RoomRuntime loaded) {
         if (!marinStoryRoom(loaded)) return;
         switch (loaded.entities().inspection().marinJourney().consumeHandoff()) {
-            case JOIN -> {
-                setFollowingNpcState(
-                        followingNpcState().withMarinFollowing(true),
-                        x,
-                        y,
-                        0,
-                        0,
-                        dependencies.followers().followingLinkDirection());
-                rooms.currentOrNull().entities().inspection().marinJourney().startJoining();
-            }
+            case BEACH -> startBeach.run();
             case ARRIVE -> marinArrives.run();
             case LEAVE -> {
                 var followers = followingNpcState().withMarinFollowing(false);

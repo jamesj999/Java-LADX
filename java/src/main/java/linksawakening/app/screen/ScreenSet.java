@@ -9,6 +9,7 @@ public record ScreenSet(
         LetterPictureScreen letterPicture,
         WorldMapScreen worldMap,
         EndingScreen ending,
+        MarinBeachScreen beach,
         GameplayScreen gameplay) {
     public Screen screen(ScreenKind kind) {
         return switch (kind) {
@@ -18,6 +19,7 @@ public record ScreenSet(
             case FILE_SAVE -> fileSave;
             case LETTER_PICTURE -> letterPicture;
             case WORLD_MAP -> worldMap;
+            case MARIN_BEACH -> beach;
             case ENDING -> ending;
             case GAMEPLAY -> gameplay;
         };

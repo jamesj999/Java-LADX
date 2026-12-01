@@ -10,6 +10,7 @@ import linksawakening.app.screen.GameplayScreen;
 import linksawakening.app.screen.GameplayScreenDriver;
 import linksawakening.app.screen.InputCompletion;
 import linksawakening.app.screen.LetterPictureScreen;
+import linksawakening.app.screen.MarinBeachScreen;
 import linksawakening.app.screen.SaveActions;
 import linksawakening.app.screen.ScreenNavigator;
 import linksawakening.app.screen.ScreenSet;
@@ -36,6 +37,7 @@ final class ScreenWiring {
             LetterPictureScreen letterPicture,
             WorldMapScreen worldMap,
             EndingScreen ending,
+            MarinBeachScreen beach,
             GameplayScreenDriver driver) {
         return new ScreenSet(
                 new TitleScreen(new TitleScreen.Dependencies(
@@ -60,6 +62,7 @@ final class ScreenWiring {
                 letterPicture,
                 worldMap,
                 ending,
+                beach,
                 new GameplayScreen(driver));
     }
 

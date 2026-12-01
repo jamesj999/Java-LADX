@@ -25,15 +25,15 @@ public final class GameFrameState {
 
     private int frameCounter;
     private WorldMapLayer worldMap;
-    private EggEndingLayer ending;
+    private RomCinematicLayer cinematic;
 
-    public GameFrameState withEnding(EggEndingLayer value) {
-        ending = value;
+    public GameFrameState withCinematic(RomCinematicLayer value) {
+        cinematic = value;
         return this;
     }
 
-    EggEndingLayer ending() {
-        return ending;
+    RomCinematicLayer cinematic() {
+        return cinematic;
     }
 
     public GameFrameState withWorldMap(WorldMapLayer map) {
@@ -221,7 +221,7 @@ public final class GameFrameState {
         overworld.dialogController.bind(null);
         frameCounter = 0;
         worldMap = null;
-        ending = null;
+        cinematic = null;
         background.introFrameSnapshot.bind(null);
         background.fileMenuFrame.bind(null);
         roomInputs.capture(null);
@@ -240,7 +240,7 @@ public final class GameFrameState {
                 .withInventoryController(source.inventoryController())
                 .withDialogController(source.dialogController())
                 .withWorldMap(source.worldMap())
-                .withEnding(source.ending())
+                .withCinematic(source.cinematic())
                 .withFrameCounter(source.frameCounter())
                 .withIntroFrameSnapshot(source.introFrameSnapshot())
                 .withFileMenuFrame(source.fileMenuFrame());
@@ -286,7 +286,7 @@ public final class GameFrameState {
                 && Objects.equals(overworld.droppableRupeeSystem.value, other.overworld.droppableRupeeSystem.value)
                 && Objects.equals(overworld.inventoryController.value, other.overworld.inventoryController.value)
                 && Objects.equals(overworld.dialogController.value, other.overworld.dialogController.value)
-                && ending == other.ending
+                && cinematic == other.cinematic
                 && worldMap == other.worldMap
                 && frameCounter == other.frameCounter
                 && Objects.equals(background.introFrameSnapshot.value, other.background.introFrameSnapshot.value)

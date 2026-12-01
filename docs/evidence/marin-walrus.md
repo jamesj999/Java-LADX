@@ -29,6 +29,26 @@ The save chord and Save & Quit write a temporary slot. The test reopens the file
 
 The opening replay used `tools/opening/house-route.tsv`, SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. All 22 checkpoints completed. The last trace sample was frame 2958, overworld A2 at (88,82), shield level 1, outside transitions.
 
+## Scrolling beach conversation
+
+Accepting $1D5 transfers the production session from the F5 shore entity to gameplay $09. The bank $01 handler at $6203 runs from the player's ROM. It schedules the sky-to-shore pan, pose changes, gull motion, wave animation, ambient sound requests, dialog choices and return fade. The graphics loaders write both CGB VRAM banks and the palettes. The background retains the overworld's solid tiles at $97C0–$97FF. The renderer uses the resulting tilemap, attributes and OAM. The disassembly references are `marin_beach.asm`, `LoadMarinBeachTiles`, `AnimateMarinBeachTiles` and the common dialog epilogue at $00:101A, revision `b68a5de1`.
+
+Both runs staged the F5 approach at (88,50), walked Down, accepted the invitation and advanced text with A. Java checked music $4E, noise $0F and jingle $21. From cinematic entry, Java opened $1D8, $1D9, $1DA, $1DB and $1DC at ticks 597, 1553, 2372, 2596 and 2765. The original's approach-relative times are above. In each run the end of $1DC leaves a 48-tick pause before recruitment. The original wrote DB73 at approach frame 3437, returned to world loading 16 frames later and reached full room color at 3485. Java consumes the ROM's DB73 write once and fades the retained F5 room back in over the observed reload interval. The normal follower then presents $01F.
+
+Whole-frame comparisons used the original PyBoy display and the Java session framebuffer converted to RGB555. Java ticks below are zero-based loop indices from screen entry, sampled by advancing and rendering that tick. Reference frames count from the staged approach. The captures are paired by scene state and scroll position.
+
+| View | Java tick | Original frame | Unequal pixels / 23,040 |
+| --- | ---: | ---: | ---: |
+| Pan, SCY $C8 | 245 | 600 | 1,829 |
+| Pan, SCY $ED | 393 | 750 | 236 |
+| Seated pair, SCY $00 | 546 | 900 | 219 |
+| First dialog on screen | 645 | 1000 | 461 |
+| Marin turns during the pause | 1398 | 1750 | 246 |
+
+The four OAM entries for Marin and Link matched in position, tile and attributes in both seated poses. At SCY $ED and at the settled view, pixel differences were confined to the flock region. The earlier pan also differed across the moving background. The scene runner advances at frame boundaries and does not reproduce the hardware scanline read used by the gull RNG. Exact phase throughout the pan, the repeat-dialog branch, alternate tunics and audio waveforms were not independently compared.
+
+The focused run passed both Marin journey tests and both Egg ending cases that use the shared cinematic renderer and routine runner. The opening test and 22-checkpoint house replay passed with the route hash and final state recorded above.
+
 ## Coverage limits
 
-The shore conversation uses the ordinary room view and a shortened lead-in. The original has a separate scrolling beach cinematic. The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The observations compare dialogs and progression states. They do not establish pixel or audio parity, or continuous travel from a new game to the desert.
+The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The walrus comparisons cover dialogs and progression states. Continuous travel from a new game to the desert remains unverified.

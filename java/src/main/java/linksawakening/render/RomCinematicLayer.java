@@ -1,14 +1,14 @@
 package linksawakening.render;
 
-import linksawakening.cutscene.EggEnding;
+import linksawakening.cutscene.RomCinematic;
 import linksawakening.gpu.GPU;
 
-/** BG map select, line scroll and LCDC-selected OAM sizes for the Egg ending. */
-public final class EggEndingLayer implements HardwareRenderLayer {
-    private final EggEnding scene;
+/** BG map select, line scroll and LCDC-selected OAM sizes for ROM cinematics. */
+public final class RomCinematicLayer implements HardwareRenderLayer {
+    private final RomCinematic scene;
     private final int[][] palettes = new int[16][4];
 
-    public EggEndingLayer(EggEnding scene) {
+    public RomCinematicLayer(RomCinematic scene) {
         this.scene = scene;
     }
 

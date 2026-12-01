@@ -116,7 +116,7 @@ final class RoomEntitySimulation {
                         .linkSpeedY(linkSpeedY)
                         .build());
         applyFrameEffects(loaded, linkEntityX, linkEntityY);
-        setup.roomStoryState().applyMarinHandoff(loaded, linkEntityX, linkEntityY);
+        setup.roomStoryState().applyMarinHandoff(loaded);
         return events;
     }
 

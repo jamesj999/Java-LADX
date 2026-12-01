@@ -8,6 +8,7 @@ public enum ScreenKind {
     FILE_SAVE,
     LETTER_PICTURE,
     WORLD_MAP,
+    MARIN_BEACH,
     ENDING,
     GAMEPLAY
 }

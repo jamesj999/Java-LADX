@@ -29,6 +29,10 @@ public interface RoomStory {
 
     FollowingNpcState followingNpcState();
 
+    void onBeachConversation(Runnable start);
+
+    void recruitShoreMarin(int x, int y);
+
     void bindMarinLocation(java.util.function.BooleanSupplier inVillage, Runnable arrive);
 
     int bowWowState();

@@ -31,8 +31,8 @@ final class WorldLayers {
                 if (state.roomInputs.present) fillWorld(state);
                 else background.fill(layers, state, showMenuObjects);
             }
-            case ENDING -> {
-                if (state.ending() != null) layers.add(state.ending());
+            case ROM_CINEMATIC -> {
+                if (state.cinematic() != null) layers.add(state.cinematic());
                 return;
             }
             case WORLD_MAP -> {

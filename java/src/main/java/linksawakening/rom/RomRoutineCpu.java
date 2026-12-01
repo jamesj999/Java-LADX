@@ -260,6 +260,9 @@ public final class RomRoutineCpu {
             case 0xE9 -> pc = getHL();
             case 0xEA -> bus.write8(next16(), a);
             case 0xEE -> xorA(next8());
+            case 0xF3, 0xFB -> {
+                /* DI and EI. The host schedules interrupts between routine calls. */
+            }
             case 0xF0 -> a = bus.read8(0xFF00 | next8());
             case 0xF1 -> setAF(pop16());
             case 0xF2 -> a = bus.read8(0xFF00 | c);

@@ -1,5 +1,6 @@
 package linksawakening.app.wiring;
 
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import linksawakening.app.audio.RoomMusicSelection;
 import linksawakening.app.audio.SessionDialogSounds;
@@ -20,6 +21,8 @@ import linksawakening.app.input.SessionInput;
 import linksawakening.app.presentation.FramePresentation;
 import linksawakening.app.screen.EndingScreen;
 import linksawakening.app.screen.LetterPictureScreen;
+import linksawakening.app.screen.MarinBeachScreen;
+import linksawakening.app.screen.ScreenKind;
 import linksawakening.app.screen.ScreenSet;
 import linksawakening.app.screen.WorldMapScreen;
 import linksawakening.app.services.SessionServices;
@@ -35,6 +38,7 @@ import linksawakening.app.state.SessionOptions;
 import linksawakening.app.state.SessionState;
 import linksawakening.app.wiring.ScreenWiring.ScreenDependencies;
 import linksawakening.cutscene.EggEnding;
+import linksawakening.cutscene.MarinBeach;
 import linksawakening.dialog.DialogController;
 import linksawakening.gameplay.PcmSoundOutput;
 import linksawakening.gpu.GPU;
@@ -114,6 +118,12 @@ public final class SessionWiring {
             FlowWiring.Flows wired) {
         var frame = gameplayFrame(s, prepared, wired);
         var worldMapDialog = DialogController.forGameplay();
+        Supplier<int[]> playerName = () -> {
+            int slot = state.screens().currentSaveSlot();
+            return slot < 0
+                    ? new int[0]
+                    : saveState.saveRamStore().readSlot(slot).nameBytes();
+        };
         var screens = ScreenWiring.build(
                 new ScreenDependencies(
                         s.ui(), s.input(), state.screens(), saveState, prepared.dialogSounds(), wired.music()),
@@ -132,24 +142,37 @@ public final class SessionWiring {
                         new WorldMapScreen.Navigation(
                                 navigator, prepared.completion(), state.screens(), wired.saves())),
                 new EndingScreen(
-                        () -> {
-                            int slot = state.screens().currentSaveSlot();
-                            return new EggEnding(
-                                    s.rom().romData(),
-                                    state.clock().value(),
-                                    s.player().playerState().equipmentLevels().tunicType(),
-                                    s.player().playerState().progression().deathCountBcd(),
-                                    slot < 0
-                                            ? new int[0]
-                                            : saveState
-                                                    .saveRamStore()
-                                                    .readSlot(slot)
-                                                    .nameBytes());
-                        },
+                        () -> new EggEnding(
+                                s.rom().romData(),
+                                state.clock().value(),
+                                s.player().playerState().equipmentLevels().tunicType(),
+                                s.player().playerState().progression().deathCountBcd(),
+                                playerName.get()),
                         s.input(),
                         wired.music(),
                         state.sounds()),
+                new MarinBeachScreen(
+                        () -> new MarinBeach(
+                                s.rom().romData(),
+                                state.clock().value(),
+                                s.player().playerState().equipmentLevels().tunicType(),
+                                playerName.get()),
+                        s.input(),
+                        wired.music(),
+                        state.sounds(),
+                        () -> s.world()
+                                .roomSession()
+                                .story()
+                                .recruitShoreMarin(
+                                        s.player().link().position().romEntityX(),
+                                        s.player().link().position().romEntityY()),
+                        () -> navigator.show(ScreenKind.GAMEPLAY)),
                 new GameplayScreenAdapter(wired.input(), frame, wired.passOut()));
+        s.world().roomSession().story().onBeachConversation(() -> {
+            s.player().playerState().equipmentLevels().clearActivePowerUpForWarp();
+            screens.beach().enter();
+            navigator.show(ScreenKind.MARIN_BEACH);
+        });
         navigator.attach(
                 screens,
                 wired.router(),

@@ -27,12 +27,6 @@ public final class MarinJourney implements MarinJourneyProgress {
         ASK,
         ANSWER,
         WAVES,
-        STORY,
-        ISLAND,
-        LISTEN,
-        ANSWER_LISTEN,
-        REQUEST,
-        JOIN,
         DONE
     }
 
@@ -55,14 +49,12 @@ public final class MarinJourney implements MarinJourneyProgress {
 
     private Shore shore = Shore.START;
     private Walrus walrus = Walrus.SLEEP;
-    // The world reload after $01:64FC took 48 frames in the staged original-game capture.
-    private static final int BEACH_RETURN_FRAMES = 48;
     private static final int OBTAIN_MARIN_COUNTDOWN = 0x70; // $18:5A52
     private int joiningCountdown;
 
     @Override
     public void startJoining() {
-        joiningCountdown = BEACH_RETURN_FRAMES + OBTAIN_MARIN_COUNTDOWN;
+        joiningCountdown = OBTAIN_MARIN_COUNTDOWN + 1;
     }
 
     private Handoff handoff = Handoff.NONE;
@@ -156,45 +148,12 @@ public final class MarinJourney implements MarinJourneyProgress {
                     shore = Shore.WAVES;
                 } else {
                     f.requestMusic(0x4E);
-                    delay = 0x80;
-                    shore = Shore.STORY;
+                    handoff = Handoff.BEACH;
+                    shore = Shore.DONE;
                 }
             }
             case WAVES -> {
                 variant = 0;
-                shore = Shore.DONE;
-            }
-            case STORY -> {
-                TradeNpcSupport.dialog(f, 0x1D8);
-                delay = 0xC0;
-                shore = Shore.ISLAND;
-            }
-            case ISLAND -> {
-                TradeNpcSupport.dialog(f, 0x1D9);
-                delay = 0xC0;
-                shore = Shore.LISTEN;
-            }
-            case LISTEN -> {
-                TradeNpcSupport.dialog(f, 0x1DA);
-                shore = Shore.ANSWER_LISTEN;
-            }
-            case ANSWER_LISTEN -> {
-                if (f.dialogSelection() != 0) {
-                    TradeNpcSupport.dialog(f, 0x1DE);
-                    delay = 5;
-                    shore = Shore.STORY;
-                } else {
-                    TradeNpcSupport.dialog(f, 0x1DB);
-                    shore = Shore.REQUEST;
-                }
-            }
-            case REQUEST -> {
-                TradeNpcSupport.dialog(f, 0x1DC);
-                delay = 0x30;
-                shore = Shore.JOIN;
-            }
-            case JOIN -> {
-                handoff = Handoff.JOIN;
                 shore = Shore.DONE;
             }
             case DONE -> {}

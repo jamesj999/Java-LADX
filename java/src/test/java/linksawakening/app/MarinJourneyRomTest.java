@@ -2,11 +2,22 @@ package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import linksawakening.app.screen.MarinBeachScreen;
+import linksawakening.audio.sfx.SoundEffectNamespace;
+import linksawakening.gameplay.GameplaySoundEvent;
+import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.save.SaveRamStore;
 import linksawakening.testing.RequiresRom;
 import org.junit.jupiter.api.Test;
@@ -31,9 +42,11 @@ final class MarinJourneyRomTest {
             player.equipmentLevels().setSwordLevel(1);
             session.story().setTarinFlag(2);
             rooms.loadOverworld(0xF5);
-            h.d().link().position().setRoomEntryRomPosition(72, 48);
+            h.d().link().position().setRoomEntryRomPosition(88, 50);
             walk(h, "down", 25);
-            for (int id : new int[] {0x1D5, 0x1D8, 0x1D9, 0x1DA, 0x1DB, 0x1DC, 0x01F}) dialog(h, id, 0);
+            dialog(h, 0x1D5, 0);
+            playBeachConversation(h);
+            dialog(h, 0x01F, 0);
             h.frames(24);
             assertTrue(session.story().followerFlags().marinFollowing());
             assertEquals(-1, h.entity(0xC1).sourceLoadOrder());
@@ -155,6 +168,53 @@ final class MarinJourneyRomTest {
         }
     }
 
+    private static void playBeachConversation(TradeSequenceHarness h) {
+        var game = h.game;
+        for (int i = 0; i < 4 && !(game.state().screens().currentScreen() instanceof MarinBeachScreen); i++)
+            h.frames(1);
+        var beach =
+                assertInstanceOf(MarinBeachScreen.class, game.state().screens().currentScreen());
+        assertEquals(0x4E, game.services().audio().gameplayMusicController().currentTrackId());
+        var dialogs = new ArrayList<Integer>();
+        var verified = new HashSet<Integer>();
+        var sounds = recordBeachSounds(game);
+        int previous = -1, age = 0;
+        for (int i = 0; i < 4000 && game.state().screens().currentScreen() == beach; i++) {
+            int phase = beach.subtype();
+            if (phase != previous) age = 0;
+            int id = beach.dialogId();
+            if (id >= 0 && (dialogs.isEmpty() || dialogs.getLast() != id)) dialogs.add(id);
+            game.headlessButton("a", id >= 0 && i % 13 < 5);
+            // One frame in each view paired with an original-ROM capture in the evidence.
+            if ((phase == 5 && age == 248)
+                    || (phase == 6 && age == 77)
+                    || (phase == 7 && age == 48)
+                    || (phase == 8 && age == 37)) {
+                int expected =
+                        switch (phase) {
+                            case 5 -> 1756009075;
+                            case 6 -> -1810854332;
+                            case 7 -> -2129551140;
+                            default -> 817306909;
+                        };
+                assertEquals(phase == 5 ? 237 : 0, beach.scrollY());
+                assertEquals(expected, java.util.Arrays.hashCode(game.headlessFrame()), "beach subtype " + phase);
+                verified.add(phase);
+            } else SessionTestAccess.step(game);
+            previous = phase;
+            age++;
+        }
+        game.headlessButton("a", false);
+        assertInstanceOf(
+                linksawakening.app.screen.GameplayScreen.class,
+                game.state().screens().currentScreen());
+        assertEquals(Set.of(5, 6, 7, 8), verified);
+        assertEquals(List.of(0x1D8, 0x1D9, 0x1DA, 0x1DB, 0x1DC), dialogs);
+        assertTrue(sounds.getOrDefault(SoundEffectNamespace.JINGLE, Set.of()).contains(0x21));
+        assertTrue(sounds.getOrDefault(SoundEffectNamespace.NOISE, Set.of()).contains(0x0F));
+        assertTrue(h.d().roomSession().story().followerFlags().marinFollowing());
+    }
+
     private static void walk(TradeSequenceHarness h, String direction, int frames) {
         h.game.headlessButton(direction, true);
         h.frames(frames);
@@ -171,5 +231,23 @@ final class MarinJourneyRomTest {
                 + h.d().headlessState().frame());
         assertEquals(id, h.d().dialogController().romDialogId());
         h.finishDialog(choice);
+    }
+
+    private static Map<SoundEffectNamespace, Set<Integer>> recordBeachSounds(GameSession game) {
+        var sounds = new EnumMap<SoundEffectNamespace, Set<Integer>>(SoundEffectNamespace.class);
+        var output = game.gameplaySounds().sink();
+        game.gameplaySounds().replace(new GameplaySoundSink() {
+            @Override
+            public void play(GameplaySoundEvent event) {
+                output.play(event);
+            }
+
+            @Override
+            public void playRomSound(SoundEffectNamespace channel, int id) {
+                sounds.computeIfAbsent(channel, ignored -> new HashSet<>()).add(id);
+                output.playRomSound(channel, id);
+            }
+        });
+        return sounds;
     }
 }

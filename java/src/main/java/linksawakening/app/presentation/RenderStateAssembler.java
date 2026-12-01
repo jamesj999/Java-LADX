@@ -1,7 +1,7 @@
 package linksawakening.app.presentation;
 
 import java.util.Objects;
-import linksawakening.app.screen.EndingScreen;
+import linksawakening.app.screen.RomCinematicScreen;
 import linksawakening.app.screen.Screen;
 import linksawakening.app.services.PlayerServices;
 import linksawakening.app.services.RomServices;
@@ -88,10 +88,11 @@ public final class RenderStateAssembler {
         var load = state.screens().fileLoad;
         if (load != null && load.beforeWorld() && !load.showSelection()) {
             java.util.Arrays.fill(buffer, (byte) 0xFF);
-        } else if (state.screens().currentScreen() instanceof EndingScreen ending && ending.subtype() < 2) {
+        } else if (state.screens().currentScreen() instanceof RomCinematicScreen<?> cinematic
+                && cinematic.renderScreen() == RenderScreen.OVERWORLD) {
             frameSceneBuilder
                     .build(currentGameFrameState())
-                    .drawWithPaletteTransform(buffer, tiles, ending::fadeRoomColor);
+                    .drawWithPaletteTransform(buffer, tiles, cinematic::fadeRoomColor);
         } else if (menu != null) {
             menu.render(buffer, () -> frameSceneBuilder
                     .build(currentGameFrameState(), showMenuObjects)
@@ -122,7 +123,7 @@ public final class RenderStateAssembler {
                         letterPicture.objectPalettes());
             }
             case TITLE, CUTSCENE -> fillBackground();
-            case ENDING, FILE_MENU, FILE_SAVE, WORLD_MAP -> {
+            case ROM_CINEMATIC, FILE_MENU, FILE_SAVE, WORLD_MAP -> {
                 /* The screen publishes its menu frame below. */
             }
         }

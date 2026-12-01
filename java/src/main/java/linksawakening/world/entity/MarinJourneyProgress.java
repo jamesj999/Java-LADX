@@ -4,7 +4,7 @@ package linksawakening.world.entity;
 public interface MarinJourneyProgress {
     enum Handoff {
         NONE,
-        JOIN,
+        BEACH,
         ARRIVE,
         LEAVE
     }
