@@ -11,8 +11,10 @@ collect his Fairy and obtain the Power Bracelet. They then throw a pot at the
 crystal switch and solve the ordered fight for the Nightmare Key. Both ride the weighted
 platforms and cross the pit with the Feather. Both stun and throw Genie's bottle three times, defeat the released Genie,
 collect the Conch Horn and return to overworld room `$24` at (56,34) with
-five full hearts and BowWow. The recordings use separate combat inputs.
-[Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#genies-bottle-and-the-conch-horn)
+five full hearts and BowWow. Both then take BowWow home to Mabe Village and
+leave Madam’s house with 40 health at checkpoint 1534. The recordings use
+separate combat inputs.
+[Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#returning-bowwow-to-mabe-village)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -106,7 +108,7 @@ five full hearts and BowWow. The recordings use separate combat inputs.
 
 ## Pending
 
-- Continue the fresh route from Goponga Swamp through BowWow’s return to Mabe Village.
+- Continue the fresh route from Mabe Village through the trading sequence and Kanalet Castle approach.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

@@ -1,0 +1,58 @@
+down 15 1
+left 100 60
+left 10 1
+down 26 1
+left 31 1
+down 34 1
+left 130 60
+down 25 1 a* 280 1
+left 110 56 down 34 1
+right 23 1 left 130 56
+down 32 1 down 8 1
+left 120 56 left 115 56
+left 45 1
+down 14 1
+left 95 1
+down 42 56
+up 16 1
+left+a* 55 1
+none 0 220
+left 52 1
+down 15 1
+left 75 1
+down 48 40
+left 23 1
+down 83 1
+left 100 58
+left 180 58
+none 0 0 left+a* 95 58
+none 0 0 left 32 58
+left x=115 1
+down room=0x40 5
+down y=43 1
+right room=0x41 5
+right x=61 1
+down+a* y=96 1
+right+a* x=104 4
+down room=0x51 4
+down y=96 4
+left x=88 4
+down+a* room=0x61 4
+down+a* y=32 4
+left+a* x=40 4
+left+a* room=0x60 4
+left+a* x=104 4
+down+a* room=0x70 4
+down+a* room=0x80 4
+right+a* x=104 4
+down+a* room=0x90 4
+down+a* room=0xa0 4
+down y=28 4
+right room=0xa1 4
+down y=75 1
+right x=56 1
+up 48 100
+up y=80 1
+a 6 30
+a* 900 120
+down+a* room=0xa1 40

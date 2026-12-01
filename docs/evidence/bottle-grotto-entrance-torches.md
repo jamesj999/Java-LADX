@@ -669,3 +669,41 @@ unverified by this recording.
 | Combined route | `8975d03225f83d75090ae0d6a390b5c17ec4ef8891e6d0e33f90debdc42878a5` |
 | Java frame trace | `483c4cc6fc308960dd6f845656a42a86a7c6fd3f3f29ae9d5922016321e350e9` |
 | Original ROM frame trace | `00af60dcde87a6cd23277ea4a541745d03933cfa1bfa942c4680aaf688efaf73` |
+
+### Returning BowWow to Mabe Village
+
+Append the [58 homecoming checkpoints](../../tools/opening/bowwow-homecoming-extension.tsv)
+to the complete Conch Horn route above. Both recordings start in the opening
+house and run continuously on controller input. Seven rows in the extension
+supply different ROM controls to pass a swamp encounter and complete the
+westward crossing into room $30.
+
+| Checkpoint | Java | English DX v1.0 in PyBoy |
+|---|---|---|
+| 1478 | West into $23 at (149,46), 40 health | Same |
+| 1499 | South into $32 at (40,15), 20 health | (40,16), 12 health |
+| 1527 | Back in village room $A1, 20 health | Same room, 28 health |
+| 1530 | Inside $10:$A7 at (80,124) | Same |
+| 1532 | Facing Madam from (80,80), dialog open | Same |
+| 1534 | Outside at (56,66), 40 health, BowWow state 0 | Same |
+
+The original handler checks bit 1 of the second instrument and BowWow state 1
+at $06:5BD7. It sets the follower state to zero on the interaction frame, opens
+dialog $12F at the bottom of the screen and starts a $10 countdown for healing.
+A separate PyBoy check staged the original house, inventory and interaction
+position. It observed dialogs $131 while kidnapped, $132 while following
+before the Horn, $12F on return, and $130 when already home. Only the kidnapped
+state produced a hop, peaking at four pixels. The Java game-loop check also
+re-entered the house after the handoff and received $130. [Madam’s handler](../../LADX-Disassembly/src/code/entities/06_madam_meow_meow.asm)
+and [Java room interaction](../../java/src/test/java/linksawakening/app/BowWowReturnTest.java).
+
+The fresh runs took different damage and picked up different amounts of health
+in the swamp and forest. BowWow's final outdoor coordinates differ, (50,59)
+in Java and (72,80) in PyBoy. The recordings verify progression, dialog and
+health outcomes. They do not establish tether, healing-frame or audiovisual parity.
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `b040081ada00dbcb89a08137dc4e1d34ef7e2d4ff687267f14e131bb574d109f` |
+| Java frame trace | `5639e1741f84b6d21cc27c57d82d8dfef1f77a2d51e50a99f2baa2ab060581fc` |
+| Original ROM frame trace | `cbfea35e61a2219b746755a48c36b56b3ba81a960e89152a2a56634467d26803` |
