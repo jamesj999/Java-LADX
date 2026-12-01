@@ -44,10 +44,18 @@ final class RoomPuzzleState {
         private boolean shutterCloseStarted;
         private int pendingShutterOpenMask;
         private boolean shutterOpening;
-        FaceShrineOpening faceShrineOpening;
+        private FaceShrineOpening faceShrineOpening;
         private int tailCaveKeyholeCountdown;
         private boolean tailCaveFinalMotionBlockPending;
         private int nextWorldMusicTrackCountdown;
+
+        FaceShrineOpening faceShrineOpening() {
+            return faceShrineOpening;
+        }
+
+        void faceShrineOpening(FaceShrineOpening opening) {
+            faceShrineOpening = opening;
+        }
 
         void configureStaircase(int location) {
             if (location < 0) {

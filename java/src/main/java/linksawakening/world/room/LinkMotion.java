@@ -14,19 +14,8 @@ public record LinkMotion(
         boolean ignoringContactCollisions,
         int physicsModifier)
         implements EntityFrameValues.Motion {
-    public LinkMotion(
-            boolean airborne,
-            int rawState,
-            boolean shield,
-            int invincibility,
-            int speedX,
-            int speedY,
-            boolean ignoringContactCollisions) {
-        this(airborne, rawState, shield, invincibility, speedX, speedY, ignoringContactCollisions, 0);
-    }
-
     LinkMotion(boolean airborne, int rawState, boolean shield, int invincibility, int speedX, int speedY) {
-        this(airborne, rawState, shield, invincibility, speedX, speedY, false);
+        this(airborne, rawState, shield, invincibility, speedX, speedY, false, 0);
     }
 
     /** Explicit absence for values outside the known ROM dispatch table. */

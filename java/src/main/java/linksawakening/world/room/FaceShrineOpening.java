@@ -50,7 +50,7 @@ final class FaceShrineOpening {
                 if (++stage == 4) {
                     openDoor(contents, dependencies);
                     sound.play(GameplaySoundEvent.PUZZLE_SOLVED);
-                    contents.puzzles().faceShrineOpening = null;
+                    contents.puzzles().faceShrineOpening(null);
                     contents.puzzles().tailCaveFinalMotionBlockPending(true);
                     return 0;
                 }

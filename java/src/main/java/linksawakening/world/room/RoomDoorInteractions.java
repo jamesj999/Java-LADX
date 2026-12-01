@@ -569,7 +569,7 @@ final class RoomDoorInteractions implements RoomDoors {
 
         dependencies.roomState().overworldRoomStatus()[roomId] |= (byte) ROOM_STATUS_EVENT_1;
         if (roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE) {
-            contents.puzzles().faceShrineOpening = new FaceShrineOpening();
+            contents.puzzles().faceShrineOpening(new FaceShrineOpening());
         } else {
             contents.puzzles().tailCaveKeyholeCountdown(TAIL_CAVE_RUMBLE_INITIAL_COUNTDOWN);
         }
@@ -579,7 +579,7 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     int tickTailCaveKeyholeSequence(RoomContents contents) {
-        var opening = contents.puzzles().faceShrineOpening;
+        var opening = contents.puzzles().faceShrineOpening();
         if (opening != null) return opening.tick(contents, dependencies);
         this.tickNextWorldMusicTrackCountdown(contents);
         if (contents.puzzles().tailCaveKeyholeCountdown() == 0) {
@@ -624,7 +624,7 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     boolean tailCaveKeyholeSequenceActive(RoomContents contents) {
-        return contents.puzzles().faceShrineOpening != null
+        return contents.puzzles().faceShrineOpening() != null
                 || contents.puzzles().tailCaveKeyholeCountdown() != 0
                 || contents.puzzles().tailCaveFinalMotionBlockPending();
     }
