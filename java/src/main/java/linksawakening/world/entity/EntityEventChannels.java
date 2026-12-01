@@ -34,6 +34,7 @@ import linksawakening.world.entity.event.LinkSwordSpinPoseRequest;
 import linksawakening.world.entity.event.MadamMeowMeowFullHealRequest;
 import linksawakening.world.entity.event.MagicPowderObjectRequest;
 import linksawakening.world.entity.event.MagicRodObjectRequest;
+import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.OwlEventCompletion;
 import linksawakening.world.entity.event.RichardProgressEvent;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
@@ -102,6 +103,12 @@ final class EntityEventChannels {
 
     void facadeFloor(FacadeFloor event) {
         facadeFloors.add(event);
+    }
+
+    private final List<MamuStageCue> mamuStageCues = outbox.channel(MamuStageCue.class, "mamuStageCues");
+
+    void mamuStageCue(MamuStageCue event) {
+        mamuStageCues.add(event);
     }
 
     private final List<WeatherVaneShift> weatherVaneShifts =

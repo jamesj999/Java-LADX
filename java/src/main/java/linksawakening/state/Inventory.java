@@ -57,15 +57,20 @@ public final class Inventory {
         subscreen[slotIndex] = tmp;
     }
 
-    public void giveInventoryItem(int inventoryId) {
+    public boolean owns(int inventoryId) {
         if (itemB == inventoryId || itemA == inventoryId) {
-            return;
+            return true;
         }
         for (int item : subscreen) {
             if (item == inventoryId) {
-                return;
+                return true;
             }
         }
+        return false;
+    }
+
+    public void giveInventoryItem(int inventoryId) {
+        if (owns(inventoryId)) return;
         if (itemB == InventoryItem.EMPTY.romValue()) {
             itemB = inventoryId;
             return;

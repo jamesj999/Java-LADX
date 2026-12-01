@@ -19,13 +19,7 @@ public final class ShopPurchases {
     }
 
     private boolean owns(InventoryItem item) {
-        var inventory = player.inventory();
-        int id = item.romValue();
-        if (inventory.itemA() == id || inventory.itemB() == id) return true;
-        for (int index = 0; index < PlayerState.SUBSCREEN_SLOT_COUNT; index++) {
-            if (inventory.subscreenItem(index) == id) return true;
-        }
-        return false;
+        return player.inventory().owns(item.romValue());
     }
 
     /** Capacity checks precede the comparison against the displayed BCD balance ($04:79AB). */

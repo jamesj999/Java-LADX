@@ -153,3 +153,47 @@ remain unverified.
 All 22 opening replay checkpoints and the frame trace matched the prior
 Java build (trace SHA-256
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).
+
+### Learning the Frog’s Song from Mamu
+
+Room `$11:$FB` loads Mamu and both singers as entity `$C3`. The bank
+`$18:4000–42B7` handler starts the offer when Link crosses Y = 76.
+It searches both equipped buttons and the ten inventory slots for the
+ocarina. Accepting with at least 300 rupees queues a debit of 300.
+After a 255-frame wait, track `$35` accompanies the 1,568-frame
+performance. The learned flag and selected index change after the
+award dialog. The singers read their poses from `Data_018_411E`,
+`Data_018_4158` and `Data_018_4192`.
+
+The PyBoy runs redirected the opening-house warp into the production
+lesson room at (80,96), initialized inventory and rupees, then used Up
+and dialog buttons. The Java test also staged room entries at (80,96).
+Both produced these outcomes on English DX v1.0.
+
+| Starting state and choice | Observed result |
+| --- | --- |
+| Missing ocarina (299 rupees in Java, 300 in PyBoy) | Dialog `$DB`, no charge |
+| Ocarina, 299 rupees, accept | Offer `$DC`, reply `$DE`, retained 299 |
+| Ocarina, 300 rupees, decline | Offer `$DC`, reply `$DE`, retained 300 |
+| Ocarina, 300 rupees, accept | Balance reached zero, dialogs `$DD`, `$DF`, `$E0`; song flags changed from 4 to 5 and selection from 0 to 2 |
+
+Counting from the first Up frame, PyBoy queued the payment on frame
+794, began singing on 1049, opened `$DD` on 2617 and `$DF` on 2850.
+The song bit was still clear during `$DF`. On frame 3200 PyBoy wrote
+the song bit and selected the song. Java also retained the earlier
+Ballad bit during the award. With the same player state, the Java run
+then entered the grave via a staged warp and played B. The revival
+dialog opened and closing it awarded the playable follower.
+
+The Java and PyBoy concert tile IDs after all four spotlight commands
+matched across the 20 × 16 playfield (SHA-256
+`94993d8e4e4b2459c92b093dd147865b618b2f03a38f21bfacfde913f4567c2d`).
+The original ROM retained offscreen palette attributes zero and five
+from before the performance. Java initializes the alternate attribute
+map to zero. Full-frame rendering, audio timing, the Signpost Maze
+approach, and uninterrupted travel between Mamu and the grave remain
+unverified.
+
+All 22 opening replay checkpoints and the Java trace matched the
+preceding revival build (trace SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).

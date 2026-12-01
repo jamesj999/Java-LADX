@@ -9,6 +9,7 @@ import linksawakening.gpu.EntitySpriteTileSnapshot;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomTables;
+import linksawakening.state.MamuLesson;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.handler.EntityHandlerFamilies;
 import linksawakening.world.entity.motion.WarpMotion;
@@ -38,6 +39,13 @@ public final class RoomEntityRuntimeBuilder {
     private boolean romDataSupplied;
 
     private Optional<ShopPurchases> shopPurchases = Optional.empty();
+
+    private Optional<MamuLesson> mamuLesson = Optional.empty();
+
+    public RoomEntityRuntimeBuilder mamuLesson(Optional<MamuLesson> lesson) {
+        mamuLesson = Objects.requireNonNull(lesson);
+        return this;
+    }
 
     public RoomEntityRuntimeBuilder shopPurchases(Optional<ShopPurchases> purchases) {
         shopPurchases = Objects.requireNonNull(purchases);
@@ -522,6 +530,7 @@ public final class RoomEntityRuntimeBuilder {
         entityHandlers = roomInitialization.createEntityHandlers(slimeEye);
         if (this.hasRom()) {
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
+            mamuLesson.ifPresent(lesson -> EntityHandlerFamilies.installMamu(entityHandlers, romData, lesson));
             shopPurchases.ifPresent(purchases -> EntityHandlerFamilies.installShop(entityHandlers, romData, purchases));
             roomInitialization.initializeRomPresentation(romData);
             EntityHandlerFamilies.installRomBosses(entityHandlers, romData);

@@ -35,6 +35,7 @@ import linksawakening.world.entity.event.HookshotBridgeUpdate;
 import linksawakening.world.entity.event.MagicPowderObjectAction;
 import linksawakening.world.entity.event.MagicPowderObjectRequest;
 import linksawakening.world.entity.event.MagicRodObjectRequest;
+import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.WeatherVaneShift;
 import linksawakening.world.entity.motion.HookshotBridgeMotion;
 import linksawakening.world.object.BombObjectInteraction;
@@ -552,6 +553,12 @@ final class RoomObjectMutations implements RoomTerrain {
         this.queuePuzzleSolvedJingle(sourceSlot);
         this.refreshActiveRoomTilemap(contents);
         this.refreshOverworldCollisionAfterObjectMutation(contents);
+    }
+
+    void applyMamuStageCue(RoomContents contents, MamuStageCue cue) {
+        if (cue == MamuStageCue.END) refreshActiveRoomTilemap(contents);
+        else if (cue == MamuStageCue.BEGIN) MamuStage.load(dependencies.romData(), contents.room());
+        else applyBackgroundDrawCommands(contents, List.of(MamuStage.lighting(dependencies.romData(), cue)));
     }
 
     void shiftWeatherVane(RoomContents contents, WeatherVaneShift shift) {

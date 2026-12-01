@@ -498,4 +498,17 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_4EB4 = new RomAddress(0x19, 0x4EB4);
     public static final RomAddress Data_019_4F1C = new RomAddress(0x19, 0x4F1C);
     public static final RomAddress Data_019_4F20 = new RomAddress(0x19, 0x4F20);
+    public static final RomAddress Data_018_42BA = new RomAddress(0x18, 0x42BA);
+    public static final RomAddress MamuAndFrogsSpriteVariants = new RomAddress(0x18, 0x43B3);
+    public static final RomAddress MamuAndFrogsSpriteList = new RomAddress(0x18, 0x43C3);
+    public static final RomAddress Data_018_411E = new RomAddress(0x18, 0x411E);
+    public static final RomAddress Data_018_4158 = new RomAddress(0x18, 0x4158);
+    public static final RomAddress Data_018_4192 = new RomAddress(0x18, 0x4192);
+    public static final RomAddress MamuTilemap = new RomAddress(0x08, 0x62A8);
+    public static final RomAddress MamuAttrmap = new RomAddress(0x24, 0x6458);
+    public static final RomAddress func_018_40F1 = new RomAddress(0x18, 0x40F1);
+    public static final RomAddress func_018_40FC = new RomAddress(0x18, 0x40FC);
+    public static final RomAddress func_018_4107 = new RomAddress(0x18, 0x4107);
+    public static final RomAddress func_018_4112 = new RomAddress(0x18, 0x4112);
+    public static final RomAddress Data_018_474D = new RomAddress(0x18, 0x474D);
 }

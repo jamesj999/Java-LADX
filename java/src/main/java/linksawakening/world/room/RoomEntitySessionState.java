@@ -2,6 +2,7 @@ package linksawakening.world.room;
 
 import java.util.Optional;
 import linksawakening.gameplay.GameplaySoundSink;
+import linksawakening.state.MamuLesson;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EnemyProjectileCollision;
@@ -9,6 +10,16 @@ import linksawakening.world.entity.EnemyProjectileCollision;
 /** Session-level entity output queues, drop registers and per-frame gates; no loaded-room alias. */
 final class RoomEntitySessionState {
     private Optional<ShopPurchases> shopPurchases = Optional.empty();
+
+    private Optional<MamuLesson> mamuLesson = Optional.empty();
+
+    void setMamuLesson(MamuLesson lesson) {
+        mamuLesson = Optional.of(lesson);
+    }
+
+    Optional<MamuLesson> mamuLesson() {
+        return mamuLesson;
+    }
 
     void setShopPurchases(ShopPurchases purchases) {
         shopPurchases = Optional.of(purchases);

@@ -654,3 +654,18 @@ Data_019_4EB0
 Data_019_4EB4
 Data_019_4F1C
 Data_019_4F20
+
+# Mamu and the frog ensemble
+Data_018_42BA
+MamuAndFrogsSpriteVariants
+MamuAndFrogsSpriteList
+Data_018_411E
+Data_018_4158
+Data_018_4192
+MamuTilemap
+MamuAttrmap
+func_018_40F1
+func_018_40FC
+func_018_4107
+func_018_4112
+Data_018_474D

@@ -7,6 +7,7 @@ import linksawakening.physics.OverworldCollision;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
+import linksawakening.state.MamuLesson;
 import linksawakening.state.PlayerState;
 import linksawakening.state.ShopPurchases;
 import linksawakening.vfx.CutLeavesEffectRenderer;
@@ -68,6 +69,7 @@ final class WorldWiring {
             TransitionController transition,
             ScrollController scroll,
             GameplaySoundSink sounds) {
+        rooms.entityState().setMamuLesson(new MamuLesson(player));
         rooms.entityState().setShopPurchases(new ShopPurchases(player));
 
         rooms.progress().onMapBoundaryWarp(player.equipmentLevels()::clearActivePowerUpForWarp);

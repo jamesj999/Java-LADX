@@ -49,9 +49,14 @@ final class TradeNpcSupport {
      * types each bank exempts from the facing check (Bear in bank 07, Walrus in bank 18).
      */
     static boolean talkRequested(EntityFrameExecution frame, RoomEntity entity, int yWindow, boolean requireFacing) {
+        return talkRequested(frame, entity, 0x14, yWindow, requireFacing);
+    }
+
+    static boolean talkRequested(
+            EntityFrameExecution frame, RoomEntity entity, int yOffset, int yWindow, boolean requireFacing) {
         int linkX = frame.inputs().linkEntityX();
         int linkY = frame.inputs().linkEntityY();
-        if (((linkY - entity.y() + 0x14) & 0xFF) >= yWindow) return false;
+        if (((linkY - entity.y() + yOffset) & 0xFF) >= yWindow) return false;
         if (((linkX - entity.x() + 0x10) & 0xFF) >= 0x20) return false;
         if (requireFacing
                 && directionToLink(entity, linkX, linkY) != (frame.inputs().romLinkDirection() ^ 0x01)) {

@@ -55,6 +55,9 @@ and dies on the return through the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- Mamu teaches the Frog’s Song for 300 rupees in room `$11:$FB`.
+  A Java run played the earned song in the grave after a staged warp.
+  [Lesson and performance evidence](evidence/eagles-tower-encounters.md#learning-the-frogs-song-from-mamu)
 - From a prepared Mabe Village approach, Link can push the weathervane,
   enter the grave, revive the rooster with the Frog’s Song and lift it.
   A separate two-room flight reaches the Bird Key. [Rooster route evidence](evidence/eagles-tower-encounters.md#rooster-flight-to-the-bird-key)

@@ -19,6 +19,7 @@ import linksawakening.world.entity.event.LinkFacingRequest;
 import linksawakening.world.entity.event.LinkFallenPoseRequest;
 import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
+import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
@@ -273,6 +274,10 @@ public final class EntityFrameExecution {
 
     public void emit(FacadeFloor event) {
         events.facadeFloor(event);
+    }
+
+    public void emit(MamuStageCue event) {
+        events.mamuStageCue(event);
     }
 
     public void emit(WeatherVaneShift event) {

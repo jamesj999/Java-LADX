@@ -440,6 +440,10 @@ final class RoomEntitySimulation {
 
     private void applyObjects(
             RoomRuntime loaded, List<BombExplosionEvent> bombExplosionEvents, int linkEntityX, int linkEntityY) {
+        var concert = loaded.entities().outbox().consumeMamuStageCues();
+        for (int i = 0; i < concert.size(); i++) {
+            effects.roomObjectMutations().applyMamuStageCue(loaded.contents(), concert.get(i));
+        }
         var shifts = loaded.entities().outbox().consumeWeatherVaneShifts();
         for (int i = 0; i < shifts.size(); i++) {
             effects.roomObjectMutations().shiftWeatherVane(loaded.contents(), shifts.get(i));

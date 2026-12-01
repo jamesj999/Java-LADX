@@ -28,6 +28,7 @@ import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.LinkSwordFinalPoseRequest;
 import linksawakening.world.entity.event.LinkSwordSpinPoseRequest;
 import linksawakening.world.entity.event.MadamMeowMeowFullHealRequest;
+import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.OwlEventCompletion;
 import linksawakening.world.entity.event.RichardProgressEvent;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
@@ -152,6 +153,10 @@ public final class EntityEffectConsumption {
 
     public List<FacadeFloor> consumeFacadeFloors() {
         return events.drainChannel(FacadeFloor.class, "facadeFloors");
+    }
+
+    public List<MamuStageCue> consumeMamuStageCues() {
+        return events.drainChannel(MamuStageCue.class, "mamuStageCues");
     }
 
     public List<WeatherVaneShift> consumeWeatherVaneShifts() {
