@@ -398,10 +398,30 @@ final class RoomEntitySimulation {
         if (clearedMask != 0) {
             effects.entityFrame().recentRoomEntityClears().addMask(loaded.room().roomId(), clearedMask);
         }
+        boolean inTower = loaded.room().mapCategory() == Warp.CATEGORY_INDOOR
+                && loaded.room().mapId() == 6;
+        if (inTower) {
+            var tower = effects.roomState().eaglesTower();
+            var ball = loaded.entities().inspection().firstLoadedEntityOfType(0xA8);
+            if (ball != null) {
+                if (tower.room() != loaded.room().roomId() || tower.x() != ball.x() || tower.y() != ball.y())
+                    effects.roomState()
+                            .restoreEaglesTower(tower.withBall(loaded.room().roomId(), ball.x(), ball.y()));
+            } else if (tower.room() == loaded.room().roomId()) {
+                effects.roomState().restoreEaglesTower(tower.resetBall());
+            }
+        }
         int roomStatusMask = loaded.entities().outbox().consumePendingRoomStatusMask();
         if (roomStatusMask != 0 && loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD) {
             byte[] status = effects.roomSessionViews()
                     .indoorStatusTableForMap(loaded.room().mapId());
+            int room = loaded.room().roomId();
+            if (inTower
+                    && (room == 0x14 || room == 0x15 || room == 0x18 || room == 0x19)
+                    && (roomStatusMask & 0x20) != 0
+                    && (status[room] & 0x20) == 0) {
+                effects.roomState().finishTowerPillar();
+            }
             status[loaded.room().roomId()] |= (byte) roomStatusMask;
             loaded.entities()
                     .configuration()

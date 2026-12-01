@@ -539,3 +539,6 @@ Data_004_7B56
 Unknown091SpriteVariants
 Data_004_7B5A
 HoleFillerSpriteVariants
+# Eagle's Tower puzzle sprites
+SmashablePillarSpriteVariants
+WreckingBallSprite

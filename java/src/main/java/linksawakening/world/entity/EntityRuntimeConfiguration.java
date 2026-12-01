@@ -160,6 +160,10 @@ public final class EntityRuntimeConfiguration {
         this.linkState.writeLinkInventoryConfigured(true);
     }
 
+    public void setBraceletPressed(boolean pressed) {
+        linkState.braceletPressed = pressed;
+    }
+
     public void setPowerBraceletButtonHeld(boolean powerBraceletButtonHeld) {
         this.linkState.writePowerBraceletButtonHeld(powerBraceletButtonHeld);
     }

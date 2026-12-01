@@ -135,7 +135,8 @@ performed.
 The detached mask's weapon-grab follow-through remains open. The Flame
 Shooter, Fireball Shooter, both Tractor Devices, Knight, Anti-Kirby, Vire,
 Hopper, Flying Hopper Bombs, Beetle Spawner, Hardhit Beetle, Bouncing Boulder,
-Wrecking Ball, Thwimp and both Thwomp types retain their audit status.
+Thwimp and both Thwomp types retain their audit status. The wrecking ball
+and pillars have a [subsequent gameplay and save verification](dungeon-puzzle-entities.md#eagles-tower-ball-and-pillars).
 
 ## Beetle spawner follow-up
 

@@ -653,6 +653,17 @@ final class EntitySpriteRegistrationData {
             RomAddress variants = RomSymbols.Unknown043SpriteVariants;
             return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 4, 0);
         }
+        if (entityType == 0xA7)
+            return EntitySpriteRecipe.rectangle(
+                    entityType,
+                    RomSymbols.SmashablePillarSpriteVariants.bank(),
+                    RomSymbols.SmashablePillarSpriteVariants.address(),
+                    5,
+                    10,
+                    0);
+        if (entityType == 0xA8)
+            return EntitySpriteRecipe.pair(
+                    entityType, RomSymbols.WreckingBallSprite.bank(), RomSymbols.WreckingBallSprite.address(), 1, 0);
         if (entityType == 0x9D) {
             return EntitySpriteRecipe.rectangle(
                     entityType,

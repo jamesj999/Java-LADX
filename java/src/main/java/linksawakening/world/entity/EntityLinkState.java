@@ -210,6 +210,8 @@ final class EntityLinkState {
         return linkInventoryConfigured;
     }
 
+    boolean braceletPressed;
+
     boolean readPowerBraceletButtonHeld() {
         return powerBraceletButtonHeld;
     }

@@ -36,9 +36,9 @@ public record NewGameStartProfile(
                 .maxMagicPowder(0x20)
                 .romDirection(0x03) // ROM direction down
                 .animationState(0x00)
-                .wreckingBallRoom(0x16)
-                .wreckingBallX(0x50)
-                .wreckingBallY(0x27)
+                .wreckingBallRoom(linksawakening.state.EaglesTowerState.INITIAL.room())
+                .wreckingBallX(linksawakening.state.EaglesTowerState.INITIAL.x())
+                .wreckingBallY(linksawakening.state.EaglesTowerState.INITIAL.y())
                 .build();
     }
 

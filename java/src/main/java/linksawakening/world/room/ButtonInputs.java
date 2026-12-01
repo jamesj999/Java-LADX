@@ -7,4 +7,5 @@ public record ButtonInputs(
         boolean joypadHeld,
         int pressedMask,
         boolean braceletHeld,
-        boolean bombHeld) {}
+        boolean bombHeld,
+        boolean braceletPressed) {}

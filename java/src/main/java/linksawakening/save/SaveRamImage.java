@@ -4,6 +4,7 @@ import static linksawakening.save.SaveSlotCodec.unsigned;
 
 import java.util.Arrays;
 import java.util.Objects;
+import linksawakening.state.EaglesTowerState;
 import linksawakening.state.FollowerFlags;
 import linksawakening.state.PlayerState;
 
@@ -207,6 +208,15 @@ public final class SaveRamImage {
                 bytes,
                 slotOffset + SaveRamLayout.dx1Offset(),
                 SaveRamLayout.DX1_COLOR_DUNGEON_ITEM_FLAGS_SIZE);
+    }
+
+    public void writeEaglesTower(int slot, EaglesTowerState state) {
+        int offset =
+                SaveRamLayout.slotOffset(slot) + SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_EAGLES_TOWER_OFFSET;
+        bytes[offset] = (byte) state.room();
+        bytes[offset + 1] = (byte) state.x();
+        bytes[offset + 2] = (byte) state.y();
+        bytes[offset + 3] = (byte) state.pillars();
     }
 
     /** Writes wHasInstrument1..wHasInstrument8 at DB65..DB6C. */

@@ -177,8 +177,9 @@ final class RoomCollisionQueries {
             return RoomEntityGroundInteraction.Result.unchanged(entity, 0);
         }
 
+        int probeY = entity.type() == 0xA8 ? (entity.y() + 3) & 255 : entity.y();
         OverworldCollision.GroundInteractionSample sample =
-                dependencies.overworldCollision().groundInteractionSample(entity.x(), entity.y());
+                dependencies.overworldCollision().groundInteractionSample(entity.x(), probeY);
         int physicsFlag = sample.physicsFlag();
         int groundStatus = RoomInteractionGeometry.groundStatusFor(sample);
         boolean deepWaterOrLava = physicsFlag == PhysicsFlags.DEEP_WATER || physicsFlag == PhysicsFlags.LAVA;

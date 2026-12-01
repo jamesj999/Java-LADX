@@ -182,7 +182,8 @@ final class EntityInputCache {
             boolean joypadHeld,
             int pressedMask,
             boolean braceletHeld,
-            boolean bombHeld) {
+            boolean bombHeld,
+            boolean braceletPressed) {
         if (buttonInputs == null
                 || buttonInputs.aPressed() != aPressed
                 || buttonInputs.aHeld() != aHeld
@@ -190,8 +191,10 @@ final class EntityInputCache {
                 || buttonInputs.joypadHeld() != joypadHeld
                 || buttonInputs.pressedMask() != pressedMask
                 || buttonInputs.braceletHeld() != braceletHeld
-                || buttonInputs.bombHeld() != bombHeld) {
-            buttonInputs = new ButtonInputs(aPressed, aHeld, bHeld, joypadHeld, pressedMask, braceletHeld, bombHeld);
+                || buttonInputs.bombHeld() != bombHeld
+                || buttonInputs.braceletPressed() != braceletPressed) {
+            buttonInputs =
+                    new ButtonInputs(aPressed, aHeld, bHeld, joypadHeld, pressedMask, braceletHeld, bombHeld, braceletPressed);
         }
         return buttonInputs;
     }

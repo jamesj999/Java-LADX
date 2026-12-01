@@ -5,6 +5,7 @@ import java.util.Objects;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
+import linksawakening.state.EaglesTowerState;
 import linksawakening.world.transition.Warp;
 
 /** Persistent room-status regions, dungeon inventory, and ROM map-layout queries. */
@@ -37,6 +38,23 @@ final class RoomWorldState implements RoomDungeon {
     private final byte[] indoorBRoomStatus = new byte[0x100];
     private final byte[] colorDungeonRoomStatus = new byte[0x100];
     private final byte[] dungeonProgressFlags = new byte[0x1A];
+    private EaglesTowerState tower = EaglesTowerState.INITIAL;
+
+    @Override
+    public EaglesTowerState eaglesTower() {
+        return tower;
+    }
+
+    @Override
+    public void restoreEaglesTower(EaglesTowerState state) {
+        tower = Objects.requireNonNull(state);
+    }
+
+    void finishTowerPillar() {
+        tower = new EaglesTowerState(tower.room(), tower.x(), tower.y(), (tower.pillars() + 1) & 255);
+        if (tower.pillars() >= 4) dungeonProgressFlags[6] |= 4;
+    }
+
     private final DungeonItemState dungeonItemState = new DungeonItemState();
 
     RoomWorldState(Rom romData, LoadedRoomHandle rooms) {

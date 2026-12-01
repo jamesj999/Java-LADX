@@ -43,6 +43,7 @@ final class RoomFrameInputApplier {
         entityInputs.updateEntityJoypadHeld(inputs.buttons().joypadHeld());
         entityInputs.updateEntityPressedButtonsMask(inputs.buttons().pressedMask());
         entityInputs.updateEntityPowerBraceletButtonHeld(inputs.buttons().braceletHeld());
+        entityInputs.updateBraceletPressed(inputs.buttons().braceletPressed());
         entityInputs.updateEntityBombButtonHeld(inputs.buttons().bombHeld());
         entityInputs.updateEntityAttackStepAnimationCountdown(inputs.link().attackCountdown());
         entityInputs.updateEntityFinalPositionX(inputs.link().finalX());
