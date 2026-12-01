@@ -51,7 +51,7 @@ final class RoomCollisionQueries {
         view.roomId(loaded.room().roomId());
         view.indoorHasSouthEntrance(loaded.room().indoorHasSouthEntrance());
         view.hasWarps(loaded.room().hasWarps());
-        view.shutterDoorMask(loaded.contents().puzzles().closedShutterMask());
+        view.shutterDoorMask(shuttersAtLink(loaded, linkX, linkY));
         view.mapId(loaded.room().mapId());
         view.linkX(linkX);
         view.linkY(linkY);
@@ -59,6 +59,21 @@ final class RoomCollisionQueries {
         view.linkPhysicsModifier(linkPhysicsModifier);
         view.sideViewEntityActive(sideViewEntityActive);
         return view;
+    }
+
+    private static int shuttersAtLink(RoomRuntime loaded, int linkX, int linkY) {
+        // A two-tile shutter closes its own doorway. A second opening on the
+        // same edge (e.g. the raised north passage in D3 $49) can still scroll.
+        int mask = loaded.contents().puzzles().closedShutterMask();
+        for (int direction = 0; direction < 4 && mask != 0; direction++) {
+            int bit = 1 << direction;
+            if ((mask & bit) == 0) continue;
+            int location = loaded.room().shutterLocation(direction);
+            int firstTile = direction < 2 ? location & 15 : location >> 4;
+            int linkTile = ((direction < 2 ? linkX : linkY) + 8) >> 4;
+            if (location >= 0 && (linkTile < firstTile || linkTile > firstTile + 1)) mask &= ~bit;
+        }
+        return mask;
     }
 
     RoomEntityObjectSample entityObjectSample(RoomRuntime loaded, RoomEntity entity) {
