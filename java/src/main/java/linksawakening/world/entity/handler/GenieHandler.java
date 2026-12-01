@@ -26,11 +26,7 @@ final class GenieHandler {
                 EntityTickStage.PHASE_2_DYING,
                 1,
                 frame -> phase2Genie(frame.slotFrame(), frame.inputs(), genie));
-        registry.registerTick(
-                ENTITY_GENIE,
-                EntityTickStage.PHASE_4_BEFORE_FOLLOWER,
-                0,
-                frame -> genie.advanceActiveSlot(frame.slotFrame(), frame.inputs(), frame.gates()));
+        registry.registerTick(ENTITY_GENIE, EntityTickStage.PHASE_4_BEFORE_FOLLOWER, 0, genie::advanceActiveSlot);
     }
 
     private static boolean phase1Genie(EntitySlotExecution slotState, GenieEntityController genie) {

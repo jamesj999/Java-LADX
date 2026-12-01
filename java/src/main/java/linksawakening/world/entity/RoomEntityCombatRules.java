@@ -306,6 +306,12 @@ public final class RoomEntityCombatRules {
                 entity, swordX, swordWidth, swordY, swordHeight, hitboxX, hitboxWidth, hitboxY, hitboxHeight);
     }
 
+    static boolean overlapsDefaultSwordHitbox(RoomEntity entity, int x, int width, int y, int height) {
+        return width > 0
+                && height > 0
+                && overlapsBox(entity, x, width, y, height, HITBOX_X, HITBOX_WIDTH, HITBOX_Y, HITBOX_HEIGHT);
+    }
+
     private static boolean overlapsBox(
             RoomEntity entity,
             int x,

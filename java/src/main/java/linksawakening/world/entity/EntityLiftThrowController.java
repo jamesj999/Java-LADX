@@ -242,7 +242,9 @@ public final class EntityLiftThrowController {
             resolvedThrownEntityMotion.clear(slot);
             this.state.writeThrownMotionInitialized(slot, false);
             this.combatTables.writeEnemyStunnedCountdown(slot, 0xFF);
-            updated = withStatus(updated, EntityStatus.STUNNED);
+            updated = entity.type() == EntityRomConstants.ENTITY_GENIE
+                    ? genie.resumeThrownJar(updated)
+                    : withStatus(updated, EntityStatus.STUNNED);
         }
         return updated;
     }

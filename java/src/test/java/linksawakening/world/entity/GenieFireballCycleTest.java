@@ -2,7 +2,6 @@ package linksawakening.world.entity;
 
 import static linksawakening.world.entity.EntityRuntimeTestSupport.snapshot;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import linksawakening.entity.EntitySpriteDefinition;
@@ -93,20 +92,18 @@ final class GenieFireballCycleTest {
     }
 
     @Test
-    void genieFireballRunsItsSourceLinkCollisionBeforeMovement() {
-        RoomEntityRuntime runtime = new RoomEntityRuntimeBuilder(snapshot(new RoomEntityBuilder()
-                        .sourceLoadOrder(0)
-                        .type(0x5C)
-                        .at(0x50, 0x50)
-                        .spriteDefinition(EntitySpriteDefinition.unsupported(0x5C))
-                        .build()))
-                .indoorRoom(true)
-                .build();
-        EntityRuntimeFixture.debug(runtime).setGeniePrivateState1ForTest(0, 4);
-
-        runtime.tick(EntityTestFrames.frame(runtime, 0, 0x50, 0x50, () -> 0));
-
-        assertFalse(runtime.outbox().consumePendingLinkFinalPositionRequests().isEmpty());
+    void genieFireballDamagesLinkOnItsCollisionFrameBeforeMoving() throws Exception {
+        var runtime = DungeonBossRooms.load(1, 0x2B);
+        runtime.tick(EntityTestFrames.frame(runtime, 0, 0, 0, () -> 0));
+        var jar = runtime.inspection().snapshot().loadedEntities().getFirst();
+        int slot = jar.slot();
+        EntityRuntimeFixture.debug(runtime).setGeniePrivateState1ForTest(slot, 4);
+        var link = new EnemyProjectileCollision.LinkState(jar.x(), jar.y(), 0, 0, 0, false);
+        runtime.tick(EntityTestFrames.projectileFrame(
+                runtime, slot ^ 1, link.x(), link.y(), () -> 0, RoomEntityBackgroundCollision.OPEN, link));
+        assertTrue(runtime.outbox().consumePendingEntityEvents().stream()
+                .anyMatch(event ->
+                        event.linkDamage() == 8 && event.linkCollisionResponse().ignoreCollisionCountdown() == 16));
     }
 
     @Test

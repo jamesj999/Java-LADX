@@ -26,7 +26,6 @@ import linksawakening.world.entity.motion.ThrownEntityMotion;
 public final class GenieEntityController {
     private final State encounter;
     private final EntitySpriteViews sprites;
-    private final EntityBackgroundMechanics background;
     private final EntityLinkView link;
     private final EntityPresentationState presentation;
     private final EntityRoomInspection roomInspection;
@@ -44,7 +43,6 @@ public final class GenieEntityController {
     GenieEntityController(
             State encounter,
             EntitySpriteViews sprites,
-            EntityBackgroundMechanics background,
             EntityLinkView link,
             EntityPresentationState presentation,
             EntityRoomInspection roomInspection,
@@ -60,7 +58,6 @@ public final class GenieEntityController {
         EntityPhysicsTables physicsTables = slots.physics();
         this.sprites = Objects.requireNonNull(sprites);
         this.encounter = Objects.requireNonNull(encounter, "encounter");
-        this.background = Objects.requireNonNull(background, "background");
         this.link = Objects.requireNonNull(link, "link");
         this.presentation = Objects.requireNonNull(presentation, "presentation");
         this.roomInspection = Objects.requireNonNull(roomInspection, "roomInspection");
@@ -76,8 +73,10 @@ public final class GenieEntityController {
         this.slots = Objects.requireNonNull(slots, "slots");
     }
 
-    public boolean advanceActiveSlot(
-            EntitySlotExecution slotState, EntityFrameInputLatch frameInput, EntityTimerGates timerGates) {
+    public boolean advanceActiveSlot(EntityFrameExecution frame) {
+        var slotState = frame.slotFrame();
+        var frameInput = frame.inputs();
+        var timerGates = frame.gates();
         if (slotState.status() != EntityStatus.ACTIVE || slotState.wasInitializing()) return true;
         RoomEntity entity = slotState.entity();
         int slot = entity.slot();
@@ -107,6 +106,8 @@ public final class GenieEntityController {
             if (!slots.get(slot).loaded()) {
                 return false;
             }
+            if (genieActiveState(slot) == 3) pursueLink(frame, slots.get(slot));
+            else if (genieActiveState(slot) == 2 && advanceStunnedJar(frame, slots.get(slot))) return false;
             slotState.updated(slots.get(slot));
         }
         if (phase(slot) == 2 && roomInspection.genieState0Interactive(frameInput.creditsGameplay())) {
@@ -124,10 +125,7 @@ public final class GenieEntityController {
             slotState.updated(slots.get(slot));
         }
         if (phase(slot) == 4 && roomInspection.genieState0Interactive(frameInput.creditsGameplay())) {
-            if (timerGates.handlerLinkCollisionEnabled()
-                    && RoomEntityCombatRules.overlapsLink(entity, frameInput.linkEntityX(), frameInput.linkEntityY())) {
-                background.requestLinkPush(entity, EntityLinkCollisionRules.STANDARD_PUSH);
-            }
+            if (timerGates.handlerLinkCollisionEnabled()) applyGenieContact(entity, frameInput);
             advanceGenieFireball(entity, frameInput.frameCounter());
             if (!slots.get(slot).loaded()) {
                 return false;
@@ -137,10 +135,9 @@ public final class GenieEntityController {
         if (phase(slot) == 1 && roomInspection.genieState0Interactive(frameInput.creditsGameplay())) {
             setGenieSharedBodySpeedX(genieSpeedX(slot) & 0xFF);
             setGenieSharedBodySpeedY(genieSpeedY(slot) & 0xFF);
-            if (genieActiveState(slot) != 5
-                    && timerGates.handlerLinkCollisionEnabled()
-                    && RoomEntityCombatRules.overlapsLink(entity, frameInput.linkEntityX(), frameInput.linkEntityY())) {
-                background.requestLinkPush(entity, EntityLinkCollisionRules.STANDARD_PUSH);
+            if (genieActiveState(slot) == 4 && strikeReleasedGenie(frame, entity)) return false;
+            if (genieActiveState(slot) != 5 && timerGates.handlerLinkCollisionEnabled()) {
+                applyGenieContact(entity, frameInput);
             }
             advanceGenieBody(
                     entity,
@@ -189,6 +186,83 @@ public final class GenieEntityController {
         int x = addFallingSpeedToPosition(jar.x(), encounter.genieSpeedX[slot], encounter.genieSpeedXAccumulator, slot);
         int y = addFallingSpeedToPosition(jar.y(), encounter.genieSpeedY[slot], encounter.genieSpeedYAccumulator, slot);
         return withPositionAndVariant(jar, x, y, jar.spriteVariant());
+    }
+
+    private void pursueLink(EntityFrameExecution frame, RoomEntity jar) {
+        int slot = jar.slot();
+        var input = frame.inputs();
+        var toward = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                jar.x(), jar.y(), jar.z(), input.linkEntityX(), input.linkEntityY(), 0x0C);
+        if (combatTables.readEnemyFlashCountdown(slot) != 0) {
+            combatTables.writeEnemyFlashCountdown(slot, 0);
+            encounter.genieActiveState[slot] = 2;
+            encounter.genieSpeedZ[slot] = 0x20;
+            var recoil = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                    jar.x(), jar.y(), jar.z(), input.linkEntityX(), input.linkEntityY(), 8);
+            encounter.genieSpeedX[slot] = -recoil.x();
+            encounter.genieSpeedY[slot] = -recoil.y();
+            physicsTables.writeEnemyTransitionCountdown(slot, 0xC0);
+            return;
+        }
+        physicsTables.writeEnemyPhysicsFlags(slot, 1);
+        combatTables.writeEnemyHitboxFlags(slot, 0);
+        if (input.swordCollisionActive()
+                && RoomEntityCombatRules.overlapsDefaultSwordHitbox(
+                        jar, input.swordX(), input.swordWidth(), input.swordY(), input.swordHeight())) {
+            combatTables.writeEnemyFlashCountdown(slot, 0x10);
+        }
+        if (genieJarStep.landed) {
+            encounter.genieSpeedZ[slot] = 0x10;
+            encounter.genieSpeedX[slot] = toward.x();
+            encounter.genieSpeedY[slot] = toward.y();
+            events.sound(slot, EntityRomConstants.ENTITY_GENIE, EntityCombatEvent.SoundChannel.JINGLE, 0x20);
+        }
+        moveJar(jar, input.backgroundCollision());
+    }
+
+    private boolean advanceStunnedJar(EntityFrameExecution frame, RoomEntity jar) {
+        int slot = jar.slot();
+        int countdown = physicsTables.readEnemyTransitionCountdown(slot);
+        if (countdown == 1) {
+            encounter.genieActiveState[slot] = 3;
+            return false;
+        }
+        if (countdown != 0) {
+            if (jar.z() == 0) {
+                if (countdown >= 0x28
+                        && !encounter.jarHintShown
+                        && (encounter.genieSpeedX[slot] | encounter.genieSpeedY[slot]) != 0) {
+                    encounter.jarHintShown = true;
+                    events.dialog(new DialogRequest(1, 0x7F));
+                }
+                encounter.genieSpeedX[slot] =
+                        countdown >= 0x28 ? 0 : (frame.inputs().frameCounter() & 4) == 0 ? 8 : -8;
+                encounter.genieSpeedY[slot] = 0;
+            }
+            jar = moveJar(jar, frame.inputs().backgroundCollision());
+        }
+        if (frame.linkState().braceletPressed()
+                && ((jar.x() - frame.inputs().linkEntityX() + 16) & 255) < 32
+                && ((jar.y() - jar.z() - frame.inputs().linkEntityY() + 16) & 255) < 32
+                && frame.playerCommands().beginLift(slot, frame.inputs().romLinkDirection())) {
+            physicsTables.writeEnemyTransitionCountdown(slot, 8);
+            events.sound(slot, EntityRomConstants.ENTITY_GENIE, EntityCombatEvent.SoundChannel.WAVE, 2);
+            return true;
+        }
+        return false;
+    }
+
+    private RoomEntity moveJar(RoomEntity jar, RoomEntityBackgroundCollision collision) {
+        int slot = jar.slot();
+        int vx = (byte) encounter.genieSpeedX[slot];
+        int vy = (byte) encounter.genieSpeedY[slot];
+        int x = addFallingSpeedToPosition(jar.x(), vx, encounter.genieSpeedXAccumulator, slot);
+        int y = addFallingSpeedToPosition(jar.y(), vy, encounter.genieSpeedYAccumulator, slot);
+        if (x != jar.x() && collision.blocks(jar, vx < 0 ? 1 : 0, x, jar.y())) x = jar.x();
+        if (y != jar.y() && collision.blocks(jar, vy < 0 ? 2 : 3, x, y)) y = jar.y();
+        var moved = withPositionAndVariant(jar, x, y, jar.spriteVariant());
+        slots.replace(slot, moved);
+        return moved;
     }
 
     public void advanceGenieAppearance(RoomEntity appearance) {
@@ -305,6 +379,63 @@ public final class GenieEntityController {
         }
     }
 
+    private static boolean overlapsBody(RoomEntity entity, int x, int width, int y, int height) {
+        return width > 0
+                && height > 0
+                && Math.abs((byte) (entity.x() + 16 - x)) < 16 + width
+                && Math.abs((byte) (entity.y() - entity.z() + 4 - y)) < 10 + height;
+    }
+
+    private boolean strikeReleasedGenie(EntityFrameExecution frame, RoomEntity body) {
+        var input = frame.inputs();
+        int slot = body.slot();
+        if (!input.swordCollisionActive()
+                || combatTables.readEnemyIgnoreHitsCountdown(slot) != 0
+                || combatTables.readEnemyFlashCountdown(slot) != 0
+                || !overlapsBody(body, input.swordX(), input.swordWidth(), input.swordY(), input.swordHeight()))
+            return false;
+        var attack = frame.linkState().attackContext();
+        int damage = frame.enemyCombatTables()
+                .resolveSwordDamage(body.type(), combatTables.readEnemyHealthGroup(slot), attack)
+                .numericDamage();
+        if (damage == 0) return false;
+        int health = Math.max(0, combatTables.readEnemyHealth(slot) - damage);
+        combatTables.writeEnemyHealth(slot, health);
+        combatTables.writeEnemyIgnoreHitsCountdown(slot, attack.powerRecoil() ? 0x20 : 0x0A);
+        combatTables.writeEnemyFlashCountdown(slot, 0x18);
+        events.combat(EntityCombatEvent.builder(slot, body.type())
+                .swordHit(true)
+                .enemyDamage(damage)
+                .soundChannel(EntityCombatEvent.SoundChannel.WAVE)
+                .soundId(health == 0 ? 0x10 : 7)
+                .build());
+        if (health > 0) return false;
+        slots.replace(slot, withStatus(body, EntityStatus.DYING));
+        return true;
+    }
+
+    private void applyGenieContact(RoomEntity entity, EntityFrameInputLatch input) {
+        var target = input.projectileLinkState();
+        if (!RoomEntityCombatRules.collisionCadenceMatches(input.frameCounter(), entity.slot())
+                || target.motionState() >= EnemyProjectileCollision.LINK_MOTION_NON_INTERACTIVE
+                || target.z() != 0
+                || target.ignoringContactCollisions()
+                || target.invincibilityCounter() != 0
+                || target.animationState() == 0x4E
+                || target.animationState() == 0x4F) return;
+        // HitboxPositions._0C, selected by Genie's initial flags ($8C).
+        if (!overlapsBody(entity, target.x() + 8, 4, target.y() + 8, 4)) return;
+        var recoil = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                entity.x(), entity.y(), entity.z(), target.x(), target.y(), 0x14);
+        events.combat(EntityCombatEvent.builder(entity.slot(), entity.type())
+                .linkDamage(slotProperties.contactDamage(entity.slot()))
+                .soundChannel(EntityCombatEvent.SoundChannel.WAVE)
+                .soundId(EnemyProjectileCollision.WAVE_LINK_HURT)
+                .linkCollisionResponse(
+                        new EntityCombatEvent.LinkCollisionResponse(recoil.x() & 255, recoil.y() & 255, 0x10))
+                .build());
+    }
+
     public void advanceGenieFireball(RoomEntity fireball, int frameCounter) {
         int slot = fireball.slot();
         int x = addFallingSpeedToPosition(
@@ -398,6 +529,11 @@ public final class GenieEntityController {
         if (this.encounter.romPrivateState4[slot] != GenieMotion.JAR_HEALTH_THRESHOLD) {
             return jar;
         }
+        return resumeThrownJar(jar);
+    }
+
+    RoomEntity resumeThrownJar(RoomEntity jar) {
+        int slot = jar.slot();
         this.encounter.genieActiveState[slot] = 1;
         this.encounter.romPrivateState3[slot] = 0;
         this.physicsTables.writeEnemyTransitionCountdown(slot, 0x80);
@@ -584,6 +720,7 @@ public final class GenieEntityController {
         private final int[] genieSpeedYAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
         private final int[] genieSpeedZAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
         private final boolean[] genieImpactRegisteredThisFrame = new boolean[EntityRoomLoader.MAX_ENTITIES];
+        private boolean jarHintShown;
         private int genieControllerSlot = -1;
         private int genieSharedBodySpeedX;
         private int genieSharedBodySpeedY;

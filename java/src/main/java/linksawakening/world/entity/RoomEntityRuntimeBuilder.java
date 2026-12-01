@@ -491,7 +491,6 @@ public final class RoomEntityRuntimeBuilder {
         genie = new GenieEntityController(
                 genieState,
                 spriteHandlers,
-                backgroundMechanics,
                 entityState.linkView(),
                 entityState.presentationState(),
                 roomInspection,
