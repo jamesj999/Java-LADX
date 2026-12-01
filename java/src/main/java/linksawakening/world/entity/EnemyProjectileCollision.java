@@ -310,7 +310,33 @@ public final class EnemyProjectileCollision {
             int shieldLevel,
             int invincibilityCounter,
             boolean ignoringContactCollisions,
-            int physicsModifier) {
+            int physicsModifier,
+            int animationState) {
+        public LinkState(
+                int x,
+                int y,
+                int z,
+                int motionState,
+                int direction,
+                boolean usingShield,
+                int shieldLevel,
+                int invincibilityCounter,
+                boolean ignoringContactCollisions,
+                int physicsModifier) {
+            this(
+                    x,
+                    y,
+                    z,
+                    motionState,
+                    direction,
+                    usingShield,
+                    shieldLevel,
+                    invincibilityCounter,
+                    ignoringContactCollisions,
+                    physicsModifier,
+                    0);
+        }
+
         public LinkState(
                 int x,
                 int y,

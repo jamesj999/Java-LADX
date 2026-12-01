@@ -132,6 +132,13 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
     private void applyMotionBlock(LinkMotionBlockRequest request) {
         switch (request.effect()) {
             case MOTION_BLOCK -> playerLink.apply(LinkCommandAdapter.from(request));
+            case MERMAID_SUBMERGED, MERMAID_SURFACED -> {
+                playerLink
+                        .motion()
+                        .setRomPhysicsModifier(
+                                request.effect() == LinkMotionBlockRequest.Effect.MERMAID_SUBMERGED ? 1 : 0);
+                playerLink.apply(LinkCommandAdapter.from(request));
+            }
             case MOVING_BLOCK_PUSH -> {
                 playerLink.motion().resetPegasusBoots();
                 playerLink.position().clearRomPositionIncrement();

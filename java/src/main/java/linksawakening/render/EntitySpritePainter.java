@@ -13,6 +13,7 @@ import linksawakening.world.entity.WingedOctorokOam;
 /** Expands ROM entity display-list shapes into ordered OAM entries. */
 final class EntitySpritePainter {
 
+    private static final int ENTITY_TRADING_ITEM = 0xAF;
     private static final int ENTITY_BOMB = 0x02;
     private static final int BOMB_NORMAL_DEFINITION_BANK = RomSymbols.BombSprite.bank();
     private static final int BOMB_NORMAL_DEFINITION_ADDRESS = RomSymbols.BombSprite.address();
@@ -129,6 +130,8 @@ final class EntitySpritePainter {
 
         int entityX = entity.x() + offsetX - OAM_X_SCREEN_ORIGIN;
         int entityY = entity.y() + offsetY - OAM_Y_SCREEN_ORIGIN - entity.z() + visualYOffset;
+        // TradingItemEntityHandler ($07:5540) adjusts only the GBC side-view presentation.
+        if (sideScrolling && entity.type() == ENTITY_TRADING_ITEM) entityY += 2;
         if (entity.type() == ENTITY_BOMB
                 && definition.bank() == BOMB_NORMAL_DEFINITION_BANK
                 && definition.address() == BOMB_NORMAL_DEFINITION_ADDRESS) {

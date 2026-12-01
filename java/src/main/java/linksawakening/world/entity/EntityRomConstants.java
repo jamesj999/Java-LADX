@@ -100,6 +100,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_MASKED_MIMIC_GORIYA = EntitySpriteHandlerCatalog.ENTITY_MASKED_MIMIC_GORIYA;
     public static final int ENTITY_SPIKE_TRAP = 0x27;
     public static final int ENTITY_PAIRODD = 0x57;
+    public static final int ENTITY_FISHERMAN_FISHING_GAME = 0x54;
     public static final int ENTITY_PAIRODD_PROJECTILE = 0x58;
     public static final int ENTITY_WATER_TEKTITE = 0x99;
     public static final int ENTITY_FISH = FishMotion.ENTITY_TYPE;

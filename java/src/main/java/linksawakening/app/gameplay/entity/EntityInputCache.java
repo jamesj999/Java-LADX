@@ -1,6 +1,7 @@
 package linksawakening.app.gameplay.entity;
 
 import linksawakening.world.room.ButtonInputs;
+import linksawakening.world.room.EntityFrameValues;
 import linksawakening.world.room.InventoryInputs;
 import linksawakening.world.room.LinkInputs;
 import linksawakening.world.room.LinkMotion;
@@ -40,26 +41,27 @@ final class EntityInputCache {
         return linkPosition;
     }
 
-    LinkMotion linkMotion(
-            boolean airborne,
-            int state,
-            boolean shield,
-            int invincibility,
-            int speedX,
-            int speedY,
-            boolean ignoringContactCollisions,
-            int physicsModifier) {
+    LinkMotion linkMotion(EntityFrameValues.Motion motion) {
         if (linkMotion == null
-                || linkMotion.airborne() != airborne
-                || linkMotion.rawState() != state
-                || linkMotion.shield() != shield
-                || linkMotion.invincibility() != invincibility
-                || linkMotion.speedX() != speedX
-                || linkMotion.speedY() != speedY
-                || linkMotion.physicsModifier() != physicsModifier
-                || linkMotion.ignoringContactCollisions() != ignoringContactCollisions) {
+                || linkMotion.airborne() != motion.airborne()
+                || linkMotion.rawState() != motion.rawState()
+                || linkMotion.shield() != motion.shield()
+                || linkMotion.invincibility() != motion.invincibility()
+                || linkMotion.speedX() != motion.speedX()
+                || linkMotion.speedY() != motion.speedY()
+                || linkMotion.ignoringContactCollisions() != motion.ignoringContactCollisions()
+                || linkMotion.physicsModifier() != motion.physicsModifier()
+                || linkMotion.animationState() != motion.animationState()) {
             linkMotion = new LinkMotion(
-                    airborne, state, shield, invincibility, speedX, speedY, ignoringContactCollisions, physicsModifier);
+                    motion.airborne(),
+                    motion.rawState(),
+                    motion.shield(),
+                    motion.invincibility(),
+                    motion.speedX(),
+                    motion.speedY(),
+                    motion.ignoringContactCollisions(),
+                    motion.physicsModifier(),
+                    motion.animationState());
         }
         return linkMotion;
     }

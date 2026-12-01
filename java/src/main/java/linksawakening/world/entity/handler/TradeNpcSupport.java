@@ -1,11 +1,13 @@
 package linksawakening.world.entity.handler;
 
+import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityLinkCollisionRules;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.RoomEntityCombatRules;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
+import linksawakening.world.entity.event.TransientVfxRequest;
 
 /**
  * Bank-local NPC helpers shared by the trading-sequence handlers. Each method names the original routine;
@@ -91,5 +93,10 @@ final class TradeNpcSupport {
     static void noiseSfx(EntityFrameExecution frame, RoomEntity entity, int id) {
         frame.emit(new EntityCombatEvent(
                 entity.slot(), entity.type(), 0, false, EntityCombatEvent.SoundChannel.NOISE, id));
+    }
+
+    static void splash(EntityFrameExecution f, RoomEntity source, int x, int y) {
+        f.emit(new TransientVfxRequest(TransientVfxType.WATER_SPLASH, x, y));
+        TradeNpcSupport.jingle(f, source, 0x0E);
     }
 }
