@@ -96,13 +96,33 @@ public final class EntityBackgroundCollisionResolver {
             int physicsFlag,
             int ignoreHitsCountdown,
             EntityBackgroundCollisionState state) {
+        return resolveWithState(
+                entity,
+                direction,
+                sample,
+                objectId,
+                physicsFlag,
+                ignoreHitsCountdown,
+                state,
+                entityProperties.entityOptions1(entity.type()));
+    }
+
+    public EntityBackgroundCollisionResolution resolveWithState(
+            RoomEntity entity,
+            int direction,
+            EntityCollisionPointProbe.Sample sample,
+            int objectId,
+            int physicsFlag,
+            int ignoreHitsCountdown,
+            EntityBackgroundCollisionState state,
+            int options1) {
         Objects.requireNonNull(entity, "entity");
         Objects.requireNonNull(sample, "sample");
         Objects.requireNonNull(state, "state");
 
         int unsignedObjectId = objectId & UNSIGNED_BYTE_MASK;
         int unsignedPhysicsFlag = physicsFlag & UNSIGNED_BYTE_MASK;
-        boolean noWall = hasNoWallCollision(entity);
+        boolean noWall = (options1 & ENTITY_OPTION_NO_WALL_COLLISION) != 0;
         CollisionDecision decision =
                 isBlocked(entity, sample, unsignedObjectId, unsignedPhysicsFlag, noWall, ignoreHitsCountdown, state);
         EntityBackgroundCollisionResult result = decision.blocked()
@@ -221,10 +241,6 @@ public final class EntityBackgroundCollisionResolver {
 
     private static CollisionDecision decision(boolean blocked, EntityBackgroundCollisionState state) {
         return new CollisionDecision(blocked, state.ledgeTimer());
-    }
-
-    private boolean hasNoWallCollision(RoomEntity entity) {
-        return (entityProperties.entityOptions1(entity.type()) & ENTITY_OPTION_NO_WALL_COLLISION) != 0;
     }
 
     private static boolean isWaterEntity(RoomEntity entity) {

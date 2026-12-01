@@ -135,9 +135,17 @@ final class RoomCollisionQueries {
                 ledgeTimer,
                 dependencies.terrain().switchBlocksState(),
                 dependencies.overworldCollision().linkStandingOnSwitchBlock());
+        // Bank $03 reads the slot's live options. Revealing a buried item at
+        // $623B enables wall collision even when its ROM default ignores walls.
+        int options1 = loaded.entities()
+                .enemies()
+                .options1OrDefault(
+                        entity.slot(),
+                        dependencies.romTables().entityPropertyTables().entityOptions1(entity.type()));
         EntityBackgroundCollisionResolution resolution = dependencies
                 .entityBackgroundCollisionResolver()
-                .resolveWithState(entity, direction, sample, objectId, physicsFlag, ignoreHitsCountdown, state);
+                .resolveWithState(
+                        entity, direction, sample, objectId, physicsFlag, ignoreHitsCountdown, state, options1);
 
         loaded.entities().configuration().setLedgeTransitionTimer(entity.slot(), resolution.nextLedgeTimer());
         return resolution.result();

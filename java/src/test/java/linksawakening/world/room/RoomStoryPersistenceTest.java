@@ -443,6 +443,25 @@ final class RoomStoryPersistenceTest {
     }
 
     @Test
+    void revealedSlimeKeyStopsAtTheWestCliffInPotholeField() {
+        RoomSession session = newSession();
+        session.rooms().loadInitialOverworld(0xC6);
+        // Stage the shovel hole under the authored key. Link dug facing west
+        // from (135,48) on the fresh route and stays there during the bounce.
+        session.rooms().activeRoomOrNull().roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x27] = 0xCC;
+        for (int frame = 0; frame < 96; frame++) {
+            RoomSessionTestSupport.tickInteractive(session, frame, 135, 48);
+        }
+        RoomEntity key = session.rooms().requireActiveRoom().entityView().loadedEntities().stream()
+                .filter(entity -> entity.type() == 0x3C)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(98, key.x(), "ROM resting position against the cliff");
+        assertEquals(48, key.y());
+        assertEquals(0, key.z());
+    }
+
+    @Test
     void shovelQueuesTheRomRandomDropAfterTheHoleIsDrawn() {
         var random = new linksawakening.world.entity.RomRandomByteSource(0xA2);
         RoomSession session = newSession(new TransientVfxSystem(16), room -> {}, random);
