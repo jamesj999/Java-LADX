@@ -43,6 +43,7 @@ public final class Sword implements EquipmentItem {
     private int charge;
     private int hitTarget;
     private int bladeClashAnimationCountdown;
+    private boolean holdBlockedUntilPress;
     private int frameCounter;
     private int lastKnownDirection = Direction.DOWN.javaIndex();
 
@@ -141,6 +142,13 @@ public final class Sword implements EquipmentItem {
         if (state != STATE_NONE) bladeClashAnimationCountdown = 0x0C;
     }
 
+    /** Knight ball deflection sets wC160 and clears wSwordCharge ($03:6F14). */
+    public void onKnightBallDeflection() {
+        charge = 0;
+        holdBlockedUntilPress = true;
+        if (state == STATE_HOLDING) state = STATE_NONE;
+    }
+
     /**
      * Mirrors CheckStaticSwordCollision: HOLDING does not cut static objects,
      * while normal swings and active spin frames do.
@@ -155,6 +163,7 @@ public final class Sword implements EquipmentItem {
             return;
         }
         state = STATE_DRAW;
+        holdBlockedUntilPress = false;
         timer = DRAW_FRAMES;
         charge = 0;
         hitTarget = 0;
@@ -237,7 +246,7 @@ public final class Sword implements EquipmentItem {
             case STATE_SWING_MIDDLE -> {
                 if (--timer <= 0) {
                     hitTarget = 0;
-                    state = buttonHeld ? STATE_HOLDING : STATE_NONE;
+                    state = buttonHeld && !holdBlockedUntilPress ? STATE_HOLDING : STATE_NONE;
                     if (state == STATE_NONE) {
                         charge = 0;
                     }
@@ -246,7 +255,7 @@ public final class Sword implements EquipmentItem {
             }
             case STATE_SWING_END -> {
                 hitTarget = 0;
-                state = buttonHeld ? STATE_HOLDING : STATE_NONE;
+                state = buttonHeld && !holdBlockedUntilPress ? STATE_HOLDING : STATE_NONE;
                 if (state == STATE_NONE) {
                     charge = 0;
                 }

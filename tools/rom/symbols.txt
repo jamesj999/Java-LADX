@@ -749,3 +749,7 @@ Data_007_5036
 Data_007_503A
 Data_007_503D
 Data_007_504A
+KnightSpriteVariants
+KnightIronBallAttackStartingAngle
+KnightIronBallSpinningXOffsets
+KnightIronBallSpinningYOffsets

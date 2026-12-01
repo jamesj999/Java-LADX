@@ -473,7 +473,8 @@ public final class EntityCombatResolver {
         // Main's combat pass precedes AnimateEntities. Sample the flash value
         // that the ROM's current enemy handler sees after its common clock.
         boolean moldorm = slot.entity.type() == EntityRomConstants.ENTITY_MOLDORM;
-        boolean flashTicksBeforeCollision = slot.entity.type() == EntityRomConstants.ENTITY_ROLLING_BONES
+        boolean flashTicksBeforeCollision = slot.entity.type() == EntityRomConstants.ENTITY_KNIGHT
+                || slot.entity.type() == EntityRomConstants.ENTITY_ROLLING_BONES
                 || (moldorm && runtime.backgroundMechanics.gameplayEntityTimersInteractive(false));
         slot.collisionFlashCountdown = Math.max(
                 0,
@@ -692,6 +693,7 @@ public final class EntityCombatResolver {
         var attack = frame.attackContext();
         int type = slot.entity.type();
         if ((type != EntityRomConstants.ENTITY_MOBLIN
+                        && type != EntityRomConstants.ENTITY_KNIGHT
                         && type != EntityRomConstants.ENTITY_OCTOROK
                         && type != EntityRomConstants.ENTITY_LEEVER
                         && type != EntityRomConstants.ENTITY_HARDHAT_BEETLE
@@ -821,6 +823,7 @@ public final class EntityCombatResolver {
         boolean deferSwordRecoil = slot.swordDamage > 0
                 && (type == EntityRomConstants.ENTITY_LEEVER
                         || type == EntityRomConstants.ENTITY_HARDHAT_BEETLE
+                        || type == EntityRomConstants.ENTITY_KNIGHT
                         || type == EntityRomConstants.ENTITY_OCTOROK
                         || type == EntityRomConstants.ENTITY_MOBLIN);
         if (deferSwordRecoil) {
@@ -1267,6 +1270,7 @@ public final class EntityCombatResolver {
                 if (clash || glove.launched()) return false;
             }
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_KNIGHT) resolveKnightBall(slot);
         if (!entityCombatGatesAcceptDamageCountdowns(slot)) return false;
         if (!entityCombatOverlapProbeBodyAndSword(slot)) return false;
         if (!entityCombatOverlapApplyShieldContact(slot)) return false;
@@ -1277,6 +1281,59 @@ public final class EntityCombatResolver {
         if (!applyLinkContactRecoil(slot)) return false;
         if (!emitLinkContactOutcome(slot)) return false;
         return true;
+    }
+
+    /** $04:6B76 calls bank 3 with the ball's active coordinates before restoring the body. */
+    private static void resolveKnightBall(EntityCombatSlot slot) {
+        var runtime = slot.runtime;
+        var frame = slot.inputs;
+        var ball = runtime.motions.get(KanaletKnight.Ball.class, KanaletKnight.Ball::new);
+        if (!ball.collidable || !frame.linkInteractive()) return;
+        RoomEntity body = slot.entity;
+        RoomEntity weapon = body.withPosition((body.x() + ball.dx) & 255, (body.y() + ball.dy) & 255);
+        if (!frame.linkAirborne()
+                && !frame.linkIgnoresContact()
+                && runtime.linkCanTakeContactDamage
+                && RoomEntityCombatRules.collisionCadenceMatches(frame.frameCounter(), body.slot())
+                && RoomEntityCombatRules.overlapsLink(weapon, frame.linkEntityX(), frame.linkEntityY())) {
+            var v = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                    body.x(), body.y(), 0, frame.linkEntityX(), frame.linkEntityY(), 0x14);
+            slot.events.add(EntityCombatEvent.builder(body.slot(), body.type())
+                    .linkDamage(runtime.slotProperties.contactDamage(body.slot()))
+                    .linkCollisionResponse(new EntityCombatEvent.LinkCollisionResponse(v.x() & 255, v.y() & 255, 0x10))
+                    .build());
+            runtime.linkCanTakeContactDamage = false;
+            runtime.bodyRecoilThisPass = true;
+        }
+        if (runtime.swordHitTarget == body.slot() + 1
+                || runtime.combatTables.readEnemyIgnoreHitsCountdown(body.slot()) != 0
+                || runtime.combatTables.readEnemyFlashCountdown(body.slot()) > 1) return;
+        var attack = frame.attackContext();
+        boolean clash = frame.swordCollisionActive()
+                ? RoomEntityCombatRules.overlapsSword(
+                        weapon, frame.swordX(), frame.swordWidth(), frame.swordY(), frame.swordHeight())
+                : attack.usingShield()
+                        && attack.shieldX(frame.linkEntityX()) != 0
+                        && RoomEntityCombatRules.overlapsSword(
+                                weapon,
+                                attack.shieldX(frame.linkEntityX()),
+                                attack.shieldWidth(),
+                                attack.shieldY(frame.linkEntityY()),
+                                attack.shieldHeight());
+        if (!clash) return;
+        ball.deflected = true;
+        ball.collidable = false;
+        var vector = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
+                body.x(), body.y(), 0, frame.linkEntityX(), frame.linkEntityY(), 0x12);
+        slot.events.add(EntityCombatEvent.builder(body.slot(), body.type())
+                .soundChannel(EntityCombatEvent.SoundChannel.JINGLE)
+                .soundId(7)
+                .swordPokeVfx(new EntityCombatEvent.SwordPokeVfx(weapon.x(), weapon.y()))
+                .linkCollisionResponse(
+                        new EntityCombatEvent.LinkCollisionResponse(vector.x() & 255, vector.y() & 255, 12))
+                .linkAction(EntityCombatEvent.LinkAction.KNIGHT_BALL_DEFLECTION)
+                .build());
+        runtime.shieldOrBladeRecoilThisPass = true;
     }
 
     private static boolean prepareLinkContact(EntityCombatSlot slot) {
@@ -1292,6 +1349,7 @@ public final class EntityCombatResolver {
                 ? runtime.slotProperties.contactDamage(slot.entity.slot())
                 : 0;
         if ((slot.entity.type() == EntityRomConstants.ENTITY_GOOMBA
+                        || slot.entity.type() == EntityRomConstants.ENTITY_KNIGHT
                         || slot.entity.type() == EntityRomConstants.ENTITY_MOBLIN
                         || slot.entity.type() == EntityRomConstants.ENTITY_OCTOROK
                         || slot.entity.type() == EntityRomConstants.ENTITY_LEEVER
@@ -1308,7 +1366,8 @@ public final class EntityCombatResolver {
         }
         slot.linkCollisionResponse = EntityCombatEvent.LinkCollisionResponse.NONE;
         // The roaming and chasing Leever handlers call $03:6E28, which tests body before weapon.
-        slot.bodyRecoilBeforeSword = slot.entity.type() == EntityRomConstants.ENTITY_OCTOROK
+        slot.bodyRecoilBeforeSword = slot.entity.type() == EntityRomConstants.ENTITY_KNIGHT
+                || slot.entity.type() == EntityRomConstants.ENTITY_OCTOROK
                 || slot.entity.type() == EntityRomConstants.ENTITY_LEEVER
                 || slot.entity.type() == EntityRomConstants.ENTITY_MOBLIN
                 || slot.entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD;

@@ -133,6 +133,7 @@ public record EntityCombatEvent(
         GOOMBA_BOUNCE_TOP_DOWN,
         GOOMBA_BOUNCE_SIDE_SCROLLING,
         SWORD_MOBLIN_BLADE_CLASH,
+        KNIGHT_BALL_DEFLECTION,
         RECORD_SWORD_HIT_TARGET
     }
 

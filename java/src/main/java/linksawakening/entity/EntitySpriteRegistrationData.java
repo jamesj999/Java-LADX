@@ -482,7 +482,8 @@ final class EntitySpriteRegistrationData {
         }
         if (entityType == ENTITY_KNIGHT) {
             // KnightSpriteVariants, bank $04.
-            return EntitySpriteRecipe.pair(entityType, 0x04, 0x6AA7, 2, 0);
+            var table = RomSymbols.KnightSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, table.bank(), table.address(), 3, 0);
         }
         if (entityType == ENTITY_MAD_BOMBER) {
             return EntitySpriteRecipe.pair(

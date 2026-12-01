@@ -146,6 +146,9 @@ public final class CombatPhase {
             bladeClashCountdown = 0x0C;
             Sword sword = this.equipmentController.activeSword();
             if (sword != null) sword.onBladeClash();
+        } else if (event.linkAction() == EntityCombatEvent.LinkAction.KNIGHT_BALL_DEFLECTION) {
+            Sword sword = this.equipmentController.activeSword();
+            if (sword != null) sword.onKnightBallDeflection();
         } else if (event.linkAction() == EntityCombatEvent.LinkAction.RECORD_SWORD_HIT_TARGET) {
             Sword sword = this.equipmentController.activeSword();
             if (sword != null) sword.setHitTarget(event.slot() + 1);

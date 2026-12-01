@@ -509,6 +509,7 @@ final class EntitySlotPipeline {
                         || (!EntityTypeRules.isSparkType(type)
                                 && type != EntityRomConstants.ENTITY_MOLDORM
                                 && type != EntityRomConstants.ENTITY_SPIKE_TRAP
+                                && type != EntityRomConstants.ENTITY_KNIGHT
                                 && type != EntityRomConstants.ENTITY_GRIM_CREEPER
                                 && type != EntityRomConstants.ENTITY_EVIL_EAGLE
                                 && type != EntityRomConstants.ENTITY_FLYING_TILES
@@ -635,7 +636,8 @@ final class EntitySlotPipeline {
                         .isActive(slotState.entity().slot());
         if (slotState.status() == EntityStatus.ACTIVE
                 && !slotState.wasInitializing()
-                && (!EntityTypeRules.handlesActiveRecoilCountdown(entityType)
+                && ((!EntityTypeRules.handlesActiveRecoilCountdown(entityType)
+                                && entityType != EntityRomConstants.ENTITY_KNIGHT)
                         || (timerGates.handlerInteractive() && !timerGates.countdownBlocksInteraction()))
                 && (!scopedIncomingRecoil
                         || (timerGates.handlerInteractive() && (!leever || !frameInput.creditsGameplay())))

@@ -19,6 +19,7 @@ import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.GhomaController;
 import linksawakening.world.entity.GrimCreeperController;
 import linksawakening.world.entity.HotHeadController;
+import linksawakening.world.entity.KanaletKnight;
 import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.RoosterRevival;
 import linksawakening.world.entity.SlimeEelController;
@@ -159,6 +160,7 @@ public final class EntityHandlerFamilies {
     }
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
+        KanaletKnight.install(registry, rom);
         registry.registerTick(0xDC, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> {
             if (f.roomInspection().entityMapId() != 0x1F || f.roomInspection().entityRoomId() != 0xE4) return true;
             return registry.motion(RoosterRevival.class, () -> new RoosterRevival(rom))
