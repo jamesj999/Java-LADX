@@ -2,6 +2,9 @@ package linksawakening.world.entity;
 
 /** Link-relative input, cached motion, and interaction gates. */
 final class EntityLinkState {
+    int swordAnimationState;
+    boolean shovelActive;
+    EnemyAttackContext attackContext = EnemyAttackContext.standard();
     private int followingLinkZ;
     private int followingLinkDirection;
     private int lastRomLinkDirection;

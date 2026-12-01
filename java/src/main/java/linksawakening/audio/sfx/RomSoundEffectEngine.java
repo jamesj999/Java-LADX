@@ -7,7 +7,7 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomBank;
 import linksawakening.rom.RomSymbols;
 
-final class RomSoundEffectEngine {
+final class RomSoundEffectEngine implements linksawakening.rom.RomRoutineCpu.Bus {
     private static final int PLAY_ACTIVE_JINGLE = RomSymbols.PlayActiveJingle.address();
     private static final int PLAY_ACTIVE_WAVE = RomSymbols.PlayActiveWaveSfx.address();
     private static final int PLAY_ACTIVE_NOISE = RomSymbols.PlayActiveNoiseSfx.address();
@@ -17,14 +17,13 @@ final class RomSoundEffectEngine {
     private static final int W_ACTIVE_NOISE = 0xD378;
     private static final int AUDIO_STATE_START = 0xD300;
     private static final int AUDIO_STATE_END = 0xD3FF;
-    static final int MAX_INSTRUCTIONS_PER_TICK = 20_000;
     private static final SoundEffectNamespace[] NAMESPACES = SoundEffectNamespace.values();
 
     // Range-checked real-time reads retain the caller-owned bytes without mutation.
     // Avoid RomAddress construction on every interpreted instruction/operand fetch.
     private final linksawakening.rom.RomSlice romBytes;
     private final GameBoyApu apu;
-    private final SfxCpu cpu = new SfxCpu(this);
+    private final linksawakening.rom.RomRoutineCpu cpu = new linksawakening.rom.RomRoutineCpu(this);
     private final int[] memory = new int[0x10000];
     private final RomSoundEffectTables tables;
 
@@ -140,7 +139,8 @@ final class RomSoundEffectEngine {
         if (restoreWave) write8(0xD3E7, 1);
     }
 
-    int read8(int address) {
+    @Override
+    public int read8(int address) {
         address &= 0xFFFF;
         if (address >= 0x4000 && address <= 0x7FFF) {
             int offset = RomBank.romOffset(bank, address);
@@ -158,7 +158,8 @@ final class RomSoundEffectEngine {
         return memory[address] & 0xFF;
     }
 
-    void write8(int address, int value) {
+    @Override
+    public void write8(int address, int value) {
         address &= 0xFFFF;
         int unsigned = value & 0xFF;
         memory[address] = unsigned;
@@ -168,18 +169,6 @@ final class RomSoundEffectEngine {
         } else if (address >= 0xFF30 && address <= 0xFF3F) {
             apu.writeWaveRam(address - 0xFF30, unsigned);
         }
-    }
-
-    static int signed8(int value) {
-        return (byte) (value & 0xFF);
-    }
-
-    static int unsigned16(int value) {
-        return value & 0xFFFF;
-    }
-
-    static String hex8(int value) {
-        return String.format("%02X", value & 0xFF);
     }
 
     static String hex16(int value) {

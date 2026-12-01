@@ -52,6 +52,9 @@ in the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- The [Final Nightmare encounter](evidence/final-nightmare.md) runs in the Egg arena.
+  Controlled Java attacks clear all six shadows and reach the ending stairs.
+  PyBoy checkpoints cover the pit warp, transformations, stairs and credits handoff.
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
   trades from prepared inventories. Starting with the hook, the bridge
   fisherman awards the necklace and the mermaid awards the statue’s scale.

@@ -27,7 +27,21 @@ public final class EntityRoomInspection {
     private final boolean indoorRoom;
     private final linksawakening.world.entity.EntitySpriteViews spriteHandlers;
     // Optional ROM data, absent in ROM-free runtimes.
-    private final linksawakening.gpu.EntitySpriteTileSnapshot spriteTiles;
+    private linksawakening.gpu.EntitySpriteTileSnapshot spriteTiles;
+    private boolean endingReached;
+
+    void setSpriteTiles(linksawakening.gpu.EntitySpriteTileSnapshot tiles) {
+        spriteTiles = tiles;
+    }
+
+    void reachEnding() {
+        endingReached = true;
+    }
+
+    public boolean endingReached() {
+        return endingReached;
+    }
+
     private final EntityBombState bombInteractions;
     private final EntityBossState bossRewards;
     private final EntityCombatTables combatTables;

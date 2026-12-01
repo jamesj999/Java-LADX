@@ -420,4 +420,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_006_4660 = new RomAddress(0x06, 0x4660);
     public static final RomAddress Data_006_4727 = new RomAddress(0x06, 0x4727);
     public static final RomAddress SmasherSpriteVariants = new RomAddress(0x06, 0x477D);
+    public static final RomAddress ConfigureNewEntity = new RomAddress(0x03, 0x485B);
+    public static final RomAddress UpdateEntityTimers = new RomAddress(0x14, 0x4D73);
+    public static final RomAddress FinalNightmareEntityHandler = new RomAddress(0x15, 0x5080);
+    public static final RomAddress EntityInitFinalNightmare = new RomAddress(0x03, 0x49A6);
+    public static final RomAddress func_020_4B4A = new RomAddress(0x20, 0x4B4A);
 }

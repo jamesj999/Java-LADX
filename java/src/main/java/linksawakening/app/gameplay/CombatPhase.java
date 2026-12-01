@@ -90,6 +90,7 @@ public final class CombatPhase {
                             attackContext,
                             bladeClashCountdown > 0,
                             goombaBounceCountdown > 0,
+                            sword == null ? 0 : sword.state(),
                             sword == null ? 0 : sword.hitTarget(),
                             canTakeContactDamage()));
             EnemyCombatEventConsumer.consume(combatEvents, this.sounds.sink(), this.transientVfxSystem);

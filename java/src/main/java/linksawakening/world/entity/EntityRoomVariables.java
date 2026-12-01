@@ -2,6 +2,7 @@ package linksawakening.world.entity;
 
 /** Owned RoomVariables storage; preserves ROM slot indexing. */
 final class EntityRoomVariables {
+    boolean dethlForm;
     private boolean floorSwitchPressed;
     private boolean roomEventResolved;
 

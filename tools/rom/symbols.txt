@@ -563,3 +563,8 @@ Data_006_4650
 Data_006_4660
 Data_006_4727
 SmasherSpriteVariants
+ConfigureNewEntity
+UpdateEntityTimers
+FinalNightmareEntityHandler
+EntityInitFinalNightmare
+func_020_4B4A

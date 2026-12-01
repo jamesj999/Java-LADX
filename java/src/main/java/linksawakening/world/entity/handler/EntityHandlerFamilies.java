@@ -153,6 +153,13 @@ public final class EntityHandlerFamilies {
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
         registry.registerTick(
+                EntityRomConstants.ENTITY_FINAL_NIGHTMARE,
+                EntityTickStage.PHASE_1_BEFORE_STATUS_TIMERS,
+                f -> registry.motion(
+                                linksawakening.world.entity.FinalNightmare.class,
+                                () -> new linksawakening.world.entity.FinalNightmare(rom))
+                        .advance(f));
+        registry.registerTick(
                 EntityRomConstants.ENTITY_FACADE,
                 EntityTickStage.PHASE_1_BOSS_DOORWAY,
                 f -> f.slotFrame().entity().sourceLoadOrder() < 0 || MoldormHandler.moveLinkInsideArena(f));

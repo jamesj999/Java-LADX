@@ -380,6 +380,10 @@ public final class EntityRuntimeConfiguration {
                 .writeOwlDefaultMusicResolver(Objects.requireNonNull(resolver, "Owl default music resolver"));
     }
 
+    public void setShovelActive(boolean active) {
+        linkState.shovelActive = active;
+    }
+
     public void setOcarinaPlayback(int countdown, int songFlags, int selectedSong) {
         setOcarinaPlayback(countdown, songFlags, selectedSong, 0, 0);
     }

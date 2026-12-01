@@ -236,6 +236,7 @@ final class RoomEntitySimulation {
 
     private void configureItems(RoomRuntime loaded) {
         setup.roomStoryState().updateWitchEnvironment(loaded);
+        loaded.entities().configuration().setShovelActive(setup.items().shovelUseState() != 0);
         loaded.entities()
                 .configuration()
                 .setOcarinaPlayback(
