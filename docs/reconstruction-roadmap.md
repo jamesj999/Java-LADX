@@ -87,6 +87,10 @@ checkpoint 2229 and PyBoy at 2194.
 - A staged D4 entrance replay earns four small keys and the Flippers, defeats
   Cue Ball, and solves both glint rooms. It stops at the stationary Thwomp
   in the Nightmare Key passage. [Route and original-ROM checkpoints](evidence/anglers-tunnel-interior-route.md)
+- From the D5 entrance, a Java controller replay defeats the first Master
+  Stalfos, reads his note and reaches side-view room $A6. [Catfish’s Maw route](evidence/catfish-maw-route.md)
+- From the D6 entrance, Java and the ROM clear the three Wizrobes in $D3,
+  open the 50-rupee chest and bomb through to $C2. [Face Shrine route](evidence/face-shrine-entrance-route.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive
@@ -116,7 +120,8 @@ checkpoint 2229 and PyBoy at 2194.
   the route from the rooftop to the Coral Triangle. Both fights used
   assisted positioning. [Encounter checkpoints](evidence/eagles-tower-encounters.md)
 - On the approach to Turtle Rock, the raised Mirror Shield splits the cave
-  flames and lets Link cross the upper passage with full health. A lowered
+  flames and lets Link reach the cave exit with full health. Both engines
+  continue west to Turtle Rock and wake the head with the Frog’s Song. A lowered
   shield or raised level-one shield takes 20 damage on first contact.
   [Tal Tal cave comparison](evidence/tal-tal-flame-shooter.md)
 - In Turtle Rock, controlled Java and PyBoy fights reach Hot Head’s heart

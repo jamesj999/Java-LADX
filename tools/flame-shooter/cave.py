@@ -36,6 +36,17 @@ def approach(game, level, raised):
             if turned and x <= 96:
                 assert split
                 print("cross", frame, x, y, "HP", health)
+                game.button_release("left")
+                game.button_release("b")
+                for button, duration in (("left", 100), ("down", 32), ("left", 100), ("up", 24)):
+                    game.button(button, duration)
+                    game.tick(duration + 1, False)
+                game.tick(60, False)
+                exterior = (m[0xDBA5], m[0xFFF6], m[0xFF98], m[0xFF99])
+                assert exterior == (0, 0x03, 72, 80), exterior
+                assert m[0xDB5A] == 24
+                print("mountain exit", exterior, "HP", m[0xDB5A])
+                cross_mountain(game)
                 return
         else:
             assert fragments == 0
@@ -46,6 +57,31 @@ def approach(game, level, raised):
                 print("damage settled", frame, x, y, "HP", health)
                 return
     raise AssertionError("Cave checkpoint not reached")
+
+
+def cross_mountain(game):
+    m = game.memory
+    for button, duration in (("down", 33), ("left", 120)):
+        game.button(button, duration)
+        game.tick(duration + 1, False)
+    game.tick(50, False)
+    reached = [m[0xFFF6]]
+    for button, repetitions in (("left", 4), ("down", 3), ("left", 1), ("down", 2),
+                                ("left", 1), ("up", 1), ("left", 20)):
+        for _ in range(repetitions):
+            game.button(button, 12)
+            game.tick(13, False)
+            if m[0xC124]:
+                game.tick(60, False)
+            if reached[-1] != m[0xFFF6]:
+                reached.append(m[0xFFF6])
+    assert reached == [2, 0x12, 0x11, 0x10], reached
+    print("Turtle Rock", m[0xFF98], m[0xFF99], "HP", m[0xDB5A])
+    game.button("a", 2)
+    game.tick(352, False)
+    slot = next(i for i in range(16) if m[0xC280+i] and m[0xC3A0+i] == 0x7F)
+    print("awake", m[0xC290+slot], "HP", m[0xC360+slot])
+    assert m[0xC290+slot] != 0 and m[0xC360+slot] == 16
 
 
 def capture(cartridge):
@@ -69,6 +105,7 @@ def capture(cartridge):
             m[0xC280+i] = 0
         m[0xFF98], m[0xFF99], m[0xC11C] = 80, 112, 0
         m[0xDB00], m[0xDB44] = 4, 2
+        m[0xDB01], m[0xDB49], m[0xDB4A] = 9, 7, 2
         game.button("down", 16)
         game.tick(120, False)
         assert (m[0xFFF6], m[0xFF98], m[0xFF99]) == (0xFE, 135, 57)

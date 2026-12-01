@@ -30,3 +30,28 @@ With the user ROM configured and JDK 21, run from `java/`:
 All three cave runs and nine projectile-consumer tests passed. The opening house replay produced 22 checkpoints and exited to overworld $A2 at (88, 82) with the shield and HP 24. Route SHA-256 was `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
 From the project root with PyBoy 2.8.1, run `python tools/flame-shooter/cave.py /path/to/azle.gbc` for the original-ROM checkpoints.
+
+## From the flame stream to the Turtle Rock head
+
+Both controller runs now continue from (96,39) in the shooter room. Left 100,
+Down 32, Left 100 and Up 24, with one released frame after each hold, lead
+to the staircase. The room object at tile $31 in `IndoorsAEE` has an overworld
+warp to room $03 at (72,80). Both engines reached that destination with
+24 health. The approach stages the Mirror Shield on B and the Ocarina on A
+with the Frog's Song selected before entering the shooter room.
+
+From $03, the routes go west to $02, south into $12, and west through $11
+to Turtle Rock in $10. The outdoor input durations differ, particularly at
+the Like Like in $12, where Java uses B to get free. PyBoy arrived in $10 at
+(148,64) with 16 health. Pressing A played the song, and the head was in
+state 3 with 16 HP at the end of the 352-tick ROM observation. Java reached
+(149,64) with 12 health and observed the awakened 16-HP head after playing
+the song. Neither run changes player position, inventory or actor state after
+the initial staging. The ROM path was explored using emulator snapshots,
+then replayed continuously from the cave. The connected route ends during
+awakening. The earlier defeat check uses assisted positioning.
+
+The extended PyBoy driver SHA-256 was
+`1ef65308b4e019511c6705f84fff862ea944d4cb11f6df6be81682af9bc1fc6c`.
+The separate Java house replay passed all 22 checkpoints with state-trace
+SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
