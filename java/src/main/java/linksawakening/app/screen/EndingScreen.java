@@ -10,7 +10,7 @@ import linksawakening.render.EggEndingLayer;
 import linksawakening.render.GameFrameState;
 import linksawakening.render.RenderScreen;
 
-/** The Egg stairs transfer input ownership here until the standalone sea sequence. */
+/** The Egg stairs transfer input ownership here through the terminal credits display. */
 public final class EndingScreen implements Screen {
     private final Supplier<EggEnding> entry;
     private final InputServices input;

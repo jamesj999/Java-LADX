@@ -12,7 +12,6 @@ import linksawakening.rom.RomSymbols;
 /** Bank $17 owns the scene, actors, dialog and loader requests. The session supplies
  * one frame at a time, buttons and sound output. Scene memory is discarded on a new entry. */
 public final class EggEnding implements RomRoutineCpu.Bus {
-    private static final int FIRST_SEA_SUBTYPE = 3;
     private static final int BASE_SCROLL_X = 0xFF96;
     private static final int BASE_SCROLL_Y = 0xFF97;
     private static final int SHAKE_X = 0xC155;
@@ -43,7 +42,7 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     private int bank, workBank = 1, videoBank;
     private static final int SUBTYPE = 0xDB96, SUBSCENE = 0xD00E, FRAME = 0xFFE7;
 
-    public EggEnding(Rom rom, int frame, int tunic, int[] name) {
+    public EggEnding(Rom rom, int frame, int tunic, int deathsBcd, int[] name) {
         program = rom.view(RomAddress.fromOffset(0), rom.size());
         wave = rom.s8Table(RomSymbols.Data_017_49B7, 256);
         bob = rom.u8Table(RomSymbols.Data_017_48CD, 16);
@@ -52,6 +51,8 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         write8(LCD_CONTROL, 0x87);
         write8(0xC16B, 4);
         write8(0xDC0F, tunic);
+        write8(0xDB57, deathsBcd);
+        write8(0xDB58, deathsBcd >>> 8);
         for (int i = 0; i < name.length; i++) write8(0xDB4F + i, name[i]);
         write8(FRAME, frame);
         // The outgoing room reaches saturated white before the first credits tileset.
@@ -72,6 +73,10 @@ public final class EggEnding implements RomRoutineCpu.Bus {
 
     public int roomFadeStep() {
         return (read8(0xD001) + 1) / 2;
+    }
+
+    public boolean tallSprites() {
+        return (read8(LCD_CONTROL) & 4) != 0;
     }
 
     public int mapOffset() {
@@ -95,7 +100,6 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     }
 
     public void tick(int held, int pressed) {
-        if (subtype() >= FIRST_SEA_SUBTYPE) return;
         if (read8(TILESET_TO_LOAD) != 0 || read8(MAP_TO_LOAD) != 0) {
             run(RomSymbols.LoadRequestedGfx);
         } else {
@@ -122,6 +126,10 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         int y = read8(BASE_SCROLL_Y) + read8(SHAKE_Y);
         Arrays.fill(lineX, x);
         Arrays.fill(lineY, y);
+        // InterruptLCDStatus switches SCY at LYC during Link's close-up on the sea.
+        if (subtype() == 5 && (read8(0xFFFF) & 2) != 0) {
+            Arrays.fill(lineY, Math.min(read8(0xFF45), lineY.length), lineY.length, read8(0xD000));
+        }
         int effect = read8(TRANSITION_GFX);
         if (effect != 0xFE && effect != 0xFF) return;
         int base = bob[(read8(FRAME) >> 3) & 15] - 5;
@@ -199,6 +207,14 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         switch (address) {
             case rVBK -> videoBank = value & 1;
             case rSVBK -> workBank = Math.max(1, value & 7);
+                // CopyDataToVRAM starts general-purpose CGB DMA while the source bank is mapped.
+            case 0xFF55 -> {
+                int source = (read8(0xFF51) << 8) | (read8(0xFF52) & 0xF0);
+                int dest = 0x8000 | ((read8(0xFF53) & 31) << 8) | (read8(0xFF54) & 0xF0);
+                int size = ((value & 127) + 1) * 16;
+                for (int i = 0; i < size; i++) write8(dest + i, read8(source + i));
+                ram[address] = (byte) 0xFF;
+            }
             case 0xFF69, 0xFF6B -> {
                 int port = read8(address - 1);
                 colors[(address == 0xFF69 ? 0 : 64) + (port & 63)] = (byte) value;

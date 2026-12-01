@@ -138,6 +138,7 @@ public final class SessionWiring {
                                     s.rom().romData(),
                                     state.clock().value(),
                                     s.player().playerState().equipmentLevels().tunicType(),
+                                    s.player().playerState().progression().deathCountBcd(),
                                     slot < 0
                                             ? new int[0]
                                             : saveState

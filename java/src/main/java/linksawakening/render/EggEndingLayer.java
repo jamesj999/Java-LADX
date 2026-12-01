@@ -3,7 +3,7 @@ package linksawakening.render;
 import linksawakening.cutscene.EggEnding;
 import linksawakening.gpu.GPU;
 
-/** BG map select, line scroll and 8x16 OAM for the Egg ending. */
+/** BG map select, line scroll and LCDC-selected OAM sizes for the Egg ending. */
 public final class EggEndingLayer implements HardwareRenderLayer {
     private final EggEnding scene;
     private final int[][] palettes = new int[16][4];
@@ -35,21 +35,29 @@ public final class EggEndingLayer implements HardwareRenderLayer {
                 }
             }
         }
+        boolean tall = scene.tallSprites();
         for (int p = 0xFE9C; p >= 0xFE00; p -= 4) {
             int y = scene.read8(p) - 16, x = scene.read8(p + 1) - 8;
-            if (y < -15 || y >= 144 || x < -7 || x >= 160) continue;
-            int tile = scene.read8(p + 2) & 254, attr = scene.read8(p + 3);
+            if (y < (tall ? -15 : -7) || y >= 144 || x < -7 || x >= 160) continue;
+            int tile = scene.read8(p + 2), attr = scene.read8(p + 3);
             var bank = scene.tiles((attr >> 3) & 1);
             boolean fy = (attr & 64) != 0;
+            boolean fx = (attr & 32) != 0, behind = (attr & 128) != 0;
+            int[] palette = palettes[8 + (attr & 7)];
+            if (!tall) {
+                frame.append(bank.getTile(tile), x, y, fx, fy, palette, behind);
+                continue;
+            }
+            tile &= 254;
             frame.append8x16(
                     bank.getTile(fy ? tile + 1 : tile),
                     bank.getTile(fy ? tile : tile + 1),
                     x,
                     y,
-                    (attr & 32) != 0,
+                    fx,
                     fy,
-                    palettes[8 + (attr & 7)],
-                    (attr & 128) != 0);
+                    palette,
+                    behind);
         }
     }
 }
