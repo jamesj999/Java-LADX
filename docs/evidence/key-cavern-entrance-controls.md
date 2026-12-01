@@ -253,3 +253,33 @@ expects room `$41` and four. In the controller trace, Link enters `$43` at
 after the `right 16` input. This is the first transition to zero health
 in the failing segment. It occurs before the bomb-wall approach and
 prevents the recovered Java route from reaching the later boss checkpoints.
+
+## Java route recovery
+
+The replay now gets all four keys, spends them, crosses the side-view
+Thwomp, and enters the Pairodd chamber. The old Java replay spent four
+health falling in the Tractor room and another four crossing `$47`.
+It then fought the Timer Bombites at close range and was inside the
+first explosion's damage window. The original ROM run entered `$43`
+with 12 health, whereas Java entered with 16. The difference that
+mattered was the position and timing during the fight. Changing the
+sword approach and pauses cleared the shutter without changing damage,
+equipment levels, or starting health.
+
+| Java checkpoint | Controller frame | Health units |
+| --- | ---: | ---: |
+| First Timer Bombite clear | 24754 | 4 |
+| Heart on the north edge of `$42` | 25155 | 12 |
+| Fourth key in `$41` | 26162 | 4 |
+| Fairy in `$41` | 26609 | 24 |
+| Timer Bombite return clear | 28719 | 8 |
+| Heart after killing the east Zol in `$4A` | 29409 | 16 |
+| Four key blocks spent and side stairs entered | 31106 | 16 |
+| Thwomp landing | 31743 | 16 |
+| Pairodd chamber reached | 32315 | 16 |
+
+The six Java inputs in replay order hash to
+`da2876a1303d1eb62cab33204a06c1fc255eb27a3465f24207a2047590bb968c`.
+The connected Java test, opening regressions, Bombite fuse/collision
+tests, and Slime Eye control test passed together (12 cases).
+PyBoy also reproduced the existing ROM Bell clear at frame 30841.

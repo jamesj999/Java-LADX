@@ -79,7 +79,12 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(
                         List.of(
                                 "tractor-key",
+                                "timer-bombite-clear",
+                                "north-edge-heart",
                                 "bombite-key",
+                                "bombite-fairy",
+                                "timer-bombite-return",
+                                "junction-heart",
                                 "raised-passage",
                                 "side-stairs",
                                 "thwomp-platform",
@@ -162,6 +167,12 @@ final class KeyCavernEntranceControlsTest {
                 if (fields[2].equals("bomb-refill")) {
                     assertEquals(
                             11, game.diagnostics().playerState().ammunition().bombCount());
+                }
+                if (fields[2].equals("north-edge-heart")) {
+                    assertEquals(12, game.diagnostics().playerState().vitals().health());
+                }
+                if (fields[2].equals("bombite-fairy")) {
+                    assertEquals(24, game.diagnostics().playerState().vitals().health());
                 }
                 checkpoints.add(fields[2]);
             }
@@ -279,6 +290,14 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(tractor ? 0x53 : 0x41, room.roomId());
                 assertEquals(tractor ? 3 : 4, keys);
             }
+            case "timer-bombite-clear", "timer-bombite-return" -> {
+                assertEquals(0x43, room.roomId());
+                assertEquals(0, room.shutterDoorMask());
+                assertEquals(checkpoint.equals("timer-bombite-clear") ? 3 : 4, keys);
+            }
+            case "junction-heart" -> assertEquals(0x4A, room.roomId());
+            case "north-edge-heart" -> assertEquals(0x42, room.roomId());
+            case "bombite-fairy" -> assertEquals(0x41, room.roomId());
             case "raised-passage" -> {
                 assertEquals(0x45, room.roomId());
                 assertEquals(3, keys);
