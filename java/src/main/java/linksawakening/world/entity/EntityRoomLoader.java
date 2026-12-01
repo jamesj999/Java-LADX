@@ -260,6 +260,8 @@ public final class EntityRoomLoader {
         }
         if (type == 0x43
                 || type == 0x7C
+                || type == EntityRomConstants.ENTITY_HONEYCOMB
+                || type == EntityRomConstants.ENTITY_TARIN_BEEKEEPER
                 || type == EntityRomConstants.ENTITY_CUE_BALL
                 || type == EntityRomConstants.ENTITY_GRIM_CREEPER
                 || type == EntityRomConstants.ENTITY_FACADE) {

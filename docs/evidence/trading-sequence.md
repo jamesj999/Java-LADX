@@ -389,3 +389,31 @@ checkpoints.
 | Java opening frame trace | `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b` |
 | PyBoy opening frame trace | `56e6cb7f4c7958349df7df8a69d39739dcee7c1e3b6a5103c5a363c52da0e77f` |
 | PyBoy staged exchange log | `354ecc83b419455b4834cf834f622731af3055f19921827a5acace11ad7a34e5` |
+
+## Tarin’s stick-to-honeycomb exchange
+
+PyBoy ran the English DX v1.0 ROM from a fresh game. The opening house
+exit was redirected to overworld $87 with trade item 5 and the third
+instrument collected. Link was positioned below Tarin for the A-button
+interaction. Both actors came from the room entity stream. Java used the
+same prerequisites and production room loader.
+
+| Checkpoint | PyBoy and Java observations |
+|---|---|
+| Refuse, then talk again | $1C0 offers the stick. Refusal opens $1C2 and retains item 5 with exchange byte 0. Tarin offers again. |
+| Accept | Item 5 remains held. The exchange byte becomes 2 and room bit $40 is set. |
+| Strike and chase | Tarin reaches (93,70). Five bees join the circling bee. The swarm follows Tarin west and the hive falls to (80,72). |
+| Return before pickup | Tarin stays absent. The fallen comb is available. |
+| Touch and return again | Contact changes the trade item to 6, clears the exchange byte and starts the held-item sequence. Dialog $1C1 precedes the room bit $20 write. Both actors stay absent on return. |
+
+PyBoy crossed west into $86 and back with directional inputs before and after
+collection. The observed $87 saved byte progressed from $80 to $C0 to $E0.
+Java reloaded $87 through the gameplay teleport and also checked that Tarin
+was absent before the third instrument. The comparison covers gameplay
+checkpoints. Individual sprite pixels, bee trajectories and audio timing
+were outside the comparison.
+
+The opening house replay matched the existing 22-checkpoint Java trace and
+ended in $A2 at (88,82) with the shield. Route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`,
+trace SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.

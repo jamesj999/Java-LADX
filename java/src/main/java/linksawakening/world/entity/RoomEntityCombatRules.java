@@ -199,6 +199,7 @@ public final class RoomEntityCombatRules {
     static boolean supportsLinkCollision(int type) {
         return supportsEnemyCollision(type)
                 || EntityLinkCollisionRules.policyFor(type).restoreFinalPosition()
+                || (type & 0xFF) == EntityRomConstants.ENTITY_HONEYCOMB
                 || (type & 0xFF) == ENTITY_ARMOS_STATUE
                 || (type & 0xFF) == ENTITY_ROOSTER
                 || (type & 0xFF) == ENTITY_URCHIN;

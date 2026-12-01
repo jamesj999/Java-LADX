@@ -141,6 +141,82 @@ final class TradeSequenceRomTest {
     }
 
     @Test
+    void tarinAndTheHiveLeaveACollectableHoneycombAcrossRoomEntries() throws Exception {
+        var h = TradeSequenceHarness.start();
+        try (var game = h.game) {
+            var session = h.d().roomSession();
+            var player = h.d().playerState().progression();
+            var flags = session.dungeon().dungeonProgressFlagsSnapshot();
+            flags[2] = 0;
+            session.dungeon().restoreDungeonProgressFlags(flags);
+            player.setTradeSequenceItem(5);
+            var entry = new Warp(0, 0, 0x87, 96, 104, -1);
+            game.debugTeleport(entry);
+            h.frames(24);
+            assertNull(h.entity(0xB4));
+            assertNotNull(h.entity(0xB3));
+            flags[2] = 2;
+            session.dungeon().restoreDungeonProgressFlags(flags);
+            game.debugTeleport(entry);
+            talkFromBelow(h, 0xB4, 16);
+            expectDialog(h, 0x1C0);
+            h.finishDialog(1);
+            expectDialog(h, 0x1C2);
+            assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x87] & 0x60);
+            assertEquals(5, player.tradeSequenceItem());
+            assertEquals(0, player.exchangingTradeSequenceItem());
+            h.finishDialog(0);
+            talkFromBelow(h, 0xB4, 16);
+            expectDialog(h, 0x1C0);
+            h.finishDialog(0);
+            int peak = 0;
+            boolean reachedHive = false, fledWithBees = false;
+            for (int i = 0; i < 820 && h.entity(0xB4) != null; i++) {
+                h.frames(1);
+                var actors = session.rooms().requireActiveRoom().entities().loadedEntities();
+                peak = Math.max(peak, (int)
+                        actors.stream().filter(e -> e.type() == 0xB3).count());
+                var tarin = h.entity(0xB4);
+                if (tarin != null && tarin.x() == 93 && tarin.y() == 70) reachedHive = true;
+                if (tarin != null && tarin.x() < 40 && peak == 7) {
+                    fledWithBees |=
+                            actors.stream().anyMatch(e -> e.type() == 0xB3 && e.sourceLoadOrder() < 0 && e.x() < 40);
+                }
+            }
+            assertEquals(7, peak); // One hive plus six bees.
+            assertTrue(reachedHive);
+            assertTrue(fledWithBees);
+            assertNull(h.entity(0xB4));
+            h.frames(120);
+            var fallen = h.entity(0xB3);
+            assertEquals(80, fallen.x());
+            assertEquals(72, fallen.y());
+            assertEquals(0, fallen.z());
+            assertEquals(0x40, session.dungeon().overworldRoomStatusSnapshot()[0x87] & 0x60);
+            assertEquals(5, player.tradeSequenceItem());
+            assertEquals(2, player.exchangingTradeSequenceItem());
+
+            game.debugTeleport(entry);
+            h.frames(32);
+            assertNull(h.entity(0xB4));
+            fallen = h.entity(0xB3);
+            assertEquals(72, fallen.y());
+            h.d().link().position().setRoomEntryRomPosition(fallen.x(), fallen.y());
+            expectDialog(h, 0x1C1);
+            assertEquals(6, player.tradeSequenceItem());
+            assertEquals(0, player.exchangingTradeSequenceItem());
+            h.finishDialog(0);
+            h.frames(32);
+            assertEquals(0x60, session.dungeon().overworldRoomStatusSnapshot()[0x87] & 0x60);
+            game.debugTeleport(entry);
+            h.frames(32);
+            assertNull(h.entity(0xB3));
+            assertNull(h.entity(0xB4));
+            assertNull(h.entity(ENTITY_TRADING_ITEM));
+        }
+    }
+
+    @Test
     void chefAndMountainPapahlTradeThroughTheirPlacedActorsAndItemPickups() throws Exception {
         var h = TradeSequenceHarness.start();
         var player = h.d().playerState().progression();

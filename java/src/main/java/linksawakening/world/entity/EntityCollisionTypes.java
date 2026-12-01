@@ -296,6 +296,7 @@ final class EntityCollisionTypes {
                     ENTITY_MR_WRITE,
                     ENTITY_HOLE_FILLER,
                     ENTITY_PAPAHL,
+                    EntityRomConstants.ENTITY_HONEYCOMB,
                     ENTITY_TARIN_BEEKEEPER,
                     ENTITY_MERMAID,
                     ENTITY_MARIN_SHORE,

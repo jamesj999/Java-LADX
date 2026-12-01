@@ -101,6 +101,7 @@ at checkpoint 1614. They reach Sale’s house on Toronbo Shores at checkpoint
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
   trades from prepared inventories. Kiki accepts bananas and leaves a stick on the
   [persistent Kanalet Castle bridge](evidence/trading-sequence.md#bananas-to-stick-at-kanalet-castle).
+  Tarin borrows the stick in $87 and leaves a [collectable honeycomb](evidence/trading-sequence.md#tarins-stick-to-honeycomb-exchange).
   Starting with the hook, the bridge
   fisherman awards the necklace and the mermaid awards the statue’s scale.
   [Bridge and mermaid checkpoints](evidence/trading-sequence.md#fishing-hook-to-mermaid-scale)

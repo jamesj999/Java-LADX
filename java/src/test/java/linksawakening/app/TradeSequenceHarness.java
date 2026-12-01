@@ -90,7 +90,8 @@ final class TradeSequenceHarness {
      * from the user's ROM at runtime and compared as letters only; no ROM text is stored in tests.
      */
     boolean showsDialog(int globalId) {
-        String expected = letters(dialogs.load(new SignpostDialogRef(globalId >>> 8, globalId & 0xFF)));
+        String expected = letters(dialogs.load(new SignpostDialogRef(globalId >>> 8, globalId & 0xFF))
+                .replace("#####", "LINK "));
         String visible = letters(d().dialogController().visibleText());
         for (int frame = 0;
                 frame < 240 && visible.length() < 12 && d().dialogController().isActive();

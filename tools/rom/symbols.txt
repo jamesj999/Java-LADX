@@ -736,3 +736,16 @@ BananasSchuleState2Handler
 Data_019_6DDC
 Data_019_6E25
 Data_019_6EA5
+
+# Tarin's hive and bee chase
+HoneycombSpriteVariants
+Data_007_4D80
+Data_007_4DF5
+Data_007_4E0D
+TarinBeekeeperSpriteVariants
+Unknown102SpriteVariants
+Data_007_5032
+Data_007_5036
+Data_007_503A
+Data_007_503D
+Data_007_504A

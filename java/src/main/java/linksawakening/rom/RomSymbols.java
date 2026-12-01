@@ -562,4 +562,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_6DDC = new RomAddress(0x19, 0x6DDC);
     public static final RomAddress Data_019_6E25 = new RomAddress(0x19, 0x6E25);
     public static final RomAddress Data_019_6EA5 = new RomAddress(0x19, 0x6EA5);
+    public static final RomAddress HoneycombSpriteVariants = new RomAddress(0x07, 0x4C93);
+    public static final RomAddress Data_007_4D80 = new RomAddress(0x07, 0x4D80);
+    public static final RomAddress Data_007_4DF5 = new RomAddress(0x07, 0x4DF5);
+    public static final RomAddress Data_007_4E0D = new RomAddress(0x07, 0x4E0D);
+    public static final RomAddress TarinBeekeeperSpriteVariants = new RomAddress(0x07, 0x4E8D);
+    public static final RomAddress Unknown102SpriteVariants = new RomAddress(0x07, 0x4F4E);
+    public static final RomAddress Data_007_5032 = new RomAddress(0x07, 0x5032);
+    public static final RomAddress Data_007_5036 = new RomAddress(0x07, 0x5036);
+    public static final RomAddress Data_007_503A = new RomAddress(0x07, 0x503A);
+    public static final RomAddress Data_007_503D = new RomAddress(0x07, 0x503D);
+    public static final RomAddress Data_007_504A = new RomAddress(0x07, 0x504A);
 }

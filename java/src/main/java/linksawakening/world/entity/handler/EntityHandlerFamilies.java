@@ -173,6 +173,7 @@ public final class EntityHandlerFamilies {
         DivableWaterHandler.install(registry, rom);
         FishermanUnderBridgeHandler.install(registry, rom);
         KikiHandler.install(registry, rom);
+        TarinBeekeeperHandler.install(registry, rom);
         MermaidHandler.install(registry, rom);
         YipYipHandler.install(registry, rom);
         SaleHandler.install(registry, rom);
