@@ -1,11 +1,11 @@
-# From the Egg stairs to the sea
+# From the Egg stairs to the final display
 
 The Final Nightmare stairs write gameplay mode $01, subtype $00. The session
 then transfers input to EndingScreen. Subtype 1 fades the outgoing Egg room.
 Subtype 2 runs the stairs, Owl speech, Wind Fish apparition and dialogs, the
 instruments and their Koholint views, and the water fade. The final noise delay
-expires at subtype 3, subscene 0. The screen holds the resulting white frame
-and retains scene memory for the next handler.
+expires at subtype 3, subscene 0. The next tick continues from the resulting white frame
+with the same scene memory.
 
 The scene calls the original EndCreditsHandler, LoadRequestedGfx, dialog,
 entity and VBlank routines through the project's ROM routine runner. The
@@ -53,6 +53,48 @@ In the supplied original trace the first dialog opens at 883, the next at
 views begin at 5,154 and the final noise wait begins at 7,934. Subtype 3 is
 ready at 8,126. The supplied trace log SHA-256 is
 22f71aad91fa28993210f4d3e6c8f121bd094d4444f48cc7a65702b58e6f11a7.
+
+## Sea, staff roll and final display
+
+The session passes both BCD bytes of the current player's death count to
+$DB57–$DB58 on entry. Bank $17 reads them during the roll and again at THE END.
+The nonzero branch holds at 9/1. A deathless run continues through the Marin
+portrait and gull to the final message at 9/6. The ROM selects sprite height
+through LCDC, splits the sea close-up at scanline 66, and transfers the final
+letter tiles from bank $38 to $9000–$92FF with three CGB DMA requests.
+
+Both session runs start at the staged post-battle stairs described above and
+advance the dialogs with A. After the white frame the test only advances time
+until the final display, then presses and releases A and checks the frame again
+360 ticks later. The second run uses 100 deaths so the high BCD byte alone
+selects the nonzero branch. Both runs retain their incoming death count.
+
+The following captures use the supplied PyBoy driver with rendering enabled.
+For the nonzero comparison the high death-count byte was set at staged credits
+entry. No later scene or timer writes were used. Frames are paired by ticks
+since entering the indicated subscene. The last column compares whole frames
+after reducing RGB channels to five bits.
+
+| View | Subtype/subscene | Age | PyBoy frame | Unequal pixels / 23,040 |
+| --- | --- | ---: | ---: | ---: |
+| Link at sea | 3/3 | 220 | 8,626 | 0 |
+| Sun above | 4/3 | 220 | 9,022 | 209 |
+| Sea close-up | 5/2 | 100 | 9,293 | 310 |
+| Link seated on the log | 6/3 | 220 | 10,445 | 0 |
+| Link's face | 7/4 | 220 | 12,065 | 0 |
+| Early staff roll | 8/3 | 1,800 | 14,385 | 52 |
+| Late staff roll | 8/5 | 220 | 18,543 | 0 |
+| Nonzero-death THE END | 9/1 | 220 | 21,208 | 0 |
+| Deathless epilogue | 9/2 | 650 | 21,785 | 98 |
+| Deathless final message | 9/6 | 220 | 22,706 | 0 |
+
+Relative to the white handoff, the deathless Java run reached subtype 8 at
+tick 4,322, subtype 9 at 12,732 and 9/6 at 14,311. The corresponding PyBoy
+intervals were 4,351, 12,769 and 14,360 frames. The Java runner completes
+graphics loads synchronously between ticks. The observed timing and moving
+frame differences remain. These checks cover selected graphics, scene
+ordering and terminal behavior on English DX 1.0. They do not measure audio
+waveforms or every intermediate frame.
 
 ## Opening regression
 

@@ -113,7 +113,7 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
   Controlled Java attacks clear all six shadows and reach the ending stairs.
   PyBoy checkpoints cover the pit warp, transformations, stairs and credits handoff.
   The [playable Egg ending](evidence/egg-ending.md) runs from the stairs through the
-  Owl, Wind Fish, instrument performance and water fade to credits subtype 3.
+  Owl, Wind Fish, instrument performance, sea awakening and staff roll to THE END and the conditional deathless epilogue.
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
   trades from prepared inventories. Kiki accepts bananas and leaves a stick on the
   [persistent Kanalet Castle bridge](evidence/trading-sequence.md#bananas-to-stick-at-kanalet-castle).

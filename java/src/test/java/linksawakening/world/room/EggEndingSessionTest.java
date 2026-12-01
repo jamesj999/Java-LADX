@@ -24,7 +24,8 @@ import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRuntimeTestAccess;
 import linksawakening.world.transition.Warp;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @RequiresRom
 final class EggEndingSessionTest {
@@ -49,10 +50,12 @@ final class EggEndingSessionTest {
             23,
             new Checkpoint(64, 724621795));
 
-    @Test
-    void stairsOwnTheNextFramesThroughTheSeaHandoff() {
+    @ParameterizedTest
+    @ValueSource(ints = {0, 100})
+    void stairsOwnTheEndingThroughTheFinalDisplay(int deaths) {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
+            game.diagnostics().playerState().progression().setDeathCount(deaths);
             game.debugTeleport(new Warp(1, 8, 0x74, 80, 48, -1));
             SessionTestAccess.step(game);
             var room = game.diagnostics().roomSession();
@@ -103,7 +106,39 @@ final class EggEndingSessionTest {
             byte[] white = new byte[160 * 144 * 4];
             Arrays.fill(white, (byte) 255);
             assertArrayEquals(white, game.headlessFrame());
+            checkScene(game, screen, 3, 3, 220, 1221430986);
+            checkScene(game, screen, 4, 3, 220, -632765539);
+            checkScene(game, screen, 5, 2, 100, 1359181010);
+            checkScene(game, screen, 6, 3, 220, -677722463);
+            checkScene(game, screen, 7, 4, 220, 1224907054);
+            checkScene(game, screen, 8, 3, 1800, 1127838400);
+            checkScene(game, screen, 8, 5, 220, 1688150564);
+            if (deaths == 0) {
+                checkScene(game, screen, 9, 2, 650, 1194625901);
+                checkScene(game, screen, 9, 6, 220, -901291104);
+            } else {
+                checkScene(game, screen, 9, 1, 220, 1921524723);
+            }
+            byte[] terminal = game.headlessFrame();
+            game.headlessButton("a", true);
+            SessionTestAccess.step(game);
+            game.headlessButton("a", false);
+            for (int i = 0; i < 360; i++) SessionTestAccess.step(game);
+            assertArrayEquals(terminal, game.headlessFrame());
+            assertEquals(deaths, game.diagnostics().playerState().progression().deathCount());
         }
+    }
+
+    private static void checkScene(
+            GameSession game, EndingScreen screen, int subtype, int subscene, int age, int frameHash) {
+        String label = "credits " + subtype + "/" + subscene;
+        for (int i = 0; i < 6500 && (screen.subtype() != subtype || screen.subscene() != subscene); i++) {
+            SessionTestAccess.step(game);
+        }
+        assertEquals(subtype, screen.subtype(), label);
+        assertEquals(subscene, screen.subscene(), label);
+        for (int i = 0; i < age; i++) SessionTestAccess.step(game);
+        assertEquals(frameHash, Arrays.hashCode(game.headlessFrame()), label);
     }
 
     private static Map<SoundEffectNamespace, Set<Integer>> recordSoundRequests(GameSession game) {
