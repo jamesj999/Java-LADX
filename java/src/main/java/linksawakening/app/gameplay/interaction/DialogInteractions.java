@@ -11,6 +11,7 @@ import linksawakening.gameplay.LinkDialogPosition;
 import linksawakening.gameplay.OverworldDialogInteraction;
 import linksawakening.gameplay.SignpostDialogRef;
 import linksawakening.state.Direction;
+import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.room.ActiveRoom;
 import linksawakening.world.room.ChestOpenResult;
 
@@ -109,7 +110,9 @@ public final class DialogInteractions {
             ui.dialogController()
                     .openPreformattedForLinkY(
                             ui.dialogTextLoader().load(dialogRef),
-                            LinkDialogPosition.dialogYFromTopLeft(
-                                    player.link().position().pixelY()));
+                            request.placementLinkY() != DialogRequest.LINK_Y
+                                    ? request.placementLinkY()
+                                    : LinkDialogPosition.dialogYFromTopLeft(
+                                            player.link().position().pixelY()));
     }
 }

@@ -10,6 +10,10 @@ public final class EntityLinkView {
         this.state = Objects.requireNonNull(state, "state");
     }
 
+    public boolean actionButtonAPressed() {
+        return state.readActionButtonAPressed();
+    }
+
     public boolean actionButtonAHeld() {
         return state.readActionButtonAHeld();
     }
@@ -40,6 +44,11 @@ public final class EntityLinkView {
 
     public boolean dialogActive() {
         return state.readDialogActive();
+    }
+
+    /** {@code wDialogAskSelectionIndex} ($C177): 0 for the first answer, 1 for the second. */
+    public int dialogAskSelectionIndex() {
+        return state.readDialogAskSelectionIndex();
     }
 
     public int dialogCooldown() {

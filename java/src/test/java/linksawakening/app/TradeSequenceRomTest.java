@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import linksawakening.state.Direction;
 import linksawakening.testing.RequiresRom;
 import org.junit.jupiter.api.Test;
 
@@ -15,14 +16,112 @@ final class TradeSequenceRomTest {
     private static final int ENTITY_TRADING_ITEM = 0xAF;
     private static final int MAP_CAVE_B = 0x0A;
 
+    private static void talkFromBelow(TradeSequenceHarness h, int type, int distance) {
+        h.frames(0x18);
+        var npc = h.entity(type);
+        assertNotNull(npc);
+        assertTrue(npc.spriteDefinition().supported());
+        h.d().link().position().setRoomEntryRomPosition(npc.x(), npc.y() + distance);
+        h.d().link().animation().setDirection(Direction.UP.javaIndex());
+        h.press("a");
+    }
+
+    private static void expectDialog(TradeSequenceHarness h, int id) {
+        assertTrue(h.runUntilDialog(300), () -> "Missing dialog " + Integer.toHexString(id));
+        assertTrue(h.showsDialog(id), () -> "Expected dialog " + Integer.toHexString(id) + ": " + h.lastComparison);
+    }
+
     @Test
-    void lensCaveTradingItemIsHeldThenOpensDialog09dAndClosesTheExchange() throws Exception {
+    void chefAndMountainPapahlTradeThroughTheirPlacedActorsAndItemPickups() throws Exception {
         var h = TradeSequenceHarness.start();
         var player = h.d().playerState().progression();
-        // The state left by MermaidStatueInteractiveHandler ($18:4970-4977).
-        player.setTradeSequenceItem(0x0E);
-        player.setExchangingTradeSequenceItem(1);
-        h.d().roomSession().rooms().loadIndoorFromSavedPosition(MAP_CAVE_B, 0x97, 0);
+        var rooms = h.d().roomSession().rooms();
+        player.setTradeSequenceItem(6);
+        rooms.loadIndoorFromSavedPosition(0x10, 0xD7, 0);
+        talkFromBelow(h, 0xB5, 0x20);
+        expectDialog(h, 0x1CF);
+        h.finishDialog(1);
+        expectDialog(h, 0x1D1);
+        assertEquals(6, player.tradeSequenceItem());
+        h.finishDialog(0);
+        talkFromBelow(h, 0xB5, 0x20);
+        expectDialog(h, 0x1CF);
+        h.finishDialog(0);
+        expectDialog(h, 0x1D0);
+        assertEquals(7, player.tradeSequenceItem());
+        h.finishDialog(0);
+        expectDialog(h, 0x1D2);
+        h.finishDialog(0);
+        assertEquals(0x20, h.d().roomSession().dungeon().indoorBRoomStatusSnapshot()[0xD7] & 0x20);
+
+        rooms.loadOverworld(0x19);
+        talkFromBelow(h, 0xB6, 0x10);
+        expectDialog(h, 0x170);
+        h.finishDialog(0);
+        expectDialog(h, 0x172);
+        assertEquals(7, player.tradeSequenceItem());
+        h.finishDialog(0);
+        expectDialog(h, 0x173);
+        assertEquals(8, player.tradeSequenceItem());
+        h.finishDialog(0);
+        expectDialog(h, 0x174);
+        h.finishDialog(0);
+        h.frames(16);
+        assertEquals(0x20, h.d().roomSession().dungeon().overworldRoomStatusSnapshot()[0x19] & 0x20);
+        rooms.loadOverworld(0x19);
+        h.frames(3);
+        assertNull(h.entity(0xB6));
+        rooms.loadIndoorFromSavedPosition(0x10, 0xA6, 0);
+        talkFromBelow(h, 0xB6, 0x10);
+        expectDialog(h, 0x176);
+    }
+
+    @Test
+    void statueOpensThePassageAndLensCavePickupFinishesTheExchange() throws Exception {
+        var h = TradeSequenceHarness.start();
+        var player = h.d().playerState().progression();
+        var rooms = h.d().roomSession().rooms();
+        rooms.loadOverworld(0xE9);
+        player.setTradeSequenceItem(0x0C);
+        h.frames(4);
+        var statue = h.entity(0xCE);
+        h.d().link().position().setRoomEntryRomPosition(statue.x() + 0x18, statue.y());
+        h.game.headlessButton("left", true);
+        h.frames(32);
+        h.game.headlessButton("left", false);
+        h.frames(80);
+        assertEquals(0xE9, rooms.currentRoomId(), "The statue blocks its stairs until the scale is placed");
+        talkFromBelow(h, 0xCE, 0x10);
+        expectDialog(h, 0x19C);
+        h.finishDialog(0);
+        player.setTradeSequenceItem(0x0D);
+        int startX = h.entity(0xCE).x();
+        talkFromBelow(h, 0xCE, 0x10);
+        expectDialog(h, 0x116);
+        assertEquals(0x0E, player.tradeSequenceItem());
+        assertEquals(1, player.exchangingTradeSequenceItem());
+        h.finishDialog(0);
+        h.frames(0x60);
+        assertEquals(startX - 0x10, h.entity(0xCE).x());
+        rooms.loadOverworld(0xE9);
+        h.frames(4);
+        assertEquals(startX - 0x10, h.entity(0xCE).x());
+        h.d().link()
+                .position()
+                .setRoomEntryRomPosition(startX + 0x18, h.entity(0xCE).y());
+        h.game.headlessButton("left", true);
+        h.frames(32);
+        h.game.headlessButton("left", false);
+        h.frames(100);
+        assertEquals(0x98, rooms.currentRoomId(), "Walking onto the exposed stairs enters the cave");
+
+        // Room 97 is through the north doorway of the entry room (MapLayout10).
+        h.d().link().position().setRoomEntryRomPosition(0x48, 0x28);
+        h.game.headlessButton("up", true);
+        for (int i = 0; i < 80 && rooms.currentRoomId() == 0x98; i++) h.frames(1);
+        h.game.headlessButton("up", false);
+        h.frames(64);
+        assertEquals(0x97, rooms.currentRoomId());
         h.frames(1);
         var item = h.entity(ENTITY_TRADING_ITEM);
         assertNotNull(item, "IndoorsB97Entities places the trading item");

@@ -87,6 +87,8 @@ public final class EntityLinkCollisionRules {
     static LinkPushPolicy genericPolicyFor(int type) {
         return switch (type & 0xFF) {
             case 0x06, 0x0F, 0x7C, 0x7E, 0x88, 0xC5, 0xCB -> NONE;
+                // Trading-sequence handlers call PushLinkOutOfEntity_* at the source call site.
+            case 0xB5, 0xB6, 0xCE -> NONE;
             default -> policyFor(type);
         };
     }

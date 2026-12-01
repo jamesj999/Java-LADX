@@ -82,7 +82,7 @@ public final class RoomLoader {
                 new LoadedRoomSpec.Objects(objects, tilemap.gbcOverlay(), tilemap.renderValues()),
                 new LoadedRoomSpec.Graphics(
                         tilemap.tileIds(), tilemap.tileAttrs(), paletteLoader.loadOverworld(roomId)),
-                new LoadedRoomSpec.Exits(parsed.warps(), false, 0, -1),
+                new LoadedRoomSpec.Exits(parsed.warps(), false, 0, parsed.staircaseLocation()),
                 entities));
     }
 

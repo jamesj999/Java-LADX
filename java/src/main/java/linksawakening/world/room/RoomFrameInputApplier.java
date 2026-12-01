@@ -37,6 +37,7 @@ final class RoomFrameInputApplier {
         entityInputs.updateEntityDialogAskSelectionIndex(inputs.ui().selectionIndex());
         entityInputs.updateHeartPiecesCount(inputs.player().progress().heartPieces());
         entityInputs.updateEntityMusicActive(inputs.ui().musicActive());
+        entityInputs.updateActionButtonAPressed(inputs.buttons().aPressed());
         entityInputs.updateEntityActionButtonsHeld(
                 inputs.buttons().aHeld(), inputs.buttons().bHeld());
         entityInputs.updateEntityJoypadHeld(inputs.buttons().joypadHeld());
