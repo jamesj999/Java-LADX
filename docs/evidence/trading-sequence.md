@@ -448,6 +448,45 @@ has (11,42) and 40 health. Both replays start from a fresh game.
 | Java frame trace | `91bc427ea64e0244d368d91ea74111a3af5556d1945f04479d2790fd936c3a10` |
 | PyBoy frame trace | `86dccd6217b59173c0b82eb7c4cd0923f2a7b04baa2609bae587c5c17eb4ede7` |
 
+## Fresh crossing of Kiki’s bridge
+
+Append the [43 bridge segments](../../tools/opening/kiki-bridge-extension.tsv)
+to the checkpoint 1687 Ukuku Prairie recording above. Java and PyBoy 2.8.1
+each replayed the combined route from a new game. The suffix uses the same
+button and target columns on both engines. The prefix retains its recorded
+engine-specific controls.
+
+From $95, walk south through $A5 and $B5, turn east from $C5 to $C6, and
+follow the southern path across $D6 to $D7. The eastern side of $D7 leads
+north through $C7 and $B7 to $A7. Turn east to $A8, north through $98 to
+$88, then east into $89. From there, go north to $79 and east through $7A
+to Kiki in $7B. At the south bank, line up at (72,112) and face north.
+
+| Checkpoint | Fresh Java and original-ROM observations |
+|---:|---|
+| 1722 | Enter $7B with Bananas (item 4). The three bridge cells are $D8/$D9/$DA. |
+| 1726 | A opens Kiki’s offer. The ROM dialog is $165. |
+| 1727 | After accepting and advancing the dialogs, all three collision cells are $DB. The trade slot holds item 5, room $7B status is $90 and the exchange flag is 1. |
+| 1728 | Walking north triggers the placed stick’s pickup dialog at (72,58) on both engines. The ROM dialog is $164. |
+| 1729 | After dismissal, the stick remains in the trade slot, $7B status is $B0 and the exchange flag is 0. |
+| 1730 | Walking north enters $6B. Java finishes at (72,128) with 28 health. The ROM finishes at (72,127) with 36 health. |
+
+Room staging was used separately to inspect the ROM’s terrain while planning
+the southern path. Both final captures walked every room with the recorded
+inputs. The [staged Kiki comparison](#bananas-to-stick-at-kanalet-castle)
+covers refusal and bridge persistence after re-entry.
+
+| Recording | SHA-256 |
+|---|---|
+| Bridge suffix | `575352857e17e20b0dbb112d78250ec793e94dfe8e276971ca6d207c0dd11ea0` |
+| Combined input through 1730 | `85434dc5be7e7284b53c8c42b3dcd8f674f73bc052da1ecad70e82d62a03e31e` |
+| Java frame trace | `9bb1309badd91bc04b303ec571766bfbd2ab3f3a995cd1be06a32744b8e2740f` |
+| PyBoy frame trace | `8a99f508a733a23101870891fe09e652772db65a51c722749b5594d49e651392` |
+
+The focused Java bridge construction, pickup and persistence test passed.
+The 22-checkpoint opening-house regression reproduced Java frame trace
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
 ## Grandma Ulrira’s Broom for the Fishing Hook
 
 Overworld room $B1 places entity $75 at (120,96). Room $CD places the same

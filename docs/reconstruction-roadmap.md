@@ -28,6 +28,10 @@ the boulder on the way into Ukuku Prairie at checkpoint 1687.
 [Fresh-game replay](evidence/trading-sequence.md#fresh-game-comparison-through-sales-doorway)
 [Room and dialog checkpoints](evidence/trading-sequence.md#ribbon-to-dog-food-in-mabe)
 
+Both fresh games take the southern prairie path to Kiki, build the bridge,
+collect the stick and cross to the north bank in $6B at checkpoint 1730.
+[Route inputs and crossing evidence](evidence/trading-sequence.md#fresh-crossing-of-kikis-bridge)
+
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
 - The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
@@ -123,7 +127,7 @@ the boulder on the way into Ukuku Prairie at checkpoint 1687.
 
 ## Pending
 
-- Continue the fresh route from Ukuku Prairie to Kiki’s bridge and Kanalet Castle.
+- Continue the fresh route from the north bank into Kanalet Castle.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
