@@ -144,6 +144,7 @@ public final class EntityHandlerFamilies {
             PapahlHandler::install,
             PapahlsWifeHandler::install,
             GrandmaUlriraHandler::install,
+            ChristineHandler::install,
             BearHandler::install,
             MermaidStatueHandler::install,
             FireballShooterHandler::install,

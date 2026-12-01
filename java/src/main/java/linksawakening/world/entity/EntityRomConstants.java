@@ -82,6 +82,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_BUTTERFLY = 0x6E;
     public static final int ENTITY_KID_71 = 0x71;
     public static final int ENTITY_KID_72 = 0x72;
+    public static final int ENTITY_MR_WRITE = 0x76;
     public static final int ENTITY_YIP_YIP = 0x78;
     public static final int ENTITY_MADAM_MEOWMEOW = 0x79;
     public static final int ENTITY_MOBLIN_KING = 0xE4;

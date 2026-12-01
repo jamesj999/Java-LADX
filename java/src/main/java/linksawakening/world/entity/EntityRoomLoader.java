@@ -255,7 +255,7 @@ public final class EntityRoomLoader {
             x += 8;
             y += 8;
         }
-        if (type == 0x39) {
+        if (type == 0x39 || type == EntityRomConstants.ENTITY_MR_WRITE) {
             x += 8;
         }
         if (type == 0x43

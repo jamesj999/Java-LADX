@@ -1,5 +1,6 @@
 package linksawakening.world.entity;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MR_WRITE;
 import static linksawakening.world.entity.RoomEntityCombatRules.BIG_ENEMY_HITBOX_HEIGHT;
 import static linksawakening.world.entity.RoomEntityCombatRules.BIG_ENEMY_HITBOX_WIDTH;
 import static linksawakening.world.entity.RoomEntityCombatRules.BIG_NPC_HITBOX_HEIGHT;
@@ -62,7 +63,6 @@ import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_MINI_MOLD
 import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_MOBLIN;
 import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_MOBLIN_SWORD;
 import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_MOLDORM;
-import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_MR_WRITE;
 import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_OCTOROK;
 import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_OWL_EVENT;
 import static linksawakening.world.entity.RoomEntityCombatRules.ENTITY_OWL_STATUE;

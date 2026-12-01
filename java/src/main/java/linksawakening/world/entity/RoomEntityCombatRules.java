@@ -104,7 +104,6 @@ public final class RoomEntityCombatRules {
     static final int ENTITY_KID_73 = 0x73;
     static final int ENTITY_PAPAHLS_WIFE = 0x74;
     static final int ENTITY_GRANDMA_ULRIRA = 0x75;
-    static final int ENTITY_MR_WRITE = 0x76;
 
     static final int ENTITY_TARIN_BEEKEEPER = 0xB4;
     private static final int ENTITY_BEAR = 0xB5;

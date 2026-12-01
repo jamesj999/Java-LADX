@@ -27,6 +27,7 @@ public final class MusicTrackIds {
     public static final int MUSIC_2D_UNDERGROUND = 0x21;
     public static final int MUSIC_CAVE = 0x26;
     public static final int MUSIC_ULRIRA = 0x33;
+    public static final int MUSIC_CHRISTINE_HOUSE = 0x37;
     public static final int MUSIC_RICHARD_HOUSE = 0x40;
     public static final int MUSIC_FILE_SELECT_ZELDA = 0x60;
     public static final int MUSIC_OBTAIN_POWERUP = 0x27;

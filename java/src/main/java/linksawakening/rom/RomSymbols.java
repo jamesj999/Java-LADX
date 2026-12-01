@@ -579,4 +579,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress KnightIronBallAttackStartingAngle = new RomAddress(0x04, 0x6A39);
     public static final RomAddress KnightIronBallSpinningXOffsets = new RomAddress(0x04, 0x6AB7);
     public static final RomAddress KnightIronBallSpinningYOffsets = new RomAddress(0x04, 0x6AB3);
+    public static final RomAddress Data_018_4B15 = new RomAddress(0x18, 0x4B15);
+    public static final RomAddress MrWrite1SpriteVariants = new RomAddress(0x18, 0x4B99);
+    public static final RomAddress MrWrite2SpriteVariants = new RomAddress(0x18, 0x4B95);
 }

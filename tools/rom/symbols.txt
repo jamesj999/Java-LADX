@@ -755,3 +755,8 @@ KnightSpriteVariants
 KnightIronBallAttackStartingAngle
 KnightIronBallSpinningXOffsets
 KnightIronBallSpinningYOffsets
+
+# Christine in Animal Village (shared Mr Write entity)
+Data_018_4B15
+MrWrite1SpriteVariants
+MrWrite2SpriteVariants
