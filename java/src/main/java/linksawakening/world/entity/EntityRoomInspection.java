@@ -500,6 +500,14 @@ public final class EntityRoomInspection {
         return this.roomVariables.readEntityRoomId();
     }
 
+    public boolean floorSwitchPressed() {
+        return roomVariables.floorSwitchPressed();
+    }
+
+    public boolean roomEventResolved() {
+        return roomVariables.roomEventResolved();
+    }
+
     public int entityRoomStatus() {
         return this.roomVariables.readEntityRoomStatus();
     }

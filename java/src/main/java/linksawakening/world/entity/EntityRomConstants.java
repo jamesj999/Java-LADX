@@ -32,6 +32,16 @@ public final class EntityRomConstants {
     private EntityRomConstants() {}
 
     public static final int ENTITY_PUSHED_BLOCK = 0x06;
+    public static final int ENTITY_BOULDERS = EntitySpriteHandlerCatalog.ENTITY_BOULDERS;
+    public static final int ENTITY_KANALET_CASTLE_GATE_SWITCH = 0xE7;
+    public static final int ENTITY_ROTOSWITCH_RED = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_RED;
+    public static final int ENTITY_ROTOSWITCH_YELLOW = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_YELLOW;
+    public static final int ENTITY_ROTOSWITCH_BLUE = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_BLUE;
+
+    public static boolean isRotoswitch(int type) {
+        return type >= ENTITY_ROTOSWITCH_RED && type <= ENTITY_ROTOSWITCH_BLUE;
+    }
+
     static final int[] INSTRUMENT_MUSIC_TRACKS = {0x20, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E};
     public static final int ENTITY_CHEST_WITH_ITEM = 0x07;
     public static final int ENTITY_KEY_DROP_POINT = 0x30;

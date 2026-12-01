@@ -66,6 +66,35 @@ public final class EntityEnemySpawns {
         this.lifecycle = Objects.requireNonNull(lifecycle, "lifecycle");
     }
 
+    public int spawnPuzzleActor(int type, int x, int y, int z) {
+        int slot = slots.findFree(slots.size() - 1);
+        if (slot < 0) return -1;
+
+        EntitySpriteDefinition definition = slotProperties.spriteDefinitionFor(type);
+        slots.replace(
+                slot,
+                new RoomEntity(
+                        slot,
+                        -1,
+                        type,
+                        x,
+                        y,
+                        EntityStatus.ACTIVE,
+                        definition,
+                        definition.supported() ? 0 : -1,
+                        0,
+                        0,
+                        z,
+                        -1,
+                        false));
+        lifecycle.initializeHealthGroup(slot);
+        physicsTables.initializeEnemyPhysicsFlags(slot, type);
+        combatTables.writeEnemyHealth(slot, slotProperties.initialHealth(type));
+        combatTables.writeEnemyHitboxFlags(slot, initialHitboxFlags(type));
+        combatTables.writeEnemyIgnoreHitsCountdown(slot, 1);
+        return slot;
+    }
+
     public int spawnEnemyBomb(int entityX, int entityY, int entityZ, int transitionCountdown) {
         return EntityEnemySpawns.enemyBombSpawnsSpawnEnemyBomb(this, entityX, entityY, entityZ, transitionCountdown);
     }

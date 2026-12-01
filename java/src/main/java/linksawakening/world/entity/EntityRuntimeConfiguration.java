@@ -323,6 +323,14 @@ public final class EntityRuntimeConfiguration {
         colorShellMotion.writeColorShellWorld(Objects.requireNonNullElse(world, ColorShellWorld.none()));
     }
 
+    public void setFloorSwitchPressed(boolean pressed) {
+        roomVariables.setFloorSwitchPressed(pressed);
+    }
+
+    public void setRoomEventResolved(boolean resolved) {
+        roomVariables.setRoomEventResolved(resolved);
+    }
+
     public void setSwitchBlockAnimationActive(boolean active) {
         this.roomVariables.writeSwitchBlockAnimationActive(active);
     }

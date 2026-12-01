@@ -1,5 +1,6 @@
 package linksawakening.world.room;
 
+import static linksawakening.world.entity.EntityRomConstants.isRotoswitch;
 import static linksawakening.world.room.RoomSessionRules.ENTITY_OPTION_EXCLUDED_FROM_KILL_ALL;
 import static linksawakening.world.room.RoomSessionRules.EVENT_CLEAR_MIDBOSS;
 import static linksawakening.world.room.RoomSessionRules.EVENT_EFFECT_CLEAR_MIDBOSS;
@@ -71,7 +72,9 @@ final class RoomPuzzleController {
     void tickRoomEvent(RoomRuntime loaded, int linkEntityX, int linkEntityY) {
         this.tickIndoorKeyDoorAnimation(loaded.contents());
         if (this.tickShutterClosing(loaded.contents())) return;
-        this.tickSwitchButton(loaded.contents(), linkEntityX, linkEntityY);
+        if (!isKanaletGateSwitchRoom(loaded.room())) {
+            this.tickSwitchButton(loaded.contents(), linkEntityX, linkEntityY);
+        }
         this.tickRoomEventChestReveal(loaded.contents(), linkEntityX, linkEntityY);
         this.tickRoomEventStairReveal(loaded.contents());
         if (loaded.contents().puzzles().pushedBlocksTriggerEffectPending()) {
@@ -91,8 +94,14 @@ final class RoomPuzzleController {
             return;
         }
         int trigger = loaded.contents().puzzles().activeRoomEvent() & EVENT_TRIGGER_MASK;
+        boolean rotoswitchRoom = trigger == 0x10
+                && loaded.room().mapId() == 0xFF
+                && (loaded.room().roomId() == 0x08
+                        || loaded.room().roomId() == 0x0A
+                        || loaded.room().roomId() == 0x0F);
         if (!loaded.contents().puzzles().roomEventEffectExecuted()
                 && ((trigger == EVENT_TRIGGER_KILL_ALL_ENEMIES && this.killAllEnemiesTriggerResolved(loaded.contents()))
+                        || (rotoswitchRoom && rotoswitchTriggerResolved(loaded.contents()))
                         || (trigger == EVENT_TRIGGER_STEP_ON_BUTTON
                                 && dependencies.puzzles().switchButtonPressed() != 0)
                         || (trigger == EVENT_TRIGGER_LIGHT_TORCHES
@@ -104,6 +113,10 @@ final class RoomPuzzleController {
                                 && loaded.entities().inspection().killOrderAt(1) == 1
                                 && loaded.entities().inspection().killOrderAt(2) == 2))) {
             loaded.contents().puzzles().roomEventEffectExecuted(true);
+            if (rotoswitchRoom) {
+                loaded.entities().configuration().setRoomEventResolved(true);
+                if (loaded.room().roomId() == 0x0A) dependencies.roomState().markCompleted(loaded.room());
+            }
             dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
         }
         if (!loaded.contents().puzzles().roomEventEffectExecuted()) {
@@ -118,6 +131,8 @@ final class RoomPuzzleController {
             }
             return;
         }
+        // The Color Dungeon's tunic trigger calls the chest effect directly in $0F.
+        if (rotoswitchRoom && loaded.room().roomId() == 0x0F) effect = EVENT_EFFECT_REVEAL_CHEST;
         applyRoomEventEffect(loaded, effect, linkEntityX, linkEntityY);
     }
 
@@ -133,16 +148,18 @@ final class RoomPuzzleController {
         loaded.contents().puzzles().postDecrementPushedBlockMotionFrames();
         int elapsedFrames =
                 PUSHED_BLOCK_MOTION_FRAMES - loaded.contents().puzzles().pushedBlockMotionFrames();
-        int distance = elapsedFrames >>> 1;
+        // Signed 4.4 speed rounds negative half-pixels down in the ROM accumulator.
+        int positiveDistance = elapsedFrames >>> 1;
+        int negativeDistance = (elapsedFrames + 1) >>> 1;
         int sourceX = ((loaded.contents().puzzles().pushedBlockSourceLocation() & 0x0F) << 4) + 0x08;
         int sourceY = (loaded.contents().puzzles().pushedBlockSourceLocation() & 0xF0) + 0x10;
         int x = sourceX;
         int y = sourceY;
         switch (loaded.contents().puzzles().pushedBlockDirection()) {
-            case 0 -> y -= distance;
-            case 1 -> y += distance;
-            case 2 -> x -= distance;
-            case 3 -> x += distance;
+            case 0 -> y -= negativeDistance;
+            case 1 -> y += positiveDistance;
+            case 2 -> x -= negativeDistance;
+            case 3 -> x += positiveDistance;
             default -> {
                 loaded.contents().puzzles().pushedBlockMotionFrames(0);
                 return;
@@ -156,6 +173,9 @@ final class RoomPuzzleController {
                     .background()
                     .resolvePushedBlockLinkContact(
                             loaded.contents().puzzles().pushedBlockEntitySlot(), linkEntityX, linkEntityY);
+        }
+        if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS) {
+            dependencies.entityFrame().worldLinkMotionBlockPending(true);
         }
         loaded.room().replaceEntities(loaded.entities().inspection().view());
 
@@ -248,6 +268,14 @@ final class RoomPuzzleController {
         }
     }
 
+    private static boolean rotoswitchTriggerResolved(RoomContents contents) {
+        int blue = 0;
+        for (RoomEntity entity : contents.room().entityView().slots()) {
+            if (entity.loaded() && isRotoswitch(entity.type()) && entity.spriteVariant() == 8) blue++;
+        }
+        return blue == (contents.room().roomId() == 0x0A ? 9 : 4);
+    }
+
     boolean killAllEnemiesTriggerResolved(RoomContents contents) {
         for (RoomEntity entity : contents.room().entityView().slots()) {
             if (entity.status() != EntityStatus.DISABLED
@@ -258,6 +286,14 @@ final class RoomPuzzleController {
             }
         }
         return true;
+    }
+
+    static boolean isKanaletGateSwitchRoom(ActiveRoom room) {
+        return room.mapId() == 0x14 && room.roomId() == 0xC3;
+    }
+
+    boolean floorSwitchPressed() {
+        return dependencies.puzzles().switchButtonPressed() != 0;
     }
 
     void tickSwitchButton(RoomContents contents, int linkEntityX, int linkEntityY) {
@@ -276,6 +312,10 @@ final class RoomPuzzleController {
         contents.puzzles().switchButtonPressCounter((contents.puzzles().switchButtonPressCounter() + 1) & 0xFF);
         if (contents.puzzles().switchButtonPressCounter() == SWITCH_BUTTON_PRESS_FRAMES) {
             dependencies.puzzles().switchButtonPressed(SWITCH_BUTTON_PRESSED);
+            // The floor-switch helper sets the overworld flag as soon as the switch clicks.
+            if (isKanaletGateSwitchRoom(contents.room())) {
+                dependencies.roomState().overworldRoomStatus()[0x79] |= RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED;
+            }
             dependencies.gpu().copyPressedFloorSwitchTiles(dependencies.romData());
             dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.FLOOR_SWITCH);
         }

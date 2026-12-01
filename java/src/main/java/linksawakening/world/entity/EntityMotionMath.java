@@ -137,7 +137,7 @@ public final class EntityMotionMath {
         return result;
     }
 
-    static int addFallingSpeedToPosition(int position, int speed, int[] accumulator, int slot) {
+    public static int addFallingSpeedToPosition(int position, int speed, int[] accumulator, int slot) {
         speed &= 0xFF;
         if (speed == 0) {
             return position & 0xFF;

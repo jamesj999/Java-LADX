@@ -9,6 +9,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOMB;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOMBER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOOMERANG;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOO_BUDDY;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOULDERS;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOUNCING_BOMBITE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOW_WOW;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BUSH_CRAWLER;
@@ -90,6 +91,8 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD_FROG;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ROLLING_BONES;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ROLLING_BONES_BAR;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_BLUE;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_RED;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_SAND_CRAB;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_SIDE_VIEW_PLATFORM_HORIZONTAL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_SIDE_VIEW_PLATFORM_VERTICAL;
@@ -611,6 +614,14 @@ final class EntitySpriteRegistrationData {
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.COLOR_SHELL, entityType);
         }
 
+        if (entityType >= ENTITY_ROTOSWITCH_RED && entityType <= ENTITY_ROTOSWITCH_BLUE) {
+            RomAddress variants = RomSymbols.RotoswitchSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 12, 0);
+        }
+        if (entityType == ENTITY_BOULDERS) {
+            RomAddress variants = RomSymbols.Unknown043SpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 4, 0);
+        }
         if (entityType == 0x9D) {
             return EntitySpriteRecipe.rectangle(
                     entityType,

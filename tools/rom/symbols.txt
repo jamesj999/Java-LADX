@@ -435,3 +435,11 @@ Data_002_68B1
 Data_002_44E7
 LinkRevolvingDoorAnimation
 
+
+# Dungeon puzzle entities
+RotoswitchSpriteVariants
+Unknown043SpriteVariants
+Data_015_43BE
+Data_015_43C2
+Data_015_43C6
+Overworld79Alt

@@ -33,6 +33,7 @@ import linksawakening.world.entity.motion.PiranhaMotion;
 import linksawakening.world.entity.motion.PokeyMotion;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
 import linksawakening.world.entity.motion.RollingBonesMotion;
+import linksawakening.world.entity.motion.RotoswitchMotion;
 import linksawakening.world.entity.motion.SpikedBeetleMotion;
 import linksawakening.world.entity.motion.StalfosEvasiveMotion;
 import linksawakening.world.entity.motion.ThreeOfAKindMotion;
@@ -56,6 +57,7 @@ public final class EntityCombatResolver {
     private final EntityEventChannels events;
     private final EntityLinkState linkState;
     private final EntityMotionRegistry motions;
+    private final EntityRoomVariables roomVariables;
     private final EntityPhysicsTables physicsTables;
     private final EntitySlotProperties slotProperties;
     // Optional ROM-backed input or caller override; absent values retain the established fallback.
@@ -94,7 +96,8 @@ public final class EntityCombatResolver {
             RomEnemyCombatTables enemyCombatTables,
             EntitySlots slots,
             SlimeEyeController slimeEye,
-            EntityFrameRandom frameRandom) {
+            EntityFrameRandom frameRandom,
+            EntityRoomVariables roomVariables) {
         EntityCombatTables combatTables = slots.combat();
         EntityPhysicsTables physicsTables = slots.physics();
         this.spriteHandlers = Objects.requireNonNull(spriteHandlers, "sprite source");
@@ -111,6 +114,7 @@ public final class EntityCombatResolver {
         this.slots = Objects.requireNonNull(slots, "slots");
         this.slimeEye = Objects.requireNonNull(slimeEye, "slimeEye");
         this.frameRandom = Objects.requireNonNull(frameRandom, "frameRandom");
+        this.roomVariables = Objects.requireNonNull(roomVariables, "roomVariables");
         slotScratch = new EntityCombatSlot(this);
     }
 
@@ -247,6 +251,17 @@ public final class EntityCombatResolver {
         if (!slot.entity.loaded()
                 || slot.entity.status() != EntityStatus.ACTIVE
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
+            return false;
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_BOULDERS && slot.entity.sourceLoadOrder() >= 0) {
+            return false;
+        }
+        if (EntityRomConstants.isRotoswitch(slot.entity.type())
+                && (runtime.roomVariables.roomEventResolved()
+                        || runtime.motions
+                                        .get(RotoswitchMotion.class, RotoswitchMotion::new)
+                                        .state(slot.entity.slot())
+                                != 0)) {
             return false;
         }
         var hinoxMotion = runtime.motions.get(HinoxMotion.class, HinoxMotion::new);

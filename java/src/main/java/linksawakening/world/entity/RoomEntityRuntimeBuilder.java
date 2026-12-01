@@ -7,6 +7,7 @@ import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.gpu.EntitySpriteTileSnapshot;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomTables;
+import linksawakening.world.entity.handler.EntityHandlerFamilies;
 import linksawakening.world.entity.motion.WarpMotion;
 import linksawakening.world.room.ChestContentsTable;
 
@@ -426,7 +427,8 @@ public final class RoomEntityRuntimeBuilder {
                 enemyCombatTables,
                 slots,
                 slimeEye,
-                frameRandom);
+                frameRandom,
+                entityState.roomVariables());
         entityRuntimeConfiguration = new EntityRuntimeConfiguration(
                 spriteHandlers,
                 bossRewardsState,
@@ -501,7 +503,10 @@ public final class RoomEntityRuntimeBuilder {
                 lifecycle);
 
         entityHandlers = roomInitialization.createEntityHandlers(slimeEye);
-        if (this.hasRom()) roomInitialization.initializeRomPresentation(romData);
+        if (this.hasRom()) {
+            EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
+            roomInitialization.initializeRomPresentation(romData);
+        }
         warpMotion = this.hasRom() ? new WarpMotion(romData) : WarpMotion.DISABLED;
 
         frameExecution = new EntityFrameExecution(
