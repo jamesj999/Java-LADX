@@ -104,8 +104,8 @@ the boulder on the way into Ukuku Prairie at checkpoint 1687.
   trades from prepared inventories. Kiki accepts bananas and leaves a stick on the
   [persistent Kanalet Castle bridge](evidence/trading-sequence.md#bananas-to-stick-at-kanalet-castle).
   Tarin borrows the stick in $87 and leaves a [collectable honeycomb](evidence/trading-sequence.md#tarins-stick-to-honeycomb-exchange).
-  Starting with the hook, the bridge
-  fisherman awards the necklace and the mermaid awards the statue’s scale.
+  [Grandma Ulrira trades the Broom for the Fishing Hook](evidence/trading-sequence.md#grandma-ulriras-broom-for-the-fishing-hook).
+  The bridge fisherman accepts that Hook for the necklace, and the mermaid awards the statue’s scale.
   [Bridge and mermaid checkpoints](evidence/trading-sequence.md#fishing-hook-to-mermaid-scale)
   The statue exposes the route to the magnifying lens. [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
   and [trading checks](../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)

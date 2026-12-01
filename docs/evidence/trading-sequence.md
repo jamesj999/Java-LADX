@@ -437,3 +437,49 @@ has (11,42) and 40 health. Both replays start from a fresh game.
 | Combined route | `6e317e1a1589cc8285fd4da32d728a023e036e255a10ad0ba992b648cdfd7719` |
 | Java frame trace | `91bc427ea64e0244d368d91ea74111a3af5556d1945f04479d2790fd936c3a10` |
 | PyBoy frame trace | `86dccd6217b59173c0b82eb7c4cd0923f2a7b04baa2609bae587c5c17eb4ede7` |
+
+## Grandma Ulrira’s Broom for the Fishing Hook
+
+Overworld room $B1 places entity $75 at (120,96). Room $CD places the same
+type at (104,96). On first dispatch, Grandma keeps the $B1 placement until
+bit $02 of instrument 5 is set, then keeps the $CD placement. Before the
+Broom she uses $15A in Mabe and $15B in Animal Village. The Broom opens
+$15C in either location. A kidnapped BowWow takes precedence and opens
+$178. The Hook and later items select $15F. [Bank 18 handler](../../LADX-Disassembly/src/code/entities/18_grandma_ulrira.asm).
+
+The original-game comparison used fresh SRAM in PyBoy with the user-supplied
+English DX v1.0 ROM (MD5 `07c211479386825042efb4ad31bb525f`). It seeded
+the story bytes and redirected the opening-house door to the left of each
+placement. All conversation, movement and re-entry after arrival used buttons.
+Refusing in $B1 opened $159 and retained the Broom. The accepted $CD trace
+counted frames from the A press, with dialog advance every 14 frames.
+
+| PyBoy frame | Original-game observation |
+|---:|---|
+| 0 | Offer $15C opens with Broom $0A. |
+| 247 | Consent sets exchanging to 1. The trade slot still holds the Broom. |
+| 375 | After 128 ticks, the trade slot becomes Hook $0B and $15D opens. A Start press during the wait leaves the countdown running. |
+| 667 | Closing $15D clears exchanging and creates the trading-item actor $AF. |
+| 756 | The held Hook opens $15E. |
+| 1016 | The item disappears and the saved room byte for $CD gains bit $20. |
+
+A read-only probe at the pair renderer saw Grandma’s body tables $18:4CFB
+and $18:4D07 at the placed position. During the exchange it saw the item
+pair $18:4D13 at (100,82), four pixels left and fourteen above her. Link
+walked south into $DD, returned north to $CD, and heard $15F.
+
+The Java room tests cover both placements and greetings, the kidnapped
+branch, refusal followed by consent, the 127th and 128th countdown ticks,
+the held item, room completion and the same walk out and back. A separate
+staged entry above the raft in $0F:$F5 retained the earned Hook. Link landed,
+faced the fisherman and completed $1E8 → $1E9 → $1EB → $1EC with button
+input. The test ended with Necklace $0C and bit $20 in indoor B room $F5.
+Travel from Animal Village to the raft, the photographer cameo, and
+frame-by-frame pixel and audio parity are outside this comparison.
+[Gameplay checks](../../java/src/test/java/linksawakening/app/GrandmaUlriraRomTest.java).
+
+The opening house replay reached all 22 checkpoints, ending in $A2 at
+(88,82) with the shield and 24 health. Its input SHA-256 was
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+The Java state trace SHA-256 matched the previous opening capture at
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
