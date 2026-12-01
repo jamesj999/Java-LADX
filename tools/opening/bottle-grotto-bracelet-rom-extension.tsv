@@ -175,26 +175,26 @@ a* 260 35
 right 16 2
 right+b 29 15
 up 62 45
-up+b 24 15
-left+up+b 29 15
-up 34 2
-left 13 2
-up 75 45
-left 8 1
-up+b 33 16
-right 16 2
-up 16 2
-right 40 2
-up 76 45
-none 1 45
-right+up+b 24 15
-up 20 2
-up+left+b 39 18
-up 33 2
-up 33 2
-up+right 33 2
-up 13 2
-none 1 60
+up+right 13 0 up+b 24 15
+up+b 32 1 left+up+b 29 15
+up 16 0 up 34 2
+up+left+b 33 0 left 13 2
+up 24 0 up 75 45
+left x=73 0 left 8 1
+up room=0x21 0 up+b 33 16
+none 0 0 right 16 2
+none 0 0 up 16 2
+none 0 0 right 40 2
+none 0 0 up 76 45
+none 0 0 none 1 45
+none 0 0 right+up+b 24 15
+none 0 0 up 20 2
+none 0 0 up+left+b 39 18
+none 0 0 up 33 2
+none 0 0 up 33 2
+none 0 0 up+right 33 2
+none 0 0 up 13 2
+none 0 0 none 1 60
 up+b 29 15
 up 22 2
 left+b 29 15
@@ -212,9 +212,9 @@ up+a* 73 8
 left+a* 68 20
 up+a* 118 12
 left+a* 58 16
-right 69 2
-down 31 2
-right 16 2
-up 6 2
+right x=120 2 right 69 2
+down y=64 2 down 31 2
+right x=136 2 right 16 2
+up y=58 2 up 6 2
 a 1 45
 a* 480 44

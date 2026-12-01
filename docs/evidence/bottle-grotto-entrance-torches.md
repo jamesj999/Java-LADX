@@ -463,3 +463,35 @@ upward jump the ROM also draws the two northern Keese away from their
 starting positions. Java leaves those Keese at (72,48) and (88,64) and
 applies no horizontal pull to Link. The native run goes on to collect
 the Power Bracelet. Java ends in `$26`.
+
+### Fresh route through the Power Bracelet
+
+The ROM handler starts with a 64-frame rest, then applies force for 256
+frames. The device temporarily replaces Link’s velocity to apply the
+displacement. Other entity slots move on alternating frames according to
+slot parity. A grounded Link caught at the center takes the room’s first
+warp. The reverse device pushes outward. [Device handler](../../LADX-Disassembly/src/code/entities/04_tractordevice.asm)
+
+Read-only PyBoy hooks in room `$26` observed the handler start at frame
+103636 and the first pull at frame 103700 with Link at (126,109). On the
+same first upward jump, Java reached (112,90) and the ROM reached (113,89).
+All three Keese ended that jump at (62,61), (74,74) and (104,92) in both
+engines. The ROM-backed Java tests separately exercised the center fall
+into room `$36` at (80,124) from height 112 and the reverse device’s force
+and rest interval in Key Cavern.
+
+The revised Java recording crosses the tractor room, unlocks the westward
+route and defeats both Boos. The original ROM input sequence is unchanged.
+Both runs start in the opening house and collect the Power Bracelet using
+buttons. At checkpoint 1250 both are in the Boo room (`$20`) with one key.
+At 1269 the chest dialog has closed and both have the bracelet, one key and
+19 powder at (136,58). Java has 24 health and the ROM has 12. Java inventory
+was checked directly after the last input. This verifies progression with
+separate controls. Framebuffer and audio parity and the other inward-device
+rooms remain unverified.
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `7e285ffa467f44c95dc15b05e70929edcb3b145d5c31743d71a4a487e0f0a60d` |
+| Java frame trace | `7fe5aaa667f3506890217616386662cbe84cca14b87d1c7dc1f12b309c022dde` |
+| Original ROM frame trace | `a147806334b499958f6cb4fa66abc04adc9fc425e0cfb36e1c7e862757777569` |

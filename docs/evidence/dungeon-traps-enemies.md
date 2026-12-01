@@ -133,10 +133,12 @@ performed.
 ## Remaining scope
 
 The detached mask's weapon-grab follow-through remains open. The Flame
-Shooter, Fireball Shooter, both Tractor Devices, Knight, Anti-Kirby, Vire,
+Shooter, Fireball Shooter, Knight, Anti-Kirby, Vire,
 Hopper, Flying Hopper Bombs, Beetle Spawner, Hardhit Beetle, Bouncing Boulder,
 Thwimp and both Thwomp types retain their audit status. The wrecking ball
 and pillars have a [subsequent gameplay and save verification](dungeon-puzzle-entities.md#eagles-tower-ball-and-pillars).
+
+The [tractor device follow-up](bottle-grotto-entrance-torches.md#fresh-route-through-the-power-bracelet) covers the Bottle Grotto pull and a staged Key Cavern reverse-device check.
 
 ## Beetle spawner follow-up
 
