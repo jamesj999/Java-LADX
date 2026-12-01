@@ -80,6 +80,9 @@ final class RoomLiftInteractions {
             boolean pieceOfPowerActive,
             int braceletLevel,
             boolean anyPowerUpActive) {
+        // The gameplay frame clears wC13B at $00:0FAF before the bracelet
+        // can set the pull pose at $00:211A. A carried pot follows the new pose.
+        dependencies.followers().followingEntityYOffset(0);
         if (loaded.room().mapCategory() == Warp.CATEGORY_SIDESCROLL
                 || !braceletButtonHeld
                 || loaded.entities().inspection().liftedEntityState().active()) {
@@ -197,6 +200,11 @@ final class RoomLiftInteractions {
         }
         replaceLiftedObject(loaded.contents(), target);
         spawnLiftedObject(loaded, request, target);
+        if (target.touchedObject() == OBJECT_LIFTABLE_POT || target.touchedObject() == OBJECT_POT_WITH_SWITCH) {
+            loaded.entities()
+                    .pickups()
+                    .uncoverPotPickups((target.touchedLocation() & 15) << 4, target.touchedLocation() & 0xF0);
+        }
         return true;
     }
 

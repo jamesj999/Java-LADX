@@ -236,6 +236,14 @@ public final class SecretSeashellMotion {
         speedZAccumulator[slot] = 0;
     }
 
+    public void uncoverFromPot(int slot) {
+        if (hiddenMode[slot] == NORMAL_HIDDEN_STATE) {
+            hiddenMode[slot] = 0;
+            revealCountdown[slot] = REVEAL_COUNTDOWN;
+            slowTransitionCountdown[slot] = REVEAL_SLOW_COUNTDOWN;
+        }
+    }
+
     public int hiddenMode(int slot) {
         validateSlot(slot);
         return hiddenMode[slot];

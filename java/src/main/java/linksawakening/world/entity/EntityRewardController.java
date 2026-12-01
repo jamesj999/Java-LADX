@@ -27,6 +27,7 @@ import linksawakening.world.entity.event.LinkSwordSpinPoseRequest;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
+import linksawakening.world.entity.motion.EnemyDropMotion;
 import linksawakening.world.entity.motion.FloatingItemMotion;
 import linksawakening.world.entity.motion.HeartPiecePickupMotion;
 import linksawakening.world.entity.motion.KeyDropPointMotion;
@@ -87,6 +88,34 @@ public final class EntityRewardController {
         this.slots = Objects.requireNonNull(slots, "slots");
         this.spriteViews = Objects.requireNonNull(spriteViews, "spriteViews");
         this.playerCommands = Objects.requireNonNull(playerCommands, "playerCommands");
+    }
+
+    /** The bracelet checks every grabbable slot underneath the removed pot ($14:50C3). */
+    public void uncoverPotPickups(int objectLeft, int objectTop) {
+        for (int slot = slots.size() - 1; slot >= 0; slot--) {
+            RoomEntity entity = slots.get(slot);
+            if (entity.status() != EntityStatus.ACTIVE
+                    || (physicsTables.readEnemyPhysicsFlags(slot) & EntityRomConstants.ENTITY_PHYSICS_GRABBABLE) == 0
+                    || !EntityMotionMath.withinUnsignedWindow(objectLeft + 8, entity.x(), 8)
+                    || !EntityMotionMath.withinUnsignedWindow(objectTop + 16, entity.y(), 8)) {
+                continue;
+            }
+            if (entity.type() == EntityRomConstants.ENTITY_DROPPABLE_SECRET_SEASHELL) {
+                motions.get(SecretSeashellMotion.class, SecretSeashellMotion::new)
+                        .uncoverFromPot(slot);
+            } else if (bossRewards.readDroppablePrivateState3(slot)
+                    == EntityRomConstants.DROPPABLE_HIDDEN_STATE_BURIED) {
+                bossRewards.writeDroppablePrivateState3(slot, 0);
+                bossRewards.writeDropPrivateCountdown1(slot, EntityRomConstants.DROPPABLE_REVEAL_COUNTDOWN);
+                physicsTables.writeSlowTransitionCountdown(slot, EntityRomConstants.DROPPABLE_REVEAL_SLOW_COUNTDOWN);
+                physicsTables.writeSlowTimerInitialized(slot, true);
+                // $14:5100 only sets timers. The item stays on the floor.
+                if (entity.type() != EntityRomConstants.ENTITY_DROPPABLE_FAIRY) {
+                    motions.get(EnemyDropMotion.class, EnemyDropMotion::new).initialize(slot, false, 0);
+                    bossRewards.writeEnemyDropActive(slot, true);
+                }
+            }
+        }
     }
 
     void startInstrumentPickup(int slot) {
