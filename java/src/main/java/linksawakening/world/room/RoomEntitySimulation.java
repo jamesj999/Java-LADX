@@ -330,7 +330,12 @@ final class RoomEntitySimulation {
             // flag write: respawning here teleports BowWow onto Link and
             // reconstructs every other entity's runtime state.
         }
-        if (effects.items().ocarinaPlaybackCountdown() > 0) {
+        var egg = loaded.contents().puzzles().eggSong.orElse(null);
+        if (egg != null && egg.playingEnsemble()) {
+            effects.items().ocarinaPlaybackCountdown(0xFF);
+        } else if (egg != null && effects.items().ocarinaPlaybackCountdown() == 0xFF) {
+            effects.items().finishOcarinaPlayback();
+        } else if (effects.items().ocarinaPlaybackCountdown() > 0) {
             effects.items().postDecrementOcarinaPlaybackCountdown();
             if (effects.items().ocarinaPlaybackCountdown() == 0) {
                 effects.roomTransitionController().finishOcarinaPlayback(loaded);

@@ -83,6 +83,10 @@ public final class EntityLinkView {
         return state.readLinkItemB();
     }
 
+    public boolean balladSelectedAndLearned() {
+        return state.readSelectedSongIndex() == 0 && (state.readOcarinaSongFlags() & 4) != 0;
+    }
+
     public int linkPlayingOcarinaCountdown() {
         return state.readLinkPlayingOcarinaCountdown();
     }

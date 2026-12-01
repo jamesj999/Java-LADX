@@ -800,3 +800,14 @@ MarinCreditsSpriteVariants
 Data_005_4E56
 Data_005_515F
 EntityVariantForDirection_05
+
+# EggSongEvent instrument positions, sprites and shell fragment motion
+Data_019_4A50
+Data_019_4ABB
+Data_019_4AC3
+Unknown063SpriteVariants
+Data_019_4CF7
+Data_019_4D25
+Data_019_4D2D
+Data_019_4D35
+Data_019_4D3D

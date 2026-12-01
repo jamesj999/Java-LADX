@@ -24,6 +24,13 @@ public final class RoomEntityRuntimeBuilder {
     private boolean indoorRoom;
     private Optional<TileGlintPuzzle> tileGlintPuzzle = Optional.empty();
 
+    private Optional<EggSongEvent> eggSong = Optional.empty();
+
+    public RoomEntityRuntimeBuilder eggSong(Optional<EggSongEvent> event) {
+        eggSong = Objects.requireNonNull(event);
+        return this;
+    }
+
     public RoomEntityRuntimeBuilder tileGlintPuzzle(Optional<TileGlintPuzzle> puzzle) {
         tileGlintPuzzle = Objects.requireNonNull(puzzle);
         return this;
@@ -536,6 +543,7 @@ public final class RoomEntityRuntimeBuilder {
 
         entityHandlers = roomInitialization.createEntityHandlers(slimeEye);
         if (this.hasRom()) {
+            eggSong.ifPresent(event -> event.install(entityHandlers));
             tileGlintPuzzle.ifPresent(puzzle -> puzzle.install(entityHandlers));
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
             ocarinaLessons.ifPresent(

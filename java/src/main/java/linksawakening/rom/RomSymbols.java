@@ -615,4 +615,13 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_005_4E56 = new RomAddress(0x05, 0x4E56);
     public static final RomAddress Data_005_515F = new RomAddress(0x05, 0x515F);
     public static final RomAddress EntityVariantForDirection_05 = new RomAddress(0x05, 0x54E6);
+    public static final RomAddress Data_019_4A50 = new RomAddress(0x19, 0x4A50);
+    public static final RomAddress Data_019_4ABB = new RomAddress(0x19, 0x4ABB);
+    public static final RomAddress Data_019_4AC3 = new RomAddress(0x19, 0x4AC3);
+    public static final RomAddress Unknown063SpriteVariants = new RomAddress(0x19, 0x4BAC);
+    public static final RomAddress Data_019_4CF7 = new RomAddress(0x19, 0x4CF7);
+    public static final RomAddress Data_019_4D25 = new RomAddress(0x19, 0x4D25);
+    public static final RomAddress Data_019_4D2D = new RomAddress(0x19, 0x4D2D);
+    public static final RomAddress Data_019_4D35 = new RomAddress(0x19, 0x4D35);
+    public static final RomAddress Data_019_4D3D = new RomAddress(0x19, 0x4D3D);
 }
