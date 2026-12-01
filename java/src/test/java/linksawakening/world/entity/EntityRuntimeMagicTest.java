@@ -412,8 +412,10 @@ final class EntityRuntimeMagicTest extends EntityRuntimeTestSupport {
         }
         assertEquals(0xC0, runtime.enemies().transitionCountdown(15));
 
+        var sounds = new java.util.ArrayList<EntityCombatEvent>();
         for (int frame = 0xA1; frame <= 0x160; frame++) {
             runtime.tick(EntityTestFrames.frame(runtime, frame, 0, 0, () -> 0));
+            sounds.addAll(runtime.outbox().consumePendingEntityEvents());
         }
 
         RoomEntity drop = runtime.inspection().snapshot().slots().get(14);
@@ -428,8 +430,12 @@ final class EntityRuntimeMagicTest extends EntityRuntimeTestSupport {
         assertEquals(0x00, drop.z());
         assertEquals(0x20, new EntityRoomInspectionQueries(runtime.inspection()).dropPrivateCountdown1(14));
         assertEquals(0x18, runtime.inspection().dropSpeedZ(14));
+
+        // $07:7F16 poofs every eight nonzero ticks in the second countdown.
+        assertEquals(23, sounds.stream().filter(e -> e.soundId() == 0x13).count());
+        assertEquals(24, sounds.size());
         assertEquals(
-                List.of(new EntityCombatEvent(15, 0x5F, 0, false, EntityCombatEvent.SoundChannel.NOISE, 0x1A)),
-                runtime.outbox().consumePendingEntityEvents());
+                new EntityCombatEvent(15, 0x5F, 0, false, EntityCombatEvent.SoundChannel.NOISE, 0x1A),
+                sounds.getLast());
     }
 }

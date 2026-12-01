@@ -35,7 +35,7 @@ public final class KeyDropPointMotion {
         }
         if (transitionCountdown == 0x10) {
             if (hookshotRoom) {
-                return new Update(0x0F, true, 0x93, ChestContentsTable.CHEST_HOOKSHOT);
+                return new Update(0x0F, true, 0x93, -1);
             }
             int dialog =
                     switch (spriteVariant) {
@@ -55,6 +55,8 @@ public final class KeyDropPointMotion {
                     };
             return new Update(0x0F, true, dialog, reward);
         }
+        if (hookshotRoom && transitionCountdown == 1)
+            return new Update(0, false, -1, ChestContentsTable.CHEST_HOOKSHOT);
         return new Update(transitionCountdown, true, -1, -1);
     }
 }

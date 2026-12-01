@@ -1,12 +1,12 @@
 package linksawakening.world.entity.handler;
 
-import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOOKSHOT_CHAIN;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_KEY_DROP_POINT;
 import static linksawakening.world.entity.EntitySnapshots.withDefinition;
 import static linksawakening.world.entity.EntitySnapshots.withPositionAndVariant;
 import static linksawakening.world.entity.EntitySnapshots.withStatus;
 import static linksawakening.world.entity.EntitySnapshots.withZ;
 
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityStatus;
@@ -47,8 +47,15 @@ final class KeyDropPointHandler {
             }
             boolean hookshotRoom = state.roomInspection().entityRoomId() == 0x80;
             if (hookshotRoom) {
+                if ((state.roomInspection().entityRoomStatus() & 0x10) != 0) {
+                    state.lifecycle().disableEntityWithoutPersistence(slot);
+                    return false;
+                }
+                var table = RomSymbols.HookshotSpriteData;
                 slotState.updated(withDefinition(
-                        slotState.updated(), state.slotProperties().spriteDefinitionFor(ENTITY_HOOKSHOT_CHAIN), 0));
+                        slotState.updated(),
+                        state.sprites().decodeSingle(ENTITY_KEY_DROP_POINT, table.bank(), table.address(), 1, 0),
+                        0));
             }
             KeyDropPointMotion.Update keyUpdate = KeyDropPointMotion.advance(
                     state.slot().transitionCountdown(slot), slotState.updated().spriteVariant(), hookshotRoom);
@@ -58,6 +65,10 @@ final class KeyDropPointHandler {
             }
             if (keyUpdate.rewardItemType() >= 0) {
                 state.emit(new KeyRewardEvent(slot, keyUpdate.rewardItemType()));
+                if (hookshotRoom) {
+                    state.lifecycle().disableEntityWithoutPersistence(slot);
+                    return false;
+                }
             }
             slotState.keyDropTransitionActive(keyUpdate.holdAboveLink());
             if (slotState.keyDropTransitionActive()) {

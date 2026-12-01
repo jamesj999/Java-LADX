@@ -452,7 +452,8 @@ public final class EntityRewardController {
                             && owner.pickups.readHeartPiecePickup(entity.slot()).started())
                     || owner.state.readPowerUpPickupCountdown(entity.slot()) != 0
                     || owner.bossRewards.readDropPrivateCountdown1(entity.slot()) > 0
-                    || (entity.type() == EntityRomConstants.ENTITY_HEART_CONTAINER
+                    || ((entity.type() == EntityRomConstants.ENTITY_HEART_CONTAINER
+                                    || entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT)
                             && owner.physicsTables.readEnemyTransitionCountdown(entity.slot()) != 0)
                     || (entity.type() == EntityRomConstants.ENTITY_SLEEPY_TOADSTOOL
                             && owner.state.readToadstoolPickupSequenceActive(entity.slot()))

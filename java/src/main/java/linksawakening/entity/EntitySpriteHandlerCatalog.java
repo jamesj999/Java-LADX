@@ -265,6 +265,10 @@ public final class EntitySpriteHandlerCatalog {
     }
 
     /** Slime Eye bank-04 display lists followed by the ground shadow. */
+    public EntitySpriteDefinition forMasterStalfos(MasterStalfosPose pose) {
+        return bosses.masterStalfos(pose);
+    }
+
     public EntitySpriteDefinition forSlimeEyeState(boolean half, int variant, int z) {
         return bosses.forSlimeEyeState(half, variant, z);
     }

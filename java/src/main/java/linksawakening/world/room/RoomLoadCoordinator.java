@@ -15,6 +15,7 @@ import linksawakening.physics.OverworldCollision;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomTables;
 import linksawakening.world.entity.EnemyDropResolver;
+import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityRoomLoader;
 import linksawakening.world.entity.RomEnemyCombatTables;
 import linksawakening.world.entity.RomRandomByteSource;
@@ -363,12 +364,34 @@ final class RoomLoadCoordinator implements RoomRooms {
         configureRuntimeWorld(loaded);
         configureRuntimeInputs(loaded);
         configureRuntimeProgress(loaded);
+        applyMasterStalfosEntryGate(loaded);
         dependencies.followers().followingNpcRoomNeedsSync(true);
         loaded = dependencies.roomStoryState().synchronizeFollowingNpcEntitiesIfNeeded(loaded);
         // Full world loads reset the frame count after spawning followers ($01:4460).
         // Adjacent rooms do this later, when ApplyRoomTransition finishes the scroll.
         if (!musicSelectionIsScroll) dependencies.gpu().resetFrameCountForRoomEntry();
         return dependencies.roomLoaded().apply(loaded);
+    }
+
+    /** EntityInitHandler $03:48BE-$48EE. Missing prior encounters resolve only this visit's room event. */
+    private void applyMasterStalfosEntryGate(RoomRuntime loaded) {
+        var room = loaded.room();
+        if (room.mapCategory() != Warp.CATEGORY_INDOOR || room.mapId() != 4) return;
+        int roomId = room.roomId();
+        byte[] flags = dependencies.roomSessionViews().indoorStatusTableForMap(4);
+        for (var entity : room.entities().loadedEntities()) {
+            if (entity.type() != EntityRomConstants.ENTITY_MASTER_STALFOS) continue;
+            if ((flags[roomId] & 0x30) == 0) {
+                if (roomId == 0x95 || roomId == 0x92) return;
+                if ((flags[0x95] & 0x30) != 0
+                        && (flags[0x92] & 0x30) != 0
+                        && (roomId == 0x84 || (flags[0x84] & 0x30) != 0)) return;
+                loaded.contents().puzzles().roomEventEffectExecuted(true);
+            }
+            loaded.entities().lifecycle().disableEntityWithoutPersistence(entity.slot());
+            room.replaceEntities(loaded.entities().inspection().view());
+            return;
+        }
     }
 
     ScrollController.Preparation scrollPreparation() {

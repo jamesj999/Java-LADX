@@ -457,9 +457,10 @@ public final class EntityBossRewards {
             slot = source.slot();
             int timer = owner.physicsTables.readEnemyTransitionCountdown(slot);
             state = owner.readBossDeathProducerState(slot);
-            boolean cueBall = source.type() == EntityRomConstants.ENTITY_CUE_BALL;
-            if (timer != 0 && !(cueBall && state == 0)) {
-                if (cueBall && state == 2 && (timer & 7) == 0) {
+            boolean timedExplosion = source.type() == EntityRomConstants.ENTITY_CUE_BALL
+                    || source.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
+            if (timer != 0 && !(timedExplosion && state == 0)) {
+                if (timedExplosion && state == 2 && (timer & 7) == 0) {
                     int x = source.x() + (randomByteSupplier.getAsInt() & 31) - 16;
                     int y = source.y() - source.z() + (randomByteSupplier.getAsInt() & 31) - 20;
                     owner.createMoldormPoof(source, x & 255, y & 255);
@@ -501,10 +502,10 @@ public final class EntityBossRewards {
 
             switch (state) {
                 case 0 -> {
-                    if (!advanceState03()) return;
+                    if (!advanceState02()) return;
                 }
                 case 1 -> {
-                    if (!advanceState13()) return;
+                    if (!advanceState12()) return;
                 }
                 default -> {
                     if (!advanceDefault3()) return;
@@ -576,22 +577,6 @@ public final class EntityBossRewards {
                 }
             }
             owner.events.sound(slot, source.type(), EntityCombatEvent.SoundChannel.NOISE, 0x1A);
-
-            return true;
-        }
-
-        private boolean advanceState03() {
-            // func_007_7EB6: transition $A0, then private state 2++.
-            owner.writeBossDeathProducerState(slot, 1);
-            owner.physicsTables.writeEnemyTransitionCountdown(slot, 0xA0);
-
-            return true;
-        }
-
-        private boolean advanceState13() {
-            // func_007_7EC7: transition $C0, then private state 2++.
-            owner.writeBossDeathProducerState(slot, 2);
-            owner.physicsTables.writeEnemyTransitionCountdown(slot, 0xC0);
 
             return true;
         }

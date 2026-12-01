@@ -757,7 +757,10 @@ public final class EntityPlayerSpawns {
         if (freeSlot < 0) {
             return -1;
         }
-        EntitySpriteDefinition definition = this.slotProperties.spriteDefinitionForChest(itemType);
+        // $07:7BEA and $07:7C29 branch before indexing the 33 held-item sprites.
+        EntitySpriteDefinition definition = itemType >= ChestContentsTable.CHEST_MESSAGE
+                ? EntitySpriteDefinition.unsupported(EntityRomConstants.ENTITY_CHEST_WITH_ITEM)
+                : this.slotProperties.spriteDefinitionForChest(itemType);
         int spriteVariant = definition.supported() ? itemType : -1;
         int x = (objectLeft & 0xF0) + 0x08;
         int y = (objectTop & 0xF0) + 0x10;

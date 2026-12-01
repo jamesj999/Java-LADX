@@ -327,4 +327,12 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_005_7B51 = new RomAddress(0x05, 0x7B51);
     public static final RomAddress Data_005_7B53 = new RomAddress(0x05, 0x7B53);
     public static final RomAddress Data_005_7B55 = new RomAddress(0x05, 0x7B55);
+    public static final RomAddress Unknown041SpriteVariants = new RomAddress(0x07, 0x6F15);
+    public static final RomAddress Data_007_6F19 = new RomAddress(0x07, 0x6F19);
+    public static final RomAddress Data_007_6F39 = new RomAddress(0x07, 0x6F39);
+    public static final RomAddress Data_007_6F59 = new RomAddress(0x07, 0x6F59);
+    public static final RomAddress Data_007_6F79 = new RomAddress(0x07, 0x6F79);
+    public static final RomAddress Data_007_6F8D = new RomAddress(0x07, 0x6F8D);
+    public static final RomAddress Data_007_6FA1 = new RomAddress(0x07, 0x6FA1);
+    public static final RomAddress HookshotSpriteData = new RomAddress(0x03, 0x5C47);
 }

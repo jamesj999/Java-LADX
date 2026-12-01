@@ -463,3 +463,11 @@ Unknown014SpriteVariants
 Data_005_7B51
 Data_005_7B53
 Data_005_7B55
+Unknown041SpriteVariants
+Data_007_6F19
+Data_007_6F39
+Data_007_6F59
+Data_007_6F79
+Data_007_6F8D
+Data_007_6FA1
+HookshotSpriteData
