@@ -9,9 +9,10 @@ From the opening house, Java and PyBoy collect the Full Moon Cello, rescue
 BowWow, and reach Hinox in Bottle Grotto with 20 health. Both defeat Hinox,
 collect his Fairy and obtain the Power Bracelet. They then throw a pot at the
 crystal switch and solve the ordered fight for the Nightmare Key. Both ride the weighted
-platforms and cross the pit with the Feather. Both survive Genie’s first
-fireball cycle with 32 health at checkpoint 1403. Jar pursuit diverges here. The recordings use separate combat
-inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#genies-first-attack-cycle)
+platforms and cross the pit with the Feather. Both stun and throw Genie's bottle three times, defeat the released Genie,
+collect the Conch Horn and return to overworld room `$24` at (56,34) with
+five full hearts and BowWow. The recordings use separate combat inputs.
+[Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#genies-bottle-and-the-conch-horn)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -105,8 +106,7 @@ inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#
 
 ## Pending
 
-- Extend the fresh Bottle Grotto route through the Genie fight and Conch Horn
-  collection.
+- Continue the fresh route from Goponga Swamp through BowWow’s return to Mabe Village.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

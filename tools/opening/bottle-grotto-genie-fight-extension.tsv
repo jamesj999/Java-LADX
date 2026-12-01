@@ -13,3 +13,77 @@ right x=136 1
 left x=24 1
 right x=136 1
 left x=80 1
+right+a* 28 12 right+a 5 15
+none 0 45 none 0 50
+a* 310 1
+right x=115 1 right x=101 1
+b 8 30
+right x=133 1
+b 4 65
+none 0 1
+left x=24 1
+right x=136 1
+a* 260 1
+left x=24 1
+right x=136 1
+left x=24 1
+right x=136 1
+left x=24 1
+right x=120 1
+left+a* 35 12
+left x=96 1 right+a* 26 10
+b 6 30 a* 45 8
+left x=27 1 b 6 30
+b 4 65 right x=110 1
+none 0 0 b 6 30
+none 0 0 right x=133 1
+none 0 0 b 4 65
+right x=136 1 left x=24 1
+left x=24 1 right x=136 1
+a* 260 1
+right x=136 1 left x=24 1
+left x=24 1 right x=136 1
+right x=136 1 left x=24 1
+left x=24 1 right x=136 1
+right x=136 1 left x=24 1
+left+a* 32 12 right x=120 1
+none 0 34 none 0 18
+left x=99 1 left+a* 40 15
+b 6 30 none 0 10
+left x=27 1 left+a* 24 10
+b 4 110 none 0 24
+none 0 0 up y=100 1
+none 0 0 left x=102 1
+none 0 0 b 6 30
+none 0 0 right x=133 1
+none 0 0 b 4 110
+# Released Genie, heart container, west shutter and Conch Horn.
+up+a* 96 1 a* 96 1
+a* 96 1 left+a* 48 1
+up+a* 20 1 left+a* 96 1
+a* 120 1 up+a* 96 1
+a* 240 1 left+a* 96 1
+a* 600 1 a* 96 1
+a* 1200 1 right+a* 96 1
+none 0 0 left 48 1
+none 0 0 a* 96 1
+none 0 0 right+a* 96 1
+none 0 0 right+a* 48 1
+none 0 0 left+a* 96 1
+none 0 0 a* 96 1
+none 0 0 a* 96 1
+none 0 0 down+a* 96 1
+none 0 0 up+a* 96 1
+none 0 0 none 0 300
+none 0 0 right x=100 1
+none 0 0 up y=88 40
+left room=0x2a 10 left x=20 1
+none 0 0 up y=79 1
+none 0 0 left room=0x2a 10
+up 18 1 left 25 1
+left 50 1 down 22 1
+down 22 1 left x=80 1
+left x=80 1 up 45 120
+up 45 120 up 24 120
+a* 1200 1
+a* 500 1

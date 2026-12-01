@@ -586,7 +586,7 @@ The recording ends before combat.
 
 ### Genie's first attack cycle
 
-Append [the first-cycle inputs](../../tools/opening/bottle-grotto-genie-fight-extension.tsv)
+Append the first 15 checkpoints of [the fight inputs](../../tools/opening/bottle-grotto-genie-fight-extension.tsv)
 to the arena approach above. Both fresh runs close the intro dialog, walk north
 to activate the bottle, hear Genie's taunt, equip the bracelet on B and cross
 the room repeatedly while Genie throws fireballs. Link survives this cycle
@@ -617,7 +617,7 @@ matches all 512 original pixels at both checkpoint 1389 (x72, y16) and
 1391 (x72, y38). Looking up the destination room had produced 272 and 283
 mismatching pixels in those crops. [Palette routines and selector table](../../LADX-Disassembly/src/code/palettes.asm).
 
-The fight still diverges. A separate ROM run stood still after checkpoint
+On revision `14a4e48d`, the fight diverged. A separate ROM run stood still after checkpoint
 1398 and died on frame 110732. Java remained at full health with those
 inputs. After dodging instead, a rightward sword strike in PyBoy stunned
 the pursuing jar, which opened its hint dialog. Java's jar stayed in the
@@ -629,3 +629,43 @@ Full-body movement, hit timing, audio, and the complete fight remain unverified.
 | Combined route | `ee8cbde2ebd25b7b242bbb6843ffe75dfe39472e80075d0a69b100199567c39a` |
 | Java frame trace | `8cff3fd4aa15d5974648f8bc369fd900ab3d0f0bf490918042d45c70c5d5a167` |
 | Original ROM frame trace | `11d84c1a6854f9481122ce3ea6a0ee2a0c89ed7be36852f5a8e577554dbe7a9a` |
+
+### Genie's bottle and the Conch Horn
+
+Use the full [Genie fight extension](../../tools/opening/bottle-grotto-genie-fight-extension.tsv)
+after the arena approach. The Java and English DX v1.0 PyBoy captures start
+at the opening house and reach the swamp using controller input throughout.
+Later combat rows supply separate inputs for each engine. The PyBoy final-phase
+controls were found by trying button sequences from a mid-fight snapshot,
+then replayed from the opening house with fresh RAM and no memory injection.
+
+| Checkpoint | Java | Original ROM |
+|---|---|---|
+| 1410 | First wall impact, Link at (133,94) | First wall impact, Link at (140,112) |
+| 1447 | Third impact, freed Genie at (24,70), dialog `$053` | Freed Genie at (136,76), same dialog |
+| 1463 | Heart collected, 40 health | Genie dying at (100,88), Link has 8 health |
+| 1466 | 40 health, five hearts | Heart collected, 40 health and five hearts |
+| 1469 | West exit to instrument room `$2A` | Same room, Conch Horn at (80,48) |
+| 1474 | Link at (80,58), instrument raised | Same position and pickup animation |
+| 1476 | Overworld `$24` at (56,34), 40 health, BowWow state 1 | Same room, position, health and follower state |
+
+Bank 4 at `$4155–4281` drives the bouncing and stunned bottle, its landing
+hint and its return to pursuit. Bank 3 at `$4DEF` returns the thrown bottle
+to its handler. The freed body uses hitbox `$0C` and checks the flash timer
+at `$4517–4538` before its split phase. Java now routes sword contact through
+the ROM sword damage table and body and fireball contact through the Link
+damage and recoil event. A production-room regression checks eight damage on
+a qualifying fireball contact. [Genie disassembly](../../LADX-Disassembly/src/code/entities/04_genie.asm).
+
+The final fights have different costs. In Java, Link could face north near
+the west wall and swing repeatedly as Genie approached. In PyBoy he needed to
+move between attacks on this route and reached the heart with one heart left.
+The final swamp captures also have different flower counts and BowWow positions.
+Exact recoil, pursuit, audiovisual timing and post-reward save reload remain
+unverified by this recording.
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `8975d03225f83d75090ae0d6a390b5c17ec4ef8891e6d0e33f90debdc42878a5` |
+| Java frame trace | `483c4cc6fc308960dd6f845656a42a86a7c6fd3f3f29ae9d5922016321e350e9` |
+| Original ROM frame trace | `00af60dcde87a6cd23277ea4a541745d03933cfa1bfa942c4680aaf688efaf73` |
