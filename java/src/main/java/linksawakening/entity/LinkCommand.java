@@ -3,6 +3,15 @@ package linksawakening.entity;
 /** Complete Link-side effects, independent of world event record locations. */
 public interface LinkCommand {
     void applyTo(Link link);
+    /** Slime Eel calls HurtBySpikes, then directly writes the radial Link speed. */
+    record SpikeContact(int speedX, int speedY) implements LinkCommand {
+        @Override
+        public void applyTo(Link link) {
+            link.linkDamage.hurtBySpikes();
+            link.position().applyRomSpeed(speedX, speedY);
+        }
+    }
+
     /** Immutable facing values. */
     public record Facing(int romDirection, boolean preserveWalkingPhase) implements LinkCommand {
         @Override

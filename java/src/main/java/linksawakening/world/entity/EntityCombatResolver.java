@@ -250,6 +250,9 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EEL
+                && !runtime.motions.get(SlimeEelArena.class, SlimeEelArena::new).extended(slot.entity.slot()))
+            return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
                 && slot.entity.sourceLoadOrder() < 0
                 && runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) == 0x41) return false;
@@ -476,6 +479,23 @@ public final class EntityCombatResolver {
                     break;
                 }
             }
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EEL) {
+            var arena = runtime.motions.get(SlimeEelArena.class, SlimeEelArena::new);
+            slot.linkCollision = false; // $79A7 probes each exposed segment at its own position.
+            boolean core = arena.coreOverlaps(
+                    slot.entity, frame.swordX(), frame.swordWidth(), frame.swordY(), frame.swordHeight());
+            runtime.physicsTables.writeEntityOptions1Override(slot.entity.slot(), core ? 0x80 : 0xC0);
+            slot.swordHit = frame.swordCollisionActive()
+                    && runtime.swordHitTarget != slot.entity.slot() + 1
+                    && (core
+                            || RoomEntityCombatRules.overlapsSword(
+                                    slot.entity,
+                                    frame.swordX(),
+                                    frame.swordWidth(),
+                                    frame.swordY(),
+                                    frame.swordHeight()));
+            return true;
         }
         var likeLikeMotion = runtime.motions.get(LikeLikeMotion.class, LikeLikeMotion::new);
         slot.swordHit = frame.swordCollisionActive()
@@ -796,7 +816,8 @@ public final class EntityCombatResolver {
         } else if (slot.swordHit
                 && RoomEntityCombatRules.swordPokeForSwordCollision(
                         slot.entity.type(),
-                        (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                        ((slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                                                || slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EEL)
                                         && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0)
                                 || slot.peaHatSwordClink
                                 || slot.entity.type() == EntityRomConstants.ENTITY_GHOMA

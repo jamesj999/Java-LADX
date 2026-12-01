@@ -36,6 +36,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_CHEST_WITH_ITEM = 0x07;
     public static final int ENTITY_KEY_DROP_POINT = 0x30;
     public static final int ENTITY_GHOMA = 0x5E;
+    public static final int ENTITY_SLIME_EEL = 0x5D;
     public static final int ENTITY_ANGLER_FISH = 0x65;
     public static final int ENTITY_CUE_BALL = 0x8E;
     public static final int ENTITY_MASTER_STALFOS = 0x5F;
