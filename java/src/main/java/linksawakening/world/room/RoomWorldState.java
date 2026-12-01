@@ -37,6 +37,8 @@ final class RoomWorldState implements RoomDungeon {
     private final byte[] overworldRoomStatus = new byte[0x100];
     private final byte[] indoorARoomStatus = new byte[0x100];
     private final byte[] indoorBRoomStatus = new byte[0x100];
+    private final SavedRoomStatusView savedRoomStatus =
+            SavedRoomStatusView.of(overworldRoomStatus, indoorARoomStatus, indoorBRoomStatus);
     private final byte[] colorDungeonRoomStatus = new byte[0x100];
     private final byte[] dungeonProgressFlags = new byte[0x1A];
     private EaglesTowerState tower = EaglesTowerState.INITIAL;
@@ -245,7 +247,7 @@ final class RoomWorldState implements RoomDungeon {
     }
 
     SavedRoomStatusView savedRoomStatusView() {
-        return SavedRoomStatusView.of(overworldRoomStatus, indoorARoomStatus, indoorBRoomStatus);
+        return savedRoomStatus;
     }
 
     byte[] overworldRoomStatus() {

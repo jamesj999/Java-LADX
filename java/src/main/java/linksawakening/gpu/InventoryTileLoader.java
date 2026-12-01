@@ -65,7 +65,8 @@ final class InventoryTileLoader {
     }
 
     public void updateTradingItemTiles(Rom rom, int item) {
-        if (item >= 2)
+        // Ribbon through Magnifying Lens have replacement tiles.
+        if (item >= 2 && item <= 0x0E)
             target.loadTilesFromROM(
                     rom,
                     GbcBanks.adjust(RomSymbols.Items1Tiles.bank()),

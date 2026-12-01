@@ -79,6 +79,9 @@ public final class SaveCoordinator implements SaveActions {
         if (saved == null) world.roomSession().story().setBowWowState(0);
         player.link().animation().setDirection(Direction.DOWN.javaIndex());
         rom.gpu().loadBaseTiles(rom.romData());
+        rom.gpu()
+                .updateTradingItemTiles(
+                        rom.romData(), player.playerState().progression().tradeSequenceItem());
         world.roomSession().progress().restoreWorldMapRoom(profile.roomId());
         world.roomSession().rooms().loadIndoor(profile.mapId(), profile.roomId());
         world.roomSession()
@@ -106,6 +109,8 @@ public final class SaveCoordinator implements SaveActions {
         enterGameplay();
         restoreSavedState(saved);
         loadSavedRoom(saved);
+        // LoadBaseTiles schedules the restored trade item's OBJ tiles ($00:2D21).
+        rom.gpu().updateTradingItemTiles(rom.romData(), saved.tradeSequenceItem());
         player.link().position().setRoomEntryRomPosition(saved.spawnPositionX(), saved.spawnPositionY());
         world.roomSession()
                 .progress()
