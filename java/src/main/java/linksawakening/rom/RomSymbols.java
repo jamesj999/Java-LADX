@@ -514,4 +514,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress MazeSignpostEntityPosition = new RomAddress(0x18, 0x6268);
     public static final RomAddress MazeSignpostEntityRoom = new RomAddress(0x18, 0x6276);
     public static final RomAddress MazeSignpostDialogs = new RomAddress(0x18, 0x6284);
+    public static final RomAddress Data_018_45B7 = new RomAddress(0x18, 0x45B7);
+    public static final RomAddress Data_018_4605 = new RomAddress(0x18, 0x4605);
+    public static final RomAddress Data_018_4653 = new RomAddress(0x18, 0x4653);
+    public static final RomAddress Data_018_4728 = new RomAddress(0x18, 0x4728);
+    public static final RomAddress Data_018_478F = new RomAddress(0x18, 0x478F);
+    public static final RomAddress ManboAndFishes1SpriteVariants = new RomAddress(0x18, 0x481F);
+    public static final RomAddress Data_018_4894 = new RomAddress(0x18, 0x4894);
+    public static final RomAddress ManboAndFishes2SpriteVariants = new RomAddress(0x18, 0x48A4);
+    public static final RomAddress Data_002_68ED = new RomAddress(0x02, 0x68ED);
+    public static final RomAddress Data_002_68FD = new RomAddress(0x02, 0x68FD);
+    public static final RomAddress LinkAnimationsList_WalkSideScrolling = new RomAddress(0x02, 0x4958);
 }

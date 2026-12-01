@@ -2,7 +2,7 @@ package linksawakening.world.room;
 
 import java.util.List;
 import linksawakening.gameplay.GameplaySoundSink;
-import linksawakening.state.MamuLesson;
+import linksawakening.state.OcarinaLessons;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
@@ -59,7 +59,7 @@ public interface RoomEntityState {
 
     int entityHealth(int slot);
 
-    void setMamuLesson(MamuLesson lesson);
+    void setOcarinaLessons(OcarinaLessons lesson);
 
     void setShopPurchases(ShopPurchases purchases);
 

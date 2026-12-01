@@ -32,6 +32,9 @@ public final class LinkMotionTables {
     private final byte[] linkSpeedY;
     private final byte[] airSpeedX;
     private final byte[] airSpeedY;
+    private final byte[] divingSpeedX;
+    private final byte[] divingSpeedY;
+    private final byte[] divingAnimation;
     private final byte[] swimmingSpeedX;
     private final byte[] swimmingSpeedY;
     private final byte[] swimmingEntrySpeedX;
@@ -48,6 +51,9 @@ public final class LinkMotionTables {
         linkSpeedY = new byte[LINK_SPEED_Y_LENGTH];
         airSpeedX = new byte[AIR_SPEED_X_LENGTH];
         airSpeedY = new byte[AIR_SPEED_Y_LENGTH];
+        divingSpeedX = new byte[16];
+        divingSpeedY = new byte[16];
+        divingAnimation = new byte[8];
         swimmingSpeedX = new byte[SWIMMING_SPEED_X_LENGTH];
         swimmingSpeedY = new byte[SWIMMING_SPEED_Y_LENGTH];
         swimmingEntrySpeedX = new byte[SWIMMING_ENTRY_SPEED_X_LENGTH];
@@ -70,6 +76,9 @@ public final class LinkMotionTables {
         linkSpeedY = rom.bytes(RomSymbols.VerticalIncrementForLinkPosition, LINK_SPEED_Y_LENGTH);
         airSpeedX = rom.bytes(RomSymbols.Data_002_68B1, AIR_SPEED_X_LENGTH);
         airSpeedY = rom.bytes(RomSymbols.Data_002_44E7, AIR_SPEED_Y_LENGTH);
+        divingSpeedX = rom.bytes(RomSymbols.Data_002_68ED, 16);
+        divingSpeedY = rom.bytes(RomSymbols.Data_002_68FD, 16);
+        divingAnimation = rom.bytes(RomSymbols.LinkAnimationsList_WalkSideScrolling, 8);
         swimmingSpeedX = rom.bytes(RomSymbols.Data_002_4EF0, SWIMMING_SPEED_X_LENGTH);
         swimmingSpeedY = rom.bytes(RomSymbols.Data_002_4F10, SWIMMING_SPEED_Y_LENGTH);
         swimmingEntrySpeedX = rom.bytes(RomSymbols.Data_002_750A, SWIMMING_ENTRY_SPEED_X_LENGTH);
@@ -120,6 +129,18 @@ public final class LinkMotionTables {
 
     public int linkSpeedY(int joypadMask) {
         return linkSpeedY[joypadMask & 0x1F];
+    }
+
+    public int divingSpeedX(int mask) {
+        return divingSpeedX[mask & 15];
+    }
+
+    public int divingSpeedY(int mask) {
+        return divingSpeedY[mask & 15];
+    }
+
+    public int divingAnimation(int direction, int step) {
+        return divingAnimation[direction * 2 + (step & 1)] & 255;
     }
 
     /** Signed swimming target speed from Data_002_4EF0/4F10 or its fast row. */

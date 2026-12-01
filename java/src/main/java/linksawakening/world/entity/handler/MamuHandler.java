@@ -7,7 +7,8 @@ import linksawakening.entity.EntitySpriteDefinition.RectangleSprite;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomSymbols;
-import linksawakening.state.MamuLesson;
+import linksawakening.state.OcarinaLessons;
+import linksawakening.state.OcarinaSong;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntitySnapshots;
@@ -24,7 +25,7 @@ import linksawakening.world.entity.event.MamuStageCue;
 final class MamuHandler {
     private static final int TYPE = 0xC3;
     private final Rom rom;
-    private final MamuLesson lesson;
+    private final OcarinaLessons lesson;
     private final EntitySpriteDefinition mamu, frogs, singingFrogs;
     private final EntitySpriteDefinition.OamAttribute songIcon;
     private final int[] idle = new int[RoomEntity.SLOT_COUNT];
@@ -42,7 +43,7 @@ final class MamuHandler {
     private Phase phase = Phase.INVITE;
     private int performanceFrame;
 
-    private MamuHandler(Rom rom, MamuLesson lesson) {
+    private MamuHandler(Rom rom, OcarinaLessons lesson) {
         this.rom = rom;
         this.lesson = lesson;
         var icon = RomSymbols.Data_018_474D;
@@ -56,7 +57,7 @@ final class MamuHandler {
         singingFrogs = catalog.decodeRectangle(TYPE, t.bank(), t.address(), 2, 4, 0);
     }
 
-    static void install(EntityHandlerRegistry registry, Rom rom, MamuLesson lesson) {
+    static void install(EntityHandlerRegistry registry, Rom rom, OcarinaLessons lesson) {
         registry.registerTick(TYPE, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
                         MamuHandler.class, () -> new MamuHandler(rom, lesson))
                 .tick(f));
@@ -105,7 +106,7 @@ final class MamuHandler {
         int timer = f.slot().transitionCountdown(slot);
         switch (phase) {
             case INVITE -> {
-                if (lesson.learned()) {
+                if (lesson.learned(OcarinaSong.FROGS_SONG_OF_THE_SOUL)) {
                     if (TradeNpcSupport.talkRequested(f, e, 0x28, 0x50, true)) dialog(f, 0xE0);
                 } else if (f.inputs().linkEntityY() < 0x4C) {
                     f.emit(new LinkMotionBlockRequest(slot, 0, 0x4C - f.inputs().linkEntityY(), 0));
@@ -117,7 +118,7 @@ final class MamuHandler {
                 }
             }
             case CHOICE -> {
-                if (f.link().dialogAskSelectionIndex() != 0 || !lesson.pay()) {
+                if (f.link().dialogAskSelectionIndex() != 0 || !lesson.payMamu()) {
                     dialog(f, 0xDE);
                     phase = Phase.INVITE;
                 } else {
@@ -156,7 +157,7 @@ final class MamuHandler {
             }
             case AWARD -> {
                 if (timer == 0) {
-                    lesson.learn();
+                    lesson.learn(OcarinaSong.FROGS_SONG_OF_THE_SOUL);
                     phase = Phase.FAREWELL;
                 } else {
                     f.emit(new LinkMotionBlockRequest(slot));

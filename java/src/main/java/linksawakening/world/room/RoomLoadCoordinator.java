@@ -385,7 +385,7 @@ final class RoomLoadCoordinator implements RoomRooms {
         var runtime = new RoomEntityRuntimeBuilder(entities)
                 .indoorRoom(active.mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
-                .mamuLesson(dependencies.entityFrame().mamuLesson())
+                .ocarinaLessons(dependencies.entityFrame().ocarinaLessons())
                 .shopPurchases(dependencies.entityFrame().shopPurchases())
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())
                 .enemyCombatTables(dependencies.enemyCombatTables())

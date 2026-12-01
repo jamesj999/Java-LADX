@@ -2,11 +2,11 @@ package linksawakening.state;
 
 import java.util.Objects;
 
-/** Player inventory and wallet writes made by Mamu in bank $18. */
-public final class MamuLesson {
+/** Player inventory and wallet writes made by the song teachers in bank $18. */
+public final class OcarinaLessons {
     private final PlayerState player;
 
-    public MamuLesson(PlayerState player) {
+    public OcarinaLessons(PlayerState player) {
         this.player = Objects.requireNonNull(player);
     }
 
@@ -14,18 +14,17 @@ public final class MamuLesson {
         return player.inventory().owns(InventoryItem.OCARINA.romValue());
     }
 
-    public boolean learned() {
-        return (player.progression().ocarinaSongFlags() & OcarinaSong.FROGS_SONG_OF_THE_SOUL.romValue()) != 0;
+    public boolean learned(OcarinaSong song) {
+        return (player.progression().ocarinaSongFlags() & song.romValue()) != 0;
     }
 
-    public boolean pay() {
+    public boolean payMamu() {
         if (player.wallet().rupees() < 300) return false;
         player.wallet().queueRupeeDebit(300);
         return true;
     }
 
-    public void learn() {
-        var song = OcarinaSong.FROGS_SONG_OF_THE_SOUL;
+    public void learn(OcarinaSong song) {
         var progression = player.progression();
         progression.setSelectedSongIndex(song.selectionIndex());
         progression.setOcarinaSongFlags(progression.ocarinaSongFlags() | song.romValue());

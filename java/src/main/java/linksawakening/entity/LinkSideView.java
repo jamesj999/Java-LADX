@@ -17,6 +17,7 @@ final class LinkSideView {
     private final LinkComponentRef<LinkStateMachine> linkStateMachine;
 
     boolean sideScrolling;
+    private int divingSteps;
     int sideViewModifier;
     int sideViewSpeedX;
     int sideViewSpeedY;
@@ -44,7 +45,7 @@ final class LinkSideView {
         if (sideScrolling == enabled) return;
         sideScrolling = enabled;
         sideViewModifier = enabled ? 1 : 0;
-        sideViewSpeedX = sideViewSpeedY = 0;
+        sideViewSpeedX = sideViewSpeedY = divingSteps = 0;
         sideViewGrounded = false;
         sideViewFeatherPending = false;
         linkAnimationState.get().topDownFeatherStarted = false;
@@ -53,7 +54,7 @@ final class LinkSideView {
     }
 
     /** $02:68B7–6C74: side-view speeds and single-point collision probes. */
-    void updateSideViewMotion(int platformSpeedY) {
+    void updateSideViewMotion(int platformSpeedY, int frame) {
         int mask = linkControls.get().accessBuildJoypadMask();
         if (!linkAirborne.get().elevation().airborne() && linkEquipment.get().itemsBlockMotion()) return;
         // LinkSideScrollingPhysicsHandler ($02:6A05) checks Up at the tower doorway.
@@ -65,7 +66,7 @@ final class LinkSideView {
             return;
         }
         boolean recoiling = linkDamage.get().collisionIgnoreFramesRemaining > 0;
-        boolean ladderFrame = sideViewModifier == 1;
+        boolean gravityFrame = sideViewModifier == 0;
         if (linkMotion.get().position().forcedSpeedPending()) {
             sideViewSpeedX = linkMotion.get().position().forcedSpeedX();
             if (!linkMotion.get().position().forcedSpeedXOnly())
@@ -77,6 +78,38 @@ final class LinkSideView {
         }
         if (recoiling) {
             linkDamage.get().collisionIgnoreFramesRemaining--;
+        } else if (sideViewModifier == 2) {
+            var state = linkStateMachine.get();
+            boolean lava = state.roomPhysics().sideViewWaterIsLava();
+            if (lava || !linkControls.get().accessPlayerHasFlippers()) {
+                if (lava) {
+                    var vitals = linkServices.get().playerState.vitals();
+                    vitals.addSubtractHealthBuffer(4);
+                    vitals.setInvincibilityCounter(0x80);
+                    linkServices.get().soundSink.play(GameplaySoundEvent.LINK_HURT);
+                }
+                int object = linkServices
+                        .get()
+                        .collision
+                        .objectIdAtPoint(
+                                linkMotion.get().position().romEntityX(),
+                                linkMotion.get().position().romEntityY() - 5);
+                state.startWaterRecovery(object);
+                sideViewModifier = 0;
+                return;
+            }
+            linkAirborne.get().elevation().airborne(false);
+            linkServices.get().playerState.equipmentLevels().setRunningWithPegasusBoots(false);
+            var tables = linkServices.get().linkMotionTables;
+            if ((frame & 1) == 0) {
+                sideViewSpeedX += Integer.compare(tables.divingSpeedX(mask), sideViewSpeedX);
+                sideViewSpeedY += Integer.compare(tables.divingSpeedY(mask), sideViewSpeedY);
+            }
+            int facing = linkAnimationState.get().direction.romIndex() & 1;
+            if ((mask & 3) == 1) facing = 0;
+            if ((mask & 3) == 2) facing = 1;
+            linkAnimationState.get().direction = Direction.fromRom(facing);
+            linkAnimator.get().romAnimationStateOverride(tables.divingAnimation(facing, ++divingSteps >>> 3));
         } else if (sideViewModifier == 1) {
             linkAirborne.get().elevation().airborne(false);
             sideViewSpeedX = (mask & 3) == 1 ? 8 : (mask & 3) == 2 ? -8 : 0;
@@ -100,7 +133,7 @@ final class LinkSideView {
             if ((mask & 15) == 4) linkAnimationState.get().direction = Direction.UP;
             if ((mask & 15) == 8) linkAnimationState.get().direction = Direction.DOWN;
         }
-        finishSideViewMotion(platformSpeedY, mask, recoiling, ladderFrame);
+        finishSideViewMotion(platformSpeedY, mask, recoiling, gravityFrame);
     }
 
     void moveSideViewAndCollide(int speedX, int speedY, int mask) {
@@ -250,7 +283,7 @@ final class LinkSideView {
         this.applySideViewPotContact(romPositionY, romSpeedY);
     }
 
-    private void finishSideViewMotion(int platformSpeedY, int mask, boolean recoiling, boolean ladderFrame) {
+    private void finishSideViewMotion(int platformSpeedY, int mask, boolean recoiling, boolean gravityFrame) {
         if (platformSpeedY >= 0) sideViewSpeedY = (byte) platformSpeedY;
         int oldX = linkMotion.get().position().subX(),
                 oldY = linkMotion.get().position().subY();
@@ -262,10 +295,16 @@ final class LinkSideView {
                         linkMotion.get().position().romEntityX(),
                         linkMotion.get().position().romEntityY() - 5);
         if (!recoiling) {
-            if (sideViewModifier == 1 && centerPhysics != 0xB1) sideViewModifier = 0;
-            else if (sideViewModifier == 0 && centerPhysics == 0xB1 && (mask & 12) != 0) sideViewModifier = 1;
+            if (centerPhysics == 0xB0) {
+                if (sideViewModifier == 0 && linkMotion.get().collisionState().romCollisionType() == 0) {
+                    sideViewSpeedX = 0;
+                    sideViewSpeedY = 4;
+                }
+                sideViewModifier = 2;
+            } else if (sideViewModifier != 0) sideViewModifier = centerPhysics == 0xB1 ? 1 : 0;
+            else if (centerPhysics == 0xB1 && (mask & 12) != 0) sideViewModifier = 1;
         }
-        if (!ladderFrame || recoiling) {
+        if (gravityFrame || (recoiling && sideViewModifier != 2)) {
             if (recoiling) sideViewSpeedY = (byte) (sideViewSpeedY + 3);
             else if (sideViewSpeedY < 0x40) {
                 sideViewSpeedY++;

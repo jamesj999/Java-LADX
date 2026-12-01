@@ -52,7 +52,9 @@ final class DefaultLinkMotionRole implements LinkMotionRole {
 
     @Override
     public int romPhysicsModifier() {
-        return linkStateMachine.roomPhysics().accessRomPhysicsModifier();
+        return linkSideView.sideScrolling
+                ? linkSideView.sideViewModifier
+                : linkStateMachine.roomPhysics().accessRomPhysicsModifier();
     }
 
     @Override

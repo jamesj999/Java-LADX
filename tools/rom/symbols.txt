@@ -674,3 +674,18 @@ Data_018_474D
 MazeSignpostEntityPosition
 MazeSignpostEntityRoom
 MazeSignpostDialogs
+
+# Manbo's Mambo performance
+Data_018_45B7
+Data_018_4605
+Data_018_4653
+Data_018_4728
+Data_018_478F
+ManboAndFishes1SpriteVariants
+Data_018_4894
+ManboAndFishes2SpriteVariants
+
+# Side-view diving movement and animation
+Data_002_68ED
+Data_002_68FD
+LinkAnimationsList_WalkSideScrolling

@@ -7,6 +7,7 @@ public record RoomBoundaryDecision(Type type, int direction, int linkTargetX, in
         OVERWORLD_SCROLL,
         INDOOR_SCROLL,
         INDOOR_FRONT_DOOR_WARP,
+        SIDE_SCROLL_HORIZONTAL_WARP,
         SIDE_SCROLL_VERTICAL_WARP
     }
 

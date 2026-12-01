@@ -275,6 +275,11 @@ public final class RoomTransitionCoordinator {
             startEntranceWarp(target, link, true);
             return true;
         }
+        if (boundary.type() == RoomBoundaryDecision.Type.SIDE_SCROLL_HORIZONTAL_WARP) {
+            // ApplyMapFadeOutTransition ($00:0C83) fades the music silently at the water exit.
+            transitionController.startDoorFade(true, () -> applyWarp(room.firstWarp(), link));
+            return true;
+        }
         if (boundary.type() == RoomBoundaryDecision.Type.SIDE_SCROLL_VERTICAL_WARP && room.hasWarps()) {
             Warp target = room.firstWarp();
             startEntranceWarp(target, link, true);

@@ -83,3 +83,52 @@ destination map, room and landing coordinates. Java’s tests assert the
 live landing position after the room loads. The comparison covers initial
 entry and destination selection. Fade frames, diving pose offsets and
 subsequent side-view traversal remain unverified.
+
+## Learning Manbo’s Mambo and returning to the pond
+
+On English DX v1.0, overworld room `$2A` contains the side-view warp
+`$02:$0A:$FD` with entry position (11,48). Its first warp returns to
+`$2A` at (104,48). The room places three instances of entity `$C7`.
+Bank `$18:4500` distinguishes Manbo from the two backing fish by Y.
+The invitation stops Link at X=47. Refusal or an empty ocarina slot
+list leads to `$18A`. Acceptance with an ocarina opens `$187`.
+The fish share a 20-frame beat and use separate ROM animation tables.
+
+The PyBoy run redirected the opening-house exit to (104,48) in `$2A`
+with flippers, the ocarina on B and the Ballad already learned.
+After the fade, Up for 50 frames, release and 60 idle frames entered
+the fish room. The following checkpoints count from the start of swimming
+right (held for 120 frames). A was pulsed for two frames every 16 frames
+while a dialog was open.
+
+| Frame | Observed ROM state |
+| ---: | --- |
+| 82 | Manbo opens the invitation `$185` at (47,48). |
+| 314 | Acceptance opens `$187`. |
+| 458 | The performance starts. |
+| 1978 | The 1,520-frame song ends and the 32-frame wait starts. |
+| 2010 | The item fanfare starts. |
+| 2114 | The award dialog `$188` opens. The song flags still read 4. |
+| 2336 | Song flags become 6 and the selected index becomes 1. |
+
+Holding Left for 160 frames returned Link to (104,48). After 60 idle
+frames, pressing B played the earned song. Link arrived at (56,96)
+in overworld room `$45`. From the prepared river approach to the pond
+the ROM run used buttons only.
+
+The Java production-session test repeats the approach for missing
+instrument, refusal and acceptance. Starting at the river with the
+ocarina, it enters the cave, learns the song, swims back to the river
+and plays it to reach the same pond coordinates. This route exposed
+two movement issues. Without diving physics Link fell below the cave,
+and without its horizontal exit warp he could not return to the river.
+The diving handler at `$02:6910` accelerates toward the directional
+speed table on alternate frames. The horizontal exit at `$02:6D26`
+fades to the room's first warp. The measured comparison covers the
+route, dialog sequence, award order and final position. Animation pixels,
+audio samples and alignment of individual movement frames remain unmeasured.
+
+The opening regression used route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+All 22 frames matched the prior Java capture, and the Java trace retained
+SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.

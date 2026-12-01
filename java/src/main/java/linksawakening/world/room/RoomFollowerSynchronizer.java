@@ -47,7 +47,7 @@ final class RoomFollowerSynchronizer {
         RoomEntityRuntime replacementRuntime = new RoomEntityRuntimeBuilder(result.snapshot())
                 .indoorRoom(loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
-                .mamuLesson(dependencies.dropState().mamuLesson())
+                .ocarinaLessons(dependencies.dropState().ocarinaLessons())
                 .shopPurchases(dependencies.dropState().shopPurchases())
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())
                 .enemyCombatTables(dependencies.enemyCombatTables())

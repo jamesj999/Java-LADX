@@ -2,7 +2,7 @@ package linksawakening.world.room;
 
 import java.util.Optional;
 import linksawakening.gameplay.GameplaySoundSink;
-import linksawakening.state.MamuLesson;
+import linksawakening.state.OcarinaLessons;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EnemyProjectileCollision;
@@ -11,14 +11,14 @@ import linksawakening.world.entity.EnemyProjectileCollision;
 final class RoomEntitySessionState {
     private Optional<ShopPurchases> shopPurchases = Optional.empty();
 
-    private Optional<MamuLesson> mamuLesson = Optional.empty();
+    private Optional<OcarinaLessons> ocarinaLessons = Optional.empty();
 
-    void setMamuLesson(MamuLesson lesson) {
-        mamuLesson = Optional.of(lesson);
+    void setOcarinaLessons(OcarinaLessons lesson) {
+        ocarinaLessons = Optional.of(lesson);
     }
 
-    Optional<MamuLesson> mamuLesson() {
-        return mamuLesson;
+    Optional<OcarinaLessons> ocarinaLessons() {
+        return ocarinaLessons;
     }
 
     void setShopPurchases(ShopPurchases purchases) {

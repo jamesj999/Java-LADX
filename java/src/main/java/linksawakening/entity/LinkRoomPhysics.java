@@ -55,6 +55,10 @@ final class LinkRoomPhysics {
         return physicsRoomLoadToken;
     }
 
+    boolean sideViewWaterIsLava() {
+        return physicsRoomMapId == 7;
+    }
+
     boolean atEaglesTowerLadder() {
         return physicsRoomMapId == 6 && physicsRoomId == 0xF8;
     }

@@ -61,11 +61,7 @@ final class LinkSwimming {
                 (linkMotion.get().position().romEntityY() - 2) & 0xFF);
         linkServices.get().soundSink.play(linksawakening.gameplay.GameplaySoundEvent.WATER_SPLASH);
         if (object == 6 || !linkControls.get().accessPlayerHasFlippers()) {
-            linkStateMachine.get().status().recoverCountdown(0x50);
-            linkStateMachine.get().status().motionState(LinkMotionState.RECOVER);
-            linkStateMachine.get().roomPhysics().physicsModifier(object);
-            linkMotion.get().position().subY(linkMotion.get().position().subY() + (2 << Link.SUB_PIXEL_SHIFT));
-            linkStateMachine.get().status().recoveringInWater(true);
+            linkStateMachine.get().startWaterRecovery(object);
             return true;
         }
 

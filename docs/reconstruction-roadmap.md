@@ -55,6 +55,9 @@ and dies on the return through the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- From a prepared river approach in `$2A`, Java and PyBoy enter Manbo’s
+  cave, learn the Mambo, swim out and play it to reach the pond in `$45`.
+  [Lesson and return route](evidence/d4-d5-bosses.md#learning-manbos-mambo-and-returning-to-the-pond)
 - Reading the fourteen Signpost Maze clues opens the staircase to Mamu.
   The crossing between signs five and six and the walk from the final
   sign into the cave used matching inputs in Java and PyBoy.

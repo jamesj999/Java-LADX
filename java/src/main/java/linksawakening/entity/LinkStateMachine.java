@@ -261,7 +261,7 @@ final class LinkStateMachine {
         }
 
         if (linkSideView.get().sideScrolling) {
-            linkSideView.get().updateSideViewMotion(frame.platformVerticalSpeedForThisUpdate);
+            linkSideView.get().updateSideViewMotion(frame.platformVerticalSpeedForThisUpdate, groundFrame());
             return false;
         }
 
@@ -467,6 +467,14 @@ final class LinkStateMachine {
                 linkAirborne.get().pit().updateLastSafePositionIfPossible();
             }
         }
+    }
+
+    void startWaterRecovery(int object) {
+        status.recoverCountdown(0x50);
+        status.motionState(LinkMotionState.RECOVER);
+        roomPhysics().physicsModifier(object);
+        linkMotion.get().position().subY(linkMotion.get().position().subY() + (2 << Link.SUB_PIXEL_SHIFT));
+        status.recoveringInWater(true);
     }
 
     private int groundFrame() {

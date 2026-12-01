@@ -5,7 +5,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_CUE_BALL;
 import java.util.List;
 import java.util.function.Consumer;
 import linksawakening.rom.Rom;
-import linksawakening.state.MamuLesson;
+import linksawakening.state.OcarinaLessons;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.AnglerFishController;
 import linksawakening.world.entity.BlainoController;
@@ -146,8 +146,9 @@ public final class EntityHandlerFamilies {
             ThwimpHandler::install,
             BeetleSpawnerHandler::install);
 
-    public static void installMamu(EntityHandlerRegistry registry, Rom rom, MamuLesson lesson) {
+    public static void installOcarinaTeachers(EntityHandlerRegistry registry, Rom rom, OcarinaLessons lesson) {
         MamuHandler.install(registry, rom, lesson);
+        ManboHandler.install(registry, rom, lesson);
     }
 
     public static void installShop(EntityHandlerRegistry registry, Rom rom, ShopPurchases purchases) {

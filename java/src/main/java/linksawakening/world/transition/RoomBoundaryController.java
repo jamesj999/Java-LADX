@@ -85,6 +85,14 @@ public final class RoomBoundaryController {
             RoomBoundaryDecision sideViewDecision = sideViewVerticalDecision(state, state.hasWarps());
             if (sideViewDecision != null) return sideViewDecision;
         }
+        // $02:6D21 uses the room warp on either horizontal edge of these underwater rooms.
+        if (sideScrolling
+                && state.hasWarps()
+                && (state.roomId() == 0xFD || state.roomId() == 0xF5)
+                && (x < SCROLL_LEFT || x >= SCROLL_RIGHT)) {
+            return new RoomBoundaryDecision(
+                    RoomBoundaryDecision.Type.SIDE_SCROLL_HORIZONTAL_WARP, ScrollController.NONE, 0, 0);
+        }
         // $02:6D30 restores X on both tower screens. A gust can send Link down
         // to the lower screen but there is no neighboring room to either side.
         if (sideScrolling
