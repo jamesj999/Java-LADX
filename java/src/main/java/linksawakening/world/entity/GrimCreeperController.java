@@ -16,8 +16,8 @@ public final class GrimCreeperController {
     private final Bat[] bats = new Bat[RoomEntity.SLOT_COUNT];
 
     private static final class Bat {
-        final DungeonBossFrame.Motion motion = new DungeonBossFrame.Motion();
-        int number, state, zFraction, zSpeed;
+        private final DungeonBossFrame.Motion motion = new DungeonBossFrame.Motion();
+        private int number, state, zFraction, zSpeed;
     }
 
     private int phase, formation, spawned, ready;
