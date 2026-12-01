@@ -1,0 +1,121 @@
+package linksawakening.app;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import linksawakening.save.SaveRamStore;
+import linksawakening.state.InventoryItem;
+import linksawakening.testing.RequiresRom;
+import linksawakening.world.room.RoomConstants;
+import linksawakening.world.transition.Warp;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+@RequiresRom
+final class BirdKeyEntranceTest {
+    private static final Warp KEY_CAVE = new Warp(1, 10, 0x7A, 0x48, 0x63, -1);
+    private static final Warp TOWER = new Warp(0, 0, 0x0E, 0x38, 0x64, -1);
+
+    @Test
+    void noKeyShowsHintAndLeavesTowerClosed() {
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            approachKeyhole(game);
+            assertTrue(game.diagnostics().headlessState().dialog());
+            assertEquals(0, game.diagnostics().roomSession().dungeon().overworldRoomStatusSnapshot()[14] & 16);
+            assertEquals(0x74, object(game, 0x25));
+        }
+    }
+
+    @Test
+    void walkToKeyThenOpenAndEnterTower(@TempDir Path dir) throws Exception {
+        var save = dir.resolve("slot.sav");
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            var store = SaveRamStore.open(save);
+            store.createNewGame(0, new int[] {1, 0, 0, 0, 0});
+            game.saveState().saveRamStore = store;
+            game.state().screens().selectSaveSlot(0);
+            var rooms = game.diagnostics().roomSession();
+            game.debugTeleport(KEY_CAVE);
+            walk(game, "up", 90);
+            frames(game, 110);
+            assertEquals(1, game.diagnostics().playerState().progression().birdKeyCount());
+            assertEquals(0x10, rooms.dungeon().indoorBRoomStatusSnapshot()[0x7A] & 0x10);
+            for (int i = 0; i < 80 && game.diagnostics().headlessState().dialog(); i++) walk(game, "a", 2);
+            frames(game, 24);
+            assertFalse(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .anyMatch(e -> e.type() == 0x30));
+            approachKeyhole(game);
+            assertEquals(0x10, rooms.dungeon().overworldRoomStatusSnapshot()[14] & 0x10);
+            assertEquals(0x74, object(game, 0x25));
+            frames(game, 570);
+            assertEquals(0xE1, object(game, 0x25));
+            assertEquals(0x77, object(game, 0x35));
+            assertEquals(0x77, object(game, 0x45));
+            assertEquals(3, object(game, 0x51));
+            walk(game, "down", 10);
+            walk(game, "right", 68);
+            walk(game, "up", 100);
+            frames(game, 130);
+            assertEquals(
+                    6, rooms.rooms().mapId(), game.diagnostics().headlessState().toString());
+            assertEquals(0x0E, rooms.rooms().currentRoomId());
+            game.flows().saves().saveCurrentPlayerState();
+        }
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessIntro();
+            var store = SaveRamStore.open(save);
+            game.saveState().saveRamStore = store;
+            game.flows().saves().startSavedGame(store.readSlot(0));
+            assertEquals(1, game.diagnostics().playerState().progression().birdKeyCount());
+            game.debugTeleport(KEY_CAVE);
+            assertFalse(
+                    game.diagnostics().roomSession().rooms().requireActiveRoom().entities().loadedEntities().stream()
+                            .anyMatch(e -> e.type() == 0x30));
+            assertEquals(0x10, game.diagnostics().roomSession().dungeon().indoorBRoomStatusSnapshot()[0x7A] & 0x10);
+            game.debugTeleport(TOWER);
+            assertEquals(0xE1, object(game, 0x25));
+            assertEquals(0x77, object(game, 0x45));
+        }
+    }
+
+    private static void approachKeyhole(GameSession game) {
+        game.debugTeleport(TOWER);
+        var player = game.diagnostics().playerState();
+        player.inventory().setItemA(InventoryItem.POWER_BRACELET.romValue());
+        player.equipmentLevels().setPowerBraceletLevel(2);
+        walk(game, "left", 32);
+        game.headlessButton("a", true);
+        frames(game, 4);
+        walk(game, "right", 30);
+        game.headlessButton("a", false);
+        frames(game, 1);
+        assertEquals(3, object(game, 0x51), game.diagnostics().headlessState().toString());
+        walk(game, "a", 2);
+        frames(game, 30);
+        walk(game, "left", 48);
+        walk(game, "up", 28);
+    }
+
+    private static int object(GameSession game, int loc) {
+        return game.diagnostics()
+                .roomSession()
+                .rooms()
+                .requireActiveRoom()
+                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + loc];
+    }
+
+    private static void walk(GameSession game, String key, int duration) {
+        game.headlessButton(key, true);
+        frames(game, duration);
+        game.headlessButton(key, false);
+        frames(game, 1);
+    }
+
+    private static void frames(GameSession game, int duration) {
+        for (int i = 0; i < duration; i++) game.headlessFrame();
+    }
+}

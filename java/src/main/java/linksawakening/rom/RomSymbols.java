@@ -483,4 +483,11 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_004_55F7 = new RomAddress(0x04, 0x55F7);
     public static final RomAddress Data_004_55FF = new RomAddress(0x04, 0x55FF);
     public static final RomAddress Data_004_5603 = new RomAddress(0x04, 0x5603);
+    public static final RomAddress Overworld0EAlt = new RomAddress(0x09, 0x47EC);
+    public static final RomAddress RoomGBCOverlay0EAlt = new RomAddress(0x27, 0x5090);
+    public static final RomAddress Data_019_61EC = new RomAddress(0x19, 0x61EC);
+    public static final RomAddress Data_019_61F0 = new RomAddress(0x19, 0x61F0);
+    public static final RomAddress Data_019_61F4 = new RomAddress(0x19, 0x61F4);
+    public static final RomAddress Data_019_6334 = new RomAddress(0x19, 0x6334);
+    public static final RomAddress Data_019_63A3 = new RomAddress(0x19, 0x63A3);
 }

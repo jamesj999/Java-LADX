@@ -634,3 +634,11 @@ Data_004_55F3
 Data_004_55F7
 Data_004_55FF
 Data_004_5603
+# Eagle's Tower entrance and vertical CGB draw commands
+Overworld0EAlt
+RoomGBCOverlay0EAlt
+Data_019_61EC
+Data_019_61F0
+Data_019_61F4
+Data_019_6334
+Data_019_63A3

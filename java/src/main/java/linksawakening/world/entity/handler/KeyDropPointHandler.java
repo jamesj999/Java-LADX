@@ -57,6 +57,11 @@ final class KeyDropPointHandler {
                         state.sprites().decodeSingle(ENTITY_KEY_DROP_POINT, table.bank(), table.address(), 1, 0),
                         0));
             }
+            // $03:5CCD-5CD0 unloads the held key on countdown 1 after the reward dialog.
+            if (!hookshotRoom && state.slot().transitionCountdown(slot) == 1) {
+                state.lifecycle().disableEntityWithoutPersistence(slot);
+                return false;
+            }
             KeyDropPointMotion.Update keyUpdate = KeyDropPointMotion.advance(
                     state.slot().transitionCountdown(slot), slotState.updated().spriteVariant(), hookshotRoom);
             state.slot().setTransitionCountdown(slot, keyUpdate.nextTransitionCountdown());

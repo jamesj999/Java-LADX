@@ -27,3 +27,27 @@ The opening-house regression completed 22 checkpoints, ending in overworld A2 at
 ## Measured limits
 
 The captures cover positioned encounters and the exit route. Full dungeon traversal, a hands-off comparison of input timing, and save/relaunch after these fights were outside the runs. The Java bird repeats the opening choreography after leaving and re-entering an unfinished fight. The ROM can skip ahead on re-entry. Wind uses grounded displacement throughout, including while airborne. Feather deflection, the rider’s two mid-fight VRAM tile replacements, late death effects, and frame-exact OAM and audio remain fidelity limits. Sword damage and rewards were compared directly. Other weapon paths and all eight bat formations were not individually compared.
+
+## Bird Key and the rotating entrance
+
+Mountain cave `$0A:$7A` contains the Bird Key pickup (`$30`). On
+English DX v1.0 a PyBoy run redirected the house exit to (72,99).
+Holding Up for 90 frames and waiting 110 moved Link to (72,58), raised
+the Bird Key count from zero to one and changed the cave status from
+`$80` to `$90`. The original item handler at `$03:5CCD` unloads the
+held key at countdown 1 after the reward dialog.
+
+A second staged entrance at (56,100) in overworld room `$0E` supplied
+the bracelet on A. Link walked left, pulled the rock off cell `$51`,
+threw it, then walked up to the keyhole. Without the key the ROM
+opened dialog `$233`. Repeating contact with the acquired key set bit
+`$10` and retained the key. The bank `$19:61F8` animation rotates
+the tower and opens its door at cell `$25`. Cells `$35` and `$45` become
+`$77`. Down for 10 frames, Right for 68, then Up for 100 reached the
+tower entrance room at (80,124).
+
+The Java game-loop test performs the pickup and rock/keyhole actions
+using buttons, enters dungeon 6 room `$0E`, saves there, then reopens
+the slot and checks the cave pickup and open doorway. It stages the
+two approaches separately. Flying across the preceding cave with the
+rooster and uninterrupted travel from cave to tower remain unverified.

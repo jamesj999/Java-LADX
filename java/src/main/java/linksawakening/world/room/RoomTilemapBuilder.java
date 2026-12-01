@@ -62,7 +62,9 @@ final class RoomTilemapBuilder {
 
     RoomTilemap rebuildOverworld(ActiveRoom room) {
         // During the cascade, the live overlay contains just the rows drained so far.
-        if (room.roomId() == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE || room.roomId() == 0x1B) {
+        if (room.roomId() == RoomSessionRules.ROOM_OW_EAGLES_TOWER_ENTRANCE
+                || room.roomId() == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE
+                || room.roomId() == 0x1B) {
             return buildFromOverlay(
                     room.roomId(), room.roomObjectsArea(), room.gbcOverlay().clone());
         }

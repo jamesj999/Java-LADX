@@ -54,6 +54,7 @@ final class RoomSessionRules {
     static final int ROOM_OW_TAIL_KEY_CHEST = 0x41;
     static final int ROOM_OW_TAIL_CAVE_ENTRANCE = 0xD3;
     static final int ROOM_OW_ANGLERS_TUNNEL_ENTRANCE = 0x2B;
+    static final int ROOM_OW_EAGLES_TOWER_ENTRANCE = 0x0E;
     static final int ROOM_OW_FACE_SHRINE_ENTRANCE = 0x8C;
     static final int ROOM_OW_KEY_CAVERN_ENTRANCE = 0xB5;
     static final int ROOM_OW_MYSTERIOUS_WOODS_LOST = 0x63;

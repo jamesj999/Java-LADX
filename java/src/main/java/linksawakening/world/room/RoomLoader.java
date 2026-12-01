@@ -64,6 +64,11 @@ public final class RoomLoader {
         boolean raisedShrine = roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE
                 && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0;
         RomAddress alternateOverlay = null;
+        if (roomId == RoomSessionRules.ROOM_OW_EAGLES_TOWER_ENTRANCE
+                && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0) {
+            roomDataOffset = RomSymbols.Overworld0EAlt.offset();
+            alternateOverlay = RomSymbols.RoomGBCOverlay0EAlt;
+        }
         if (raisedShrine) {
             roomDataOffset = RomSymbols.Overworld8CAlt.offset();
             alternateOverlay = RomSymbols.RoomGBCOverlay8CAlt;

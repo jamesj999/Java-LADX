@@ -275,6 +275,14 @@ public final class ActiveLinkPhase {
                             this.playerLink.position().romCollisionType(),
                             this.playerState.progression().faceKeyCount() != 0);
             rooms.doors()
+                    .tryUnlockEaglesTowerKeyhole(
+                            collisionProbeX,
+                            collisionProbeY,
+                            Direction.fromJavaOrUnknown(
+                                    this.playerLink.animation().direction()),
+                            this.playerLink.position().romCollisionType(),
+                            this.playerState.progression().birdKeyCount() != 0);
+            rooms.doors()
                     .tryUnlockIndoorKeyDoor(
                             collisionProbeX,
                             collisionProbeY,

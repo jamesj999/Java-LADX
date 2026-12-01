@@ -88,6 +88,7 @@ public final class GameplaySoundEffectMap {
         put(effects, catalog, GameplaySoundEvent.DOOR_CLOSED, SoundEffectNamespace.NOISE, 0x10);
         put(effects, catalog, GameplaySoundEvent.DOOR_UNLOCKED, SoundEffectNamespace.NOISE, 0x04);
         put(effects, catalog, GameplaySoundEvent.OPEN_ANGLERS_TUNNEL, SoundEffectNamespace.NOISE, 0x1D);
+        put(effects, catalog, GameplaySoundEvent.EAGLES_TOWER_ROTATE, SoundEffectNamespace.JINGLE, 0x2E);
         put(effects, catalog, GameplaySoundEvent.OPEN_FACE_SHRINE, SoundEffectNamespace.NOISE, 0x2E);
         put(effects, catalog, GameplaySoundEvent.OPEN_KEY_CAVERN, SoundEffectNamespace.NOISE, 0x2A);
         put(effects, catalog, GameplaySoundEvent.DUNGEON_OPENED, SoundEffectNamespace.JINGLE, 0x23);
