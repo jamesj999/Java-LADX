@@ -181,12 +181,13 @@ The full-room tests cover the Angler's Tunnel mover and Color Dungeon
 rotoswitch solutions remain unverified. Boulder contact damage and exact
 sprite timing remain unverified.
 
-The liftable-statue completion `$9D`, hole fillers
-`$B1`, flying tiles `$9A`, divable water `$97`, tile glints `$8A/$8B`,
+The liftable-statue completion `$9D`, flying tiles `$9A`, tile glints `$8A/$8B`,
 and Angler's Tunnel keyhole cascade through
 `$5F` remain open. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
-They were skipped.
+They were skipped. The [hole-filler routes](dungeon-traps-enemies.md#turtle-rock-hole-filler)
+and [dive entrances](d4-d5-bosses.md#catfishs-maw-dive-approach-and-fishermans-passage)
+now have separate gameplay evidence.
 
 ## Eagle's Tower ball and pillars
 

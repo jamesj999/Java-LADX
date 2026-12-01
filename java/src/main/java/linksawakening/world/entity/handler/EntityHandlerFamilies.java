@@ -17,8 +17,8 @@ import linksawakening.world.entity.GhomaController;
 import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.SlimeEelController;
 import linksawakening.world.entity.SlimeEyeController;
-import linksawakening.world.entity.WreckingBallMotion;
 import linksawakening.world.entity.SmasherController;
+import linksawakening.world.entity.WreckingBallMotion;
 
 /** Ordered family registration; the slot phases establish tick execution order. */
 public final class EntityHandlerFamilies {

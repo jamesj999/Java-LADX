@@ -193,8 +193,8 @@ final class EntityInputCache {
                 || buttonInputs.braceletHeld() != braceletHeld
                 || buttonInputs.bombHeld() != bombHeld
                 || buttonInputs.braceletPressed() != braceletPressed) {
-            buttonInputs =
-                    new ButtonInputs(aPressed, aHeld, bHeld, joypadHeld, pressedMask, braceletHeld, bombHeld, braceletPressed);
+            buttonInputs = new ButtonInputs(
+                    aPressed, aHeld, bHeld, joypadHeld, pressedMask, braceletHeld, bombHeld, braceletPressed);
         }
         return buttonInputs;
     }
