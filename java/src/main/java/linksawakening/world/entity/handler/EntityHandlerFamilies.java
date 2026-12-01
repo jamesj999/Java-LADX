@@ -172,6 +172,7 @@ public final class EntityHandlerFamilies {
         HoleFillerHandler.install(registry);
         DivableWaterHandler.install(registry, rom);
         FishermanUnderBridgeHandler.install(registry, rom);
+        KikiHandler.install(registry, rom);
         MermaidHandler.install(registry, rom);
         BouldersHandler.install(registry, rom);
         MovingBlockHandler.install(registry, rom);

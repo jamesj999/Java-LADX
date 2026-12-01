@@ -444,6 +444,10 @@ final class RoomEntitySimulation {
         for (int i = 0; i < concert.size(); i++) {
             effects.roomObjectMutations().applyMamuStageCue(loaded.contents(), concert.get(i));
         }
+        var planks = loaded.entities().outbox().consumeBridgePlanks();
+        for (int i = 0; i < planks.size(); i++)
+            effects.roomObjectMutations()
+                    .buildKikiBridgePlank(loaded.contents(), planks.get(i).row());
         var shifts = loaded.entities().outbox().consumeWeatherVaneShifts();
         for (int i = 0; i < shifts.size(); i++) {
             effects.roomObjectMutations().shiftWeatherVane(loaded.contents(), shifts.get(i));

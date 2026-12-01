@@ -573,6 +573,15 @@ final class RoomObjectMutations implements RoomTerrain {
         else applyBackgroundDrawCommands(contents, List.of(MamuStage.lighting(dependencies.romData(), cue)));
     }
 
+    void buildKikiBridgePlank(RoomContents contents, int row) {
+        var room = contents.room();
+        // $07:5A8E installs collision for the whole deck with the first draw.
+        for (int y = 1; y <= 3; y++) room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + y * 16 + 4] = 0xDB;
+        room.gbcOverlay()[row * RoomConstants.OBJECTS_PER_ROW + 4] = 0xDB;
+        writeBombPuzzleObject(contents, row * 16 + 4, 0xDB);
+        refreshOverworldCollisionAfterObjectMutation(contents);
+    }
+
     void shiftWeatherVane(RoomContents contents, WeatherVaneShift shift) {
         if (shift == WeatherVaneShift.START) {
             writeBombPuzzleObject(contents, 0x35, 0x0C);

@@ -13,6 +13,7 @@ import linksawakening.world.entity.event.HinoxLinkEffectRequest;
 import linksawakening.world.entity.event.HoleFilled;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
 import linksawakening.world.entity.event.KeyRewardEvent;
+import linksawakening.world.entity.event.KikiBridgePlank;
 import linksawakening.world.entity.event.LikeLikeEvent;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
 import linksawakening.world.entity.event.LinkFacingRequest;
@@ -283,6 +284,10 @@ public final class EntityFrameExecution {
 
     public void emit(MamuStageCue event) {
         events.mamuStageCue(event);
+    }
+
+    public void emit(KikiBridgePlank plank) {
+        events.bridgePlank(plank);
     }
 
     public void emit(WeatherVaneShift event) {

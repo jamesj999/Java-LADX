@@ -21,6 +21,7 @@ import linksawakening.world.entity.event.InstrumentCompletionEvent;
 import linksawakening.world.entity.event.InstrumentRewardEvent;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
 import linksawakening.world.entity.event.KeyRewardEvent;
+import linksawakening.world.entity.event.KikiBridgePlank;
 import linksawakening.world.entity.event.LikeLikeEvent;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
 import linksawakening.world.entity.event.LinkAttackStepRequest;
@@ -111,6 +112,12 @@ final class EntityEventChannels {
 
     void mamuStageCue(MamuStageCue event) {
         mamuStageCues.add(event);
+    }
+
+    private final List<KikiBridgePlank> bridgePlanks = outbox.channel(KikiBridgePlank.class, "bridgePlanks");
+
+    void bridgePlank(KikiBridgePlank plank) {
+        bridgePlanks.add(plank);
     }
 
     private final List<WeatherVaneShift> weatherVaneShifts =

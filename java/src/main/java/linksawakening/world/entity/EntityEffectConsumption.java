@@ -17,6 +17,7 @@ import linksawakening.world.entity.event.InstrumentCompletionEvent;
 import linksawakening.world.entity.event.InstrumentRewardEvent;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
 import linksawakening.world.entity.event.KeyRewardEvent;
+import linksawakening.world.entity.event.KikiBridgePlank;
 import linksawakening.world.entity.event.LikeLikeEvent;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
 import linksawakening.world.entity.event.LinkAttackStepRequest;
@@ -162,6 +163,10 @@ public final class EntityEffectConsumption {
 
     public List<MamuStageCue> consumeMamuStageCues() {
         return events.drainChannel(MamuStageCue.class, "mamuStageCues");
+    }
+
+    public List<KikiBridgePlank> consumeBridgePlanks() {
+        return events.drainChannel(KikiBridgePlank.class, "bridgePlanks");
     }
 
     public List<WeatherVaneShift> consumeWeatherVaneShifts() {

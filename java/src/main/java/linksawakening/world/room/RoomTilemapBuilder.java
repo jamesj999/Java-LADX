@@ -63,6 +63,11 @@ final class RoomTilemapBuilder {
                 && roomObjectsArea[RoomConstants.ROOM_OBJECTS_BASE + 0x28] == RoomObjectFormat.OBJECT_GROUND_STAIRS) {
             overlay[2 * RoomConstants.OBJECTS_PER_ROW + 8] = RoomObjectFormat.OBJECT_GROUND_STAIRS;
         }
+        if (roomId == 0x7B) {
+            for (int row = 1; row <= 3; row++)
+                if (roomObjectsArea[RoomConstants.ROOM_OBJECTS_BASE + row * 16 + 4] == 0xDB)
+                    overlay[row * RoomConstants.OBJECTS_PER_ROW + 4] = 0xDB;
+        }
         if (roomId == 0x92 && roomObjectsArea[RoomConstants.ROOM_OBJECTS_BASE + 0x45] == 0xC6) {
             for (int row = 2; row <= 4; row++) {
                 overlay[row * RoomConstants.OBJECTS_PER_ROW + 5] = roomObjectsArea[
@@ -74,7 +79,8 @@ final class RoomTilemapBuilder {
 
     RoomTilemap rebuildOverworld(ActiveRoom room) {
         // During the cascade, the live overlay contains just the rows drained so far.
-        if (room.roomId() == RoomSessionRules.ROOM_OW_EAGLES_TOWER_ENTRANCE
+        if (room.roomId() == 0x7B
+                || room.roomId() == RoomSessionRules.ROOM_OW_EAGLES_TOWER_ENTRANCE
                 || room.roomId() == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE
                 || room.roomId() == 0x1B) {
             return buildFromOverlay(

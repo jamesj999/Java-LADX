@@ -85,21 +85,23 @@ final class RoomObjectParser {
         this.roomStatusFlags = roomStatusFlags;
         parseRoomObjectStream(streamOffset, false);
         applyChestStatus();
-        applyOverworldClosedGateStatus();
+        applyOverworldLayoutStatus();
         applyOverworldBombableCaveDoorStatus();
         assignDoorPositionsToWarps();
         return new RoomObjectParseResult(this.roomObjectsArea, this.warps, 0, this.staircaseLocation);
     }
 
-    /** Mirrors LoadRoomObject's OBJECT_CLOSED_GATE status-bit replacement. */
-    void applyOverworldClosedGateStatus() {
+    /** LoadRoomObject ($00:3331–3352) applies the saved bridge and gate replacements. */
+    void applyOverworldLayoutStatus() {
         if ((this.roomStatusFlags & ROOM_STATUS_CHEST_OPEN) == 0) {
             return;
         }
         for (int row = 0; row < RoomConstants.OBJECTS_PER_COLUMN; row++) {
             for (int column = 0; column < RoomConstants.OBJECTS_PER_ROW; column++) {
                 int areaIndex = RoomConstants.ROOM_OBJECTS_BASE + row * RoomConstants.ROOM_OBJECT_ROW_STRIDE + column;
-                if (this.roomObjectsArea[areaIndex] == OBJECT_CLOSED_GATE) {
+                int object = this.roomObjectsArea[areaIndex];
+                if (object >= 0xD8 && object <= 0xDA) this.roomObjectsArea[areaIndex] = 0xDB;
+                if (object == OBJECT_CLOSED_GATE) {
                     this.roomObjectsArea[areaIndex] = OBJECT_CAVE_DOOR;
                 }
             }

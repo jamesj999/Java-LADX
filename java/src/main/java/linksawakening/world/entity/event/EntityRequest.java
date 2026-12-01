@@ -30,6 +30,7 @@ public sealed interface EntityRequest extends EntityRequestBridge
                 OwlEventCompletion,
                 RichardProgressEvent,
                 MamuStageCue,
+                KikiBridgePlank,
                 WeatherVaneShift,
                 HoleFilled,
                 FacadeFloor,
