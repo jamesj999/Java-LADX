@@ -444,6 +444,13 @@ public final class EntityRewardController {
                     owner.events.keyReward(new KeyRewardEvent(entity.slot(), ChestContentsTable.CHEST_SMALL_KEY));
                     owner.lifecycle.clearEntity(entity.slot());
                 }
+            } else if (entity.type() == EntityRomConstants.ENTITY_HIDING_SLIME_KEY) {
+                // PickToadstoolOrDungeonKey, $03:63C7. Keep dispatching the active pickup handler.
+                owner.physicsTables.writeEnemyTransitionCountdown(
+                        entity.slot(), KeyDropPointMotion.TRANSITION_COUNTDOWN);
+                owner.events.sound(entity.slot(), entity.type(), EntityCombatEvent.SoundChannel.WAVE, 0x01);
+                owner.roomVariables.writeItemGetLockCountdown(KeyDropPointMotion.TRANSITION_COUNTDOWN);
+                owner.presentationState.writePendingMusicTrack(0x10);
             } else if (entity.type() == 0x35) {
                 owner.pickups.writeHeartPiecePickup(entity.slot(), new HeartPiecePickupMotion());
                 owner.physicsTables.writeEnemyTransitionCountdown(entity.slot(), 5);
@@ -482,7 +489,8 @@ public final class EntityRewardController {
                     || owner.state.readPowerUpPickupCountdown(entity.slot()) != 0
                     || owner.bossRewards.readDropPrivateCountdown1(entity.slot()) > 0
                     || ((entity.type() == EntityRomConstants.ENTITY_HEART_CONTAINER
-                                    || entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT)
+                                    || entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT
+                                    || entity.type() == EntityRomConstants.ENTITY_HIDING_SLIME_KEY)
                             && owner.physicsTables.readEnemyTransitionCountdown(entity.slot()) != 0)
                     || (entity.type() == EntityRomConstants.ENTITY_SLEEPY_TOADSTOOL
                             && owner.state.readToadstoolPickupSequenceActive(entity.slot()))

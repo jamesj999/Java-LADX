@@ -11,6 +11,8 @@ import linksawakening.world.entity.EntitySlotLifecycle;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.event.DialogRequest;
+import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
+import linksawakening.world.entity.event.LinkMotionBlockRequest;
 
 /** ROM handler stages for HidingSlimeKey. */
 final class HidingSlimeKeyHandler {
@@ -69,6 +71,10 @@ final class HidingSlimeKeyHandler {
                 return false;
             }
             slotState.keyDropTransitionActive(keyUpdate.holdAboveLink());
+            if (keyUpdate.holdAboveLink()) {
+                state.emit(new LinkMotionBlockRequest(slot));
+                state.emit(new LinkHeldItemPoseRequest(slot));
+            }
             slotState.updated(keyUpdate.entity());
         }
         return true;
