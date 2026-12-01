@@ -387,3 +387,19 @@ The English DX v1.0 emulator frame trace remains byte-identical to the
 The remaining fixed-duration inputs finish with Java in `$39` at (28,90)
 and the original game at the Power Bracelet in `$20`. The fresh Java
 recording verifies progression through the third key.
+
+### Floating powder on the second jump
+
+At checkpoint 1093 both engines have 16 powder and the floating pickup
+(`$86`) is at (88,80). On the second eastward Feather jump, the ROM removes
+the pickup and its powder count reaches 20 (BCD `$20`) by checkpoint 1094.
+Java previously passed through the item and kept 16 powder.
+
+Both floating item types select hitbox `$38` in `HitboxFlagsForEntity`.
+At `$06:7B75–7B88` the handler copies the item's position, checks for
+at least 12 pixels of Link height in top view and tests contact.
+The shared collision routine at `$03:6CA5` uses the item's visual Y.
+Java now uses the floating hitbox's vertical offset 12 and extent 8 from
+`$00:3AE2`. Replaying the same inputs from the opening house removes
+the item and restores 20 powder at checkpoint 1094. Java lands at
+(103,77) and the ROM at (104,78). The later return jump still differs.

@@ -49,7 +49,9 @@ final class FloatingItemPickupTest {
         assertNull(belowLinkZ.pickups().collectIfNeeded(1, 24, 47, true, true, 0, 0x0B));
 
         RoomEntityRuntime runtime = new RoomEntityRuntimeBuilder(snapshot(entity)).build();
-        EntityPickupEvent pickup = runtime.pickups().collectIfNeeded(1, 24, 47, true, true, 0, 0x0C);
+        // At visual Y 45, the floating hitbox reaches Link at Y 60, with 61 just outside.
+        assertNull(runtime.pickups().collectIfNeeded(1, 24, 61, true, true, 0, 0x0C));
+        EntityPickupEvent pickup = runtime.pickups().collectIfNeeded(1, 24, 60, true, true, 0, 0x0C);
 
         assertNotNull(pickup);
         assertEquals(0x86, pickup.type());

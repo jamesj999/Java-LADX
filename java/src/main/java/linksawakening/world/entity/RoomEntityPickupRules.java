@@ -70,7 +70,7 @@ final class RoomEntityPickupRules {
      * is intentional even though ordinary room coordinates do not wrap.
      */
     public static boolean overlapsLink(RoomEntity entity, int linkEntityX, int linkEntityY) {
-        return overlapsAtY(entity, linkEntityX, linkEntityY, entity.y());
+        return overlapsAtY(entity, linkEntityX, linkEntityY, entity.y(), HITBOX_Y, HITBOX_HEIGHT);
     }
 
     /**
@@ -79,17 +79,19 @@ final class RoomEntityPickupRules {
      * static pickables intentionally continue using {@link #overlapsLink}.
      */
     public static boolean overlapsFloatingItem(RoomEntity entity, int linkEntityX, int linkEntityY) {
-        return overlapsAtY(entity, linkEntityX, linkEntityY, entity.y() - entity.z());
+        // HitboxPositions._38 uses the same X extents as _1C and its own vertical extents.
+        return overlapsAtY(entity, linkEntityX, linkEntityY, entity.y() - entity.z(), 0x0C, 0x08);
     }
 
-    private static boolean overlapsAtY(RoomEntity entity, int linkEntityX, int linkEntityY, int entityY) {
+    private static boolean overlapsAtY(
+            RoomEntity entity, int linkEntityX, int linkEntityY, int entityY, int yOffset, int height) {
         int xDistance = unsignedByteAbs(entity.x() + HITBOX_X - linkEntityX - 0x08);
         if (xDistance >= HITBOX_WIDTH + 0x04) {
             return false;
         }
 
-        int yDistance = unsignedByteAbs(entityY + HITBOX_Y - linkEntityY - 0x08);
-        return yDistance < HITBOX_HEIGHT + 0x04;
+        int yDistance = unsignedByteAbs(entityY + yOffset - linkEntityY - 0x08);
+        return yDistance < height + 0x04;
     }
 
     public static boolean overlapsSword(RoomEntity entity, int x, int width, int y, int height) {
