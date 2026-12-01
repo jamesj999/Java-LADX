@@ -76,6 +76,32 @@ final class EntityRuntimeMoldormTest extends EntityRuntimeTestSupport {
     }
 
     @Test
+    void landingOnFlashingMoldormStillDamagesLinkAtZeroHeight() {
+        var enemy = new RoomEntityBuilder()
+                .sourceLoadOrder(0)
+                .type(0x59)
+                .at(72, 57)
+                .spriteDefinition(pairDefinition(0x59, 2))
+                .build();
+        var runtime = new RoomEntityRuntimeBuilder(snapshot(enemy)).build();
+        var fixture = EntityRuntimeFixture.debug(runtime);
+        fixture.setEnemyFlashCountdownForTest(0, 0x18);
+        fixture.setEnemyIgnoreHitsCountdownForTest(0, 12);
+        for (int z : new int[] {1, 0}) {
+            var attack = new EnemyAttackContext(1, false, false, false, false, false, 0, z);
+            var frame = new EntityVerticalContactFrame(1, 72, 57, true, true, true, 80, 8, 65, 8, attack);
+            var events = runtime.combat().resolveCombat(frame);
+            if (z == 1) {
+                assertTrue(events.isEmpty());
+            } else {
+                assertEquals(1, events.size());
+                assertEquals(8, events.getFirst().linkDamage());
+                assertEquals(false, events.getFirst().swordHit());
+            }
+        }
+    }
+
+    @Test
     void airborneSwordClinkingOnTheHeadReproducesTheNativeLinkRecoil() {
         var enemy = new RoomEntityBuilder()
                 .sourceLoadOrder(0)

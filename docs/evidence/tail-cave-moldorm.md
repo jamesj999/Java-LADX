@@ -37,4 +37,10 @@ The room-runtime regression using the measured two RNG bytes matches (67,57) imm
 
 A separate controlled head-clink probe changes only the flash byte at `$04:56B0` on native frame 62381. At `$17` the source rejects the head weapon check at `$03:6E3B`, leaving Link's speeds and ignore timer zero. At `$18` it clinks and applies the original (+7,+24) recoil and timer 16. Java now samples the flash byte after the upcoming common timer decrement and applies the late-flash head gate. The tail remains gated until the same sampled byte reaches zero, as checked at `$04:59ED`. These experiments inject the flash byte and therefore do not serve as route results.
 
-In a separate controlled body-contact probe on frame 62381, Link at the boss's raw (72,57) with airborne state 1 and Z0 still takes eight units while the boss has flash `$17` and an ignore-hits countdown of 12. The body check at `$03:6C72` uses Z rather than the airborne state. It precedes the enemy's flash and ignore-hit gates, which apply to the weapon check. This body difference remains outside the late-flash fix.
+In a separate controlled body-contact probe on frame 62381, Link at the boss's raw (72,57) with airborne state 1 and Z0 still takes eight units while the boss has flash `$17` and an ignore-hits countdown of 12. The body check at `$03:6C72` uses Z rather than the airborne state. It precedes the enemy's flash and ignore-hit gates, which apply to the weapon check.
+
+## Body contact on landing
+
+Java now checks head contact at Z0 even when the airborne flag is still set. The ignore-hits countdown blocks the sword while leaving body contact active. The room-combat test uses the measured (72,57) overlap, flash and ignore-hits values above. At Z1 the same overlap produces no event. At Z0 it damages Link by eight and registers no sword hit.
+
+The 22-checkpoint opening replay (route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`) reproduced the previous Java frame trace and every checkpoint image byte for byte. The unchanged BowWow rescue route (SHA-256 `13a35f1731a661e3ef46466be19e22f3b6cfe02bcc9cd4840d6f0b3e6fa5ca5c`) also reproduced its prior Java frame trace, including the fall into room `$1A` at checkpoint 636 and the blocked upward movement at 663. The landing correction resolves the controlled contact discrepancy without advancing that recording.

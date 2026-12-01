@@ -471,8 +471,9 @@ public final class EntityCombatResolver {
         slot.collisionFlashCountdown = Math.max(
                 0,
                 runtime.combatTables.readEnemyFlashCountdown(slot.entity.slot()) - (flashTicksBeforeCollision ? 1 : 0));
-        if ((slot.collisionFlashCountdown > 0 && !moldorm)
-                || runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) > 0) {
+        if (!moldorm
+                && (slot.collisionFlashCountdown > 0
+                        || runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) > 0)) {
             return false;
         }
         var bombiteMotion = runtime.motions.get(BombiteMotion.class, BombiteMotion::new);
@@ -489,6 +490,7 @@ public final class EntityCombatResolver {
         var runtime = slot.runtime;
         var frame = slot.inputs;
 
+        boolean moldorm = slot.entity.type() == EntityRomConstants.ENTITY_MOLDORM;
         if (slot.entity.type() == EntityRomConstants.ENTITY_GOOMBA) {
             // $07:66F2/$66FE call the collision entry past the alternating-slot gate.
             boolean sideView = runtime.physicsTables.readGroundInteractionSideScrolling();
@@ -501,7 +503,7 @@ public final class EntityCombatResolver {
         } else {
             slot.linkCollision = !slot.bladeBodyContact
                     && slot.entity.type() != EntityRomConstants.ENTITY_LIKE_LIKE
-                    && !frame.linkAirborne()
+                    && (moldorm ? frame.attackContext().linkZ() == 0 : !frame.linkAirborne())
                     && frame.linkInteractive()
                     && slot.booBuddyAllowsLinkCollision
                     && RoomEntityCombatRules.collisionCadenceMatches(frame.frameCounter(), slot.entity.slot())
@@ -545,7 +547,9 @@ public final class EntityCombatResolver {
             return true;
         }
         var likeLikeMotion = runtime.motions.get(LikeLikeMotion.class, LikeLikeMotion::new);
+        // Moldorm checks Link contact ($03:6C72) before checking weapon immunity ($03:6E4B).
         slot.swordHit = frame.swordCollisionActive()
+                && (!moldorm || runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) == 0)
                 && !(slot.entity.type() == EntityRomConstants.ENTITY_SMASHER && slot.entity.sourceLoadOrder() < 0)
                 && !(slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL && frame.linkAirborne())
                 && runtime.swordHitTarget != slot.entity.slot() + 1
