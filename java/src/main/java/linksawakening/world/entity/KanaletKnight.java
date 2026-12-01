@@ -24,9 +24,22 @@ public final class KanaletKnight {
 
     /** The combat pass precedes the entity tick and samples its incoming pose. */
     static final class Ball {
-        int dx, dy;
-        boolean collidable;
-        boolean deflected;
+        private int dx, dy;
+        private boolean collidable;
+        private boolean deflected;
+
+        boolean collidable() {
+            return collidable;
+        }
+
+        RoomEntity positionFrom(RoomEntity body) {
+            return body.withPosition((body.x() + dx) & 255, (body.y() + dy) & 255);
+        }
+
+        void deflect() {
+            deflected = true;
+            collidable = false;
+        }
     }
 
     private KanaletKnight(Rom rom) {

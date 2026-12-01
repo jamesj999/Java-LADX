@@ -1288,9 +1288,9 @@ public final class EntityCombatResolver {
         var runtime = slot.runtime;
         var frame = slot.inputs;
         var ball = runtime.motions.get(KanaletKnight.Ball.class, KanaletKnight.Ball::new);
-        if (!ball.collidable || !frame.linkInteractive()) return;
+        if (!ball.collidable() || !frame.linkInteractive()) return;
         RoomEntity body = slot.entity;
-        RoomEntity weapon = body.withPosition((body.x() + ball.dx) & 255, (body.y() + ball.dy) & 255);
+        RoomEntity weapon = ball.positionFrom(body);
         if (!frame.linkAirborne()
                 && !frame.linkIgnoresContact()
                 && runtime.linkCanTakeContactDamage
@@ -1321,8 +1321,7 @@ public final class EntityCombatResolver {
                                 attack.shieldY(frame.linkEntityY()),
                                 attack.shieldHeight());
         if (!clash) return;
-        ball.deflected = true;
-        ball.collidable = false;
+        ball.deflect();
         var vector = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
                 body.x(), body.y(), 0, frame.linkEntityX(), frame.linkEntityY(), 0x12);
         slot.events.add(EntityCombatEvent.builder(body.slot(), body.type())
