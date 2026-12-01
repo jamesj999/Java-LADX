@@ -52,6 +52,10 @@ in the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- In Turtle Rock, controlled Java and PyBoy fights reach Hot Head’s heart
+  reward and both Blaino outcomes. Defeating Blaino activates the miniboss
+  warp. Taking his late uppercut sends Link back to entrance room `$5D`.
+  The controls-only dungeon route remains open. [Fight checkpoints](evidence/turtle-rock-encounters.md)
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
   trades from prepared inventories. Starting with the hook, the bridge
   fisherman awards the necklace and the mermaid awards the statue’s scale.
