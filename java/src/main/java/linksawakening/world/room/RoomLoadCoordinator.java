@@ -325,11 +325,13 @@ final class RoomLoadCoordinator implements RoomRooms {
                                 dependencies.followers().playerShieldLevel()),
                         occupiedSlots));
         dependencies.gpu().loadAnimatedTilesGroup(dependencies.romData(), room.animatedTilesGroup());
+        // $21:5197 samples hMapRoom before an adjacent scroll changes it.
+        int paletteRoom = musicSelectionIsScroll ? currentRoomId() : roomId;
         var palettes = dependencies
                 .roomPaletteLoader()
                 .indoorTransition(
                         mapId,
-                        roomId,
+                        paletteRoom,
                         transitionDirection,
                         room.palettes(),
                         room.entities().spriteSelection().objectPalettes(),
