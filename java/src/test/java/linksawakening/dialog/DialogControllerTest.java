@@ -378,6 +378,30 @@ final class DialogControllerTest {
         assertEquals(0, dialog.choiceSelectionIndex());
     }
 
+    @Test
+    void confirmationPreservesTheSelectedIndexThroughoutClosing() {
+        DialogController dialog = DialogController.forGameplay();
+        dialog.openPreformatted("Choose?<ask>");
+        for (int frame = 0; frame < 32 && !dialog.isChoicePrompt(); frame++) dialog.tick();
+        assertTrue(dialog.isChoicePrompt());
+        dialog.moveChoiceSelection(1);
+        dialog.consumeSoundEvents();
+
+        dialog.advance();
+        for (int frame = 0; frame < 8; frame++) {
+            assertTrue(dialog.isActive());
+            assertFalse(dialog.isChoicePrompt());
+            assertFalse(dialog.allowsResourceUpdates());
+            dialog.moveChoiceSelection(-1);
+            assertEquals(1, dialog.choiceSelectionIndex());
+            dialog.tick();
+        }
+        assertFalse(dialog.isActive());
+        assertTrue(dialog.allowsResourceUpdates());
+        assertEquals(1, dialog.choiceSelectionIndex());
+        assertEquals(List.of(), dialog.consumeSoundEvents());
+    }
+
     private static void tick(DialogController dialog, int ticks) {
         for (int i = 0; i < ticks; i++) {
             dialog.tick();
