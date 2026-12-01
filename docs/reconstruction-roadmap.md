@@ -22,7 +22,9 @@ checkpoint 1591. [Ribbon exchange](evidence/trading-sequence.md#trading-the-yosh
 
 Both games trade the earned Ribbon for Dog Food and leave Madam MeowMeow’s annex
 at checkpoint 1614. They reach Sale’s house on Toronbo Shores at checkpoint
-1639. The original-ROM route continues through the Banana handoff and exit.
+1639. Both accept the Bananas and leave at checkpoint 1644. The bracelet then clears
+the boulder on the way into Ukuku Prairie at checkpoint 1687.
+[Coastal return and prairie entrance](evidence/trading-sequence.md#from-sales-house-to-ukuku-prairie)
 [Fresh-game replay](evidence/trading-sequence.md#fresh-game-comparison-through-sales-doorway)
 [Room and dialog checkpoints](evidence/trading-sequence.md#ribbon-to-dog-food-in-mabe)
 
@@ -121,7 +123,7 @@ at checkpoint 1614. They reach Sale’s house on Toronbo Shores at checkpoint
 
 ## Pending
 
-- Verify Sale’s exchange in the fresh Java route and continue to Kiki’s bridge.
+- Continue the fresh route from Ukuku Prairie to Kiki’s bridge and Kanalet Castle.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

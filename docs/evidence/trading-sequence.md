@@ -417,3 +417,23 @@ The opening house replay matched the existing 22-checkpoint Java trace and
 ended in $A2 at (88,82) with the shield. Route SHA-256
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`,
 trace SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## From Sale’s house to Ukuku Prairie
+
+On integrated develop, the fresh Java route completes Sale’s exchange with the
+same inputs as the original game. Both leave the house with Bananas at (72,48)
+in $E3 on checkpoint 1644. A read-only Java inventory inspection found item
+3 during the initial dialog and item 4 at checkpoint 1642 after the meal.
+
+The [43 return segments](../../tools/opening/ukuku-prairie-extension.tsv) follow
+the shore west and climb back through Mabe Village. In $94, Link uses the Power
+Bracelet to pull a boulder east of the village out of the path. Both games
+carry it to (113,42) at checkpoint 1685 and throw it before crossing east. In
+$95 at checkpoint 1687, Java has (10,42) and 28 health, and the original ROM
+has (11,42) and 40 health. Both replays start from a fresh game.
+
+| Recording through checkpoint 1687 | SHA-256 |
+|---|---|
+| Combined route | `6e317e1a1589cc8285fd4da32d728a023e036e255a10ad0ba992b648cdfd7719` |
+| Java frame trace | `91bc427ea64e0244d368d91ea74111a3af5556d1945f04479d2790fd936c3a10` |
+| PyBoy frame trace | `86dccd6217b59173c0b82eb7c4cd0923f2a7b04baa2609bae587c5c17eb4ede7` |
