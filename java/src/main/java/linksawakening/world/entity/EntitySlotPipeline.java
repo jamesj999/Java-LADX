@@ -507,6 +507,7 @@ final class EntitySlotPipeline {
                                 && type != EntityRomConstants.ENTITY_CUE_BALL
                                 && type != EntityRomConstants.ENTITY_GHOMA
                                 && type != EntityRomConstants.ENTITY_ANGLER_FISH
+                                && type != EntityRomConstants.ENTITY_DIVABLE_WATER
                                 && type != EntityRomConstants.ENTITY_GOOMBA));
         timerGates.ignoreHitsDecrementedBeforeHandler(advanceTimers
                 && !slotState.rollingBonesHitThisFrame()

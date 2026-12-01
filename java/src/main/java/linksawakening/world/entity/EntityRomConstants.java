@@ -279,6 +279,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_WRECKING_BALL = 0xA8;
     public static final int ENTITY_FIREBALL_SHOOTER = FireballShooterMotion.ENTITY_TYPE;
     public static final int ENTITY_THWIMP = ThwimpMotion.ENTITY_TYPE;
+    public static final int ENTITY_DIVABLE_WATER = 0x97;
     public static final int ENTITY_BEETLE_SPAWNER = 0xB2;
     public static final int ENTITY_SIDE_VIEW_POT = 0xD6;
     public static final int ENTITY_CUCCO = 0x6C;

@@ -47,7 +47,8 @@ final class EntityInputCache {
             int invincibility,
             int speedX,
             int speedY,
-            boolean ignoringContactCollisions) {
+            boolean ignoringContactCollisions,
+            int physicsModifier) {
         if (linkMotion == null
                 || linkMotion.airborne() != airborne
                 || linkMotion.rawState() != state
@@ -55,9 +56,10 @@ final class EntityInputCache {
                 || linkMotion.invincibility() != invincibility
                 || linkMotion.speedX() != speedX
                 || linkMotion.speedY() != speedY
+                || linkMotion.physicsModifier() != physicsModifier
                 || linkMotion.ignoringContactCollisions() != ignoringContactCollisions) {
-            linkMotion =
-                    new LinkMotion(airborne, state, shield, invincibility, speedX, speedY, ignoringContactCollisions);
+            linkMotion = new LinkMotion(
+                    airborne, state, shield, invincibility, speedX, speedY, ignoringContactCollisions, physicsModifier);
         }
         return linkMotion;
     }

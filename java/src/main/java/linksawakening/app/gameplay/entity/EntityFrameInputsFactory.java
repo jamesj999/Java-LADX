@@ -65,7 +65,8 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
                 link.invincibility,
                 link.speedX,
                 link.speedY,
-                link.ignoringContactCollisions);
+                link.ignoringContactCollisions,
+                link.physicsModifier);
         var linkSnapshot = cache.linkInputs(
                 position, motion, link.attackCountdown, link.finalX, link.freeMovement, link.velocityZ);
         return new EntityFrameInputs(frameCounter, linkSnapshot, player, ui, buttons, sword);
@@ -133,6 +134,7 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
         link.rawDirection = l.animation().direction();
         link.collisionType = l.position().romCollisionType();
         link.airborne = l.airborne().isAirborne();
+        link.physicsModifier = l.motion().romPhysicsModifier();
         link.rawState = l.airborne().romMotionState();
         link.shield = l.equipment().isUsingShield();
         link.invincibility =
@@ -216,6 +218,13 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
     private static final class CapturedLink
             implements EntityFrameValues.Link, EntityFrameValues.Position, EntityFrameValues.Motion {
         private int x, y, z, rawDirection, collisionType, rawState, invincibility, speedX, speedY;
+        private int physicsModifier;
+
+        @Override
+        public int physicsModifier() {
+            return physicsModifier;
+        }
+
         private int attackCountdown, finalX, velocityZ;
         private boolean airborne, shield, freeMovement, ignoringContactCollisions;
 

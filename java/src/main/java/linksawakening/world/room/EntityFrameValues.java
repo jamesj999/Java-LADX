@@ -59,6 +59,10 @@ public interface EntityFrameValues extends EntityTickValues {
 
         int rawState();
 
+        default int physicsModifier() {
+            return 0;
+        }
+
         boolean shield();
 
         int invincibility();

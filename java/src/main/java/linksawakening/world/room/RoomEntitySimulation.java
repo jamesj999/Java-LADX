@@ -97,7 +97,8 @@ final class RoomEntitySimulation {
                                 usingShield,
                                 shieldLevel,
                                 invincibilityCounter,
-                                inputs.motion().ignoringContactCollisions()))
+                                inputs.motion().ignoringContactCollisions(),
+                                inputs.motion().physicsModifier()))
                         .swordCollisionActive(swordCollisionActive)
                         .swordX(swordX)
                         .swordWidth(swordWidth)
@@ -301,12 +302,12 @@ final class RoomEntitySimulation {
             linksawakening.world.entity.event.WarpDestination destination = request.destination();
             effects.location()
                     .pendingDungeonWarp(new Warp(
-                            Warp.CATEGORY_INDOOR,
+                            destination.category(),
                             destination.mapId(),
                             destination.roomId(),
                             destination.x(),
                             destination.y(),
-                            0x34));
+                            destination.tileLocation()));
         }
         effects.location()
                 .shouldGetLostInMysteriousWoods(loaded.entities().inspection().shouldGetLostInMysteriousWoods());

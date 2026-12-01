@@ -59,3 +59,27 @@ The default suite collected 3,130 cases across 554 JUnit suites. Its skip was th
 `spotlessApply`, exact-label verification against the local `azle.sym`, and `git diff --check` passed. Earlier full runs exposed mutable-field visibility and a sprite-layer dependency on world constants. The controller fields were encapsulated and the sprite decoder now receives its entity type from the controller. The original architecture checks were retained.
 
 The Java `captureOpeningRoute` regression also completed all 22 checkpoints of `tools/opening/house-route.tsv`, SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. Link collected the shield in house A3 and exited into overworld A2 at (88, 82), with shield level 1, health 24 and no active transition. The capture and its frames stayed local.
+
+## Catfish’s Maw dive approach and fisherman’s passage
+
+Bank `$19:4847` tests the swimming state, dive modifier and the loaded
+water entity’s position on both axes. In room `$D9`, Link’s X at the end
+of the countdown selects the tunnel. Room `$EA` uses the fisherman’s
+record. The Java room tests give Link flippers and place him on the water,
+wait 36 frames at the surface, then press B and follow the room transition.
+
+| Starting room and Link position | Destination map and room | ROM warp landing X,Y |
+| --- | --- | --- |
+| D9 (40,96) | 11:C0 | (48,20) |
+| D9 (72,96) | 11:C1 | (80,20) |
+| EA (104,48) | 0F:F5 | (148,82) |
+
+PyBoy on English DX v1.0 with an empty save redirected the house door to
+each starting room and set the flippers byte. After entry it positioned
+Link at the listed coordinates and pressed B for one frame. The water
+entity’s timer read 16 on that frame, 15 on the next, and 1 on frame 16
+as Link entered the fade. All three ROM warp records matched Java’s
+destination map, room and landing coordinates. Java’s tests assert the
+live landing position after the room loads. The comparison covers initial
+entry and destination selection. Fade frames, diving pose offsets and
+subsequent side-view traversal remain unverified.

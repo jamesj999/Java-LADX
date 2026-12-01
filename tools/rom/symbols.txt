@@ -518,3 +518,7 @@ Data_005_76EE
 Data_005_76F2
 Data_005_7782
 Data_005_79A5
+
+CatfishMawSwimWarpDataLeft
+CatfishMawSwimWarpDataRight
+FisherUnderBridgeWarpData

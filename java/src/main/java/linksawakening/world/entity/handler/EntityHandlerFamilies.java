@@ -134,6 +134,7 @@ public final class EntityHandlerFamilies {
             BeetleSpawnerHandler::install);
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
+        DivableWaterHandler.install(registry, rom);
         BouldersHandler.install(registry, rom);
         MovingBlockHandler.install(registry, rom);
     }

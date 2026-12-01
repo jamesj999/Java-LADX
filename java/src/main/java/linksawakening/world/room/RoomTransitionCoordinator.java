@@ -78,6 +78,12 @@ public final class RoomTransitionCoordinator {
         }
         if (link.airborne().isFallingIntoPit()) return;
 
+        Warp entityWarp = dependencies.roomTransitionController().consumeClearedDungeonWarp();
+        if (entityWarp != null) {
+            transitionController.startFadeOut(() -> applyWarp(entityWarp, link));
+            return;
+        }
+
         if (room.mapCategory() != Warp.CATEGORY_OVERWORLD && handleIndoorBoundary(loaded, link, room)) return;
 
         if (!room.hasWarps()) {
@@ -223,11 +229,6 @@ public final class RoomTransitionCoordinator {
                         room.mapId(),
                         room.roomId(),
                         room.mapCategory());
-        Warp dungeonWarp = dependencies.roomTransitionController().consumeClearedDungeonWarp();
-        if (dungeonWarp != null) {
-            transitionController.startFadeOut(() -> applyWarp(dungeonWarp, link));
-            return true;
-        }
         if (link.airborne().romMotionState() == 0x05) return true;
         if (link.motion().consumeRevolvingDoorTransition()) {
             int previousX = link.position().pixelX();
