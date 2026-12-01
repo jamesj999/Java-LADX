@@ -593,3 +593,20 @@ Data_01A_6FE5
 Data_01A_6F81
 Data_01A_70AD
 Data_01A_7049
+
+# Eagle's Tower encounters, banks 05 and 18
+EvilEagle1SpriteVariants
+EvilEagle3SpriteVariants
+Data_005_5B60
+Data_005_5CA9
+Data_005_5E1D
+Data_005_5E2D
+Data_005_6062
+Data_005_6122
+Data_018_7089
+Data_018_715D
+GrimCreeperSpriteVariants
+Data_018_71BC
+Data_018_71EC
+Data_018_7280
+EvilEagle2SpriteVariants

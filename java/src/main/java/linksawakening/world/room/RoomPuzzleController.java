@@ -100,6 +100,8 @@ final class RoomPuzzleController {
                         || loaded.room().roomId() == 0x0F);
         if (!loaded.contents().puzzles().roomEventEffectExecuted()
                 && ((trigger == EVENT_TRIGGER_KILL_ALL_ENEMIES && this.killAllEnemiesTriggerResolved(loaded))
+                        || (trigger == 0x0A
+                                && sideScrollingBossCleared(loaded.room().mapId()))
                         || (rotoswitchRoom && rotoswitchTriggerResolved(loaded.contents()))
                         || (trigger == EVENT_TRIGGER_STEP_ON_BUTTON
                                 && dependencies.puzzles().switchButtonPressed() != 0)
@@ -281,6 +283,14 @@ final class RoomPuzzleController {
             if (entity.loaded() && isRotoswitch(entity.type()) && entity.spriteVariant() == 8) blue++;
         }
         return blue == (contents.room().roomId() == 0x0A ? 9 : 4);
+    }
+
+    private boolean sideScrollingBossCleared(int mapId) {
+        // CheckKillSidescrollBossTrigger ($02:5FC6).
+        int status = mapId == 6
+                ? dependencies.roomState().indoorBRoomStatus()[0xE8]
+                : dependencies.roomState().indoorARoomStatus()[0xFF];
+        return (status & 0x20) != 0;
     }
 
     private boolean killAllEnemiesTriggerResolved(RoomRuntime loaded) {

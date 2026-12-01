@@ -55,6 +55,10 @@ final class LinkRoomPhysics {
         return physicsRoomLoadToken;
     }
 
+    boolean atEaglesTowerLadder() {
+        return physicsRoomMapId == 6 && physicsRoomId == 0xF8;
+    }
+
     int physicsRoomMapId(int value) {
         physicsRoomMapId = value;
         return physicsRoomMapId;

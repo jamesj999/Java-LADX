@@ -448,4 +448,19 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_01A_6F81 = new RomAddress(0x1A, 0x6F81);
     public static final RomAddress Data_01A_70AD = new RomAddress(0x1A, 0x70AD);
     public static final RomAddress Data_01A_7049 = new RomAddress(0x1A, 0x7049);
+    public static final RomAddress EvilEagle1SpriteVariants = new RomAddress(0x05, 0x5B52);
+    public static final RomAddress EvilEagle3SpriteVariants = new RomAddress(0x05, 0x62B8);
+    public static final RomAddress Data_005_5B60 = new RomAddress(0x05, 0x5B60);
+    public static final RomAddress Data_005_5CA9 = new RomAddress(0x05, 0x5CA9);
+    public static final RomAddress Data_005_5E1D = new RomAddress(0x05, 0x5E1D);
+    public static final RomAddress Data_005_5E2D = new RomAddress(0x05, 0x5E2D);
+    public static final RomAddress Data_005_6062 = new RomAddress(0x05, 0x6062);
+    public static final RomAddress Data_005_6122 = new RomAddress(0x05, 0x6122);
+    public static final RomAddress Data_018_7089 = new RomAddress(0x18, 0x7089);
+    public static final RomAddress Data_018_715D = new RomAddress(0x18, 0x715D);
+    public static final RomAddress GrimCreeperSpriteVariants = new RomAddress(0x18, 0x719B);
+    public static final RomAddress Data_018_71BC = new RomAddress(0x18, 0x71BC);
+    public static final RomAddress Data_018_71EC = new RomAddress(0x18, 0x71EC);
+    public static final RomAddress Data_018_7280 = new RomAddress(0x18, 0x7280);
+    public static final RomAddress EvilEagle2SpriteVariants = new RomAddress(0x05, 0x624E);
 }

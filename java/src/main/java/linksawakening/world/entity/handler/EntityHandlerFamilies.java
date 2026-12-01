@@ -12,9 +12,11 @@ import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityTickStage;
+import linksawakening.world.entity.EvilEagleController;
 import linksawakening.world.entity.FacadeController;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.GhomaController;
+import linksawakening.world.entity.GrimCreeperController;
 import linksawakening.world.entity.HotHeadController;
 import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.SlimeEelController;
@@ -154,6 +156,16 @@ public final class EntityHandlerFamilies {
     }
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                EntityRomConstants.ENTITY_EVIL_EAGLE,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(EvilEagleController.class, () -> new EvilEagleController(rom))
+                        .advance(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_GRIM_CREEPER,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(GrimCreeperController.class, () -> new GrimCreeperController(rom))
+                        .advance(f));
         registry.registerTick(
                 EntityRomConstants.ENTITY_FACADE,
                 EntityTickStage.PHASE_1_BOSS_DOORWAY,

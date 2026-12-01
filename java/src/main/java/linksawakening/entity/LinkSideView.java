@@ -56,6 +56,14 @@ final class LinkSideView {
     void updateSideViewMotion(int platformSpeedY) {
         int mask = linkControls.get().accessBuildJoypadMask();
         if (!linkAirborne.get().elevation().airborne() && linkEquipment.get().itemsBlockMotion()) return;
+        // LinkSideScrollingPhysicsHandler ($02:6A05) checks Up at the tower doorway.
+        if (linkStateMachine.get().roomPhysics().atEaglesTowerLadder()
+                && !linkAirborne.get().elevation().airborne()
+                && ((linkMotion.get().position().romEntityX() - 0x42) & 255) < 8
+                && (mask & 4) != 0) {
+            linkMotion.get().collisionState().doorWarpPending(true);
+            return;
+        }
         boolean recoiling = linkDamage.get().collisionIgnoreFramesRemaining > 0;
         boolean ladderFrame = sideViewModifier == 1;
         if (linkMotion.get().position().forcedSpeedPending()) {

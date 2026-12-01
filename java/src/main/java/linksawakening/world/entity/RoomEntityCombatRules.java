@@ -273,12 +273,16 @@ public final class RoomEntityCombatRules {
             // Body contact uses HitboxPositions._14 after restoring the cached center.
             hitboxWidth = hitboxHeight = 0x13;
         }
-        int xDistance = unsignedByteAbs(entity.x() + hitboxX - linkPixelX - LINK_CENTER_OFFSET);
-        if (xDistance >= hitboxWidth + LINK_HALF_EXTENT) {
-            return false;
-        }
-        int yDistance = unsignedByteAbs(entity.y() - entity.z() + hitboxY - linkPixelY - LINK_CENTER_OFFSET);
-        return yDistance < hitboxHeight + LINK_HALF_EXTENT;
+        return overlapsBox(
+                entity,
+                linkPixelX + LINK_CENTER_OFFSET,
+                LINK_HALF_EXTENT,
+                linkPixelY + LINK_CENTER_OFFSET,
+                LINK_HALF_EXTENT,
+                hitboxX,
+                hitboxWidth,
+                hitboxY,
+                hitboxHeight);
     }
 
     /**
@@ -298,12 +302,33 @@ public final class RoomEntityCombatRules {
             hitboxX -= 0x10;
             hitboxY -= 0x10;
         }
-        int xDistance = unsignedByteAbs(entity.x() + hitboxX - swordX);
-        if (xDistance >= hitboxWidth + swordWidth) {
-            return false;
+        return overlapsBox(
+                entity, swordX, swordWidth, swordY, swordHeight, hitboxX, hitboxWidth, hitboxY, hitboxHeight);
+    }
+
+    private static boolean overlapsBox(
+            RoomEntity entity,
+            int x,
+            int width,
+            int y,
+            int height,
+            int hitboxX,
+            int hitboxWidth,
+            int hitboxY,
+            int hitboxHeight) {
+        if (entity.type() == EntityRomConstants.ENTITY_EVIL_EAGLE
+                && entity.spriteDefinition().shape() == linksawakening.entity.EntitySpriteDefinition.Shape.RECTANGLE) {
+            // Data_005_61E2, selected by direction and the flat or flapping pose.
+            boolean mirrored =
+                    entity.spriteDefinition().address() == linksawakening.rom.RomSymbols.Data_005_6122.address();
+            boolean flat = entity.spriteVariant() == 0;
+            hitboxX = flat ? (mirrored ? -12 : 28) : (mirrored ? -4 : 20);
+            hitboxWidth = flat ? 28 : 16;
+            hitboxY = flat ? 8 : 16;
+            hitboxHeight = flat ? 12 : 16;
         }
-        int yDistance = unsignedByteAbs(entity.y() - entity.z() + hitboxY - swordY);
-        return yDistance < hitboxHeight + swordHeight;
+        return unsignedByteAbs(entity.x() + hitboxX - x) < hitboxWidth + width
+                && unsignedByteAbs(entity.y() - entity.z() + hitboxY - y) < hitboxHeight + height;
     }
 
     private static int hitboxWidth(int type) {
