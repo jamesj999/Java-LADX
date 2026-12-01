@@ -114,6 +114,9 @@ Java finishes at checkpoint 2016 and PyBoy at 1980 with separate castle inputs.
   eight instruments, opens the shell and enters the maze’s first room.
   [Lesson and replay evidence](evidence/marin-ballad.md)
   [Original Egg performance comparison](evidence/egg-song.md)
+- In Yarna Desert, eight level-one sword hits defeat Lanmola. Java uses the
+  earned Angler Key at the staged waterfall approach.
+  [Fight, reward and keyhole evidence](evidence/angler-key-waterfall.md#earning-the-key-in-yarna-desert)
 - From a staged opened Egg, normal controls solve the repeating maze and reach the
   Nightmare arena. Java and PyBoy completed all four patterns. Java also followed
   the arrows read in the library after reopening a save.
@@ -147,7 +150,7 @@ Java finishes at checkpoint 2016 and PyBoy at 1980 with separate castle inputs.
 
 ## Pending
 
-- Continue the fresh route from the north bank into Kanalet Castle.
+- Continue the fresh route from Richard’s leaf handoff through Pothole Field to Key Cavern.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

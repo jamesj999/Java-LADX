@@ -469,7 +469,8 @@ public final class EntityBossRewards {
                     || source.type() == EntityRomConstants.ENTITY_BLAINO
                     || source.type() == EntityRomConstants.ENTITY_CUE_BALL
                     || source.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
-            if (timer != 0 && !(timedExplosion && state == 0)) {
+            if (timer != 0
+                    && !((timedExplosion || source.type() == EntityRomConstants.ENTITY_DESERT_LANMOLA) && state == 0)) {
                 if (timedExplosion && state == 2 && (timer & 7) == 0) {
                     int x = source.x() + (randomByteSupplier.getAsInt() & 31) - 16;
                     int y = source.y() - source.z() + (randomByteSupplier.getAsInt() & 31) - 20;
@@ -526,7 +527,8 @@ public final class EntityBossRewards {
         }
 
         private boolean advanceState0() {
-            // func_006_5629: transition $60, then private state 2++.
+            // func_006_5629: flash and start the first death countdown immediately.
+            owner.combatTables.writeEnemyFlashCountdown(slot, 0xFF);
             owner.writeBossDeathProducerState(slot, 1);
             owner.physicsTables.writeEnemyTransitionCountdown(slot, 0x60);
             return false;

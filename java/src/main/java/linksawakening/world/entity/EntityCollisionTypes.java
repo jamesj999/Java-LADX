@@ -147,6 +147,7 @@ final class EntityCollisionTypes {
                     ENTITY_WIZROBE,
                     ENTITY_ARMOS_STATUE,
                     ENTITY_ARMOS_KNIGHT,
+                    EntityRomConstants.ENTITY_DESERT_LANMOLA,
                     EntityRomConstants.ENTITY_MASTER_STALFOS,
                     EntityRomConstants.ENTITY_GRIM_CREEPER,
                     EntityRomConstants.ENTITY_EVIL_EAGLE,

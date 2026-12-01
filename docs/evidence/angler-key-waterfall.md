@@ -29,3 +29,35 @@ The Java integration test stages Link at the keyhole, checks refusal and timed c
 Run `python tools/angler-key/milestones.py /path/to/azle.gbc` with PyBoy 2.8.1. The tested English DX v1.0 ROM SHA-256 was `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`. The [probe and input route](../../tools/angler-key/milestones.py) SHA-256 was `663f6647e4a012f6e45ac37f2952e01f0b8629ca608ae5fbb64a6309dd239975`.
 
 From `java/`, run `./gradlew -Pla.rom=/path/to/azle.gbc test --tests '*AnglersTunnelEntranceTest'` for the actual-room save and reopen check.
+
+## Earning the key in Yarna Desert
+
+Overworld room CE places actor 87. Bank 06 at 55E8–59A4 drives the sand
+warning, the head's flight towards (88,80), the diving arc, sand particles,
+and six body segments sampled from the last 256 head positions. The head
+checks weapon and body collision above ground during flight. The six trailing
+segments have no independent health. Death starts countdowns of 96 and 207
+ticks and produces key actor 30, sprite variant 2. Bank 03 at 5CEA sends a
+grounded key at the quicksand center to indoor A room F8.
+
+The English DX v1.0 PyBoy probe redirected the opening-house exit to CE,
+equipped a level-one sword on B, and gave Link 14 hearts. It repositioned
+Link for attacks and collection, pulsed the sword and advanced dialogs, and
+left enemy health, timers, RNG and key flags under ROM control.
+
+| Emulator frame after the staged exit input | Observation |
+|---:|---|
+| 107 | Intro dialog 0DA. Boss health 8. |
+| 276 / 300 | Sand warning at (88,112), then first emergence. |
+| 307–379 | Four sword hits reduce health to 4 during the first arc. |
+| 613 / 703 | Second emergence, then the eighth hit kills the boss at (75,87), height 17. |
+| 1431 | In cave F8, the key opens dialog 0A3. Angler Key count is 1 and overworld CE status is 90. |
+
+Run `python tools/angler-key/desert-fight.py /path/to/azle.gbc` to reproduce.
+The Java production-room test uses a staged sword, health and assisted Link
+positioning. It observes the sand particles, the trailing segments, all eight
+one-point hits, and the Angler Key award. In the same session it then places
+Link at the waterfall keyhole. Holding Up starts the opening and retains the
+earned key. The two fights use different positions and inputs. A continuous
+route from the walrus to the waterfall and frame-aligned audiovisual
+comparisons remain unverified.

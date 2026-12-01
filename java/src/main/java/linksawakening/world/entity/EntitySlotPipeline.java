@@ -541,6 +541,7 @@ final class EntitySlotPipeline {
                                         && type != EntityRomConstants.ENTITY_SLIME_EYE
                                         && type != EntityRomConstants.ENTITY_HOT_HEAD
                                         && type != EntityRomConstants.ENTITY_BLAINO
+                                        && type != EntityRomConstants.ENTITY_DESERT_LANMOLA
                                         && type != EntityRomConstants.ENTITY_GHOMA
                                         && type != EntityRomConstants.ENTITY_SLIME_EEL
                                         && type != EntityRomConstants.ENTITY_MASTER_STALFOS

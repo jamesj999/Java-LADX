@@ -811,3 +811,10 @@ Data_019_4D25
 Data_019_4D2D
 Data_019_4D35
 Data_019_4D3D
+Data_006_55E3
+Data_006_55E5
+Data_006_5763
+Data_006_576B
+DesertLanmolaSpriteVariants
+Data_006_58C3
+Data_006_5980

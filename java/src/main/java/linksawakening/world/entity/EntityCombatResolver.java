@@ -261,6 +261,9 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_DESERT_LANMOLA
+                && (slot.entity.sourceLoadOrder() < 0
+                        || (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0)) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD
                 && (slot.entity.sourceLoadOrder() < 0
                         || (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0x80) != 0)) return false;

@@ -10,6 +10,7 @@ import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.AnglerFishController;
 import linksawakening.world.entity.BlainoController;
 import linksawakening.world.entity.CueBallController;
+import linksawakening.world.entity.DesertLanmola;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityTickStage;
@@ -189,6 +190,7 @@ public final class EntityHandlerFamilies {
     }
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        DesertLanmola.install(registry, rom);
         registry.registerTick(
                 EntityRomConstants.ENTITY_EVIL_EAGLE,
                 EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
