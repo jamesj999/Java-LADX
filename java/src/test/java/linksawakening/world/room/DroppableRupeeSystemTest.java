@@ -34,6 +34,9 @@ final class DroppableRupeeSystemTest {
         DroppableRupeeSystem selectedRupee = new DroppableRupeeSystem(4, queuedBytes(0x00, 0x00));
         assertTrue(selectedRupee.maybeSpawnFromBush(OBJECT_BUSH, DROP_WORLD_X, DROP_WORLD_Y));
         assertEquals(1, selectedRupee.activeCount());
+
+        DroppableRupeeSystem grass = new DroppableRupeeSystem(1, queuedBytes(0x00, 0x00));
+        assertTrue(grass.maybeSpawnFromBush(0x0A, DROP_WORLD_X, DROP_WORLD_Y));
     }
 
     @Test

@@ -197,7 +197,7 @@ final class RoomDoorAndObjectInteractionTest {
                     .tryPushIndoorBlock(0x25, 0x28, Direction.fromJavaOrUnknown(Direction.RIGHT.javaIndex()), 0x08));
         }
         assertEquals(0xA7, RoomDebugFixture.of(session).activeRoomEventForTest());
-        for (int frame = 0; frame < 33; frame++) {
+        for (int frame = 0; frame < 34; frame++) {
             session.entities().tickEntities(frame, 0x25, 0x28);
         }
         assertEquals(0x0D, session.rooms().activeRoomOrNull().roomObjectsArea()[firstBlockIndex]);
@@ -209,16 +209,16 @@ final class RoomDoorAndObjectInteractionTest {
                     .tryPushIndoorBlock(0x5C, 0x28, Direction.fromJavaOrUnknown(Direction.LEFT.javaIndex()), 0x04));
         }
         assertEquals(0xA7, RoomDebugFixture.of(session).activeRoomEventForTest());
-        for (int frame = 33; frame < 66; frame++) {
+        for (int frame = 34; frame < 68; frame++) {
             session.entities().tickEntities(frame, 0x5C, 0x28);
         }
         assertEquals(0x0D, session.rooms().activeRoomOrNull().roomObjectsArea()[secondBlockIndex]);
         assertEquals(0xA6, session.rooms().activeRoomOrNull().roomObjectsArea()[secondDestinationIndex]);
         assertEquals(0xA7, RoomDebugFixture.of(session).activeRoomEventForTest());
-        session.entities().tickEntities(66, 0, 0);
+        session.entities().tickEntities(68, 0, 0);
         assertEquals(0, RoomDebugFixture.of(session).activeRoomEventForTest());
 
-        for (int frame = 67; frame < 78; frame++) {
+        for (int frame = 69; frame < 80; frame++) {
             session.entities().tickEntities(frame, 0, 0);
         }
         assertEquals(0xBE, session.rooms().activeRoomOrNull().roomObjectsArea()[stairsIndex]);
@@ -252,14 +252,14 @@ final class RoomDoorAndObjectInteractionTest {
         // in motion; the settlement branch must still inspect only its facing
         // side through the normal push/tick path.
         oppositeSide.rooms().activeRoomOrNull().roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x33] = 0xA6;
-        for (int frame = 0; frame < 33; frame++) {
+        for (int frame = 0; frame < 34; frame++) {
             oppositeSide.entities().tickEntities(frame, 0x25, 0x28);
         }
         assertEquals(
                 0xA6,
                 oppositeSide.rooms().activeRoomOrNull().roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x34]);
         assertEquals(0xA7, RoomDebugFixture.of(oppositeSide).activeRoomEventForTest());
-        oppositeSide.entities().tickEntities(33, 0, 0);
+        oppositeSide.entities().tickEntities(34, 0, 0);
         assertEquals(0xA7, RoomDebugFixture.of(oppositeSide).activeRoomEventForTest());
 
         RoomSession vertical = newSession();
@@ -268,13 +268,13 @@ final class RoomDoorAndObjectInteractionTest {
             assertTrue(vertical.doors()
                     .tryPushIndoorBlock(0x2A, 0x38, Direction.fromJavaOrUnknown(Direction.UP.javaIndex()), 0x01));
         }
-        for (int frame = 0; frame < 33; frame++) {
+        for (int frame = 0; frame < 34; frame++) {
             vertical.entities().tickEntities(frame, 0x2A, 0x38);
         }
         assertEquals(
                 0xA6, vertical.rooms().activeRoomOrNull().roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
         assertEquals(0xA7, RoomDebugFixture.of(vertical).activeRoomEventForTest());
-        vertical.entities().tickEntities(33, 0, 0);
+        vertical.entities().tickEntities(34, 0, 0);
         assertEquals(0xA7, RoomDebugFixture.of(vertical).activeRoomEventForTest());
     }
 
@@ -325,19 +325,23 @@ final class RoomDoorAndObjectInteractionTest {
                     .tryPushIndoorBlock(0x15, 0x28, Direction.fromJavaOrUnknown(Direction.RIGHT.javaIndex()), 0x08);
         }
         session.entities().tickEntitiesWithProjectileEvents(0, 0x1B, 0x40, 12, 0, Direction.RIGHT.javaIndex(), false);
-        var requests =
-                RoomSessionInspection.component(session, RoomEntityBridge.class).consumeLinkFinalPositionRequests();
+        var bridge = RoomSessionInspection.component(session, RoomEntityBridge.class);
+        assertTrue(bridge.consumeLinkFinalPositionRequests().isEmpty());
+        session.entities().tickEntitiesWithProjectileEvents(1, 0x80, 0x70, 0, 0, Direction.RIGHT.javaIndex(), false);
+        // Active tick two moves X from $28 to $29, but the cached $28 still overlaps Link.
+        session.entities().tickEntitiesWithProjectileEvents(2, 0x1B, 0x40, 12, 0, Direction.RIGHT.javaIndex(), false);
+        var requests = bridge.consumeLinkFinalPositionRequests();
         assertEquals(1, requests.size());
         assertTrue(requests.getFirst().markLinkPushing());
         assertFalse(requests.getFirst().clearLinkPositionIncrement());
         assertFalse(requests.getFirst().resetPegasusBoots());
         session.entityState().setEntityDialogActive(true);
-        session.entities().tickEntitiesWithProjectileEvents(1, 0x28, 0x40, 0, 0, Direction.RIGHT.javaIndex(), false);
+        session.entities().tickEntitiesWithProjectileEvents(3, 0x28, 0x40, 0, 0, Direction.RIGHT.javaIndex(), false);
         assertTrue(RoomSessionInspection.component(session, RoomEntityBridge.class)
                 .consumeLinkFinalPositionRequests()
                 .isEmpty());
         session.entityState().setEntityDialogActive(false);
-        session.entities().tickEntitiesWithProjectileEvents(2, 0x80, 0x70, 0, 0, Direction.RIGHT.javaIndex(), false);
+        session.entities().tickEntitiesWithProjectileEvents(4, 0x80, 0x70, 0, 0, Direction.RIGHT.javaIndex(), false);
         assertTrue(RoomSessionInspection.component(session, RoomEntityBridge.class)
                 .consumeLinkFinalPositionRequests()
                 .isEmpty());

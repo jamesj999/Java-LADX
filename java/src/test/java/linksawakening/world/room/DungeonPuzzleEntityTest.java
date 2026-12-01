@@ -195,10 +195,15 @@ final class DungeonPuzzleEntityTest {
                 .orElseThrow()
                 .slot();
         RoomEntityBridge bridge = RoomSessionInspection.component(session, RoomEntityBridge.class);
-        for (int frame = 0; frame < 33; frame++) {
+        tickInteractive(session, 0, 0x90, 0x38);
+        assertFalse(bridge.consumeWorldLinkMotionBlockRequest());
+        assertEquals(
+                0x78,
+                session.rooms().activeRoomOrNull().entities().slots().get(slot).x());
+        for (int frame = 1; frame <= 33; frame++) {
             tickInteractive(session, frame, 0x90, 0x38);
             assertTrue(bridge.consumeWorldLinkMotionBlockRequest());
-            if (frame == 0) {
+            if (frame == 1) {
                 assertEquals(
                         0x77,
                         session.rooms()
@@ -213,9 +218,9 @@ final class DungeonPuzzleEntityTest {
         assertFalse(
                 session.rooms().activeRoomOrNull().entities().slots().get(slot).loaded());
         assertTrue(sounds.contains(GameplaySoundEvent.BLOCK_PUSH));
-        tickInteractive(session, 33, 0x90, 0x38);
+        tickInteractive(session, 34, 0x90, 0x38);
         assertFalse(bridge.consumeWorldLinkMotionBlockRequest());
-        tickInteractive(session, 34, 0x78, 0x20);
+        tickInteractive(session, 35, 0x78, 0x20);
         var passage = RoomSessionInspection.component(session, RoomTransitionController.class)
                 .consumeClearedDungeonWarp();
         assertNotNull(passage);

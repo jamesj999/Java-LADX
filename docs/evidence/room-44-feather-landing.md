@@ -159,3 +159,81 @@ The 37 equipment, input, Feather and pit tests passed. The ROM-backed
 full check ran 3,154 tests with one unrelated failure. The world-field
 visibility test flags the three captured arrays in `SavedRoomStatusView`'s
 anonymous implementation. Spotless passed.
+
+### Integrated develop, fresh rescue through the Witch
+
+On `44f033f1`, the unchanged 1,190-row replay reproduced the assigned
+revision's entire trace and death. Two comparisons explain different parts
+of the failure.
+
+* **First difference from the recorded Java revision.** The traces on
+  `ea23905c` and integrated develop agree through frame 18295. During
+  checkpoint 140 in cave `$0A:$AB`, integrated Link reached Y57 on frame
+  18296 while the recorded Link was still at Y58. Both eventually reached
+  (120,48), one frame apart. On leaving the cave, the two Java runs had
+  12 health but different Moblin positions. At 158 the recorded run entered
+  `$42` at (88,128) with 8 health. Integrated entered at (68,128) with 4.
+* **Earlier mismatch against the ROM.** A fresh PyBoy prefix with read-only
+  hooks observed the checkpoint 103 tall-grass cut in `$80` at frame 12913.
+  Object `$0A` takes the same drop gate as bush `$5C`
+  (`$00:1629–1637`, `$00:167C–1691`). The ROM consumed a random byte
+  there even though it spawned no item. The stairs-bush exclusion also
+  comes after that draw. Java had skipped the draw for all grass cuts.
+  The shared seed feeds subsequent enemy movement. With the corrected
+  gate, Java's first changed Link trace row is frame 13456 in `$70`:
+  (104,88) with zero speed, previously (105,89) with recoil speed
+  (+18,+10). It later finishes checkpoint 112 with four more health.
+  The existing rupee-only item implementation and host scanline policy
+  still limit drop and enemy parity.
+
+The native block hook at `$03:5198` on frame 18241 saw the initialized
+block at (120,48), inertia zero. The handler's cached initialization
+status returns at `$03:7F78`. On frame 18242, the first active dispatch
+moved the slot to (120,47), but the contact check at `$03:5269` still
+used (120,48) and restored Link to Y58. On frame 18250 it still restored
+Link; on 18251 Link advanced to Y57. Java now gives initialization its own
+dispatch, uses the cached block position for contact, and preserves signed
+half-pixel integration for all 33 active updates. The block-only diagnostic
+died during checkpoint 156 in `$52`. Correcting the missed grass draw as
+well took the uninterrupted replay through the Witch and back to `$43`.
+
+The route, ROM and PyBoy trace hashes are the ones recorded above. Use the
+same capture commands and count checkpoints from one. Coordinates below are
+raw, followed by health in eighth-hearts.
+
+| Checkpoint | Room | Integrated baseline | Corrected integrated | PyBoy 2.8.1 |
+| ---: | --- | --- | --- | --- |
+| 112 | `$62` | (120,88) / 12 | (120,88) / 16 | (120,88) / 24 |
+| 140 | `$0A:$AB` | (120,48) / 12 | (120,48) / 16 | (120,48) / 24 |
+| 155 | `$52` from `$62` | (56,128) / 12 | (56,128) / 12 | (56,127) / 20 |
+| 158 | `$42` from `$52` | (68,128) / 4 | (85,128) / 12 | (89,127) / 20 |
+| 160 | `$42` | died at (68,90) | (85,88) / 12 | (91,88) / 20 |
+| 163 | `$43` east from `$42` | — | (10,56) / 12 | (11,56) / 20 |
+| 180 | Witch's hut `$0E:$A2` | — | (80,124) / 8 | (80,124) / 20 |
+| 209 | `$43` west from `$44` | — | (149,96) / 8 | (148,96) / 20 |
+| 210 | `$43` | — | (109,95) / 8 | (104,96) / 20 |
+
+| Fresh Java per-frame trace | SHA-256 |
+| --- | --- |
+| Integrated baseline, 159 completed | `3b990497d185fc3201251ebc740cef9cffe6ec8be574751f25d2e3d2599e651c` |
+| Block timing diagnostic, 155 completed | `f8ac964edf573f7377661c66fbaee11787bb23b816956b1a849afe595ae4f1ce` |
+| Committed changes, 210 completed | `5a70e8c7ecc9aca67bf5ceb4854fd11e7c0e972493bdb368f342180fd8239aaf` |
+
+**Next blocker.** At 210 the corrected Java Moblins are at (71,64) and
+(80,98); PyBoy has (40,64) and (66,96). Row 211 holds Up+B to Y44.
+Java takes two four-unit hits, with health subtraction starting on frames
+26088 and 26168, and dies on frame 26174 at (124,58) with 19 powder.
+PyBoy finishes the row at (104,44) with 20 health. The return approach
+and its enemy contact are the next comparison point.
+
+A separate experiment also retained the scroll joypad sample
+(`$00:281E`) and corrected the roaming enemy's wall-collision countdown
+write (`$03:58DE–58EC`). It reached Tail Cave and died during 364
+(trace SHA-256 `425a64a88587a976419af3085053dd10b23d69fabea3cdccca85501e72329b67`),
+but the existing Key Cavern replay no longer revealed its first chest.
+Those experimental changes are excluded from the committed replay.
+
+The committed build passed the ROM-backed Gradle `spotlessApply check`
+with 3,168 tests passed and one skipped. The block regressions exercise
+the initialization tick, cached contact edge, 33 moving ticks, settlement,
+slot release and room-event effects. All route inputs retain their original bytes.
