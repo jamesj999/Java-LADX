@@ -22,6 +22,12 @@ final class RoomTerrainState {
     private int switchableObjectAnimationStage;
 
     static final class Overrides {
+        private final Map<Integer, Integer> facadePits = new HashMap<>();
+
+        Map<Integer, Integer> facadePits() {
+            return facadePits;
+        }
+
         private final SlimeEelTerrain slimeEel = new SlimeEelTerrain();
 
         SlimeEelTerrain slimeEel() {

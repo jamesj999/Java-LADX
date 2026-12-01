@@ -23,6 +23,7 @@ import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
 import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.vfx.TransientVfxType;
+import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.event.BombExplosionEvent;
 import linksawakening.world.entity.event.BoomerangObjectRequest;
@@ -770,6 +771,43 @@ final class RoomObjectMutations implements RoomTerrain {
         this.applyRetainedTorchTiles(contents);
         if (contents.puzzles().shutterCloseTicks() > 0 && contents.puzzles().shutterCloseDirection() >= 0)
             drawMovingShutter(contents);
+    }
+
+    // Facade's tiles and pots leave floor $0D. Open holes use indoor pit collision
+    // while their ROM sprite supplies the appearance. Restore the displaced cell on closure.
+    void advanceFacadeTerrain(RoomRuntime loaded) {
+        if (loaded.room().mapCategory() != Warp.CATEGORY_INDOOR
+                || loaded.room().mapId() != 5
+                || loaded.room().roomId() != 0xBC) return;
+        var cells = loaded.room().roomObjectsArea();
+        var pits = loaded.contents().overrides().facadePits();
+        for (var entry : pits.entrySet()) cells[entry.getKey()] = entry.getValue();
+        pits.clear();
+        var entities = loaded.entities();
+        var slots = entities.inspection().view().slots();
+        boolean redraw = false;
+        for (var child : slots) {
+            if (!child.loaded() || child.type() != EntityRomConstants.ENTITY_FACADE || child.sourceLoadOrder() >= 0)
+                continue;
+            int location = ((child.y() - 15) & 0xF0) | ((child.x() - 7) >> 4);
+            if (entities.enemies().transitionCountdown(child.slot()) == 0x60
+                    && entities.enemies().physicsFlags(child.slot()) == 0x92) {
+                int index = RoomConstants.ROOM_OBJECTS_BASE + location;
+                cells[index] = 0x0D;
+                redraw = true;
+            }
+        }
+        if (redraw) refreshActiveRoomTilemap(loaded.contents());
+        for (var child : slots) {
+            if (!child.loaded()
+                    || child.type() != EntityRomConstants.ENTITY_FACADE
+                    || child.sourceLoadOrder() >= 0
+                    || entities.enemies().physicsFlags(child.slot()) != 0xC2
+                    || child.spriteVariant() != 3) continue;
+            int index = RoomConstants.ROOM_OBJECTS_BASE + ((child.y() - 15) & 0xF0) + ((child.x() - 7) >> 4);
+            pits.putIfAbsent(index, cells[index]);
+            cells[index] = 1;
+        }
     }
 
     void advanceSlimeEelTerrain(RoomRuntime loaded) {

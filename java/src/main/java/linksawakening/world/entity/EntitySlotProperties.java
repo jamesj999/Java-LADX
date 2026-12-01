@@ -146,6 +146,7 @@ public final class EntitySlotProperties {
         if (target.sourceLoadOrder() < 0) return;
         switch (target.type()) {
             case EntityRomConstants.ENTITY_ANGLER_FISH,
+                    EntityRomConstants.ENTITY_FACADE,
                     EntityRomConstants.ENTITY_CUE_BALL,
                     EntityRomConstants.ENTITY_GHOMA,
                     EntityRomConstants.ENTITY_MASTER_STALFOS -> {
