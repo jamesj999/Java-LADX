@@ -33,6 +33,14 @@ public final class EntityRomConstants {
 
     public static final int ENTITY_PUSHED_BLOCK = 0x06;
     public static final int ENTITY_BOULDERS = EntitySpriteHandlerCatalog.ENTITY_BOULDERS;
+    public static final int ENTITY_MOVING_BLOCK_LEFT_TOP = EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_LEFT_TOP;
+    public static final int ENTITY_MOVING_BLOCK_LEFT_BOTTOM =
+            EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
+    public static final int ENTITY_MOVING_BLOCK_BOTTOM_LEFT =
+            EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_BOTTOM_LEFT;
+    public static final int ENTITY_MOVING_BLOCK_BOTTOM_RIGHT =
+            EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_BOTTOM_RIGHT;
+    public static final int ENTITY_MOVING_BLOCK_MOVER = EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_MOVER;
     public static final int ENTITY_KANALET_CASTLE_GATE_SWITCH = 0xE7;
     public static final int ENTITY_ROTOSWITCH_RED = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_RED;
     public static final int ENTITY_ROTOSWITCH_YELLOW = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_YELLOW;

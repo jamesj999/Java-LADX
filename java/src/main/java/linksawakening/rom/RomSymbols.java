@@ -308,4 +308,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_015_43C2 = new RomAddress(0x15, 0x43C2);
     public static final RomAddress Data_015_43C6 = new RomAddress(0x15, 0x43C6);
     public static final RomAddress Overworld79Alt = new RomAddress(0x09, 0x6513);
+    public static final RomAddress MovingBlockSpriteVariants = new RomAddress(0x15, 0x40FC);
+    public static final RomAddress MovingBlockMoverHandleSpriteVariants = new RomAddress(0x18, 0x547A);
+    public static final RomAddress MovingBlockMoverRodSpriteVariants = new RomAddress(0x18, 0x5482);
 }

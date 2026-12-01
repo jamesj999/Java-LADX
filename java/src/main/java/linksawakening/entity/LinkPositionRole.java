@@ -40,6 +40,8 @@ public interface LinkPositionRole {
 
     void applyRomFinalPosition(int speedX, int speedY);
 
+    void offsetRomPosition(int deltaX, int deltaY);
+
     void captureRomFinalPosition();
 
     void restoreRomFinalPosition();

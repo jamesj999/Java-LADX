@@ -9,6 +9,7 @@ import linksawakening.entity.LinkCommand;
 import linksawakening.equipment.EquipmentController;
 import linksawakening.equipment.ItemRegistry;
 import linksawakening.equipment.Sword;
+import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.PlayerState;
 import linksawakening.world.entity.event.EntityProjectileEvent;
@@ -104,7 +105,7 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
         var linkMotionBlockRequests = results.link().consumeLinkMotionBlockRequests();
         for (int requestIndex = 0; requestIndex < linkMotionBlockRequests.size(); requestIndex++) {
             LinkMotionBlockRequest request = linkMotionBlockRequests.get(requestIndex);
-            this.playerLink.apply(LinkCommandAdapter.from(request));
+            applyMotionBlock(request);
         }
         var warpLinkStateRequests = results.link().consumeWarpLinkStateRequests();
         for (int requestIndex = 0; requestIndex < warpLinkStateRequests.size(); requestIndex++) {
@@ -125,6 +126,26 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
         for (int requestIndex = 0; requestIndex < linkFacingRequests.size(); requestIndex++) {
             LinkFacingRequest request = linkFacingRequests.get(requestIndex);
             this.playerLink.apply(LinkCommandAdapter.from(request));
+        }
+    }
+
+    private void applyMotionBlock(LinkMotionBlockRequest request) {
+        switch (request.effect()) {
+            case MOTION_BLOCK -> playerLink.apply(LinkCommandAdapter.from(request));
+            case MOVING_BLOCK_PUSH -> {
+                playerLink.motion().resetPegasusBoots();
+                playerLink.position().clearRomPositionIncrement();
+                playerLink.position().offsetRomPosition(request.positionDeltaX(), request.positionDeltaY());
+            }
+            case MOVER_GRAB, MOVER_PULL -> {
+                playerLink.position().offsetRomPosition(request.positionDeltaX(), request.positionDeltaY());
+                playerLink.animation().setRomDirection(Direction.UP.romIndex());
+                playerLink
+                        .actions()
+                        .setGrabbingObject(true, request.effect() == LinkMotionBlockRequest.Effect.MOVER_PULL);
+                playerLink.motion().writeRomInteractiveMotionBlock(request.value());
+                resetSword();
+            }
         }
     }
 

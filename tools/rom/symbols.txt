@@ -443,3 +443,6 @@ Data_015_43BE
 Data_015_43C2
 Data_015_43C6
 Overworld79Alt
+MovingBlockSpriteVariants
+MovingBlockMoverHandleSpriteVariants
+MovingBlockMoverRodSpriteVariants

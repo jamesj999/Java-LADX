@@ -76,6 +76,9 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOBLIN;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOBLIN_ARROW;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOBLIN_SWORD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOLDORM;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_BOTTOM_RIGHT;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_LEFT_TOP;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_MOVER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_MUSICAL_NOTE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_OCTOROK;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_OCTOROK_ROCK;
@@ -617,6 +620,14 @@ final class EntitySpriteRegistrationData {
         if (entityType >= ENTITY_ROTOSWITCH_RED && entityType <= ENTITY_ROTOSWITCH_BLUE) {
             RomAddress variants = RomSymbols.RotoswitchSpriteVariants;
             return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 12, 0);
+        }
+        if (entityType >= ENTITY_MOVING_BLOCK_LEFT_TOP && entityType <= ENTITY_MOVING_BLOCK_BOTTOM_RIGHT) {
+            RomAddress variants = RomSymbols.MovingBlockSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 1, 0);
+        }
+        if (entityType == ENTITY_MOVING_BLOCK_MOVER) {
+            RomAddress variants = RomSymbols.MovingBlockMoverHandleSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 2, mapId == 1 ? 1 : 0);
         }
         if (entityType == ENTITY_BOULDERS) {
             RomAddress variants = RomSymbols.Unknown043SpriteVariants;

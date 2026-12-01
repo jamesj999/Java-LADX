@@ -2,6 +2,11 @@ package linksawakening.world.room;
 
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_BOULDERS;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_KANALET_CASTLE_GATE_SWITCH;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_BOTTOM_LEFT;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_BOTTOM_RIGHT;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_MOVER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PUSHED_BLOCK;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_ROTOSWITCH_RED;
 import static linksawakening.world.entity.EntityRomConstants.isRotoswitch;
@@ -16,11 +21,13 @@ import java.util.ArrayList;
 import java.util.List;
 import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.state.Direction;
+import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EnemyAttackContext;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
+import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
@@ -214,6 +221,72 @@ final class DungeonPuzzleEntityTest {
         assertNotNull(passage);
         assertEquals(0x11, passage.destMap());
         assertEquals(0xD8, passage.destRoom());
+    }
+
+    @Test
+    void anglersTunnelBraceletMoverOpensAndReclosesBothBlockPairs() {
+        RoomSession session = newSession();
+        session.rooms().loadIndoor(0x03, 0x61);
+        RoomEntityBridge bridge = RoomSessionInspection.component(session, RoomEntityBridge.class);
+        RoomEntityInputs input = RoomSessionInspection.component(session, RoomEntityInputs.class);
+        input.updateEntityInventorySlots(0, InventoryItem.POWER_BRACELET.romValue());
+        RoomEntity mover = find(session, ENTITY_MOVING_BLOCK_MOVER);
+        RoomEntity top = find(session, ENTITY_MOVING_BLOCK_LEFT_TOP);
+        RoomEntity bottom = find(session, ENTITY_MOVING_BLOCK_LEFT_BOTTOM);
+        RoomEntity left = find(session, ENTITY_MOVING_BLOCK_BOTTOM_LEFT);
+        RoomEntity right = find(session, ENTITY_MOVING_BLOCK_BOTTOM_RIGHT);
+        int frame = 0;
+        for (; frame <= 224; frame++) tickInteractive(session, frame, 0x50, 0x45);
+        int closedTop = top.y() + 16;
+        int closedBottom = bottom.y() - 16;
+        int closedLeft = left.x() + 16;
+        int closedRight = right.x() - 16;
+        assertEquals(closedTop, find(session, top.type()).y());
+        assertEquals(closedBottom, find(session, bottom.type()).y());
+        assertEquals(closedLeft, find(session, left.type()).x());
+        assertEquals(closedRight, find(session, right.type()).x());
+
+        int moverY = find(session, mover.type()).y();
+        assertEquals(mover.y() + 10, moverY);
+        input.setEntityPressedButtonsMask(0x20);
+        tickInteractive(session, frame++, mover.x(), moverY + 8);
+        assertEquals(
+                LinkMotionBlockRequest.Effect.MOVER_GRAB,
+                bridge.consumeLinkMotionBlockRequests().getFirst().effect());
+        input.setEntityPressedButtonsMask(0x28);
+        for (int i = 0; i < 10; i++) {
+            tickInteractive(
+                    session, frame++, mover.x(), find(session, mover.type()).y() + 8);
+        }
+        // The lower-numbered mover runs after the block slots, so frame one still sees GRABBED.
+        assertEquals(closedTop, find(session, top.type()).y());
+        tickInteractive(session, frame++, mover.x(), find(session, mover.type()).y() + 8);
+        assertEquals(closedTop - 1, find(session, top.type()).y());
+        assertEquals(closedBottom + 1, find(session, bottom.type()).y());
+        assertEquals(closedLeft - 1, find(session, left.type()).x());
+        assertEquals(closedRight + 1, find(session, right.type()).x());
+        assertTrue(bridge.consumeLinkMotionBlockRequests().stream()
+                .anyMatch(r -> r.effect() == LinkMotionBlockRequest.Effect.MOVER_PULL));
+        assertTrue(bridge.consumeEntityEvents().stream()
+                .anyMatch(e -> e.slot() == top.slot()
+                        && e.soundChannel() == EntityCombatEvent.SoundChannel.NOISE
+                        && e.soundId() == 0x11));
+        assertTrue(find(session, mover.type()).y() > moverY);
+
+        input.setEntityPressedButtonsMask(0);
+        for (int i = 0; i < 20; i++) tickInteractive(session, frame++, 0x50, 0x45);
+        assertEquals(moverY, find(session, mover.type()).y());
+        assertEquals(closedTop, find(session, top.type()).y());
+        assertEquals(closedBottom, find(session, bottom.type()).y());
+        assertEquals(closedLeft, find(session, left.type()).x());
+        assertEquals(closedRight, find(session, right.type()).x());
+    }
+
+    private static RoomEntity find(RoomSession session, int type) {
+        return session.rooms().activeRoomOrNull().entities().loadedEntities().stream()
+                .filter(e -> e.type() == type)
+                .findFirst()
+                .orElseThrow();
     }
 
     private static List<RoomEntity> rotoswitches(RoomSession session) {

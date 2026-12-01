@@ -119,6 +119,7 @@ public final class EntityHandlerFamilies {
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         BouldersHandler.install(registry, rom);
+        MovingBlockHandler.install(registry, rom);
     }
 
     public static void install(
