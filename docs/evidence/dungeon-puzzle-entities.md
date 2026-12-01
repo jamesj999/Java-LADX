@@ -222,8 +222,16 @@ exit input. Each row includes all 16 successful spawns.
 | Eagle’s Tower `$13` | 202–922 | (24,48), (56,112) | `$1D` | 1026, shutter event `$21` |
 
 All three final landing cells held tile object `$DA` on the spawn frame.
-The room events completed after the last tile left play. Player survival
-and key collection under ordinary controls were outside this ROM probe.
+The room events completed after the last tile left play.
+
+A separate room `$D6` run staged the entrance at (24,32) and equipped a
+level-one shield on B. From frame 110 the only input was held B until
+frame 1450. Link survived with all 24 health and the event resolved at
+1045. Releasing B and walking Down for 28 frames, Right for 59 and Up
+for 44 (two released frames after each input) took Link through the
+north shutter into `$D0`. After the scroll he stood at (79,127) with
+24 health. Position and health were untouched after entry in this run.
+Key collection in `$C3` remains outside these probes.
 
 ## Angler’s Tunnel glint sequences
 
