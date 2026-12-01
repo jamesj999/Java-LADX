@@ -1,6 +1,8 @@
 package linksawakening.app;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.transition.Warp;
