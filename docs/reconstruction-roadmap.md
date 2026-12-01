@@ -16,6 +16,9 @@ leave Madam’s house with 40 health at checkpoint 1534. The recordings use
 separate combat inputs.
 [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#returning-bowwow-to-mabe-village)
 
+Both games then win the Yoshi Doll in the Trendy Game and leave the shop at
+checkpoint 1557. [Crane controls and comparison](evidence/trading-sequence.md#winning-the-yoshi-doll-from-a-fresh-game)
+
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
 - The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
@@ -108,7 +111,7 @@ separate combat inputs.
 
 ## Pending
 
-- Continue the fresh route from Mabe Village through the trading sequence and Kanalet Castle approach.
+- Trade the Yoshi Doll for the Ribbon and continue toward Kanalet Castle on the fresh route.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

@@ -86,3 +86,46 @@ test was skipped. The opening house route completed all 22 checkpoints,
 ending in A2 at (88, 82) with the shield. The route file
 `tools/opening/house-route.tsv` had SHA-256
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+
+## Winning the Yoshi Doll from a fresh game
+
+Append the [Trendy Game inputs](../../tools/opening/trendy-yoshi-doll-extension.tsv)
+to the [BowWow homecoming recording](bottle-grotto-entrance-torches.md#returning-bowwow-to-mabe-village).
+Both fresh games walk to the shop in overworld room $B3, pay the owner ten
+rupees, operate the two controls, collect the doll and leave. The extension
+uses one different directional input to align Link with the shop entrance.
+All controls from the doorway through collection are shared.
+
+| Checkpoint | Java and PyBoy |
+|---|---|
+| 1545 | Room $0F:$A0 with owner at (136,112), stationary doll at (88,62) and five moving prizes |
+| 1550 | Link operates the horizontal control at X=40 |
+| 1551 | After the vertical control and automatic return, the doll is at (24,96) in both games |
+| 1553 | Link at (24,99), trading-item entity $AF at (24,83), reward pose active |
+| 1557 | Back outside the shop at (88,82), BowWow at home, 40 health |
+
+Bank 04's stock routine loads six more $4F entities into slots 14 down to 9.
+It reads the initial prize coordinates partly from its own jump table. The
+crane checks the grip at countdown $50, returns to (24,22), and releases the
+prize into the chute. Only walking into the landed doll sets the trade byte
+to 1 and starts the standard item presentation. [Trendy Game handler](../../LADX-Disassembly/src/code/entities/04_trendy.asm).
+
+A separate PyBoy run staged entry, forty rupees, and Link's positions at the
+owner, control panel and chute. It observed dialogs $03B and $03C, a grip at
+(88,38), the doll landing while the trade byte was still zero, then dialog
+$044 with trade item 1 and thirty rupees remaining. The Java room test paid
+from a balance of ten, collected the doll by walking, and reopened the room
+to check that the doll stayed off the belt. Separate interactions checked
+refusal and an insufficient balance. [Production-room tests](../../java/src/test/java/linksawakening/app/TrendyGameRomTest.java).
+
+At 1553 the Java reward dialog had begun and the ROM dialog had yet to open.
+The moving prizes also occupied different positions after the turn. The
+recording establishes the doll award. Other prize payouts, exact graphics,
+palette and audio timing have no equivalent end-to-end comparison here.
+Marin's special turn at the crane remains unimplemented.
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `c8e579c658ef580f2dabb0d74614a49854d14aa6df0a1663d0930ea9dda3b96c` |
+| Java frame trace | `dbda8660123ba03cd8c59f884e8e8b30c138d2336789091bfa1f30acb0ba5fc0` |
+| PyBoy frame trace | `4830f1f2477d066eded451d3c2c3f86454c2ca015f75faa93589add8678acccf` |

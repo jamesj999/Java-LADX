@@ -1,0 +1,23 @@
+down 48 1
+right 145 60
+right 160 56
+down 100 56
+down 68 1
+right+a* 240 56
+right 110 56
+up 32 1
+right+a* 130 1
+right x=88 1 left x=88 1
+up+a* 150 100
+right x=116 1
+a 4 25
+a* 280 1
+left+a* x=40 1
+b 257 2
+a 65 1100
+left x=24 1
+up 16 80
+a* 260 1
+down y=112 1
+right x=80 1
+down room=0xb3 40
