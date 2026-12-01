@@ -414,6 +414,8 @@ public final class DialogController {
     }
 
     private void closeDialog() {
+        // State $0E stops choice input and marker drawing, retaining the selected index.
+        choicePrompt = false;
         if (romTimed) {
             closingAge = 0;
             return;
@@ -423,7 +425,6 @@ public final class DialogController {
 
     private void finishClosing() {
         active = false;
-        choicePrompt = false;
         dialogCooldown = DIALOG_COOLDOWN;
     }
 

@@ -110,7 +110,9 @@ public final class LinkEquipmentPhase {
                 && !transitionController.isInputBlocked()
                 && !inventoryController.shouldBlockOverworldInput()
                 && dialogController.allowsResourceUpdates()) {
-            playerState.playerResources().tickResourceBuffers(this.clock.value());
+            playerState
+                    .playerResources()
+                    .tickResourceBuffers(this.clock.value(), dialogController.tileTransferPending());
             var resourceSound =
                     playerState.playerSounds().takeResourceSound(sound -> GameplaySoundEvent.valueOf(sound.name()));
             if (resourceSound != null) this.sounds.sink().play(resourceSound);

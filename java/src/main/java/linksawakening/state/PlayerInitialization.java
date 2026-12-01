@@ -72,8 +72,7 @@ public final class PlayerInitialization {
         equipmentLevels.runningWithPegasusBoots = false;
         vitals.addHealthBuffer = 0;
         vitals.subtractHealthBuffer = 0;
-        wallet.addRupeeBuffer = 0;
-        wallet.rupeeUpdateDelay = 0;
+        wallet.clearPendingRupeeChanges();
         playerSounds.clear();
         vitals.onLowHealth = false;
         vitals.timeToNextLowHealthSound = 0;
