@@ -141,6 +141,12 @@ final class RoomPuzzleController {
         if (loaded.contents().puzzles().pushedBlockMotionFrames() == 0) {
             return;
         }
+        // EntityInitPushedBlock calls the handler with cached status $04. $03:7F78
+        // returns before movement, contact and inertia until the next dispatch.
+        if (loaded.contents().puzzles().pushedBlockMotionFrames() > PUSHED_BLOCK_MOTION_FRAMES) {
+            loaded.contents().puzzles().pushedBlockMotionFrames(PUSHED_BLOCK_MOTION_FRAMES);
+            return;
+        }
         if (dependencies.entityInputs().entityDialogActive()
                 || dependencies.entityInputs().entityInventoryAppearing()
                 || dependencies.entityInputs().entityDialogCooldown() != 0) {
@@ -167,7 +173,7 @@ final class RoomPuzzleController {
             }
         }
 
-        loaded.entities().commands().movePushedBlock(loaded.contents().puzzles().pushedBlockEntitySlot(), x, y);
+        // $03:6C88/6CA5 read the cached active position from before the $03:5263 speed update.
         if (dependencies.entityFrame().currentLinkMotionState()
                 < EnemyProjectileCollision.LINK_MOTION_NON_INTERACTIVE) {
             loaded.entities()
@@ -175,6 +181,7 @@ final class RoomPuzzleController {
                     .resolvePushedBlockLinkContact(
                             loaded.contents().puzzles().pushedBlockEntitySlot(), linkEntityX, linkEntityY);
         }
+        loaded.entities().commands().movePushedBlock(loaded.contents().puzzles().pushedBlockEntitySlot(), x, y);
         if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS) {
             dependencies.entityFrame().worldLinkMotionBlockPending(true);
         }

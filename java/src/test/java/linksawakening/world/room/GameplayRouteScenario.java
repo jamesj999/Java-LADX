@@ -917,7 +917,7 @@ final class GameplayRouteScenario {
                     .tryInteractWithIndoorBlock(
                             0x15, 0x28, Direction.fromJavaOrUnknown(Direction.RIGHT.javaIndex()), 0x08));
         }
-        for (int tick = 0; tick < 33; tick++) {
+        for (int tick = 0; tick < 34; tick++) {
             route.session.entities().tickEntities(route.frame++, 0x15, 0x28);
         }
     }
@@ -3729,7 +3729,7 @@ final class GameplayRouteScenario {
                             0x08));
         }
         assertEquals(0xA7, RoomDebugFixture.of(route.session).activeRoomEventForTest());
-        for (int tick = 0; tick < 33; tick++) {
+        for (int tick = 0; tick < 34; tick++) {
             route.session
                     .entities()
                     .tickEntities(
@@ -3751,7 +3751,7 @@ final class GameplayRouteScenario {
                             0x04));
         }
         assertEquals(0xA7, RoomDebugFixture.of(route.session).activeRoomEventForTest());
-        for (int tick = 0; tick < 33; tick++) {
+        for (int tick = 0; tick < 34; tick++) {
             route.session
                     .entities()
                     .tickEntities(

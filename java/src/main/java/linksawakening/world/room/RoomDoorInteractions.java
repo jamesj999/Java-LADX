@@ -349,7 +349,7 @@ final class RoomDoorInteractions implements RoomDoors {
         loaded.contents().puzzles().pushedBlockSourceLocation(touchedLocation);
         loaded.contents().puzzles().pushedBlockDestinationLocation(destination);
         loaded.contents().puzzles().pushedBlockDirection(direction);
-        loaded.contents().puzzles().pushedBlockMotionFrames(PUSHED_BLOCK_MOTION_FRAMES);
+        loaded.contents().puzzles().pushedBlockMotionFrames(PUSHED_BLOCK_MOTION_FRAMES + 1);
         loaded.contents().puzzles().pushedBlockEntitySlot(spawnedSlot);
         dependencies.roomTileRedraw().refreshActiveRoomTilemap(loaded.contents());
         dependencies.overworldCollision().setRoom(loaded.room().roomObjectsArea());
