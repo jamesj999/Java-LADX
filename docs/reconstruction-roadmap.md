@@ -61,7 +61,11 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
 - From a [controlled Key Cavern entrance](evidence/key-cavern-entrance-controls.md),
   the same 2,503 input frames earn and spend the first small key in both
   engines. With separate combat inputs, both earn and spend the second key
-  and take the stairs to `$02:$4D` at (72,80).
+  and take the stairs to `$02:$4D` at (72,80). Both collect a bomb in
+  `$4A`. Separate continuations reach the southeast side of the Boots room
+  and the Nightmare Key pit in `$4B`. The staged entrance inventory lacks
+  Roc’s Feather for the crossing. A separate west-doorway stage obtains
+  Pegasus Boots from the `$46` chest in both engines.
 - [Slime Eye](evidence/slime-eye-controls.md) is connected through the production
   engine. A directly initialized D3 encounter completes with normal buttons
   only after setup, including both halves and heart collection. Live ROM

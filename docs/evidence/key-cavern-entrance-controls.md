@@ -141,3 +141,31 @@ Key approach are distinct branches. Neither opens the Boots chest.
 | [Boots approach, Java](../../tools/key-cavern/boots-approach-java.tsv) | `523bdf2fd391a6384af195f8d34ca6304a301534d1c703f4071fe6d6fe372452` |
 | [Nightmare Key approach, ROM](../../tools/key-cavern/nightmare-key-approach-rom.tsv) | `774193b2e38e172cdb6281b3675d3ea892946bba5bba6eb665a2ef92bdf34873` |
 | [Nightmare Key approach, Java](../../tools/key-cavern/nightmare-key-approach-java.tsv) | `8e6576f9f5c42435333d1b59dc78915ad387964d6d89dfc10c14f604ba648d5b` |
+
+### Pegasus Boots from a separate west-doorway room stage
+
+This run starts directly in `$02:$46` at (24,48), facing right with the
+same sword and Bracelet. It skips the approach through the Dodongo Snake
+room `$45`. The unopened chest and both pushable blocks load from the ROM.
+The same [376 controller frames](../../tools/key-cavern/boots-west-staged.tsv)
+on Java and PyBoy take Link around the north edge, push the lower block
+left and the upper block up, then open the chest from below.
+
+At frame 328 Link is at (106,58) and both blocks have moved. At frame 376
+he is at (72,58), the chest tile at `$24` has changed from `$A0` to
+`$A1`, and inventory contains Pegasus Boots (`$08`). The input SHA-256
+is `940342fd017f99386339f6844d2b7d45db93edaee7740629f1a2e9d45c8e7a0c`.
+All state writes used for staging precede the first controller frame.
+
+```sh
+python tools/key-cavern/live.py --rom /path/to/azle.gbc \
+  --setup boots-west --output /tmp/key-cavern-boots.json
+```
+
+The ROM-enabled Java controls test passed both entrance branches and the
+west-doorway pickup. The separate opening regression replayed all 22
+`house-route.tsv` checkpoints (SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`).
+The Java state trace matched the previous house replay through the exit
+to overworld `$A2` at (88,82) on frame 2958. The D3 comparisons cover
+room state, items and controls. No fresh-file D3 clear was recorded.

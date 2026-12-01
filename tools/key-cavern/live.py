@@ -12,7 +12,8 @@ from pyboy import PyBoy
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def setup(p):
+def setup(p, *, boots_west=False):
+    room, x, y, direction = (0x46, 24, 48, 0) if boots_west else (0x52, 72, 108, 2)
     p.tick(3800)
     p.button("start", 8)
     p.tick(180)
@@ -24,24 +25,24 @@ def setup(p):
 
     # Redirect the house exit through the normal room loader.
     for warp in range(4):
-        for offset, value in enumerate((1, 2, 0x52, 72, 108)):
+        for offset, value in enumerate((1, 2, room, x, y)):
             m[0xD401 + warp * 5 + offset] = value
     for slot in range(16):
         m[0xC280 + slot] = 0
     m[0xFF98], m[0xFF99], m[0xC11C] = 80, 112, 0
     p.button("down", 40)
     p.tick(310)
-    assert m[0xFFF6] == 0x52 and m[0xFFF7] == 2 and m[0xC124] == 0
+    assert m[0xFFF6] == room and m[0xFFF7] == 2 and m[0xC124] == 0
 
     # Give Link the starting equipment and entry pose.
     for address, value in {
-        0xFF98: 72,
-        0xFF99: 108,
+        0xFF98: x,
+        0xFF99: y,
         0xFF9A: 0,
         0xFF9B: 0,
         0xFFA2: 0,
         0xFFA3: 0,
-        0xFF9E: 2,
+        0xFF9E: direction,
         0xDB43: 1,
         0xDB00: 3,
         0xDB01: 1,
@@ -63,7 +64,7 @@ def snapshot(m):
         "room_event": m[0xC18E],
         "room_event_resolved": m[0xC18F],
         "scroll": m[0xC124],
-        "chest_tile": m[0xD739],
+        "chest_tile": m[0xD735] if m[0xFFF6] == 0x46 else m[0xD739],
         "bombs": m[0xDB4D],
         "inventory": list(m[0xDB00:0xDB0C]),
         "small_keys": m[0xDBD0],
@@ -84,7 +85,8 @@ def snapshot(m):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rom", type=Path, default=ROOT / "java/src/main/resources/rom/azle.gbc")
-    parser.add_argument("--route", type=Path, default=Path(__file__).with_name("entrance.tsv"))
+    parser.add_argument("--setup", choices=("entrance", "boots-west"), default="entrance")
+    parser.add_argument("--route", type=Path)
     parser.add_argument(
         "--extension",
         type=Path,
@@ -97,6 +99,10 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    boots_west = args.setup == "boots-west"
+    route = args.route or Path(__file__).with_name(
+        "boots-west-staged.tsv" if boots_west else "entrance.tsv"
+    )
     p = PyBoy(
         str(args.rom),
         window="null",
@@ -107,7 +113,7 @@ def main():
     p.set_emulation_speed(0)
     checkpoints = {}
     frame = 0
-    steps = args.route.read_text().splitlines()
+    steps = route.read_text().splitlines()
     for extension in args.extension:
         steps.extend(extension.read_text().splitlines())
     stalfos_collisions = []
@@ -138,7 +144,7 @@ def main():
             )
 
     try:
-        setup(p)
+        setup(p, boots_west=boots_west)
         if args.trace_stalfos:
             for address in (0x4B0F, 0x4B1E):
                 p.hook_register(0x06, address, trace_stalfos, "before")
@@ -170,14 +176,14 @@ def main():
         json.dumps(
             {
                 "rom_sha256": hashlib.sha256(args.rom.read_bytes()).hexdigest(),
-                "route_sha256": hashlib.sha256(args.route.read_bytes()).hexdigest(),
+                "route_sha256": hashlib.sha256(route.read_bytes()).hexdigest(),
                 "extension_sha256": hashlib.sha256(args.extension[0].read_bytes()).hexdigest()
                 if args.extension
                 else None,
                 "extension_hashes": [
                     hashlib.sha256(path.read_bytes()).hexdigest() for path in args.extension
                 ],
-                "setup": "D3 entrance via redirected house exit, then level-one equipment and entry pose",
+                "setup": f"D3 {args.setup} via redirected house exit, then level-one equipment and entry pose",
                 "start": start,
                 "checkpoints": checkpoints,
                 "stalfos_collisions": stalfos_collisions,

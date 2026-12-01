@@ -1,6 +1,7 @@
 package linksawakening.world.room;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.RomRandomByteSource;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -26,23 +28,10 @@ final class KeyCavernEntranceControlsTest {
     void normalButtonsReachTheUpperFloorFromTheStagedEntrance(String approach) throws Exception {
         var random = new RomRandomByteSource(0xA2);
         try (var game = new GameSession(random)) {
-            game.initializeHeadlessNewGame();
-            game.openingState().wakeUp(null);
-            game.openingState().shield(null);
+            stage(game, random, 0x52, 72, 108, Direction.UP);
             var diagnostics = game.diagnostics();
             var player = diagnostics.playerState();
-            player.equipmentLevels().setSwordLevel(1);
-            player.equipmentLevels().setPowerBraceletLevel(1);
-            player.inventory().setItemA(InventoryItem.SWORD.romValue());
-            player.inventory().setItemB(InventoryItem.POWER_BRACELET.romValue());
-
             var session = diagnostics.roomSession();
-            session.rooms().loadIndoor(0x02, 0x52);
-            // Reproduce the original controlled Java encounter seed along with its entry pose.
-            random.reset();
-            diagnostics.link().position().setRoomEntryRomPosition(72, 108);
-            diagnostics.link().animation().setDirection(Direction.UP.javaIndex());
-
             List<String> checkpoints = new ArrayList<>();
             replay(game, session, "entrance.tsv", checkpoints);
             replay(game, session, "room-54-java.tsv", checkpoints);
@@ -84,6 +73,42 @@ final class KeyCavernEntranceControlsTest {
             }
             assertTrue(player.vitals().health() > 0);
         }
+    }
+
+    @Test
+    void westDoorwayRoomStageObtainsBootsFromTheChest() throws Exception {
+        var random = new RomRandomByteSource(0xA2);
+        try (var game = new GameSession(random)) {
+            stage(game, random, 0x46, 24, 48, Direction.RIGHT);
+            var session = game.diagnostics().roomSession();
+            var inventory = game.diagnostics().playerState().inventory();
+            assertEquals(0xA0, RoomNavigationFixture.objectAt(session, 0x24));
+            assertFalse(inventory.owns(InventoryItem.PEGASUS_BOOTS.romValue()));
+            List<String> checkpoints = new ArrayList<>();
+            replay(game, session, "boots-west-staged.tsv", checkpoints);
+            assertEquals(List.of("blocks-moved", "boots-collected"), checkpoints);
+            assertTrue(inventory.owns(InventoryItem.PEGASUS_BOOTS.romValue()));
+        }
+    }
+
+    private static void stage(
+            GameSession game, RomRandomByteSource random, int room, int x, int y, Direction direction) {
+        game.initializeHeadlessNewGame();
+        game.openingState().wakeUp(null);
+        game.openingState().shield(null);
+        var diagnostics = game.diagnostics();
+        var player = diagnostics.playerState();
+        player.equipmentLevels().setSwordLevel(1);
+        player.equipmentLevels().setPowerBraceletLevel(1);
+        player.inventory().setItemA(InventoryItem.SWORD.romValue());
+        player.inventory().setItemB(InventoryItem.POWER_BRACELET.romValue());
+
+        var session = diagnostics.roomSession();
+        session.rooms().loadIndoor(0x02, room);
+        // Reproduce the original controlled Java encounter seed along with its entry pose.
+        random.reset();
+        diagnostics.link().position().setRoomEntryRomPosition(x, y);
+        diagnostics.link().animation().setDirection(direction.javaIndex());
     }
 
     // Route fields are variable-width ASCII whitespace with no empty tokens.
@@ -197,6 +222,15 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(0x3E, RoomNavigationFixture.objectAt(session, 0x39));
             }
             case "pit-bank", "pit-fall" -> assertEquals(0x4B, room.roomId());
+            case "blocks-moved" -> {
+                assertEquals(0x46, room.roomId());
+                assertEquals(0xA6, RoomNavigationFixture.objectAt(session, 0x45));
+                assertEquals(0xA6, RoomNavigationFixture.objectAt(session, 0x26));
+            }
+            case "boots-collected" -> {
+                assertEquals(0x46, room.roomId());
+                assertEquals(0xA1, RoomNavigationFixture.objectAt(session, 0x24));
+            }
             default -> throw new AssertionError(checkpoint);
         }
     }
