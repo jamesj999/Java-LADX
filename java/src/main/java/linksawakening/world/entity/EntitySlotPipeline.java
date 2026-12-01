@@ -503,6 +503,7 @@ final class EntitySlotPipeline {
                                         && type != EntityRomConstants.ENTITY_BOW_WOW
                                         && type != EntityRomConstants.ENTITY_MOLDORM
                                         && type != EntityRomConstants.ENTITY_SPIKE_TRAP
+                                        && type != EntityRomConstants.ENTITY_THWIMP
                                         && type != EntityRomConstants.ENTITY_SLIME_EYE));
         if (advanceTimers) {
             state.lifecycle()

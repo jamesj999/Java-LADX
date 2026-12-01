@@ -22,6 +22,7 @@ import linksawakening.world.entity.motion.PolsVoiceMotion;
 import linksawakening.world.entity.motion.SandCrabMotion;
 import linksawakening.world.entity.motion.SpikedBeetleMotion;
 import linksawakening.world.entity.motion.TarinRaccoonMotion;
+import linksawakening.world.entity.motion.ThwimpMotion;
 import linksawakening.world.entity.motion.UrchinMotion;
 import linksawakening.world.entity.motion.WitchMotion;
 import linksawakening.world.entity.motion.WitchRatMotion;
@@ -237,6 +238,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_LIFTABLE_STATUE = 0x9D;
     public static final int ENTITY_WRECKING_BALL = 0xA8;
     public static final int ENTITY_FIREBALL_SHOOTER = FireballShooterMotion.ENTITY_TYPE;
+    public static final int ENTITY_THWIMP = ThwimpMotion.ENTITY_TYPE;
     public static final int ENTITY_SIDE_VIEW_POT = 0xD6;
     public static final int ENTITY_CUCCO = 0x6C;
     public static final int ENTITY_GOPONGA_FLOWER = GopongaFlowerMotion.ENTITY_TYPE;

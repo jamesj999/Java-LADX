@@ -108,6 +108,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_TARIN;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_TEKTITE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_TELEPHONE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_THREE_OF_A_KIND;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_THWIMP;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_TIMER_BOMBITE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_URCHIN;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_WATER_TEKTITE;
@@ -231,6 +232,8 @@ final class EntitySpriteRegistrationData {
     private static final RomAddress HAZARD_LASER_SPRITE_VARIANTS = new RomAddress(0x04, 0x6C2D);
     /** SpikeTrapSpriteVariants at $06:$74FA. */
     private static final RomAddress HAZARD_SPIKE_TRAP_SPRITE_VARIANTS = new RomAddress(0x06, 0x74FA);
+    // ThwimpSpriteVariants, azle.sym 19:56BD.
+    private static final RomAddress HAZARD_THWIMP_SPRITE_VARIANTS = new RomAddress(0x19, 0x56BD);
 
     /** CrowSpriteVariants at $06:$5C89. */
     private static final RomAddress OVERWORLDCREATURE_CROW_SPRITE_VARIANTS = new RomAddress(0x06, 0x5C89);
@@ -774,6 +777,10 @@ final class EntitySpriteRegistrationData {
             // LaserBeamEntityHandler never renders a normal entity sprite;
             // its visible pixels are transient VFX $06 from bank $02.
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.UNSUPPORTED, entityType);
+        }
+        if (entityType == ENTITY_THWIMP) {
+            return EntitySpriteRecipe.pair(
+                    entityType, HAZARD_THWIMP_SPRITE_VARIANTS.bank(), HAZARD_THWIMP_SPRITE_VARIANTS.address(), 2, 0);
         }
         if (entityType == ENTITY_SPIKE_TRAP) {
             return EntitySpriteRecipe.pair(

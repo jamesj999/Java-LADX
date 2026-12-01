@@ -113,7 +113,8 @@ public final class EntityHandlerFamilies {
             AntiFairyHandler::install,
             GibdoHandler::install,
             ButterflyHandler::install,
-            FireballShooterHandler::install);
+            FireballShooterHandler::install,
+            ThwimpHandler::install);
 
     public static void install(
             EntityHandlerRegistry registry, GenieEntityController genie, SlimeEyeController slimeEye) {
