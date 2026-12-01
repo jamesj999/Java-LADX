@@ -24,11 +24,13 @@ public final class GameplaySimulation implements GameplayFrame.Simulation, Simul
     private final EntityPhase entityPhase;
     private final AnimatedTilesPhase animatedTilesPhase;
     private final java.util.function.BooleanSupplier endingReached;
+    private final Runnable enterEnding;
     private int swordCollisionY;
 
     public GameplaySimulation(Inputs inputs) {
         this.inventoryController = Objects.requireNonNull(inputs.inventoryController);
         this.inventoryMenu = Objects.requireNonNull(inputs.inventoryMenu);
+        enterEnding = Objects.requireNonNull(inputs.enterEnding);
         endingReached = Objects.requireNonNull(inputs.endingReached);
         this.link = Objects.requireNonNull(inputs.link);
         this.passOutController = Objects.requireNonNull(inputs.passOutController);
@@ -89,7 +91,7 @@ public final class GameplaySimulation implements GameplayFrame.Simulation, Simul
     /** The simulation's strict per-frame order, including opening-story gates. */
     @Override
     public void tick() {
-        if (endingReached.getAsBoolean()) return;
+
         // GAMEPLAY_INVENTORY has its own handler ($00:0EA1/$20:5904):
         // world resources, effects, Link and entities do not advance behind it.
         boolean inventoryBlockedAtStart = inventoryController.shouldBlockOverworldInput();
@@ -101,6 +103,7 @@ public final class GameplaySimulation implements GameplayFrame.Simulation, Simul
             if (!worldHandler) return;
         }
         run(inventoryBlockedAtStart);
+        if (endingReached.getAsBoolean()) enterEnding.run();
     }
 
     public static boolean shouldTickRoomEntities(
@@ -132,6 +135,13 @@ public final class GameplaySimulation implements GameplayFrame.Simulation, Simul
         private AnimatedTilesPhase animatedTilesPhase;
 
         private java.util.function.BooleanSupplier endingReached;
+
+        private Runnable enterEnding;
+
+        public Inputs enterEnding(Runnable value) {
+            enterEnding = value;
+            return this;
+        }
 
         public Inputs endingReached(java.util.function.BooleanSupplier value) {
             endingReached = value;

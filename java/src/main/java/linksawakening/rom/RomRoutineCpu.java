@@ -13,6 +13,7 @@ public final class RomRoutineCpu {
     }
 
     private final Bus bus;
+    private final int instructionLimit;
 
     private final int[] stack = new int[512];
     private int pc;
@@ -31,7 +32,13 @@ public final class RomRoutineCpu {
     private boolean stopped;
 
     public RomRoutineCpu(Bus bus) {
+        this(bus, 20_000);
+    }
+
+    /** Bulk graphics loaders may copy several kilobytes in a single call. */
+    public RomRoutineCpu(Bus bus, int instructionLimit) {
         this.bus = bus;
+        this.instructionLimit = instructionLimit;
     }
 
     public void runFrom(int entryAddress) {
@@ -265,7 +272,7 @@ public final class RomRoutineCpu {
     }
 
     private void run(int endAddress) {
-        for (int instructions = 0; !stopped && instructions < 20_000; instructions++) {
+        for (int instructions = 0; !stopped && instructions < instructionLimit; instructions++) {
             if (pc == endAddress) return;
             if (bus.hostCall(pc, this)) ret(true);
             else step();

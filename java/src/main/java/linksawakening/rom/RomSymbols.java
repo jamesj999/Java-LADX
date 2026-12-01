@@ -601,4 +601,11 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress WindFishEggMazeSequence = new RomAddress(0x02, 0x79DA);
     public static final RomAddress Overworld06Alt = new RomAddress(0x09, 0x4496);
     public static final RomAddress RoomGBCOverlay06Alt = new RomAddress(0x27, 0x5040);
+    public static final RomAddress EndCreditsHandler = new RomAddress(0x00, 0x0EE2);
+    public static final RomAddress HideAllSprites = new RomAddress(0x01, 0x5F2E);
+    public static final RomAddress HideSprites = new RomAddress(0x01, 0x5F4B);
+    public static final RomAddress LoadPaletteForTilemap = new RomAddress(0x21, 0x406E);
+    public static final RomAddress LoadRequestedGfx = new RomAddress(0x00, 0x0419);
+    public static final RomAddress Data_017_48CD = new RomAddress(0x17, 0x48CD);
+    public static final RomAddress Data_017_49B7 = new RomAddress(0x17, 0x49B7);
 }

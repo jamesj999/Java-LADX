@@ -129,6 +129,23 @@ public final class SessionWiring {
                         new SessionDialogSounds(worldMapDialog, s.audio().dialogSoundSink()),
                         new WorldMapScreen.Navigation(
                                 navigator, prepared.completion(), state.screens(), wired.saves())),
+                new linksawakening.app.screen.EndingScreen(
+                        () -> {
+                            int slot = state.screens().currentSaveSlot();
+                            return new linksawakening.cutscene.EggEnding(
+                                    s.rom().romData(),
+                                    state.clock().value(),
+                                    s.player().playerState().equipmentLevels().tunicType(),
+                                    slot < 0
+                                            ? new int[0]
+                                            : saveState
+                                                    .saveRamStore()
+                                                    .readSlot(slot)
+                                                    .nameBytes());
+                        },
+                        s.input(),
+                        wired.music(),
+                        state.sounds()),
                 new GameplayScreenAdapter(wired.input(), frame, wired.passOut()));
         navigator.attach(
                 screens,

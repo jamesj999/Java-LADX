@@ -34,6 +34,7 @@ final class ScreenWiring {
             InputCompletion completion,
             LetterPictureScreen letterPicture,
             WorldMapScreen worldMap,
+            linksawakening.app.screen.EndingScreen ending,
             GameplayScreenDriver driver) {
         return new ScreenSet(
                 new TitleScreen(new TitleScreen.Dependencies(
@@ -57,6 +58,7 @@ final class ScreenWiring {
                         c.screens(), c.input().inputState(), c.input().inputConfig(), saves, navigator, completion)),
                 letterPicture,
                 worldMap,
+                ending,
                 new GameplayScreen(driver));
     }
 

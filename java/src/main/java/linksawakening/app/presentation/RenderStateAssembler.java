@@ -87,6 +87,11 @@ public final class RenderStateAssembler {
         var load = state.screens().fileLoad;
         if (load != null && load.beforeWorld() && !load.showSelection()) {
             java.util.Arrays.fill(buffer, (byte) 0xFF);
+        } else if (state.screens().currentScreen() instanceof linksawakening.app.screen.EndingScreen ending
+                && ending.subtype() < 2) {
+            frameSceneBuilder
+                    .build(currentGameFrameState())
+                    .drawWithPaletteTransform(buffer, tiles, ending::fadeRoomColor);
         } else if (menu != null) {
             menu.render(buffer, () -> frameSceneBuilder
                     .build(currentGameFrameState(), showMenuObjects)
@@ -117,7 +122,7 @@ public final class RenderStateAssembler {
                         letterPicture.objectPalettes());
             }
             case TITLE, CUTSCENE -> fillBackground();
-            case FILE_MENU, FILE_SAVE, WORLD_MAP -> {
+            case ENDING, FILE_MENU, FILE_SAVE, WORLD_MAP -> {
                 /* The screen publishes its menu frame below. */
             }
         }

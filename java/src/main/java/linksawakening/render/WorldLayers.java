@@ -31,6 +31,10 @@ final class WorldLayers {
                 if (state.roomInputs.present) fillWorld(state);
                 else background.fill(layers, state, showMenuObjects);
             }
+            case ENDING -> {
+                if (state.ending() != null) layers.add(state.ending());
+                return;
+            }
             case WORLD_MAP -> {
                 if (state.worldMap() != null) layers.add(state.worldMap());
                 return;

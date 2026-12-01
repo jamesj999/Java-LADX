@@ -52,6 +52,13 @@ public final class FrameScene {
         observer.drawn(this, buffer, gpu);
     }
 
+    public void drawWithPaletteTransform(byte[] buffer, GPU gpu, java.util.function.IntUnaryOperator transform) {
+        reusableFrame.reset();
+        reusableFrame.withPaletteTransform(transform, () -> hardwareFrame(gpu, reusableFrame));
+        reusableFrame.compose(buffer);
+        observer.drawn(this, buffer, gpu);
+    }
+
     public int layerCount() {
         return layers.size();
     }

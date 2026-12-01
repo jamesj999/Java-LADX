@@ -66,7 +66,8 @@ final class GameplayWiring {
                 new GameplayInteractions(story, lift, bush, dialogs), music, dialogSounds, blockers, completion);
     }
 
-    static GameplaySimulation simulation(SessionServices s, SessionState state, GameplayControl control) {
+    static GameplaySimulation simulation(
+            SessionServices s, SessionState state, Runnable enterEnding, GameplayControl control) {
         var frameInputs = new FrameInputCache(
                 state.debug(),
                 s.ui().dialogController(),
@@ -202,6 +203,7 @@ final class GameplayWiring {
                 .combatEvents(combatEvents)
                 .routing(routing));
         return new GameplaySimulation(new GameplaySimulation.Inputs()
+                .enterEnding(enterEnding)
                 .endingReached(s.world().roomSession().entities()::endingReached)
                 .inventoryController(s.ui().inventoryController())
                 .inventoryMenu(s.ui().inventoryMenu())

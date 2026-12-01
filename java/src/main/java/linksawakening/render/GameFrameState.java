@@ -25,6 +25,16 @@ public final class GameFrameState {
 
     private int frameCounter;
     private WorldMapLayer worldMap;
+    private EggEndingLayer ending;
+
+    public GameFrameState withEnding(EggEndingLayer value) {
+        ending = value;
+        return this;
+    }
+
+    EggEndingLayer ending() {
+        return ending;
+    }
 
     public GameFrameState withWorldMap(WorldMapLayer map) {
         worldMap = map;
@@ -211,6 +221,7 @@ public final class GameFrameState {
         overworld.dialogController.bind(null);
         frameCounter = 0;
         worldMap = null;
+        ending = null;
         background.introFrameSnapshot.bind(null);
         background.fileMenuFrame.bind(null);
         roomInputs.capture(null);
@@ -229,6 +240,7 @@ public final class GameFrameState {
                 .withInventoryController(source.inventoryController())
                 .withDialogController(source.dialogController())
                 .withWorldMap(source.worldMap())
+                .withEnding(source.ending())
                 .withFrameCounter(source.frameCounter())
                 .withIntroFrameSnapshot(source.introFrameSnapshot())
                 .withFileMenuFrame(source.fileMenuFrame());
@@ -274,6 +286,7 @@ public final class GameFrameState {
                 && Objects.equals(overworld.droppableRupeeSystem.value, other.overworld.droppableRupeeSystem.value)
                 && Objects.equals(overworld.inventoryController.value, other.overworld.inventoryController.value)
                 && Objects.equals(overworld.dialogController.value, other.overworld.dialogController.value)
+                && ending == other.ending
                 && worldMap == other.worldMap
                 && frameCounter == other.frameCounter
                 && Objects.equals(background.introFrameSnapshot.value, other.background.introFrameSnapshot.value)

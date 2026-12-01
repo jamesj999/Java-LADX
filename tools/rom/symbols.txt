@@ -783,3 +783,12 @@ DialogDrawNextCharacterHandler
 WindFishEggMazeSequence
 Overworld06Alt
 RoomGBCOverlay06Alt
+
+# Egg ending frame dispatch, loaders and scanline effect
+EndCreditsHandler
+HideAllSprites
+HideSprites
+LoadPaletteForTilemap
+LoadRequestedGfx
+Data_017_48CD
+Data_017_49B7
