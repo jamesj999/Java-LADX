@@ -129,3 +129,38 @@ Marin's special turn at the crane remains unimplemented.
 | Combined route | `c8e579c658ef580f2dabb0d74614a49854d14aa6df0a1663d0930ea9dda3b96c` |
 | Java frame trace | `dbda8660123ba03cd8c59f884e8e8b30c138d2336789091bfa1f30acb0ba5fc0` |
 | PyBoy frame trace | `4830f1f2477d066eded451d3c2c3f86454c2ca015f75faa93589add8678acccf` |
+
+## Trading the Yoshi Doll for the Ribbon
+
+Append the [Papahl house inputs](../../tools/opening/papahl-ribbon-extension.tsv)
+to the Trendy Game route. Both games start from fresh RAM. After a return visit
+to the crane shop, Link approaches room $82 from the east, enters the right
+door of the house ($10:$A6) and walks around the furniture to speak to Mamasha
+from her left. The route uses two different movement rows on the way to the
+house. Both games use the same controls inside.
+
+| Checkpoint | Java | English DX v1.0 in PyBoy |
+|---|---|---|
+| 1586 | Offer open, Link at (30,64) | Offer open at (29,64) |
+| 1588 | Ribbon presentation at (30,48) | Ribbon presentation at (29,51) |
+| 1591 | Outside in $82 at (120,82), 36 health | Same position, 40 health |
+
+At $18:4E76 the placed mother ($74) checks the current trade item. Accepting
+the doll stores item 2 before opening $128. Closing that dialog spawns the
+usual trading-item actor ($AF) for the Ribbon presentation and $129. Refusal
+opens $127 and leaves item 1 in inventory. The mother draws two three-sprite
+rectangles from the supplied ROM and switches between them as the frame counter
+advances. [Original handler](../../LADX-Disassembly/src/code/entities/18_papahls_wife.asm).
+
+A separate PyBoy run staged the house, inventory and starting position. It
+observed $12B, $128 and $129 in order and finished with trade item 2. The
+Java room test also checked refusal, the inventory change during $128 and the
+$12C greeting after re-entry. The fresh captures verify passage through the
+house and the item presentation. They do not establish frame or audio parity.
+[Production-room test](../../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java).
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `5699a68153a187833c80ee3c0dcbcdba1432d737db426a66d9a56951b60fa718` |
+| Java frame trace | `c746b2b95b65d921e4abfe73c852bfd31a59ff70a085696138ed74262be70c1c` |
+| PyBoy frame trace | `6454df0d236cb3a7b8616d4f18e70dc656c067cb61a809abc9fe46e6287d96a8` |

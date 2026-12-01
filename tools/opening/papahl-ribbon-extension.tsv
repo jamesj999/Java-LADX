@@ -1,0 +1,34 @@
+left+a* 160 1
+up 220 50
+down 80 64
+down 30 1
+left+a* 150 1
+down+a* 190 1
+left 120 56
+up+a* 500 1
+up 150 40
+right 120 48 up 110 50
+up 28 1 none 0 0
+left+a* x=24 1
+up room=0x93 8
+up room=0x83 8
+up y=96 1
+left room=0x82 4
+up y=69 1
+left 34 1
+down y=89 1
+left x=120 1
+up 45 90
+up y=102 1
+left x=40 1
+up 26 1
+a 5 50
+left x=21 1
+up y=64 1
+right 9 1
+a 6 60
+a* 320 1
+down+a* 300 1
+down+a* 410 1
+right x=80 1
+down room=0x82 100
