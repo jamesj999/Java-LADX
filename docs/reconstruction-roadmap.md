@@ -55,6 +55,10 @@ and dies on the return through the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- In Eagle’s Tower, defeating one full Grim Creeper bat wave opens the
+  shutters. A controlled Evil Eagle defeat drops the heart and opens
+  the route from the rooftop to the Coral Triangle. Both fights used
+  assisted positioning. [Encounter checkpoints](evidence/eagles-tower-encounters.md)
 - In Turtle Rock, controlled Java and PyBoy fights reach Hot Head’s heart
   reward and both Blaino outcomes. Defeating Blaino activates the miniboss
   warp. Taking his late uppercut sends Link back to entrance room `$5D`.

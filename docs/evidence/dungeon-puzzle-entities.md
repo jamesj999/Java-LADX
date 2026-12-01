@@ -181,8 +181,9 @@ The full-room tests cover the Angler's Tunnel mover and Color Dungeon
 rotoswitch solutions remain unverified. Boulder contact damage and exact
 sprite timing remain unverified.
 
-The liftable-statue completion `$9D`, flying tiles `$9A`, and tile glints `$8A/$8B`
-remain open. The [Angler Key waterfall route](angler-key-waterfall.md)
+The [Face Shrine statue](#face-shrine-statue-and-south-shutter) opens the
+south shutter with a bracelet throw. The Java flying tiles `$9A` and tile
+glints `$8A/$8B` remain open. The [Angler Key waterfall route](angler-key-waterfall.md)
 now reaches the dungeon and repeats the crossing after reopening the save. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
 They were skipped. The [hole-filler routes](dungeon-traps-enemies.md#turtle-rock-hole-filler)
