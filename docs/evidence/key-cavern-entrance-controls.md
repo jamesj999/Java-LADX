@@ -9,7 +9,7 @@ The replay starts from a controlled dungeon setup. PyBoy starts a blank file
 and redirects the house exit through the ROM's normal room loader to `$52`.
 Java initializes a new headless session and loads the same room through
 the room session. The Java setup sets the encounter seed to its historically recorded $A2 before the first input. Both set Link to (72,108), facing up, with a level-one sword on A
-and a level-one Power Bracelet on B. All actions after setup use buttons.
+and a level-one Power Bracelet on B. The backpack also carries the level-one shield, Roc’s Feather and magic powder (19 uses) already earned on the fresh-game route. The controlled entrance keeps its original three full hearts and leaves the first backpack slot empty for the bomb pickup. All actions after setup use buttons.
 
 | Frame | Room | Observed progression in both runs |
 | ---: | :--- | :--- |
@@ -126,10 +126,7 @@ The Java controls test runs both branches independently.
 | PyBoy pit recovery | 4922 | | The ROM returns Link to (10,67), with health reduced from 20 to 16. The Java trace ends at the fall with health 4. |
 
 The three columns of pit tiles `$AF/$B0` in `$4B` separate the west bank
-from the stairs leading to the Nightmare Key chest in `$47`. The entrance
-setup supplies a sword and Bracelet. The long jump requires Roc’s Feather,
-whose chest is in Tail Cave `$1D`. Acquiring it through play would take this
-replay outside D3. The Boots room's southeast approach and the Nightmare
+from the stairs leading to the Nightmare Key chest in `$47`. The historical approach used a sword and Bracelet. The corrected entrance includes the previously earned Feather. The continuous route below obtains the Boots before attempting the long jump. The Boots room's southeast approach and the Nightmare
 Key approach are distinct branches. Neither opens the Boots chest.
 [Room layouts](../../LADX-Disassembly/src/data/rooms/indoors_a.asm)
 [Indoor object physics](../../LADX-Disassembly/src/data/objects/physics.asm)
@@ -169,3 +166,50 @@ west-doorway pickup. The separate opening regression replayed all 22
 The Java state trace matched the previous house replay through the exit
 to overworld `$A2` at (88,82) on frame 2958. The D3 comparisons cover
 room state, items and controls. No fresh-file D3 clear was recorded.
+
+## Connected west-doorway and Nightmare Key route
+
+From the first bomb in `$4A`, Link reaches the floating ten-bomb refill in
+`$40` with the Feather, feeds both Dodongo Snakes in `$45`, and takes the
+east door into the west side of `$46`. He pushes the blocks, opens the Boots
+chest, dashes through the rocks, and bombs the east wall of `$4A`. With
+Boots and Feather equipped together, he crosses the horizontal pit in
+`$4B` and the vertical pit leading to the Nightmare Key chest in `$47`.
+He returns across both pits, defeats the five hiding Zols in `$4D`, and
+defeats the Pairodds and hiding Zols in `$48`. Both small keys are collected.
+
+| Checkpoint | PyBoy frame | Java frame |
+| --- | ---: | ---: |
+| Ten-bomb refill collected | 6031 | 6068 |
+| Dodongo room | 7294 | 7366 |
+| Both Dodongos defeated | 8461 | 9412 |
+| Boots chest opened | 8939 | 10076 |
+| Nightmare Key collected | 11868 | 12280 |
+| Small key from the five Zols | 14227 | 16413 |
+| Small key from the Pairodd room | 17162 | 19021 |
+
+The ROM stores ammunition as packed BCD. The refill brings the bomb count
+to 11 (`$11`). At the Nightmare Key checkpoint `wHasDungeonBossKey` is 1.
+Java checks the corresponding dungeon flag, the Boots chest tile and
+inventory, and both subsequent key counts. The Dodongo handler uses the
+bank-05 movement and feeding tables. The running collision in bank 02
+breaks metatile `$4F` in the Boots room.
+
+To replay these checkpoints together, pass the four extensions in order.
+The Java test reads the corresponding Java transcripts automatically.
+
+```sh
+python tools/key-cavern/live.py --rom /path/to/azle.gbc \
+  --extension tools/key-cavern/room-54-rom.tsv \
+  --extension tools/key-cavern/upper-floor.tsv \
+  --extension tools/key-cavern/nightmare-key-rom.tsv \
+  --extension tools/key-cavern/small-keys-rom.tsv \
+  --output /tmp/key-cavern-small-keys.json
+```
+
+Through the Pairodd key, the SHA-256 of the five transcript files
+concatenated in replay order is
+`4749fa118d9151d3a4c49e77c50a56131633c0788c0aa08e79f35cef09d3511a` (ROM)
+and `e5b697e398ac4be9691c82cc3f42105622fc4249f7abb6e59d05e025b0875d78` (Java).
+These are progression and controller checks. Combat trajectories and frame
+counts differ between the engines.

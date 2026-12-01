@@ -69,10 +69,10 @@ checkpoint 2229 and PyBoy at 2194.
   the same 2,503 input frames earn and spend the first small key in both
   engines. With separate combat inputs, both earn and spend the second key
   and take the stairs to `$02:$4D` at (72,80). Both collect a bomb in
-  `$4A`. Separate continuations reach the southeast side of the Boots room
-  and the Nightmare Key pit in `$4B`. The staged entrance inventory lacks
-  Roc’s Feather for the crossing. A separate west-doorway stage obtains
-  Pegasus Boots from the `$46` chest in both engines.
+  `$4A`. From there both defeat the Dodongo Snakes, enter the Boots room from the west,
+  obtain the Boots and jump both pits with the previously earned Feather to
+  collect the Nightmare Key. Both return across the pits and earn the
+  small keys in `$4D` and `$48`.
 - [Slime Eye](evidence/slime-eye-controls.md) is connected through the production
   engine. A directly initialized D3 encounter completes with normal buttons
   only after setup, including both halves and heart collection. Live ROM
