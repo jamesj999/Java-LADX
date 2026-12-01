@@ -136,6 +136,92 @@ final class ShopPurchaseRomTest {
         assertTrue(h.showsDialog(0x29), h.lastComparison);
     }
 
+    @Test
+    void theftThroughFrontDoorAndPunishmentOnReturn() throws Exception {
+        var h = TradeSequenceHarness.start();
+        var p = h.d().playerState();
+        var rooms = h.d().roomSession().rooms();
+        var pos = h.d().link().position();
+        p.inventory().setItemA(InventoryItem.SWORD.romValue());
+        p.inventory().setItemB(0);
+        p.inventory().setSubscreenItems(new int[10]);
+        p.equipmentLevels().setSwordLevel(1);
+        p.wallet().setRupees(37);
+        p.vitals().setHealth(24);
+        p.progression().setMedicineCount(1);
+        rooms.loadOverworld(0x93);
+        pos.setRoomEntryRomPosition(0x48, 0x62);
+        walk(h, "up", 20);
+        h.frames(120);
+        assertEquals(0xA1, rooms.requireActiveRoom().roomId());
+        pick(h, 0x1D, 1);
+        pos.setRoomEntryRomPosition(0x50, 0x74);
+        h.frames(140);
+        walk(h, "down", 12);
+        assertTrue(h.showsDialog(0x2F), h.lastComparison);
+        assertEquals(0x79, pos.romEntityY());
+        assertEquals(1, rooms.shopItemInHand());
+        assertEquals(0, p.progression().thiefCount());
+        assertFalse(p.inventory().owns(InventoryItem.SHOVEL.romValue()));
+        h.finishDialog(0);
+        pos.setRoomEntryRomPosition(0x5A, 0x40);
+        for (int i = 0; i < 256 && h.d().frameCounter() != 0x21; i++) h.frames(1);
+        walk(h, "left", 10);
+        walk(h, "down", 80);
+        h.frames(120);
+        assertEquals(0x93, rooms.requireActiveRoom().roomId());
+        assertTrue(h.showsDialog(0x36), h.lastComparison);
+        assertEquals(1, p.progression().shopTheftPending());
+        assertEquals(1, p.progression().thiefCount());
+        assertEquals(0x40, p.progression().photos1());
+        assertTrue(p.inventory().owns(InventoryItem.SHOVEL.romValue()));
+        assertEquals(37, p.wallet().rupees());
+        assertEquals(0, p.wallet().subtractRupeeBuffer());
+        var image = linksawakening.save.SaveRamImage.empty();
+        image.writePlayerState(0, p);
+        var restored = new linksawakening.state.PlayerState();
+        restored.playerSaveLoader().applySavedGame(image.readSlot(0));
+        assertEquals(1, restored.progression().shopTheftPending());
+        assertEquals(1, restored.progression().thiefCount());
+        assertEquals(0x40, restored.progression().photos1());
+        h.finishDialog(0);
+        walk(h, "up", 18);
+        h.frames(150);
+        assertTrue(h.showsDialog(0x38), h.lastComparison);
+        assertEquals(0x74, pos.romEntityY());
+        assertEquals(0x50, h.entity(0x4D).x());
+        assertEquals(0x40, h.entity(0x4D).y());
+        h.finishDialog(0);
+        walk(h, "down", 100);
+        assertEquals(0x74, pos.romEntityY());
+        assertEquals(0, p.vitals().health());
+        assertFalse(p.progression().hasMedicine());
+        assertFalse(h.d().link().status().isPassingOut());
+        h.frames(100);
+        assertTrue(h.d().link().status().isPassingOut());
+        assertEquals(0, p.progression().shopTheftPending());
+        assertEquals(1, p.progression().thiefCount());
+        for (int i = 0; i < 600 && h.d().link().status().gameOverStage() != 4; i++) h.frames(1);
+        assertEquals(4, h.d().link().status().gameOverStage());
+        h.press("up");
+        h.frames(2);
+        h.press("a"); // Continue without saving.
+        h.frames(100);
+        assertEquals(0xA1, rooms.requireActiveRoom().roomId());
+        pick(h, 0x1D, 5); // The stolen shovel advances the first shelf to the bow.
+        assertEquals(37, p.wallet().rupees());
+        var dialog = h.d().dialogController();
+        dialog.open("#####");
+        for (int i = 0; i < 100; i++) dialog.tick();
+        assertEquals("THIEF", dialog.visibleText().strip());
+    }
+
+    private static void walk(TradeSequenceHarness h, String button, int frames) {
+        h.game.headlessButton(button, true);
+        h.frames(frames);
+        h.game.headlessButton(button, false);
+    }
+
     private static void enter(TradeSequenceHarness h) {
         h.d().roomSession().rooms().loadIndoorFromSavedPosition(0x0E, 0xA1, 0);
         h.frames(3);
