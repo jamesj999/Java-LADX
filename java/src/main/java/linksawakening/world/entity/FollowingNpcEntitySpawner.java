@@ -231,11 +231,11 @@ public final class FollowingNpcEntitySpawner {
                             FollowingNpcEntitySpawner.ENTITY_GHOST,
                             slots.get(spawn.slot()).spriteDefinition());
                 }
-            } else if (state.ghostFollowingState() == 2) {
-                boolean shouldFollow = !room.indoor()
-                        && room.roomId() >= FollowingNpcEntitySpawner.ROOM_SECTION_OW_GHOST_TRIGGER
-                        && (state.instrument4Flags() & 0x02) != 0
-                        && state.powerBraceletLevel() < 0x02;
+            } else if (state.ghostFollowingState() == 2
+                    && !room.indoor()
+                    && room.roomId() >= FollowingNpcEntitySpawner.ROOM_SECTION_OW_GHOST_TRIGGER
+                    && (state.instrument4Flags() & 0x02) != 0) {
+                boolean shouldFollow = state.powerBraceletLevel() < 0x02;
                 state = state.withGhostFollowingState(shouldFollow ? 1 : 0);
                 changed |= state.ghostFollowingState() != requestedState.ghostFollowingState();
             }

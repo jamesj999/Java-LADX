@@ -12,7 +12,43 @@ public record FollowingNpcState(
         boolean bowWowFollowing,
         int instrument4Flags,
         int powerBraceletLevel,
-        boolean db10) {
+        boolean db10,
+        boolean ghostSeeksGrave) {
+    public FollowingNpcState(
+            boolean roosterFollowing,
+            int ghostFollowingState,
+            boolean marinFollowing,
+            boolean bowWowFollowing,
+            int instrument4Flags,
+            int powerBraceletLevel,
+            boolean db10) {
+        this(
+                roosterFollowing,
+                ghostFollowingState,
+                marinFollowing,
+                bowWowFollowing,
+                instrument4Flags,
+                powerBraceletLevel,
+                db10,
+                false);
+    }
+
+    public FollowingNpcState withGhostQuest(int following, boolean seeksGrave) {
+        return new FollowingNpcState(
+                roosterFollowing,
+                following,
+                marinFollowing,
+                bowWowFollowing,
+                instrument4Flags,
+                powerBraceletLevel,
+                db10,
+                seeksGrave);
+    }
+
+    public FollowingNpcState afterFourthInstrument(int instrument, int bracelet) {
+        return new FollowingNpcState(
+                roosterFollowing, 2, marinFollowing, bowWowFollowing, instrument, bracelet, db10, false);
+    }
 
     public FollowingNpcState {
         if (ghostFollowingState < 0 || ghostFollowingState > 2) {
@@ -38,7 +74,20 @@ public record FollowingNpcState(
                 bowWowFollowing,
                 instrument4Flags,
                 powerBraceletLevel,
-                db10);
+                db10,
+                ghostSeeksGrave);
+    }
+
+    public FollowingNpcState withBowWowFollowing(boolean following) {
+        return new FollowingNpcState(
+                roosterFollowing,
+                ghostFollowingState,
+                marinFollowing,
+                following,
+                instrument4Flags,
+                powerBraceletLevel,
+                db10,
+                ghostSeeksGrave);
     }
 
     public FollowingNpcState withRoosterFollowing(boolean following) {
@@ -49,11 +98,19 @@ public record FollowingNpcState(
                 bowWowFollowing,
                 instrument4Flags,
                 powerBraceletLevel,
-                db10);
+                db10,
+                ghostSeeksGrave);
     }
 
     public FollowingNpcState withGhostFollowingState(int state) {
         return new FollowingNpcState(
-                roosterFollowing, state, marinFollowing, bowWowFollowing, instrument4Flags, powerBraceletLevel, db10);
+                roosterFollowing,
+                state,
+                marinFollowing,
+                bowWowFollowing,
+                instrument4Flags,
+                powerBraceletLevel,
+                db10,
+                ghostSeeksGrave);
     }
 }

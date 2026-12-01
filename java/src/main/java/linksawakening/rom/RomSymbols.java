@@ -631,4 +631,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress DesertLanmolaSpriteVariants = new RomAddress(0x06, 0x589F);
     public static final RomAddress Data_006_58C3 = new RomAddress(0x06, 0x58C3);
     public static final RomAddress Data_006_5980 = new RomAddress(0x06, 0x5980);
+    public static final RomAddress GhostZPositionTable = new RomAddress(0x19, 0x5E10);
+    public static final RomAddress Data_019_5FEF = new RomAddress(0x19, 0x5FEF);
+    public static final RomAddress Data_019_5FF3 = new RomAddress(0x19, 0x5FF3);
+    public static final RomAddress Data_019_5FF7 = new RomAddress(0x19, 0x5FF7);
+    public static final RomAddress Data_019_5FFB = new RomAddress(0x19, 0x5FFB);
 }

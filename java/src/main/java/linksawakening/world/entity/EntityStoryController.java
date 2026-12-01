@@ -304,14 +304,8 @@ public final class EntityStoryController {
 
     public void enableBowWowFollowing() {
         var followingNpcMotion = this.motions.get(FollowingNpcMotion.class, FollowingNpcMotion::new);
-        followingNpcMotion.writeFollowingNpcState(new FollowingNpcState(
-                followingNpcMotion.readFollowingNpcState().roosterFollowing(),
-                followingNpcMotion.readFollowingNpcState().ghostFollowingState(),
-                followingNpcMotion.readFollowingNpcState().marinFollowing(),
-                true,
-                followingNpcMotion.readFollowingNpcState().instrument4Flags(),
-                followingNpcMotion.readFollowingNpcState().powerBraceletLevel(),
-                followingNpcMotion.readFollowingNpcState().db10()));
+        followingNpcMotion.writeFollowingNpcState(
+                followingNpcMotion.readFollowingNpcState().withBowWowFollowing(true));
     }
 
     public void markBowWowRescued() {

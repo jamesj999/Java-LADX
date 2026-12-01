@@ -247,6 +247,7 @@ public final class SaveRamImage {
         if (!state.db10()) bytes[context] = 0;
         else if (bytes[context] == 0) bytes[context] = 1;
         bytes[main + SaveRamLayout.MAIN_MARIN_FOLLOWING_OFFSET] = (byte) (state.marinFollowing() ? 1 : 0);
+        bytes[main + SaveRamLayout.MAIN_GHOST_SEEKS_GRAVE_OFFSET] = (byte) (state.ghostSeeksGrave() ? 1 : 0);
         bytes[main + SaveRamLayout.MAIN_GHOST_FOLLOWING_OFFSET] = (byte) state.ghostFollowingState();
         bytes[main + SaveRamLayout.MAIN_ROOSTER_FOLLOWING_OFFSET] = (byte) (state.roosterFollowing() ? 1 : 0);
     }

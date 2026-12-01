@@ -180,6 +180,7 @@ public final class EntityHandlerFamilies {
                 f -> registry.motion(TurtleRockHeadController.class, () -> new TurtleRockHeadController(rom))
                         .advance(f));
         HoleFillerHandler.install(registry);
+        GhostQuestHandler.install(registry, rom);
         DivableWaterHandler.install(registry, rom);
         FishermanUnderBridgeHandler.install(registry, rom);
         KikiHandler.install(registry, rom);

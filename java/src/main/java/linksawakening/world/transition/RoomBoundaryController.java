@@ -101,6 +101,11 @@ public final class RoomBoundaryController {
             return new RoomBoundaryDecision(
                     RoomBoundaryDecision.Type.SIDE_SCROLL_HORIZONTAL_WARP, ScrollController.NONE, 0, 0);
         }
+        // $02:6D44 lets Link cross only the shared edge of the Catfish tunnel rooms.
+        if (sideScrolling
+                && ((state.roomId() == 0xC0 && x < SCROLL_LEFT) || (state.roomId() == 0xC1 && x >= SCROLL_RIGHT))) {
+            return RoomBoundaryDecision.restoreLinkPosition();
+        }
         // $02:6D30 restores X on both tower screens. A gust can send Link down
         // to the lower screen but there is no neighboring room to either side.
         if (sideScrolling
@@ -154,7 +159,10 @@ public final class RoomBoundaryController {
 
     private static RoomBoundaryDecision sideViewVerticalDecision(RoomBoundaryView state, boolean hasWarps) {
         int roomId = state.roomId() & 0xFF;
-        if (roomId == 0xA3 || roomId == 0xC0 || roomId == 0xC1) {
+        if (roomId == 0xC0 || roomId == 0xC1) {
+            return hasWarps ? RoomBoundaryDecision.sideScrollVerticalWarp() : RoomBoundaryDecision.none();
+        }
+        if (roomId == 0xA3) {
             // The source starts ApplyMapFadeOutTransitionWithNoise here.
             // Its map-level destination/reload is not represented by the
             // room boundary API, so suppress every room fallback.

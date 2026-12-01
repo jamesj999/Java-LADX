@@ -131,6 +131,7 @@ public final class SaveRamLayout {
     public static final int MAIN_EAGLES_TOWER_OFFSET = 0x36F;
     // wIsBowWowFollowingLink ($DB56), relative to wOverworldRoomStatus ($D800).
     public static final int MAIN_MARIN_FOLLOWING_OFFSET = 0x373;
+    public static final int MAIN_GHOST_SEEKS_GRAVE_OFFSET = 0x37A;
     public static final int MAIN_GHOST_FOLLOWING_OFFSET = 0x379;
     public static final int MAIN_ROOSTER_FOLLOWING_OFFSET = 0x37B;
     public static final int MAIN_BOW_WOW_STATE_OFFSET = 0x356;

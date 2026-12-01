@@ -24,15 +24,25 @@ final class TradeSequenceHarness {
     }
 
     static TradeSequenceHarness start() throws Exception {
+        var game = new GameSession((pcm, sampleRate) -> {});
+        game.initializeHeadlessIntro();
+        game.state().options().replace(AppConfig.parse("{\"debugEnabled\":true}"));
+        game.onKeyEvent(GLFW_KEY_F2, GLFW_PRESS);
+        return withDialogs(game);
+    }
+
+    static TradeSequenceHarness newGame() throws Exception {
+        var game = new GameSession((pcm, sampleRate) -> {});
+        game.initializeHeadlessNewGame();
+        return withDialogs(game);
+    }
+
+    private static TradeSequenceHarness withDialogs(GameSession game) throws Exception {
         Rom rom;
         try (InputStream stream = TestRom.open()) {
             if (stream == null) throw new IOException("ROM required");
             rom = Rom.of(stream.readAllBytes());
         }
-        var game = new GameSession((pcm, sampleRate) -> {});
-        game.initializeHeadlessIntro();
-        game.state().options().replace(AppConfig.parse("{\"debugEnabled\":true}"));
-        game.onKeyEvent(GLFW_KEY_F2, GLFW_PRESS);
         return new TradeSequenceHarness(game, DialogTextLoader.loadFromRom(rom));
     }
 

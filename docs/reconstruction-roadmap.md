@@ -83,6 +83,7 @@ checkpoint 2229 and PyBoy at 2194.
 - The Angler Key opens the waterfall in overworld room `$2B`. The drained
   cliff approach from `$1B` reaches D4 before and after reopening the save.
   [Waterfall and entry evidence](evidence/angler-key-waterfall.md)
+- From a staged post-D4 start, Java and the original ROM take the ghost through the house and back to its grave using Manbo’s Mambo. A second start at the lakeshore connects the flipper dive, both tunnel rooms and the D5 doorway at (80,124). [Ghost escort and D5 entrance checkpoints](evidence/ghost-escort.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive

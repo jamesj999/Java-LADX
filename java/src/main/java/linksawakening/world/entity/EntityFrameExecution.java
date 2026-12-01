@@ -9,6 +9,7 @@ import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.FacadeFloor;
+import linksawakening.world.entity.event.GhostQuestEvent;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
 import linksawakening.world.entity.event.HoleFilled;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
@@ -292,6 +293,10 @@ public final class EntityFrameExecution {
 
     public void emit(WeatherVaneShift event) {
         events.weatherVaneShift(event);
+    }
+
+    public void emit(GhostQuestEvent event) {
+        events.ghostQuestEvent(event);
     }
 
     public void emit(HoleFilled event) {

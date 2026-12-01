@@ -6,7 +6,6 @@ import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.world.entity.EnemyProjectileCollision;
 import linksawakening.world.entity.EntityFrameContext;
 import linksawakening.world.entity.EntityFrameContextBuilder;
-import linksawakening.world.entity.FollowingNpcState;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.event.BombExplosionEvent;
 import linksawakening.world.entity.event.ChestRewardEvent;
@@ -305,6 +304,22 @@ final class RoomEntitySimulation {
     }
 
     private void synchronizeQuestState(RoomRuntime loaded) {
+        for (var event : loaded.entities().outbox().consumeGhostQuestEvents()) {
+            var followers = effects.followers().followingNpcState();
+            switch (event) {
+                case HOUSE_VISITED -> {
+                    followers = followers.withGhostQuest(1, true);
+                    effects.roomState().indoorARoomStatus()[0xE3] |= 0x20;
+                    effects.location().pendingDungeonWarp(loaded.room().firstWarp());
+                }
+                case LAID_TO_REST -> {
+                    followers = followers.withGhostQuest(0, false);
+                    effects.roomState().indoorARoomStatus()[0xE3] |= 0x40;
+                }
+            }
+            effects.followers().followingNpcState(followers);
+            loaded.entities().configuration().setFollowingNpcState(followers);
+        }
         var dungeonWarpRequests = loaded.entities().outbox().consumePendingDungeonWarpRequests();
         for (int requestIndex = 0; requestIndex < dungeonWarpRequests.size(); requestIndex++) {
             DungeonWarpRequest request = dungeonWarpRequests.get(requestIndex);
@@ -325,14 +340,8 @@ final class RoomEntitySimulation {
         if (runtimeBowWowState != effects.followers().bowWowState()) {
             effects.followers().bowWowState(runtimeBowWowState);
             effects.followers()
-                    .followingNpcState(new FollowingNpcState(
-                            effects.followers().followingNpcState().roosterFollowing(),
-                            effects.followers().followingNpcState().ghostFollowingState(),
-                            effects.followers().followingNpcState().marinFollowing(),
-                            runtimeBowWowState == 0x01,
-                            effects.followers().followingNpcState().instrument4Flags(),
-                            effects.followers().followingNpcState().powerBraceletLevel(),
-                            effects.followers().followingNpcState().db10()));
+                    .followingNpcState(
+                            effects.followers().followingNpcState().withBowWowFollowing(runtimeBowWowState == 0x01));
             // The rescue/return handler changes the existing entity in place.
             // CreateFollowingNpcEntity runs on room entry, not on this quest
             // flag write: respawning here teleports BowWow onto Link and

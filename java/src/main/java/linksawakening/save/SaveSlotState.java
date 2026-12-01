@@ -296,7 +296,8 @@ public record SaveSlotState(
                 rawSlot[main + SaveRamLayout.MAIN_ROOSTER_FOLLOWING_OFFSET] != 0,
                 ghost <= 2 ? ghost : 0,
                 rawSlot[main + SaveRamLayout.MAIN_MARIN_FOLLOWING_OFFSET] != 0,
-                rawSlot[main + SaveRamLayout.MAIN_FOLLOWER_CONTEXT_OFFSET] != 0);
+                rawSlot[main + SaveRamLayout.MAIN_FOLLOWER_CONTEXT_OFFSET] != 0,
+                rawSlot[main + SaveRamLayout.MAIN_GHOST_SEEKS_GRAVE_OFFSET] != 0);
     }
 
     public int bowWowState() {

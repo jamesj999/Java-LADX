@@ -295,6 +295,21 @@ final class RoomTransitionController implements RoomTransitions, RoomBoundaryOpe
         return pending;
     }
 
+    boolean ghostRefusesDoor(int room) {
+        if (dependencies.followers().followingNpcState().ghostFollowingState() != 1) return false;
+        return switch (room) {
+            case 0x77, 0xD3, 0x24, 0xB5, 0x2B, 0xD9, 0xAC, 0x8C, 0x0E -> {
+                dependencies
+                        .entityRuntimeState()
+                        .outbox()
+                        .pendingRoomDialogRequests()
+                        .add(new DialogRequest(2, 0x12));
+                yield true;
+            }
+            default -> false;
+        };
+    }
+
     void finishOcarinaPlayback(RoomRuntime loaded) {
         if (dependencies.followers().followingNpcState().marinFollowing()) {
             if (dependencies.items().selectedSong() == linksawakening.state.OcarinaSong.MANBO_MAMBO) {

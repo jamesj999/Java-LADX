@@ -84,6 +84,13 @@ final class RoomEntityRewards {
                 dependencies.followers().bowWowState(0x80);
             } else if (completion.mapId() == 0x01) {
                 dependencies.followers().tarinFlag(0x02);
+            } else if (completion.mapId() == 3) {
+                var followers = dependencies.followers();
+                followers.followingNpcState(followers
+                        .followingNpcState()
+                        .afterFourthInstrument(
+                                dependencies.roomState().dungeonProgressFlags()[3] & 255,
+                                followers.playerBraceletLevel()));
             }
         }
     }

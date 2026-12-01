@@ -261,13 +261,13 @@ final class RoomBoundaryControllerTest {
                     controller.decide(sideViewState(roomId, 0x00, -5, 0, false)).type(),
                     "room=" + Integer.toHexString(roomId));
         }
-        for (int roomId : new int[] {0xA3, 0xC0, 0xC1}) {
+        assertEquals(
+                RoomBoundaryDecision.Type.NONE,
+                controller.decide(sideViewState(0xA3, 0, -5, 2, false)).type());
+        for (int roomId : new int[] {0xC0, 0xC1}) {
             assertEquals(
-                    RoomBoundaryDecision.Type.NONE,
-                    controller
-                            .decide(sideViewState(roomId, 0x00, -5, 0x02, false))
-                            .type(),
-                    "direct map fade room must not fall through=" + Integer.toHexString(roomId));
+                    RoomBoundaryDecision.Type.SIDE_SCROLL_VERTICAL_WARP,
+                    controller.decide(sideViewState(roomId, 0x11, -5, 2, false)).type());
         }
         assertEquals(
                 RoomBoundaryDecision.Type.NONE,

@@ -40,6 +40,9 @@ final class SaveRamStoreTest {
         assertEquals(2, store.readSlot(2).followerFlags().ghostFollowingState());
         assertTrue(store.readSlot(2).followerFlags().marinFollowing());
         assertEquals(1, store.readSlot(2).tarinFlag());
+        var returningGhost = new linksawakening.state.FollowerFlags(false, 1, false, false, true);
+        store.writeFollowers(2, returningGhost);
+        assertEquals(returningGhost, store.readSlot(2).followerFlags());
     }
 
     @Test

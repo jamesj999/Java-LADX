@@ -274,7 +274,11 @@ final class RoomStoryState implements RoomStory {
     public linksawakening.state.FollowerFlags followerFlags() {
         var state = followingNpcState();
         return new linksawakening.state.FollowerFlags(
-                state.roosterFollowing(), state.ghostFollowingState(), state.marinFollowing(), state.db10());
+                state.roosterFollowing(),
+                state.ghostFollowingState(),
+                state.marinFollowing(),
+                state.db10(),
+                state.ghostSeeksGrave());
     }
 
     @Override
@@ -286,7 +290,8 @@ final class RoomStoryState implements RoomStory {
                 bowWowState() == 1,
                 dependencies.roomState().dungeonProgressFlags()[3] & 255,
                 braceletLevel,
-                flags.db10());
+                flags.db10(),
+                flags.ghostSeeksGrave());
         rememberFollowingNpcState(state, spawnX, spawnY, 0, 0, 0);
         dependencies.followers().followingLinkPositionHistory().fill(spawnX, spawnY, 0, 0);
     }

@@ -134,6 +134,7 @@ public final class RoomTransitionCoordinator {
                 Warp.packTileLocation(link.position().pixelX(), link.position().pixelY());
         for (Warp warp : room.warps()) {
             if (warp.tileLocation() == linkTile) {
+                if (dependencies.roomTransitionController().ghostRefusesDoor(room.roomId())) return;
                 final Warp target = warp;
                 System.out.println("Warp trigger: tile=" + String.format("%02X", linkTile)
                         + " → cat=" + target.category()

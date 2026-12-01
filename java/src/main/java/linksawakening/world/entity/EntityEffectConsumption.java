@@ -9,6 +9,7 @@ import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.FacadeFloor;
+import linksawakening.world.entity.event.GhostQuestEvent;
 import linksawakening.world.entity.event.HeartContainerRewardEvent;
 import linksawakening.world.entity.event.HeartPiecePickupUpdate;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
@@ -171,6 +172,10 @@ public final class EntityEffectConsumption {
 
     public List<WeatherVaneShift> consumeWeatherVaneShifts() {
         return events.drainChannel(WeatherVaneShift.class, "weatherVaneShifts");
+    }
+
+    public List<GhostQuestEvent> consumeGhostQuestEvents() {
+        return events.drainChannel(GhostQuestEvent.class, "ghostQuestEvents");
     }
 
     public List<HoleFilled> consumeHolesFilled() {

@@ -32,6 +32,7 @@ public sealed interface EntityRequest extends EntityRequestBridge
                 MamuStageCue,
                 KikiBridgePlank,
                 WeatherVaneShift,
+                GhostQuestEvent,
                 HoleFilled,
                 FacadeFloor,
                 RoomStatusPersistenceRequest,

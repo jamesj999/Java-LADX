@@ -12,6 +12,7 @@ import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.EntityEvent;
 import linksawakening.world.entity.event.FacadeFloor;
+import linksawakening.world.entity.event.GhostQuestEvent;
 import linksawakening.world.entity.event.HeartContainerRewardEvent;
 import linksawakening.world.entity.event.HeartPiecePickupUpdate;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
@@ -125,6 +126,12 @@ final class EntityEventChannels {
 
     void weatherVaneShift(WeatherVaneShift event) {
         weatherVaneShifts.add(event);
+    }
+
+    private final List<GhostQuestEvent> ghostQuestEvents = outbox.channel(GhostQuestEvent.class, "ghostQuestEvents");
+
+    void ghostQuestEvent(GhostQuestEvent event) {
+        ghostQuestEvents.add(event);
     }
 
     private final List<HoleFilled> holesFilled = outbox.channel(HoleFilled.class, "holesFilled");

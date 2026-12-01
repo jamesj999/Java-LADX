@@ -818,3 +818,8 @@ Data_006_576B
 DesertLanmolaSpriteVariants
 Data_006_58C3
 Data_006_5980
+GhostZPositionTable
+Data_019_5FEF
+Data_019_5FF3
+Data_019_5FF7
+Data_019_5FFB
