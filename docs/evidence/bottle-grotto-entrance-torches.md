@@ -304,7 +304,8 @@ ROM frames. All 1,134 previous checkpoint states match at their new indices.
 All 102,019 per-frame records and the complete combat, instrument and Moblin
 King traces are byte-identical to the earlier run.
 
-Fresh Java first diverges in **room** at checkpoint 918. At 917, both have
+Before the [equipment input correction](room-44-feather-landing.md#fresh-replay-of-the-missed-west-exit-2026-12-01),
+fresh Java on the recorded rescue revision first diverged in **room** at checkpoint 918. At 917, both have
 32 health in overworld `$44`, with Java at (67,84) and PyBoy at (64,73).
 After `left+b 72 56`, Java is still in `$44` at (54,97) while PyBoy has
 crossed into `$43` at (148,73). Start the next comparison on the approach

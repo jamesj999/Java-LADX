@@ -5,9 +5,10 @@ Never commit or distribute ROMs or extracted original assets.
 
 ## Implemented and verified scope
 
-Verified through 2026-11-24. Fresh Java and PyBoy games both complete the
-BowWow rescue. The first room mismatch on the onward swamp route is at
-checkpoint 918.
+On the recorded November rescue revision, fresh Java and PyBoy games complete
+the BowWow rescue. With the December equipment correction on that revision,
+both enter Bottle Grotto. Fresh Java on revision `510a833e` stops earlier
+in the forest.
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -24,9 +25,9 @@ checkpoint 918.
 - BowWow's chain OAM (`$05:4253`) and tether movement (`$05:43FE`) are
   implemented. A [fresh 1,190-checkpoint ROM run](evidence/bottle-grotto-entrance-torches.md)
   crosses Goponga Swamp, opens Bottle Grotto, defeats Hinox and both Boo
-  Buddies, and collects the Power Bracelet. On the same route, fresh Java
-  first misses the west exit from overworld `$44` and eventually dies in
-  `$24`. With a controlled swamp start Java clears the flowers, opens the
+  Buddies, and collects the Power Bracelet. Correcting a repeated Feather press on the
+  rescue revision moves the first post-rescue room mismatch on this route
+  from checkpoint 918 to 1038. With a controlled swamp start Java clears the flowers, opens the
   dungeon and reaches Hinox. A separate controlled Boo Buddy encounter
   awards the Bracelet. The [Feather crossing](evidence/room-44-feather-landing.md)
   and [BowWow spawn height](evidence/bowwow-follower-spawn-height.md) have
@@ -59,10 +60,10 @@ checkpoint 918.
 
 ## Pending
 
-- Resume the fresh swamp approach at checkpoint 917 in overworld `$44`.
-  Java is at (67,84) and PyBoy at (64,73), both at full health. On the next
-  westward crossing PyBoy enters `$43` while Java stays in `$44`. Compare
-  the approach and landing before extending fresh Java into Bottle Grotto.
+- Restore the fresh rescue approach on the integrated build. Checkpoint 159
+  ends in `$42` at (68,128) with four health. On the recorded rescue revision
+  with corrected equipment input, the next room mismatch is inside Bottle
+  Grotto at checkpoint 1038. See the [west-exit traces](evidence/room-44-feather-landing.md#fresh-replay-of-the-missed-west-exit-2026-12-01).
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
