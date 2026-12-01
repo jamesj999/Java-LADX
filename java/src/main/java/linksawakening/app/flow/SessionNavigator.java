@@ -46,7 +46,7 @@ public final class SessionNavigator implements ScreenNavigator, RoomLoadListener
     }
 
     public void startEnding() {
-        var ending = targets().screens().ending();
+        var ending = targets().screens().cinematics().ending();
         ending.enter();
         state.selectScreen(ending);
     }

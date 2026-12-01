@@ -3,14 +3,12 @@ package linksawakening.app.wiring;
 import java.util.Objects;
 import linksawakening.app.gameplay.interaction.DialogSoundRouting;
 import linksawakening.app.screen.CutsceneScreen;
-import linksawakening.app.screen.EndingScreen;
 import linksawakening.app.screen.FileMenuScreen;
 import linksawakening.app.screen.FileSaveScreen;
 import linksawakening.app.screen.GameplayScreen;
 import linksawakening.app.screen.GameplayScreenDriver;
 import linksawakening.app.screen.InputCompletion;
 import linksawakening.app.screen.LetterPictureScreen;
-import linksawakening.app.screen.MarinBeachScreen;
 import linksawakening.app.screen.SaveActions;
 import linksawakening.app.screen.ScreenNavigator;
 import linksawakening.app.screen.ScreenSet;
@@ -36,8 +34,7 @@ final class ScreenWiring {
             InputCompletion completion,
             LetterPictureScreen letterPicture,
             WorldMapScreen worldMap,
-            EndingScreen ending,
-            MarinBeachScreen beach,
+            ScreenSet.Cinematics cinematics,
             GameplayScreenDriver driver) {
         return new ScreenSet(
                 new TitleScreen(new TitleScreen.Dependencies(
@@ -61,8 +58,7 @@ final class ScreenWiring {
                         c.screens(), c.input().inputState(), c.input().inputConfig(), saves, navigator, completion)),
                 letterPicture,
                 worldMap,
-                ending,
-                beach,
+                cinematics,
                 new GameplayScreen(driver));
     }
 

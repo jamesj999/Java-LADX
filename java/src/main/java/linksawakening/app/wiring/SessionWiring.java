@@ -141,36 +141,43 @@ public final class SessionWiring {
                         new SessionDialogSounds(worldMapDialog, s.audio().dialogSoundSink()),
                         new WorldMapScreen.Navigation(
                                 navigator, prepared.completion(), state.screens(), wired.saves())),
-                new EndingScreen(
-                        () -> new EggEnding(
-                                s.rom().romData(),
-                                state.clock().value(),
-                                s.player().playerState().equipmentLevels().tunicType(),
-                                s.player().playerState().progression().deathCountBcd(),
-                                playerName.get()),
-                        s.input(),
-                        wired.music(),
-                        state.sounds()),
-                new MarinBeachScreen(
-                        () -> new MarinBeach(
-                                s.rom().romData(),
-                                state.clock().value(),
-                                s.player().playerState().equipmentLevels().tunicType(),
-                                playerName.get()),
-                        s.input(),
-                        wired.music(),
-                        state.sounds(),
-                        () -> s.world()
-                                .roomSession()
-                                .story()
-                                .recruitShoreMarin(
-                                        s.player().link().position().romEntityX(),
-                                        s.player().link().position().romEntityY()),
-                        () -> navigator.show(ScreenKind.GAMEPLAY)),
+                new ScreenSet.Cinematics(
+                        new EndingScreen(
+                                () -> new EggEnding(
+                                        s.rom().romData(),
+                                        state.clock().value(),
+                                        s.player()
+                                                .playerState()
+                                                .equipmentLevels()
+                                                .tunicType(),
+                                        s.player().playerState().progression().deathCountBcd(),
+                                        playerName.get()),
+                                s.input(),
+                                wired.music(),
+                                state.sounds()),
+                        new MarinBeachScreen(
+                                () -> new MarinBeach(
+                                        s.rom().romData(),
+                                        state.clock().value(),
+                                        s.player()
+                                                .playerState()
+                                                .equipmentLevels()
+                                                .tunicType(),
+                                        playerName.get()),
+                                s.input(),
+                                wired.music(),
+                                state.sounds(),
+                                () -> s.world()
+                                        .roomSession()
+                                        .story()
+                                        .recruitShoreMarin(
+                                                s.player().link().position().romEntityX(),
+                                                s.player().link().position().romEntityY()),
+                                () -> navigator.show(ScreenKind.GAMEPLAY))),
                 new GameplayScreenAdapter(wired.input(), frame, wired.passOut()));
         s.world().roomSession().story().onBeachConversation(() -> {
             s.player().playerState().equipmentLevels().clearActivePowerUpForWarp();
-            screens.beach().enter();
+            screens.cinematics().beach().enter();
             navigator.show(ScreenKind.MARIN_BEACH);
         });
         navigator.attach(

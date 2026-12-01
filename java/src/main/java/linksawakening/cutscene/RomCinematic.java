@@ -10,7 +10,7 @@ import linksawakening.rom.RomSlice;
 import linksawakening.rom.RomSymbols;
 
 /** Scene-local ROM execution, CGB video memory and frame services. */
-public abstract class RomCinematic implements RomRoutineCpu.Bus {
+public abstract sealed class RomCinematic implements RomRoutineCpu.Bus permits EggEnding, MarinBeach {
     static final int BASE_SCROLL_X = 0xFF96;
     static final int BASE_SCROLL_Y = 0xFF97;
     private static final int LCD_CONTROL = 0xD6FD;

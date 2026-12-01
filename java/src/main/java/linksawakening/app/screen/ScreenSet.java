@@ -8,9 +8,10 @@ public record ScreenSet(
         FileSaveScreen fileSave,
         LetterPictureScreen letterPicture,
         WorldMapScreen worldMap,
-        EndingScreen ending,
-        MarinBeachScreen beach,
+        Cinematics cinematics,
         GameplayScreen gameplay) {
+    public record Cinematics(EndingScreen ending, MarinBeachScreen beach) {}
+
     public Screen screen(ScreenKind kind) {
         return switch (kind) {
             case TITLE -> title;
@@ -19,8 +20,8 @@ public record ScreenSet(
             case FILE_SAVE -> fileSave;
             case LETTER_PICTURE -> letterPicture;
             case WORLD_MAP -> worldMap;
-            case MARIN_BEACH -> beach;
-            case ENDING -> ending;
+            case MARIN_BEACH -> cinematics.beach();
+            case ENDING -> cinematics.ending();
             case GAMEPLAY -> gameplay;
         };
     }

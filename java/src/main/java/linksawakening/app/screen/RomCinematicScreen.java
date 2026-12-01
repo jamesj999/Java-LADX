@@ -11,7 +11,8 @@ import linksawakening.render.RenderScreen;
 import linksawakening.render.RomCinematicLayer;
 
 /** Button sampling and ROM sound requests shared by gameplay cinematics. */
-public abstract class RomCinematicScreen<T extends RomCinematic> implements Screen {
+public abstract sealed class RomCinematicScreen<T extends RomCinematic> implements Screen
+        permits EndingScreen, MarinBeachScreen {
     private final Supplier<T> entry;
     private final InputServices input;
     private final int[] keys;
