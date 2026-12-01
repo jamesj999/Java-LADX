@@ -20,6 +20,9 @@ final class EntityLinkState {
     private int dialogCooldown;
     private int windowY = 0x80;
     private int dialogAskSelectionIndex;
+    private int romDialogId = -1;
+    private int dialogCharacterIndex;
+    private boolean npcTalkReservesA;
     private int linkPressedButtonsMask;
     private int linkItemA;
     private int linkItemB;
@@ -175,6 +178,27 @@ final class EntityLinkState {
     int writeDialogAskSelectionIndex(int value) {
         dialogAskSelectionIndex = value;
         return dialogAskSelectionIndex;
+    }
+
+    int readRomDialogId() {
+        return romDialogId;
+    }
+
+    int readDialogCharacterIndex() {
+        return dialogCharacterIndex;
+    }
+
+    void writeDialogPresentation(int id, int characterIndex) {
+        romDialogId = id;
+        dialogCharacterIndex = characterIndex;
+    }
+
+    boolean readNpcTalkReservesA() {
+        return npcTalkReservesA;
+    }
+
+    void writeNpcTalkReservesA(boolean value) {
+        npcTalkReservesA = value;
     }
 
     int readLinkPressedButtonsMask() {

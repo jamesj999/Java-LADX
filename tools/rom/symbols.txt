@@ -724,3 +724,8 @@ Unknown094SpriteVariants
 Unknown095SpriteVariants
 TrendyPrizeDialogs
 Data_018_4E2B
+
+# YipYip sprite pairs and wandering speed table
+YipYipSpriteVariants
+YipYipWithRibbonSpriteVariants
+Data_006_5ADF

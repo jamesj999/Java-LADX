@@ -79,6 +79,7 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_KID_71 = 0x71;
     static final int ENTITY_KID_72 = 0x72;
     static final int ENTITY_KID_73 = 0x73;
+    static final int ENTITY_YIP_YIP = 0x78;
     static final int ENTITY_MADAM_MEOWMEOW = 0x79;
     static final int ENTITY_CROW = 0x7A;
     static final int ENTITY_BOO_BUDDY = 0x50;

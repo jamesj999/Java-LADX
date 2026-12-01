@@ -179,7 +179,9 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
                 d.dialogCooldown(),
                 m.windowY(),
                 d.choiceSelectionIndex(),
-                p.isMusicPlaying());
+                p.isMusicPlaying(),
+                d.romDialogId(),
+                d.romCharacterIndex());
     }
 
     private ButtonInputs buildButtonInputs() {

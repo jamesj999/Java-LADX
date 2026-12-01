@@ -184,6 +184,7 @@ public final class EntityTypeRules {
     static boolean usesTradeNpcTimerGate(int type) {
         return switch (type) {
             case EntityRomConstants.ENTITY_TRADING_ITEM,
+                    EntityRomConstants.ENTITY_YIP_YIP,
                     EntityRomConstants.ENTITY_PAPAHL,
                     EntityRomConstants.ENTITY_BEAR,
                     EntityRomConstants.ENTITY_FISHERMAN_UNDER_BRIDGE,

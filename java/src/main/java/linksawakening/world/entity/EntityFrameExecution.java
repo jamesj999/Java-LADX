@@ -422,6 +422,11 @@ public final class EntityFrameExecution {
         return linkState;
     }
 
+    /** Publish ITEM_USAGE_NEAR_NPC for the next equipment phase. */
+    public void reserveAForNpcTalk() {
+        linkState.writeNpcTalkReservesA(true);
+    }
+
     EntityEventChannels events() {
         return events;
     }

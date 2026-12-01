@@ -55,6 +55,14 @@ public final class EntityLinkView {
         return state.readDialogCooldown();
     }
 
+    public int romDialogId() {
+        return state.readRomDialogId();
+    }
+
+    public int dialogCharacterIndex() {
+        return state.readDialogCharacterIndex();
+    }
+
     public boolean inventoryAppearing() {
         return state.readInventoryAppearing();
     }

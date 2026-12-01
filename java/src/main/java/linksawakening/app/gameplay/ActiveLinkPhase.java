@@ -193,11 +193,12 @@ public final class ActiveLinkPhase {
                 || this.rooms.entityState().gelClingingToLink()) {
             this.equipmentController.tickEquippedItemsWithoutInput(this.clock.value());
         } else {
+            boolean talkTakesA = rooms.entityState().npcTalkReservesA();
             if (!swordPickupSequenceActive
                     && (!this.rooms.entityState().powerUpPickupSequenceActive()
                             && !this.rooms.rooms().heartPiecePickupActive()))
-                this.equipmentController.dispatchButtonEdges();
-            this.equipmentController.tickEquippedItems(this.clock.value());
+                this.equipmentController.dispatchButtonEdges(talkTakesA);
+            this.equipmentController.tickEquippedItems(this.clock.value(), talkTakesA);
         }
         return sword;
     }

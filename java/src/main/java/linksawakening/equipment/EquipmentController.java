@@ -22,16 +22,24 @@ public final class EquipmentController {
     }
 
     public void dispatchButtonEdges() {
-        dispatchButtonEdges(inputConfig.aKey(), playerState.inventory().itemA());
-        dispatchButtonEdges(inputConfig.bKey(), playerState.inventory().itemB());
+        dispatchButtonEdges(false);
+    }
+
+    public void dispatchButtonEdges(boolean talkTakesA) {
+        dispatchButtonEdges(inputConfig.aKey(), playerState.inventory().itemA(), talkTakesA);
+        dispatchButtonEdges(inputConfig.bKey(), playerState.inventory().itemB(), false);
     }
 
     public void tickEquippedItems() {
-        tickEquippedItems(false, 0);
+        tickEquippedItems(false, 0, false);
     }
 
     public void tickEquippedItems(int frameCounter) {
-        tickEquippedItems(true, frameCounter);
+        tickEquippedItems(frameCounter, false);
+    }
+
+    public void tickEquippedItems(int frameCounter, boolean talkTakesA) {
+        tickEquippedItems(true, frameCounter, talkTakesA);
     }
 
     /** Finish existing animations without activating or holding equipment. */
@@ -43,8 +51,8 @@ public final class EquipmentController {
         return itemRegistry.activeSword(playerState);
     }
 
-    private void tickEquippedItems(boolean hasFrame, int frameCounter) {
-        boolean aHeld = inputState.isDown(inputConfig.aKey());
+    private void tickEquippedItems(boolean hasFrame, int frameCounter, boolean talkTakesA) {
+        boolean aHeld = !talkTakesA && inputState.isDown(inputConfig.aKey());
         boolean bHeld = inputState.isDown(inputConfig.bKey());
         if (!hasFrame) {
             itemRegistry.tickAll(
@@ -62,11 +70,11 @@ public final class EquipmentController {
         }
     }
 
-    private void dispatchButtonEdges(int glfwKey, int inventoryId) {
+    private void dispatchButtonEdges(int glfwKey, int inventoryId, boolean suppressPress) {
         // CheckItemsToUse reads sampled A/B edges ($00:124B, $00:125E).
         // A host release/repress between two held samples cannot retrigger an item.
         EquipmentItem item = itemRegistry.item(inventoryId);
-        if (inputState.wasPressed(glfwKey) && !inputState.wasDownLastFrame(glfwKey)) item.onPress();
+        if (!suppressPress && inputState.wasPressed(glfwKey) && !inputState.wasDownLastFrame(glfwKey)) item.onPress();
         if (inputState.wasReleased(glfwKey) && !inputState.isDown(glfwKey)) item.onRelease();
     }
 }

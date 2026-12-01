@@ -124,6 +124,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_WITCH;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_WITCH_RAT;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_WIZROBE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_WIZROBE_PROJECTILE;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_YIP_YIP;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOMBIE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
@@ -1377,6 +1378,10 @@ final class EntitySpriteRegistrationData {
                             : VILLAGENPC_KID72_SPRITE_VARIANTS.address(),
                     4,
                     0);
+        }
+        if (entityType == ENTITY_YIP_YIP) {
+            var table = RomSymbols.YipYipSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, table.bank(), table.address(), 8, 2);
         }
         if (entityType == ENTITY_MADAM_MEOWMEOW) {
             return EntitySpriteRecipe.pair(

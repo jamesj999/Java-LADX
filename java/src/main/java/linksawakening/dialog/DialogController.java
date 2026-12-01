@@ -32,10 +32,12 @@ public final class DialogController {
     private int cachedPageStart, cachedEnd, cachedScrollBase;
     private boolean cachedShiftedPage;
     private int pageStart;
+    private int pageCharacterStart;
     private int visibleCharactersOnPage;
     private int visibleNonSpaceCharactersOnPage;
     private int revealTicks;
     private int dialogCooldown;
+    private int romDialogId = -1;
     private boolean active;
     private boolean tileTransferPending;
     private boolean interactionLocked;
@@ -85,8 +87,21 @@ public final class DialogController {
         open(text, boxPosition, true);
     }
 
+    public void openPreformatted(String text, BoxPosition boxPosition, int romDialogId) {
+        openPreformatted(text, boxPosition);
+        this.romDialogId = romDialogId;
+    }
+
     public void openPreformattedForLinkY(String text, int linkY) {
         openPreformatted(text, linkY < LINK_Y_BOX_THRESHOLD ? BoxPosition.BOTTOM : BoxPosition.TOP);
+    }
+
+    public void openPreformattedForLinkY(String text, int linkY, int romDialogId) {
+        openPreformatted(text, linkY < LINK_Y_BOX_THRESHOLD ? BoxPosition.BOTTOM : BoxPosition.TOP, romDialogId);
+    }
+
+    public int romDialogId() {
+        return active ? romDialogId : -1;
     }
 
     /** True while this frame is using the world draw-command buffer for dialog tiles. */
@@ -161,6 +176,11 @@ public final class DialogController {
         return pageStart + visibleCharactersOnPage;
     }
 
+    /** ROM text has no layout newlines between 16-character rows. */
+    public int romCharacterIndex() {
+        return active ? pageCharacterStart + visibleCharactersOnPage : 0;
+    }
+
     public void setInteractionLocked(boolean locked) {
         interactionLocked = locked;
     }
@@ -182,6 +202,7 @@ public final class DialogController {
                 scrollBase = 0;
             }
             pageStart = nextPageStart();
+            pageCharacterStart += visibleCharactersOnPage;
             visibleCharactersOnPage = 0;
             visibleNonSpaceCharactersOnPage = 0;
             revealTicks = 0;
@@ -302,6 +323,7 @@ public final class DialogController {
     }
 
     private void open(String text, BoxPosition boxPosition, boolean preformatted) {
+        romDialogId = -1;
         DialogText.ParsedText parsedText = textPreparation.parse(Objects.requireNonNullElse(text, ""));
         this.text = preformatted
                 ? textPreparation.formatPreformatted(parsedText.text())
@@ -316,6 +338,7 @@ public final class DialogController {
         shiftedPage = false;
         retainedLine = "";
         pageStart = 0;
+        pageCharacterStart = 0;
         visibleCharactersOnPage = 0;
         visibleNonSpaceCharactersOnPage = 0;
         revealTicks = 0;

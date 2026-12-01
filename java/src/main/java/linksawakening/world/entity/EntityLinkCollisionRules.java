@@ -20,6 +20,11 @@ public final class EntityLinkCollisionRules {
 
     private EntityLinkCollisionRules() {}
 
+    /** Byte-wrapped interaction window used by the bank-local NPC talk checks. */
+    public static boolean withinNpcTalkRange(RoomEntity entity, int linkX, int linkY, int yOffset, int yWindow) {
+        return ((linkY - entity.y() + yOffset) & 0xFF) < yWindow && ((linkX - entity.x() + 0x10) & 0xFF) < 0x20;
+    }
+
     /** The side effects performed when an entity type reports a Link collision. */
     record LinkPushPolicy(
             boolean restoreFinalPosition,

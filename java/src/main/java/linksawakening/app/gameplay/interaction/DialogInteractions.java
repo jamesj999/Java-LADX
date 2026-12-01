@@ -111,7 +111,10 @@ public final class DialogInteractions {
         SignpostDialogRef dialogRef = new SignpostDialogRef(request.tableId(), request.dialogLowId());
         if (request.forceTop())
             ui.dialogController()
-                    .openPreformatted(ui.dialogTextLoader().load(dialogRef), DialogController.BoxPosition.TOP);
+                    .openPreformatted(
+                            ui.dialogTextLoader().load(dialogRef),
+                            DialogController.BoxPosition.TOP,
+                            request.globalDialogId());
         else
             ui.dialogController()
                     .openPreformattedForLinkY(
@@ -119,6 +122,7 @@ public final class DialogInteractions {
                             request.placementLinkY() != DialogRequest.LINK_Y
                                     ? request.placementLinkY()
                                     : LinkDialogPosition.dialogYFromTopLeft(
-                                            player.link().position().pixelY()));
+                                            player.link().position().pixelY()),
+                            request.globalDialogId());
     }
 }

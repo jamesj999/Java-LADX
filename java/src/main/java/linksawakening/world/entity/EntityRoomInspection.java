@@ -42,6 +42,10 @@ public final class EntityRoomInspection {
         return endingReached;
     }
 
+    public boolean npcTalkReservesA() {
+        return linkState.readNpcTalkReservesA();
+    }
+
     private final EntityBombState bombInteractions;
     private final EntityBossState bossRewards;
     private final EntityCombatTables combatTables;

@@ -201,6 +201,7 @@ final class EntitySlotPipeline {
 
     private static void prepareInteractionGates(EntityFrameExecution state) {
 
+        if (!state.linkState().readDialogActive()) state.linkState().writeNpcTalkReservesA(false);
         state.motion(ZolGelMotion.class, ZolGelMotion::new)
                 .writeGelClingingToLink(false); // AnimateEntities clears wIsGelClingingToLink each pass.
         state.gates().countdownBlocksInteraction(state.roomVariables().readEntityInteractionCountdown() != 0);

@@ -163,16 +163,27 @@ final class EntityInputCache {
             int dialogCooldown,
             int windowY,
             int selectionIndex,
-            boolean musicActive) {
+            boolean musicActive,
+            int romDialogId,
+            int dialogCharacterIndex) {
         if (uiInputs == null
                 || uiInputs.dialogActive() != dialogActive
                 || uiInputs.inventoryAppearing() != inventoryAppearing
                 || uiInputs.dialogCooldown() != dialogCooldown
                 || uiInputs.windowY() != windowY
                 || uiInputs.selectionIndex() != selectionIndex
-                || uiInputs.musicActive() != musicActive) {
+                || uiInputs.musicActive() != musicActive
+                || uiInputs.romDialogId() != romDialogId
+                || uiInputs.dialogCharacterIndex() != dialogCharacterIndex) {
             uiInputs = new UiInputs(
-                    dialogActive, inventoryAppearing, dialogCooldown, windowY, selectionIndex, musicActive);
+                    dialogActive,
+                    inventoryAppearing,
+                    dialogCooldown,
+                    windowY,
+                    selectionIndex,
+                    musicActive,
+                    romDialogId,
+                    dialogCharacterIndex);
         }
         return uiInputs;
     }

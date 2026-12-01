@@ -15,6 +15,8 @@ public interface RoomEntityState {
 
     boolean gelClingingToLink();
 
+    boolean npcTalkReservesA();
+
     void setEntityDialogActive(boolean active);
 
     void setEntityTalkState(boolean inventoryAppearing, int dialogCooldown, int windowY);

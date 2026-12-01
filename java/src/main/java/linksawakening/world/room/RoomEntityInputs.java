@@ -137,6 +137,12 @@ final class RoomEntityInputs {
                 selectionIndex, (room, value) -> room.entities().configuration().setDialogAskSelectionIndex(value));
     }
 
+    void updateDialogPresentation(int romDialogId, int characterIndex) {
+        rooms.updateInts(romDialogId, characterIndex, (room, id, index) -> room.entities()
+                .configuration()
+                .setDialogPresentation(id, index));
+    }
+
     void updateEntityTalkState(boolean inventoryAppearing, int dialogCooldown, int windowY) {
         setEntityTalkState(inventoryAppearing, dialogCooldown, windowY);
         rooms.update(

@@ -143,6 +143,10 @@ public final class EntityRuntimeConfiguration {
         this.linkState.writeDialogAskSelectionIndex(selectionIndex);
     }
 
+    public void setDialogPresentation(int romDialogId, int characterIndex) {
+        this.linkState.writeDialogPresentation(romDialogId, characterIndex);
+    }
+
     public void setActiveMusic(boolean activeMusic) {
         this.presentationState.writeActiveMusic(activeMusic);
     }

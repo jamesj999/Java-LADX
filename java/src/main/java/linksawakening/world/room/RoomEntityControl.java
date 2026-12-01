@@ -32,6 +32,11 @@ final class RoomEntityControl implements RoomEntityState {
     }
 
     @Override
+    public boolean npcTalkReservesA() {
+        return dependencies.entityBridge().npcTalkReservesA();
+    }
+
+    @Override
     public void setEntityDialogActive(boolean active) {
         dependencies.entityInputs().updateEntityDialogActive(active);
     }

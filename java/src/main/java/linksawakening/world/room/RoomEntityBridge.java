@@ -46,6 +46,10 @@ final class RoomEntityBridge implements RoomEntities, RoomEntityOutputSource {
         return rooms.test(room -> room.entities().enemies().gelClingingToLink());
     }
 
+    boolean npcTalkReservesA() {
+        return rooms.test(room -> room.entities().inspection().npcTalkReservesA());
+    }
+
     void resetGuardianAcornCounterOnHurt() {
         var counters = rooms.readOr(
                 dependencies.entityFrame().enemyDropCounters(),
