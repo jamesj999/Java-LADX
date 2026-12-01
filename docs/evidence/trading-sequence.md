@@ -256,3 +256,58 @@ The original [Sale handler](../../LADX-Disassembly/src/code/entities/19_bananas_
 writes the new inventory value before spawning the raised trading item.
 The combined route SHA-256 is `5007d6a9a260ca3deacc5a811cf61757c2856d63e934a5bc1772db6b2b537e7c`.
 The PyBoy frame trace SHA-256 is `db31a884fa2a5458ff0390bbb8dd93cc43eb8f784aab20b6862232ff7109c7ed`.
+
+## Ribbon to Dog Food in Mabe
+
+Both indoor rooms place entity `$78`. Bank $06 uses room `$B2` for the annex
+exchange. The pet in Madam MeowMeow's main house uses the bark dialog. The
+wandering speed table and both sprite-pair tables are read from the supplied
+English DX v1.0 ROM. [Bank 06 handler](../../LADX-Disassembly/src/code/entities/06_yip_yip.asm).
+
+| Staged checkpoint | Java and PyBoy |
+|---|---|
+| Main house `$10:$A7`, Ribbon | The pet hops, turns toward Link and opens `$023`. The plain pair table at `$06:59A8` supplies its speaking poses. The Ribbon stays in inventory. |
+| Annex `$12:$B2`, Yoshi Doll | A opens `$180`. The pet uses the plain pair table. |
+| Annex, Ribbon, No | `$181 → $184`. The Ribbon remains and the held-item actor stays absent. |
+| Annex, Ribbon, Yes | `$181 → $183 → $182`. Acceptance changes the trade byte to Dog Food (`$03`) and requests its tiles. After `$183` closes, `$AF` spawns at Link. The reward uses Link pose `$6C` and leaves the pet's mouth pose steady. Reward completion writes bit `$20` to indoor B room `$B2`. |
+| Annex, Bananas | A opens `$180` and the pet still wears the ribbon, using table `$06:59C8`. Java exercised this after reloading the room with the trade's room flag already set. |
+
+The Java test loaded the real rooms, staged the trade byte and placed Link
+11 pixels right and below the pet, facing right. The PyBoy probe started
+with fresh SRAM and redirected the opening-house exit to each target room.
+It staged the same relative talk position and put Roc's Feather on A.
+After two frames for the pet to set the NPC item-use context, A talked
+without jumping. Java also tested the Feather on A. Both used ordinary
+button input for the conversations. PyBoy read the bank 06 pair-table
+pointer and variant at `RenderActiveEntitySpritesPair`; the Java checks
+observed its selected ROM definition and animation state.
+[Production-room tests](../../java/src/test/java/linksawakening/app/YipYipRomTest.java).
+
+In the accepted PyBoy run, `$183` opened at frame 499, `$AF` appeared at
+frame 611 at Link's position (65, 102), and `$182` opened at frame 700.
+Frames are relative to the talk press and depend on dialog advance inputs.
+The comparison covers actor and inventory state, sprite-pair selection
+and dialog order. Exact wandering trajectories, full framebuffer and
+audio timing remain unverified. The Java A-button gate covers equipped
+items dispatched by the equipment controller. The ROM also checks the
+NPC context when entering the sword-hold pose with B, a separate edge
+from opening the exchange.
+
+The focused Gradle run passed all 40 tests, covering the two pet rooms,
+existing trade and BowWow flows, warp entrances, dialog input, equipment
+and session allocation. Spotless and exact ROM symbol checks passed.
+
+The existing [opening house inputs](../../tools/opening/house-route.tsv)
+completed all 22 checkpoints. Both runs ended in overworld `$A2` at
+(88, 82) with the shield and 24 health. Java's state trace matched the
+previous local Java capture byte for byte. The unmasked Java/PyBoy
+RGB555 comparison matched eight checkpoints exactly, with a worst
+difference of 356 pixels out of 23,040. This opening route does not visit
+either pet.
+
+| Recording | SHA-256 |
+|---|---|
+| Opening inputs | `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142` |
+| Java opening state trace | `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b` |
+| PyBoy opening state trace | `56e6cb7f4c7958349df7df8a69d39739dcee7c1e3b6a5103c5a363c52da0e77f` |
+| Staged PyBoy text trace | `5fd2bc0f53aab400230e8cc8e90a39541f2ec927524f0568476b4ab99028771a` |

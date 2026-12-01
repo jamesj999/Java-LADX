@@ -20,6 +20,10 @@ Both games then win the Yoshi Doll in the Trendy Game and leave the shop at
 checkpoint 1557. They trade it for the Ribbon and leave Papahl’s house at
 checkpoint 1591. [Ribbon exchange](evidence/trading-sequence.md#trading-the-yoshi-doll-for-the-ribbon). [Crane controls and comparison](evidence/trading-sequence.md#winning-the-yoshi-doll-from-a-fresh-game)
 
+With a staged Ribbon, both games complete the Dog Food exchange in Madam
+MeowMeow's annex. The pet in the main house barks.
+[Room and dialog checkpoints](evidence/trading-sequence.md#ribbon-to-dog-food-in-mabe)
+
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
 - The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
