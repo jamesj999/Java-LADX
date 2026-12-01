@@ -491,6 +491,8 @@ final class EntitySlotPipeline {
                         || (!EntityTypeRules.isSparkType(type)
                                 && type != EntityRomConstants.ENTITY_MOLDORM
                                 && type != EntityRomConstants.ENTITY_SPIKE_TRAP
+                                && type != EntityRomConstants.ENTITY_CUE_BALL
+                                && type != EntityRomConstants.ENTITY_ANGLER_FISH
                                 && type != EntityRomConstants.ENTITY_GOOMBA));
         timerGates.ignoreHitsDecrementedBeforeHandler(advanceTimers
                 && !slotState.rollingBonesHitThisFrame()

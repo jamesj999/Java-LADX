@@ -313,4 +313,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_006_4C18 = new RomAddress(0x06, 0x4C18);
     public static final RomAddress Data_006_4D64 = new RomAddress(0x06, 0x4D64);
     public static final RomAddress CueBallSpriteVariants = new RomAddress(0x06, 0x4E78);
+    public static final RomAddress Data_005_55C6 = new RomAddress(0x05, 0x55C6);
+    public static final RomAddress Data_005_55C8 = new RomAddress(0x05, 0x55C8);
+    public static final RomAddress Data_005_56F5 = new RomAddress(0x05, 0x56F5);
+    public static final RomAddress Data_005_56F7 = new RomAddress(0x05, 0x56F7);
+    public static final RomAddress Data_005_579C = new RomAddress(0x05, 0x579C);
+    public static final RomAddress Data_005_5838 = new RomAddress(0x05, 0x5838);
+    public static final RomAddress Data_005_58FD = new RomAddress(0x05, 0x58FD);
+    public static final RomAddress Data_005_5980 = new RomAddress(0x05, 0x5980);
+    public static final RomAddress Data_005_5982 = new RomAddress(0x05, 0x5982);
+    public static final RomAddress Unknown013SpriteVariants = new RomAddress(0x05, 0x5932);
+    public static final RomAddress Unknown014SpriteVariants = new RomAddress(0x05, 0x5978);
 }

@@ -5,8 +5,10 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_CUE_BALL;
 import java.util.List;
 import java.util.function.Consumer;
 import linksawakening.rom.Rom;
+import linksawakening.world.entity.AnglerFishController;
 import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
+import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.SlimeEyeController;
@@ -120,6 +122,11 @@ public final class EntityHandlerFamilies {
             ButterflyHandler::install);
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                EntityRomConstants.ENTITY_ANGLER_FISH,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(AnglerFishController.class, () -> new AnglerFishController(rom))
+                        .advance(f));
         registry.registerTick(
                 ENTITY_CUE_BALL,
                 EntityTickStage.PHASE_1_BOSS_DOORWAY,

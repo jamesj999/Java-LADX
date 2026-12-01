@@ -41,6 +41,7 @@ public final class CueBallController {
         RoomEntity entity = f.slotFrame().entity();
         int slot = entity.slot();
         if (entity.status() == EntityStatus.INIT) {
+            if (!f.lifecycle().initializeBossBattle(entity)) return false;
             motion[slot] = new DungeonBossFrame.Motion();
             direction = 0;
             turn = 1;

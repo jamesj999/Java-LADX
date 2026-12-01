@@ -319,12 +319,18 @@ public final class EntityBossRewards {
     }
 
     void spawnMoldormHeartContainer(RoomEntity source) {
-        int freeSlot = this.slots.findFree(this.slots.size() - 1);
-        if (freeSlot < 0) {
-            return;
-        }
         int x = Math.max(0x18, Math.min(0x88, source.x()));
         int y = Math.max(0x20, Math.min(0x70, source.y()));
+        spawnHeartContainer(x, y, source.z(), false);
+    }
+
+    void dropAnglerHeart(RoomEntity source) {
+        spawnHeartContainer(source.x(), source.y(), 0, true);
+    }
+
+    private void spawnHeartContainer(int x, int y, int z, boolean angler) {
+        int freeSlot = this.slots.findFree(this.slots.size() - 1);
+        if (freeSlot < 0) return;
         EntitySpriteDefinition definition =
                 this.slotProperties.spriteDefinitionFor(EntityRomConstants.ENTITY_HEART_CONTAINER);
         int variant = definition.supported() ? definition.initialVariant() : -1;
@@ -341,13 +347,17 @@ public final class EntityBossRewards {
                         variant,
                         0,
                         0,
-                        source.z(),
+                        z,
                         -1,
                         false));
         this.lifecycle.initializeHealthGroup(freeSlot);
         this.pickups.resetEnemyDropState(freeSlot);
         var enemyDropMotion = this.motions.get(EnemyDropMotion.class, EnemyDropMotion::new);
-        enemyDropMotion.initialize(freeSlot, this.physicsTables.readGroundInteractionSideScrolling(), 0x10);
+        if (angler) {
+            // $05:75B2 writes speedY to BC (the dying boss), leaving the new heart at rest.
+            enemyDropMotion.initialize(freeSlot, false, 0);
+            state.writeDropPrivateCountdown3(freeSlot, 8);
+        } else enemyDropMotion.initialize(freeSlot, this.physicsTables.readGroundInteractionSideScrolling(), 0x10);
         this.writeEnemyDropActive(freeSlot, true);
         this.physicsTables.writeSlowTransitionCountdown(freeSlot, 0);
         this.physicsTables.writeSlowTimerInitialized(freeSlot, false);

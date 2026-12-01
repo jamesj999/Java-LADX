@@ -147,6 +147,7 @@ final class EntityCollisionTypes {
                     ENTITY_WIZROBE,
                     ENTITY_ARMOS_STATUE,
                     ENTITY_ARMOS_KNIGHT,
+                    EntityRomConstants.ENTITY_ANGLER_FISH,
                     EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX,
                     ENTITY_ROLLING_BONES,

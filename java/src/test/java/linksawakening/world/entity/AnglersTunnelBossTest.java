@@ -4,11 +4,15 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_CUE_BALL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomTables;
 import linksawakening.testing.RequiresRom;
 import linksawakening.testing.TestRom;
+import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.room.ChestContentsTable;
 import org.junit.jupiter.api.Test;
 
@@ -91,5 +95,55 @@ final class AnglersTunnelBossTest {
         for (int i = 0; i < 0xC0; i++) tick(r);
         assertTrue(!slots.get(0).loaded());
         assertEquals(0x20, r.outbox().consumePendingRoomStatusMask());
+    }
+
+    @Test
+    void anglerUsesTheLureHitboxSpawnsAllThreeChildrenAndDropsOneHeart() throws Exception {
+        var r = room(0xFF);
+        r.configuration().setGroundInteractionSideScrolling(true);
+        var slots = r.inspection().slots();
+        tick(r);
+        RoomEntity boss = slots.get(0);
+        assertEquals(EntityRomConstants.ENTITY_ANGLER_FISH, boss.type());
+        assertEquals(10, r.enemies().enemyHealth(0));
+        strike(r, boss, 0x50, boss.x() + 8, boss.y() + 8);
+        assertEquals(10, r.enemies().enemyHealth(0));
+        strike(r, boss, 0x50, boss.x() - 8, boss.y() - 8);
+        assertEquals(9, r.enemies().enemyHealth(0));
+        var dialogs = new ArrayList<DialogRequest>();
+        boolean rock = false, bubble = false, fry = false, charge = false;
+        for (int i = 0; i < 1100; i++) {
+            tick(r);
+            dialogs.addAll(r.outbox().consumePendingDialogRequests());
+            if (r.enemies().transitionCountdown(0) == 0x80) charge = true;
+            for (int slot = 1; slot <= 4; slot++) {
+                RoomEntity child = slots.get(slot);
+                if (!child.loaded() || child.type() != boss.type()) continue;
+                if (child.spriteDefinition().shape() == EntitySpriteDefinition.Shape.SINGLE) bubble = true;
+                else if (r.enemies().enemyHealth(slot) == 0) fry = true;
+                else rock = true;
+            }
+        }
+        assertTrue(charge && rock && bubble && fry);
+        assertEquals(0x19, r.outbox().consumePendingMusicTrack());
+        assertEquals(List.of(new DialogRequest(0, 0xB2)), dialogs);
+        int hits = 1;
+        for (int i = 0; i < 400 && slots.get(0).status() == EntityStatus.ACTIVE; i++) {
+            boss = slots.get(0);
+            int before = r.enemies().enemyHealth(0);
+            strike(r, boss, 0x50, boss.x() - 8, boss.y() - 8);
+            if (r.enemies().enemyHealth(0) < before) hits++;
+            tick(r);
+        }
+        assertEquals(10, hits);
+        assertEquals(255, r.enemies().transitionCountdown(0));
+        for (int i = 0; i < 255; i++) tick(r);
+        assertEquals(EntityStatus.DISABLED, slots.get(0).status());
+        var hearts = slots.view().stream()
+                .filter(e -> e.type() == EntityRomConstants.ENTITY_HEART_CONTAINER)
+                .toList();
+        assertEquals(1, hearts.size());
+        assertEquals(boss.x(), hearts.getFirst().x());
+        assertEquals(boss.y(), hearts.getFirst().y());
     }
 }

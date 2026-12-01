@@ -249,6 +249,9 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                && slot.entity.sourceLoadOrder() < 0
+                && runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) == 0x41) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL) {
             if (slot.entity.sourceLoadOrder() < 0) return false;
             var guard = runtime.motions.get(CueBallController.Guard.class, CueBallController.Guard::new);
@@ -770,7 +773,9 @@ public final class EntityCombatResolver {
         } else if (slot.swordHit
                 && RoomEntityCombatRules.swordPokeForSwordCollision(
                         slot.entity.type(),
-                        slot.peaHatSwordClink
+                        (slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
+                                        && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0)
+                                || slot.peaHatSwordClink
                                 || slot.spikedBeetleSwordClink
                                 || slot.maskedMimicSwordClink
                                 || slot.rollingBonesBarSwordClink

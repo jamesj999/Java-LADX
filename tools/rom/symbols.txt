@@ -447,3 +447,15 @@ Data_006_4C10
 Data_006_4C18
 Data_006_4D64
 CueBallSpriteVariants
+
+Data_005_55C6
+Data_005_55C8
+Data_005_56F5
+Data_005_56F7
+Data_005_579C
+Data_005_5838
+Data_005_58FD
+Data_005_5980
+Data_005_5982
+Unknown013SpriteVariants
+Unknown014SpriteVariants
