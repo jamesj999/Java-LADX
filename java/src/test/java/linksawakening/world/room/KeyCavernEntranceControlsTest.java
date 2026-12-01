@@ -24,7 +24,7 @@ final class KeyCavernEntranceControlsTest {
     private static final Pattern ROUTE_FIELDS = Pattern.compile("\\s+");
 
     @ParameterizedTest
-    @ValueSource(strings = {"boots-approach", "nightmare-key-approach"})
+    @ValueSource(strings = {"boots-approach", "nightmare-key-approach", "nightmare-key"})
     void normalButtonsReachTheUpperFloorFromTheStagedEntrance(String approach) throws Exception {
         var random = new RomRandomByteSource(0xA2);
         try (var game = new GameSession(random)) {
@@ -66,6 +66,11 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(List.of("boots-approach"), checkpoints);
                 assertEquals(132, diagnostics.link().position().romEntityX());
                 assertEquals(106, diagnostics.link().position().romEntityY());
+            } else if (approach.equals("nightmare-key")) {
+                assertEquals(
+                        List.of("bomb-refill", "dodongo-room", "dodongo-clear", "boots-collected", "nightmare-key"),
+                        checkpoints);
+                assertTrue(player.inventory().owns(InventoryItem.PEGASUS_BOOTS.romValue()));
             } else {
                 assertEquals(List.of("wall-open", "pit-bank", "pit-fall"), checkpoints);
                 assertEquals(0, player.ammunition().bombCount());
@@ -231,6 +236,20 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(0xA7, RoomNavigationFixture.objectAt(session, 0x67));
                 assertEquals(0x4F, RoomNavigationFixture.objectAt(session, 0x66));
                 assertEquals(0xA0, RoomNavigationFixture.objectAt(session, 0x24));
+            }
+            case "bomb-refill" -> assertEquals(0x40, room.roomId());
+            case "dodongo-room", "dodongo-clear" -> {
+                assertEquals(0x45, room.roomId());
+                assertEquals(
+                        checkpoint.equals("dodongo-room") ? 2 : 0,
+                        room.entities().loadedEntities().stream()
+                                .filter(e -> e.type() == 0x60)
+                                .count());
+            }
+            case "nightmare-key" -> {
+                assertEquals(0x47, room.roomId());
+                assertEquals(
+                        1, session.dungeon().currentDungeonItemFlagsSnapshot()[DungeonItemState.NIGHTMARE_KEY_INDEX]);
             }
             case "wall-open" -> {
                 assertEquals(0x4A, room.roomId());
