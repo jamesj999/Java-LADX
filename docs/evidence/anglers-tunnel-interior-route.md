@@ -1,6 +1,6 @@
-# Angler’s Tunnel entrance to the Nightmare Key passage
+# Angler’s Tunnel entrance to the Surf Harp
 
-The continuous Java replay reaches room `$03:$1E` with earned Flippers. The Thwomp in that passage stays at its spawn height when Link walks underneath. The original drops and rises, providing the moving platform for the ladder. The replay stops here with 10 health units. The Nightmare Key, Angler Fish and Surf Harp remain unverified from this entrance.
+The Java entrance replay rides the Thwomp in room `$03:$1E`, earns the Nightmare Key, defeats Angler Fish and collects the Surf Harp. The recorded route uses Continue twice and preserves the rewards earned before each Continue.
 
 ## Starting state and assistance
 
@@ -23,7 +23,15 @@ Frames count from the first input after staging. Remaining key counts and checkp
 | 27,923 / 28,106 | 61 / 60 | B-slot Bracelet pulls the handle and Link crosses the moving blocks |
 | 29,170 | 60 | Flippers acquired from the chest |
 | 31,689 / 33,890 | 63 / 67 | Visible and hidden glint sequences completed. Stair object `$BE` is visible by frame 34,132 at location `$18` in 67 |
-| 34,772 / 36,035 | 1F / 1E | Link descends the revealed stairs and reaches the Thwomp passage |
+| 34,772 / 35,094 | 1F / 1E | Link descends the revealed stairs and reaches the Thwomp passage |
+| 35,508 / 35,538 | 1E | Thwomp falls through Y71 and settles at Y100 |
+| 35,569 / 35,669 | 1E | Link boards at (82,81) and rides to (82,32) as the Thwomp returns to Y48 |
+| 35,791 / 36,646 | 72 / 76 | Link jumps left to the ladder, exits the basement and earns the Nightmare Key |
+| 41,887 / 48,144 | 7A | Continue returns Link to the entrance with the Nightmare Key |
+| 46,967 / 50,335 | 7C / 6E | Link retrieves the submerged small key and spends it at the key block |
+| 52,526 / 52,981 | 66 / FF | Nightmare door opens and Link swims down into Angler Fish’s arena |
+| 54,779 / 55,347 | FF | The defeated boss drops its heart container. Link collects it and reaches nine full hearts |
+| 56,395 | 62 | Surf Harp recorded in the dungeon instrument flags |
 
 ## Original-ROM comparisons
 
@@ -34,13 +42,17 @@ PyBoy 2.8.1 used English DX v1.0 (SHA-256 `c95dd3d9cb798e86c28e3269554e458d434bf
 | Entrance, map, first key | One continuous entrance run. Room 77 at frame 170, map in 6A at 1,277, opened chest and one key in 71 at 3,403. Link (120,74), health 60 | Same rooms and rewards. First key at (121,74), health 58 |
 | Basement key | Isolated 7C warp with room 69 event bit pre-set. Key at (56,117) | Same position after triggering the event in the continuous route |
 | Flippers | Isolated 60 warp near the chest. Up then A sets the Flippers flag, Link (76,58) | Earned after crossing from 61, Link (72,58) |
-| Thwomp | Isolated 1E warp, Link (56,112), Right for 33 frames. Actor X stays 88. Y goes from 48 to 70 at frame 32, 99 at 40, 93 at 100, 63 at 160 and 48 at 194 | Link reaches (89,112) beneath the actor at frame 35,875 and waits 160 frames. The actor remains at (88,48) |
+| Thwomp | At X88, the actor drops from Y48 to Y99. The ladder and jump route boards at (82,81), rides to (83,32), and reaches room 72 at (40,112) | Actor bottoms at Y100. Link boards at (82,81), rides to (82,32), then reaches the same room and arrival position |
+| Nightmare Key | Isolated 76 warp near the chest. Up and A award the Nightmare Key at (40,42) | Earned at (40,42) in the entrance replay |
+| Surf Harp | Isolated 62 warp south of the instrument. Up reaches (80,58) and sets bit 1 of `wHasInstrument4` | Collected at (80,58) after the fight and return through EF and 66 |
 
-## Runtime changes and remaining blocker
+## Runtime changes
 
 The original pushed-block handler checks the destination background before settling (`$03:5295`). Java now allows a block to enter deep water, removes the submerged block and preserves the water tile. The room 69 drop event sets the completed bit used by the basement loader (`DropKeyEffectHandler`, `$02:5E06`). Room-authored side-view keys now use the existing bouncing-item physics (`$03:5CE7`). The held-button mask passed to room entities now includes A/B/Select/Start, allowing the moving-block handle to see the equipped Bracelet button.
 
-In the disassembly at commit `b68a5de13ac68f68adbd16a585e531a7b00707f5`, `ThwompEntityHandler` dispatches proximity, drop and rise states. The drop updates Y at `$19:5837`, the return starts at `$19:5881`, and the contact path checks Link’s vertical speed at `$19:58C0` to support landing on top. Java loads the correct `$D8` actor in 1E and has a combat rule for it, but lacks that motion and platform contact. This blocks the intended ascent on the recorded route. The [earlier staged boss evidence](d4-d5-bosses.md) covers a different start.
+The `ThwompEntityHandler` at `$19:57B4` is for actor `$D8`. The fall integrates speed before adding gravity (`$5837`), probes the background 16 pixels below the actor and restores the previous integer Y on impact. After a 48-frame impact pause it rises at half a pixel per frame (`$5881`). The contact path uses the side-view hitbox and checks Link’s vertical speed before writing the standing position (`$58A2–58D8`). The body draws the eight-sprite ROM rectangle at `$19:5768`. Java routes the standing write through the platform contact path and excludes `$D8` from the generic position restore that previously overrode it. The rammable `$D9` actor uses its existing path. This comparison covers motion and contact. The Thwomp eye tracking and pixel parity were outside the verification scope.
+
+An early fight attempt scrolled from `$FF` into `$00` after Link crossed the horizontal threshold. The source restores Link’s position in both `$EF` and `$FF` at `$02:6D3A–6D41`. Java now applies that boundary rule in Angler’s Tunnel. The final route uses the ordinary sword input and collects the heart dropped after the `$05:55BC` death sequence. The [boss evidence](d4-d5-bosses.md) records isolated ROM swim and dash observations. The original ROM comparisons here use staged milestones and an independent entrance prefix.
 
 ## Reproduction
 
@@ -53,12 +65,15 @@ python tools/anglers-tunnel/compare.py --rom "$ROM"
 
 Input-file SHA-256 digests, including the checkpoint annotations:
 
-- Java, 36,035 frames: `fb0d182cbb5967809b2add70807639baff45a99f2a5915067d1c1a531dbde896`
+- Java, 56,395 frames: `2a4ff2880bbed9bec697e082bd08672e847e038a2e0a5a24bec378bc1a6d7fa4`
+- Prior Java recording at integrated develop, 36,035 frames: `fb0d182cbb5967809b2add70807639baff45a99f2a5915067d1c1a531dbde896`
 - Original entrance, 3,403 frames: `553a68b857e79f3a9440d2d5e18c452a9e8223d5385ae01629d3dc146bdf99eb`
 
-All 37 selected ROM-backed tests passed (D4 entrance route, dungeon puzzle entities, room reward lifecycle and D3 entrance controls), with zero skips. Spotless passed. The opening regression completed all 22 checkpoints of `tools/opening/house-route.tsv` (SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`), ending in overworld A2 at (88,82) with the shield and 24 health. The original comparisons cover room state, rewards and actor motion. Frame captures stayed outside the repository.
+Before the Thwomp change, all 37 selected ROM-backed tests passed (D4 entrance route, dungeon puzzle entities, room reward lifecycle and D3 entrance controls), with zero skips. Spotless passed. The opening regression completed all 22 checkpoints of `tools/opening/house-route.tsv` (SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`), ending in overworld A2 at (88,82) with the shield and 24 health. The original comparisons cover room state, rewards and actor motion. Frame captures stayed outside the repository.
 
-The D4 recording passed on integrated develop `560c7a51`. The shared button
+The 56,395-frame replay passed from integrated develop `f48c1b3f` plus the changes described here. All 31 focused Java tests passed with zero skips, including the side-view, boss, reward, boundary and entrance replay cases. Spotless and all 22 opening replay checkpoints passed. The ROM comparisons reproduced Thwomp boarding, the ladder exit, the Nightmare Key and the Surf Harp. The arena comparison did not replay the full Java fight in PyBoy. Some Java recoil trajectories exceeded the top edge during the fight, where the ROM specifies a Y restore at `$02:6D00`. The successful replay recovered and completed the fight.
+
+The earlier D4 recording passed on integrated develop `560c7a51`. The shared button
 and key changes also preserved all 2,229 checkpoints of the existing fresh
 Java recording to the D3 doorway. Its 185,864-frame state trace SHA-256
 remained `c0a3c03fc61c60d6413072df0bd618eabc3589041ca9512eeff20fbdf834bed0`.

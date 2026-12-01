@@ -77,6 +77,7 @@ import linksawakening.world.entity.motion.SwordBeamMotion;
 import linksawakening.world.entity.motion.TektiteMotion;
 import linksawakening.world.entity.motion.ThreeOfAKindMotion;
 import linksawakening.world.entity.motion.ThrownEntityMotion;
+import linksawakening.world.entity.motion.ThwompMotion;
 import linksawakening.world.entity.motion.UnmaskedIronMaskMotion;
 import linksawakening.world.entity.motion.UrchinMotion;
 import linksawakening.world.entity.motion.WaterTektiteMotion;
@@ -454,6 +455,7 @@ public final class EntitySlotLifecycle {
         runtime.bossRewards.resetEnemyDropState(slot, runtime.motions);
         var sideViewPlatformMotion = runtime.motions.get(SideViewPlatformMotion.class, SideViewPlatformMotion::new);
         sideViewPlatformMotion.clear(slot);
+        runtime.motions.get(ThwompMotion.class, ThwompMotion::new).clear(slot);
         var sideViewPotMotion = runtime.motions.get(SideViewPotMotion.class, SideViewPotMotion::new);
         sideViewPotMotion.clear(slot);
         var genieMotion = runtime.motions.get(GenieMotion.class, GenieMotion::new);
@@ -726,6 +728,7 @@ public final class EntitySlotLifecycle {
         runtime.bossRewards.resetEnemyDropState(slot, runtime.motions);
         var sideViewPlatformMotion = runtime.motions.get(SideViewPlatformMotion.class, SideViewPlatformMotion::new);
         sideViewPlatformMotion.clear(slot);
+        runtime.motions.get(ThwompMotion.class, ThwompMotion::new).clear(slot);
         var sideViewPotMotion = runtime.motions.get(SideViewPotMotion.class, SideViewPotMotion::new);
         sideViewPotMotion.clear(slot);
         var genieMotion = runtime.motions.get(GenieMotion.class, GenieMotion::new);

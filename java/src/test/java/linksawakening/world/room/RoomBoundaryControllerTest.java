@@ -202,6 +202,18 @@ final class RoomBoundaryControllerTest {
     }
 
     @Test
+    void anglerFishPassageAndArenaRestoreLinkAtHorizontalEdges() {
+        for (int room : new int[] {0xEF, 0xFF}) {
+            for (int x : new int[] {-5, 148}) {
+                var edge = new RoomBoundaryState(Warp.CATEGORY_SIDESCROLL, room, false, true, 0, x, 40, 3);
+                assertEquals(
+                        RoomBoundaryDecision.Type.RESTORE_LINK_POSITION,
+                        controller.decide(edge).type());
+            }
+        }
+    }
+
+    @Test
     void sideScrollingHorizontalEdgesUseRomEntityThresholds() {
         for (int[] passage : new int[][] {{0, 0x19, 0x18}, {1, 0x3F, 0x3E}}) {
             RoomBoundaryDecision left = controller.decide(

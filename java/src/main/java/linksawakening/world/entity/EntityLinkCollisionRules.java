@@ -99,7 +99,7 @@ public final class EntityLinkCollisionRules {
             case 0x79 -> NONE; // Madam uses her ground Y even while hopping.
                 // Shore Marin pushes at her handler; her dynamic follower never pushes Link.
             case 0xC1 -> NONE;
-            case 0x74, 0xB1, 0xB5, 0xB6, 0xCE -> NONE;
+            case 0x74, 0xB1, 0xB5, 0xB6, 0xCE, 0xD8 -> NONE;
             default -> policyFor(type);
         };
     }

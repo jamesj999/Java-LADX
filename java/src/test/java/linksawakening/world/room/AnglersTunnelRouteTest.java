@@ -20,7 +20,7 @@ final class AnglersTunnelRouteTest {
     private static final Pattern FIELDS = Pattern.compile("\\s+");
 
     @Test
-    void entranceToNightmareKeyPassage() throws Exception {
+    void entranceToSurfHarp() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -51,13 +51,44 @@ final class AnglersTunnelRouteTest {
                     case "cue-ball" -> assertEquals(1, dungeon.progressFlag(3) & 1);
                     case "flippers" -> assertTrue(player.progression().hasFlippers());
                     case "stairs-revealed" -> assertEquals(0xBE, RoomNavigationFixture.objectAt(session, 0x18));
+                    case "thwomp-falling" -> assertEquals(71, thwompY(session));
+                    case "thwomp-lowered" -> assertEquals(100, thwompY(session));
+                    case "thwomp-boarded" -> assertTrue(
+                            diagnostics.link().sideView().standingOnSideViewEntity());
+                    case "thwomp-raised" -> {
+                        assertEquals(48, thwompY(session));
+                        assertEquals(32, diagnostics.link().position().romEntityY());
+                        assertTrue(diagnostics.link().sideView().standingOnSideViewEntity());
+                    }
+                    case "nightmare-key", "first-continue", "second-continue" -> assertEquals(
+                            1, dungeon.currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+                    case "angler-fish" -> assertTrue(hasActor(session, 0x65));
+                    case "angler-fish-defeated" -> {
+                        assertFalse(hasActor(session, 0x65));
+                        assertTrue(hasActor(session, 0x36));
+                    }
+                    case "heart-container" -> assertEquals(9, player.vitals().maxHearts());
+                    case "surf-harp" -> assertTrue(RoomDebugFixture.of(session).hasDungeonInstrumentForTest(3));
                     default -> {}
                 }
             }
-            assertEquals(0x1E, session.rooms().currentRoomId());
+            assertEquals(0x62, session.rooms().currentRoomId());
             assertTrue(player.progression().hasFlippers());
             assertTrue(player.vitals().health() > 0);
         }
+    }
+
+    private static boolean hasActor(RoomSession session, int entityType) {
+        return session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                .anyMatch(entity -> entity.type() == entityType);
+    }
+
+    private static int thwompY(RoomSession session) {
+        return session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                .filter(entity -> entity.type() == 0xD8)
+                .findFirst()
+                .orElseThrow()
+                .y();
     }
 
     private static void stageEntrance(GameSession game) {

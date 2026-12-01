@@ -98,6 +98,7 @@ public final class EntityHandlerFamilies {
             FollowingNpcTypeHandler::install,
             SideViewPlatformHandler::install,
             SideViewWeightHandler::install,
+            ThwompHandler::install,
             CommonDroppableTypeHandler::install,
             RollingBonesBarHandler::install,
             IronMaskHandler::install,

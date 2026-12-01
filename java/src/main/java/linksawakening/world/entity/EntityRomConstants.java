@@ -123,6 +123,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_KANALET_BOMBABLE_WALL = 0x94;
     public static final int ENTITY_BOO_BUDDY = BooBuddyMotion.ENTITY_TYPE;
     public static final int ENTITY_DROPPABLE_FAIRY = FairyMotion.ENTITY_TYPE;
+    public static final int ENTITY_THWOMP = 0xD8;
     public static final int ENTITY_DROPPABLE_HEART = 0x2D;
     public static final int ENTITY_DROPPABLE_RUPEE = 0x2E;
     public static final int ENTITY_DROPPABLE_ARROWS = 0x37;

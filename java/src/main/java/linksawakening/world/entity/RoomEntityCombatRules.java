@@ -88,7 +88,6 @@ public final class RoomEntityCombatRules {
     static final int ENTITY_BUNNY_D3 = 0xD3;
     static final int ENTITY_BANANAS_SCHULE_SALE = 0xCD;
 
-    private static final int ENTITY_THWOMP = 0xD8;
     private static final int ENTITY_THWOMP_RAMMABLE = 0xD9;
 
     static final int ENTITY_PHOTOGRAPHER = 0xFA;
@@ -407,7 +406,7 @@ public final class RoomEntityCombatRules {
 
     static boolean usesSideViewPlatformHitbox(int type) {
         return switch (type & 0xFF) {
-            case ENTITY_THWOMP, ENTITY_THWOMP_RAMMABLE -> true;
+            case EntityRomConstants.ENTITY_THWOMP, ENTITY_THWOMP_RAMMABLE -> true;
             default -> false;
         };
     }

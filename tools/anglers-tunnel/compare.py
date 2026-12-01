@@ -100,9 +100,48 @@ def passages(rom):
             game.tick()
 
 
+def thwomp_ride_and_key(rom):
+    with staged_room(rom, [2, 3, 0x1E, 56, 112]) as game:
+        m = game.memory
+        slot = actor_slot(m, 0xD8)
+        for chord, duration in (("right", 16), ("left+b+up", 16), ("b+up", 30)):
+            buttons(game, chord, duration)
+        assert m[0xC210 + slot] == 99
+        buttons(game, "right", 31)
+        assert m[0xC147] == 1
+        print("1E boarding", m[0xFF98], m[0xFF99], "Thwomp", m[0xC210 + slot])
+        buttons(game, "none", 100)
+        assert (m[0xFF99], m[0xC210 + slot], m[0xC147]) == (32, 48, 1)
+        print("1E raised platform", m[0xFF98], m[0xFF99])
+        for chord, duration in (("left+b", 50), ("left", 12), ("up", 100)):
+            buttons(game, chord, duration)
+        assert m[0xFFF6] == 0x72
+        print("72 ladder exit", m[0xFF98], m[0xFF99])
+
+    with staged_room(rom, [1, 3, 0x76, 40, 44]) as game:
+        m = game.memory
+        assert m[0xDBCF] == 0
+        for chord, duration in (("up", 4), ("a", 1), ("none", 150)):
+            buttons(game, chord, duration)
+        assert m[0xDBCF] == 1
+        print("76 Nightmare Key", m[0xFF98], m[0xFF99])
+
+
+def surf_harp(rom):
+    with staged_room(rom, [1, 3, 0x62, 80, 88]) as game:
+        m = game.memory
+        assert (m[0xDB68] & 2) == 0
+        buttons(game, "up", 44)
+        buttons(game, "none", 150)
+        assert (m[0xDB68] & 2) == 2
+        print("62 Surf Harp", m[0xFF98], m[0xFF99])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True, type=Path)
     rom = parser.parse_args().rom
     entrance(rom)
     passages(rom)
+    thwomp_ride_and_key(rom)
+    surf_harp(rom)

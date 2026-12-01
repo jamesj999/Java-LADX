@@ -106,6 +106,13 @@ public final class RoomBoundaryController {
                 && ((state.roomId() == 0xC0 && x < SCROLL_LEFT) || (state.roomId() == 0xC1 && x >= SCROLL_RIGHT))) {
             return RoomBoundaryDecision.restoreLinkPosition();
         }
+        // $02:6D3A–6D41 restores X at both sides of the Angler Fish passage and arena.
+        if (sideScrolling
+                && state.mapId() == 3
+                && (state.roomId() == 0xEF || state.roomId() == 0xFF)
+                && (x < SCROLL_LEFT || x >= SCROLL_RIGHT)) {
+            return RoomBoundaryDecision.restoreLinkPosition();
+        }
         // $02:6D30 restores X on both tower screens. A gust can send Link down
         // to the lower screen but there is no neighboring room to either side.
         if (sideScrolling

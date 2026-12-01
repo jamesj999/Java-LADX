@@ -132,6 +132,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
 
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
+import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityRoomLoader;
 
 /** Immutable family registration recipes. Lookup preserves contextual priority and all map selector branches. */
@@ -241,6 +242,8 @@ final class EntitySpriteRegistrationData {
     private static final RomAddress HAZARD_LASER_SPRITE_VARIANTS = new RomAddress(0x04, 0x6C2D);
     /** SpikeTrapSpriteVariants at $06:$74FA. */
     private static final RomAddress HAZARD_SPIKE_TRAP_SPRITE_VARIANTS = new RomAddress(0x06, 0x74FA);
+    // Thwomp body rectangle Data_019_5768 at $19:5768.
+    private static final RomAddress THWOMP_BODY = new RomAddress(0x19, 0x5768);
     // ThwimpSpriteVariants, azle.sym 19:56BD.
     private static final RomAddress HAZARD_THWIMP_SPRITE_VARIANTS = new RomAddress(0x19, 0x56BD);
 
@@ -864,6 +867,9 @@ final class EntitySpriteRegistrationData {
             // LaserBeamEntityHandler never renders a normal entity sprite;
             // its visible pixels are transient VFX $06 from bank $02.
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.UNSUPPORTED, entityType);
+        }
+        if (entityType == EntityRomConstants.ENTITY_THWOMP) {
+            return EntitySpriteRecipe.rectangle(entityType, THWOMP_BODY.bank(), THWOMP_BODY.address(), 1, 8, 0);
         }
         if (entityType == ENTITY_THWIMP) {
             return EntitySpriteRecipe.pair(

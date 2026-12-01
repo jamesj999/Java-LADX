@@ -87,10 +87,11 @@ checkpoint 2229 and PyBoy at 2194.
   [Waterfall and entry evidence](evidence/angler-key-waterfall.md)
 - From a staged post-D4 start, Java and the original ROM take the ghost through the house and back to its grave using Manbo’s Mambo. A second start at the lakeshore connects the flipper dive, both tunnel rooms and the D5 doorway at (80,124). [Ghost escort and D5 entrance checkpoints](evidence/ghost-escort.md)
 - A staged D4 entrance replay earns four small keys and the Flippers, defeats
-  Cue Ball, and solves both glint rooms. It stops at the stationary Thwomp
-  in the Nightmare Key passage. [Route and original-ROM checkpoints](evidence/anglers-tunnel-interior-route.md)
+  Cue Ball, and solves both glint rooms. Link rides the Thwomp to the ladder
+  and earns the Nightmare Key, defeats Angler Fish and collects the Surf Harp.
+  [Route and original-ROM checkpoints](evidence/anglers-tunnel-interior-route.md)
 - From the D5 entrance, a Java controller replay defeats the first Master
-  Stalfos, reads his note and reaches side-view room $A6. [Catfish’s Maw route](evidence/catfish-maw-route.md)
+  Stalfos, reads his note and reaches the second Stalfos in $92. [Catfish’s Maw route](evidence/catfish-maw-route.md)
 - From the D6 entrance, Java and the ROM clear the three Wizrobes in $D3,
   open the 50-rupee chest and bomb through to $C2. [Face Shrine route](evidence/face-shrine-entrance-route.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
