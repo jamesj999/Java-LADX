@@ -163,6 +163,7 @@ final class SaveRoundTripTest {
             player.equipmentLevels().setShieldLevel(1);
             player.inventory().setItemB(linksawakening.state.InventoryItem.SHIELD.romValue());
             player.wallet().setRupees(237);
+            player.progression().setTradeSequenceItem(9);
             room.story().setTarinFlag(1);
             game.headlessFrame();
             SaveCoordinator saves = game.flows().saves();
@@ -196,6 +197,7 @@ final class SaveRoundTripTest {
             assertEquals(1, store.saveFilesMask());
             assertEquals(237, expected.rupees());
             assertEquals(1, expected.shieldLevel());
+            assertEquals(9, expected.tradeSequenceItem());
             assertEquals(1, expected.tarinFlag());
             SaveRamStore reopened = SaveRamStore.open(path);
             assertArrayEquals(expected.rawSlot(), reopened.readSlot(0).rawSlot());
@@ -214,6 +216,8 @@ final class SaveRoundTripTest {
                 assertEquals(expected.health(), restored.vitals().health());
                 assertEquals(expected.itemB(), restored.inventory().itemB());
                 assertEquals(expected.shieldLevel(), restored.equipmentLevels().shieldLevel());
+                assertEquals(
+                        expected.tradeSequenceItem(), restored.progression().tradeSequenceItem());
                 assertEquals(
                         expected.tarinFlag(),
                         relaunched.services().world().roomSession().story().tarinFlag());

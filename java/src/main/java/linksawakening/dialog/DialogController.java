@@ -116,7 +116,7 @@ public final class DialogController {
             return;
         }
         if (active && waitingForPageAdvance) pageWaitAge++;
-        if (!active || waitingForPageAdvance) {
+        if (!active || waitingForPageAdvance || choicePrompt) {
             return;
         }
         if (visibleCharactersOnPage >= currentPageLength()) {
@@ -224,7 +224,7 @@ public final class DialogController {
     }
 
     public void moveChoiceSelection(int delta) {
-        if (!choicePrompt || delta == 0) {
+        if (!choicePrompt || closingAge >= 0 || delta == 0) {
             return;
         }
         choiceSelectionIndex ^= 0x01;
