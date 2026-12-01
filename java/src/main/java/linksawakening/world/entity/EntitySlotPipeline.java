@@ -512,6 +512,7 @@ final class EntitySlotPipeline {
                                 && type != EntityRomConstants.ENTITY_KNIGHT
                                 && type != EntityRomConstants.ENTITY_GRIM_CREEPER
                                 && type != EntityRomConstants.ENTITY_EVIL_EAGLE
+                                && type != EntityRomConstants.ENTITY_FLAME_SHOOTER
                                 && type != EntityRomConstants.ENTITY_FLYING_TILES
                                 && type != EntityRomConstants.ENTITY_FACADE
                                 && type != EntityRomConstants.ENTITY_SMASHER

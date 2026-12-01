@@ -636,4 +636,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_5FF3 = new RomAddress(0x19, 0x5FF3);
     public static final RomAddress Data_019_5FF7 = new RomAddress(0x19, 0x5FF7);
     public static final RomAddress Data_019_5FFB = new RomAddress(0x19, 0x5FFB);
+    public static final RomAddress FlameShooterSpriteVariants = new RomAddress(0x15, 0x4D3B);
+    public static final RomAddress Unknown045SpriteVariants = new RomAddress(0x15, 0x4D9D);
+    public static final RomAddress Unknown046SpriteVariants = new RomAddress(0x15, 0x4DA9);
+    public static final RomAddress Data_015_4DB1 = new RomAddress(0x15, 0x4DB1);
+    public static final RomAddress Data_015_4DB3 = new RomAddress(0x15, 0x4DB3);
 }

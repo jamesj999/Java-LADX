@@ -16,6 +16,7 @@ import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.EvilEagleController;
 import linksawakening.world.entity.FacadeController;
+import linksawakening.world.entity.FlameShooter;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.GhomaController;
 import linksawakening.world.entity.GrimCreeperController;
@@ -188,6 +189,7 @@ public final class EntityHandlerFamilies {
         MermaidHandler.install(registry, rom);
         YipYipHandler.install(registry, rom);
         SaleHandler.install(registry, rom);
+        FlameShooter.install(registry, rom);
         BouldersHandler.install(registry, rom);
         MovingBlockHandler.install(registry, rom);
     }

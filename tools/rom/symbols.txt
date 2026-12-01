@@ -823,3 +823,8 @@ Data_019_5FEF
 Data_019_5FF3
 Data_019_5FF7
 Data_019_5FFB
+FlameShooterSpriteVariants
+Unknown045SpriteVariants
+Unknown046SpriteVariants
+Data_015_4DB1
+Data_015_4DB3

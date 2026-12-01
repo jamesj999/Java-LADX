@@ -1,5 +1,7 @@
 package linksawakening.gameplay;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_FLAME_SHOOTER;
+
 import java.util.List;
 import java.util.Objects;
 import linksawakening.entity.Link;
@@ -124,6 +126,9 @@ public final class EnemyProjectileEventConsumer {
         playerState.equipmentLevels().setRunningWithPegasusBoots(false);
         PowerUp previousPowerUp = playerState.equipmentLevels().powerUp();
         playerState.vitals().applyRomEnemyDamage(event.linkDamage());
+        if (event.type() == ENTITY_FLAME_SHOOTER) {
+            playerState.vitals().setInvincibilityCounter(0x1F);
+        }
         if (previousPowerUp != PowerUp.NONE && playerState.equipmentLevels().powerUp() == PowerUp.NONE) {
             consequences.powerUpEnded();
         }

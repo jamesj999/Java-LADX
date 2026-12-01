@@ -22,6 +22,18 @@ public record EnemyAttackContext(
     private static final int[] SHIELD_Y = {8, 8, 0, 13};
     private static final int[] SHIELD_HEIGHT = {8, 8, 3, 4};
 
+    static boolean shieldOverlapsDefaultHitbox(RoomEntity entity, EnemyProjectileCollision.LinkState link) {
+        int direction = link.direction();
+        int x = (link.x() + SHIELD_X[direction]) & 255;
+        return x != 0
+                && RoomEntityCombatRules.overlapsDefaultSwordHitbox(
+                        entity,
+                        x,
+                        SHIELD_WIDTH[direction],
+                        link.y() - link.z() + SHIELD_Y[direction],
+                        SHIELD_HEIGHT[direction]);
+    }
+
     int shieldX(int linkX) {
         return (linkX + SHIELD_X[romDirection]) & 0xFF;
     }
