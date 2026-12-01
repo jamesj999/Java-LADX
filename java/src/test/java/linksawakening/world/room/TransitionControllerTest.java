@@ -33,7 +33,7 @@ final class TransitionControllerTest {
         assertEquals(0xBF, controller.transitionFrame());
         controller.tick(); // 478
         assertEquals(TransitionController.State.MANBO_ROOM_LOAD, controller.state());
-        assertNull(controller.manboWaveOffsets(1));
+        assertNull(controller.waveOffsets(1));
         assertTrue(controller.isInputBlocked());
 
         tick(controller, 16); // 494, ROM updates the room ID during loading.

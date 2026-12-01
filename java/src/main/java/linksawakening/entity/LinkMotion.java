@@ -194,6 +194,8 @@ final class LinkMotion {
                             .pointBlockedForLink(
                                     pointX, pointY, linkControls.get().accessPlayerHasFlippers())
                     && !linkServices.get().collision.pointNormalPit(pointX, pointY)) {
+                if (linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()
+                        && linkServices.get().collision.smashDashRockAt(pointX, pointY, objectId)) continue;
                 blocked = true;
                 // ApplyCollisionWithSolid $02:72FA-7338: holding the sword
                 // follows its poke path; a raised shield suppresses the write.

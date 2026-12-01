@@ -12,6 +12,8 @@ public record LinkMotionBlockRequest(int sourceSlot, int positionDeltaX, int pos
         MOVER_GRAB,
         BLAINO_UPPERCUT,
         MOVER_PULL,
+        BED_JUMP,
+        DREAM_SLEEP,
         MERMAID_SUBMERGED,
         MERMAID_SURFACED
     }

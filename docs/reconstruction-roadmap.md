@@ -88,6 +88,9 @@ Java finishes at checkpoint 2016 and PyBoy at 1980 with separate castle inputs.
 - Both Angler’s Tunnel glint rooms accept the four ROM patterns. A
   controlled Java route solves the hidden sequence and takes the stairs to
   `$03:$1F`. [Puzzle and world-load evidence](evidence/dungeon-puzzle-entities.md#anglers-tunnel-glint-sequences)
+- From Mabe room `$83`, a staged bracelet, sword and boots let Link clear
+  the entrance, sleep in the Dream Shrine, run the mimic circuit and return
+  to Mabe with the Ocarina. [Controls and ROM checkpoints](evidence/dream-shrine.md)
 - From a prepared river approach in `$2A`, Java and PyBoy enter Manbo’s
   cave, learn the Mambo, swim out and play it to reach the pond in `$45`.
   [Lesson and return route](evidence/d4-d5-bosses.md#learning-manbos-mambo-and-returning-to-the-pond)

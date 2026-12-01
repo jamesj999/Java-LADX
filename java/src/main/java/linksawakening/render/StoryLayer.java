@@ -78,6 +78,18 @@ final class StoryLayer implements HardwareRenderLayer {
             HardwareFrame frame,
             linksawakening.gpu.GPU gpu) {
         frame.submittingLayer("MarinWakeUpBedRenderLayer");
+        int dreamPalette = link.animation().dreamBedPalette();
+        if (dreamPalette >= 0) {
+            // $15:7D50-7D6F, sleeper pair and the two CGB blanket sprites.
+            var context = RenderContext.indexed(gpu, frame);
+            int x = link.position().pixelX(), y = link.position().pixelY();
+            int tile = dreamPalette == 7 ? 0x50 : 0x54;
+            OamDrawing.draw8x16(context, tiles, 0x5E, x + 8, y, true, false, palettes[6]);
+            OamDrawing.draw8x16(context, tiles, 0x5E, x, y, false, false, palettes[6]);
+            OamDrawing.draw8x16(context, tiles, tile + 2, x + 8, y, false, false, palettes[dreamPalette]);
+            OamDrawing.draw8x16(context, tiles, tile, x, y, false, false, palettes[dreamPalette]);
+            return;
+        }
         if (!link.animation().isMarinWakeUpBedVisible()) return;
         int variant = link.animation().marinWakeUpBedVariant();
         int x = 0x38 - 8 - scroll.screenShakeHorizontal(), y = 0x34 - 16;

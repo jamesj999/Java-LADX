@@ -11,6 +11,7 @@ public final class TransitionController {
         FADING_OUT,
         ROOM_LOAD,
         FADING_IN,
+        DREAM_IN,
         MANBO_IN,
         MANBO_ROOM_LOAD,
         MANBO_OUT
@@ -75,6 +76,12 @@ public final class TransitionController {
         pendingLoad = loadNewRoom;
     }
 
+    public void startDreamFade(Runnable loadNewRoom) {
+        if (state != State.IDLE) return;
+        startFadeOut(loadNewRoom);
+        state = State.DREAM_IN;
+    }
+
     public void startDoorFade(boolean fadeMusic, Runnable loadNewRoom) {
         if (state != State.IDLE) return;
         startFadeOut(loadNewRoom);
@@ -134,6 +141,13 @@ public final class TransitionController {
 
     private void tickTransition() {
         if (state == State.IDLE) {
+            return;
+        }
+        if (state == State.DREAM_IN) {
+            if (++frameInPhase == MANBO_TRANSITION_FRAMES) {
+                state = State.ROOM_LOAD;
+                frameInPhase = 0;
+            }
             return;
         }
         if (state == State.MANBO_IN || state == State.MANBO_OUT) {
@@ -235,8 +249,10 @@ public final class TransitionController {
         return frameInPhase;
     }
 
-    /** Returns the source scanline offsets while the Manbo effect is active. */
-    public int[] manboWaveOffsets(int scanlineCount) {
+    /** Bank $14:5093 skips the odd-frame sign change for the Dream Shrine. */
+    public int[] waveOffsets(int scanlineCount) {
+        if (state == State.DREAM_IN && manboTransitionWave != null)
+            return manboTransitionWave.offsetsForFrame(frameInPhase & ~1, scanlineCount);
         if ((state != State.MANBO_IN && state != State.MANBO_OUT) || manboTransitionWave == null) {
             return null;
         }
@@ -245,7 +261,7 @@ public final class TransitionController {
 
     public int fadeLevel() {
         if (state == State.IDLE) return 0;
-        if (isMapFade()) {
+        if (state == State.DREAM_IN || isMapFade()) {
             if (state == State.ROOM_LOAD) return MAX_FADE_STEP;
             int color = mapFadeColor(0, false) & 255;
             return (color * MAX_FADE_STEP + 254) / 255;
@@ -259,6 +275,7 @@ public final class TransitionController {
 
     public int mapFadeColor(int rgb, boolean object) {
         if (state == State.ROOM_LOAD || state == State.MANBO_ROOM_LOAD) return 0xFFFFFF;
+        if (state == State.DREAM_IN) return CgbPaletteFade.shiftColor(rgb, Math.clamp(frameInPhase - 0x60, 0, 31));
         if (isManboTransition()) return CgbPaletteFade.shiftColor(rgb, manboStep(object ? 2 : 0));
         return CgbPaletteFade.color(rgb, frameInPhase, object, state == State.FADING_OUT);
     }

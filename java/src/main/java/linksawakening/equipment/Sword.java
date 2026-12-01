@@ -190,6 +190,14 @@ public final class Sword implements EquipmentItem {
         if (state == STATE_NONE && !holdBlockedUntilPress && !spin.active() && !spin.queued()) state = STATE_HOLDING;
     }
 
+    /** CheckItemsToUse ($00:11AA) extends an equipped blade during a dash. */
+    void holdForDash() {
+        if (state == STATE_NONE || state == STATE_HOLDING) {
+            state = STATE_HOLDING;
+            charge = 0;
+        }
+    }
+
     /** Lower a held sword without converting its charge into a spin. */
     public void releaseHoldWithoutSpin() {
         if (state == STATE_HOLDING) {

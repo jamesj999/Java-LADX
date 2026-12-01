@@ -147,6 +147,7 @@ final class RoomSessionContext {
                         values.transientVfxSystem(),
                         values.romData(),
                         values.roomTilemapBuilder())));
+        overworldCollision.setDashRockSmash(values.roomObjectMutations()::breakDashRock);
         values.entityInputs(new RoomEntityInputs(loadedRooms));
         values.roomRuntimeServices(new RoomRuntime.Services(
                 values.roomCollisionQueries(),

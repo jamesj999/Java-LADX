@@ -84,6 +84,15 @@ final class RoomObjectMutations implements RoomTerrain {
                 (room, terrain, objectLocation) -> terrain.breakIndoorSwordCrystal(room, objectLocation));
     }
 
+    boolean breakDashRock(int location) {
+        var room = rooms.currentOrNull();
+        if (room == null
+                || room.room().mapCategory() != Warp.CATEGORY_INDOOR
+                || room.room().mapId() == 0) return false;
+        smashIndoorCrystal(room, location);
+        return true;
+    }
+
     private final LoadedRoomHandle rooms;
     private final Dependencies dependencies;
 
@@ -197,6 +206,11 @@ final class RoomObjectMutations implements RoomTerrain {
                 || (location & 15) >= 10
                 || (location >> 4) >= 8
                 || dependencies.roomSessionViews().objectAtRoomLocation(loaded.room(), location) != 0xDD) return false;
+        smashIndoorCrystal(loaded, location);
+        return true;
+    }
+
+    private void smashIndoorCrystal(RoomRuntime loaded, int location) {
         loaded.room().roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + location] = 0x0D;
         this.refreshActiveRoomTilemap(loaded.contents());
 
@@ -207,8 +221,6 @@ final class RoomObjectMutations implements RoomTerrain {
         RoomEntityOutbox.append(
                 dependencies.entityRuntimeState().outbox().pendingRoomEntityEvents(),
                 loaded.entities().outbox().consumePendingEntityEvents());
-
-        return true;
     }
 
     void applyBombObjectInteractions(RoomRuntime loaded, List<BombExplosionEvent> events) {

@@ -130,6 +130,7 @@ final class DefaultLinkMotionRole implements LinkMotionRole {
         linkAnimator.tarinShieldPresentation(false);
         linkAnimator.tarinShieldPalette(null);
         linkAnimator.marinWakeUpBedVariant(-1);
+        linkAnimator.dreamBedPalette = -1;
         linkEntityEffects.marinBedJumpMotionLocked = false;
         linkAnimator.bedJumpRenderZ(-1);
         linkAnimator.ledgeJumpRenderY(Integer.MIN_VALUE);

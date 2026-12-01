@@ -29,6 +29,7 @@ final class LinkAnimator {
     private int romAnimationStateOverride = -1;
     private int swordAcquisitionBaseRomDirection = -1;
     private int swordAcquisitionAnimationState = -1;
+    int dreamBedPalette = -1;
     private int marinWakeUpBedVariant = -1;
     private int bedJumpRenderZ = -1;
     /** DrawLinkSprite uses wC145, cached before ledge motion ($00:1033). */

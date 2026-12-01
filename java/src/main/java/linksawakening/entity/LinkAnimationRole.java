@@ -10,6 +10,10 @@ public interface LinkAnimationRole {
 
     int marinWakeUpBedVariant();
 
+    int dreamBedPalette();
+
+    void showDreamBed(int palette);
+
     int romEntityZ();
 
     int direction();

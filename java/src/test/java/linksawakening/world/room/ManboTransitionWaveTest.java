@@ -24,6 +24,16 @@ final class ManboTransitionWaveTest {
         assertEquals(rom[reversedSource], wave.offsetFor(0x20, 0, true));
     }
 
+    @Test
+    void dreamWaveKeepsItsSignAcrossConsecutiveFrames() {
+        var transition = new linksawakening.world.transition.TransitionController(TestRoms.partial(loadRom()));
+        transition.startDreamFade(() -> {});
+        for (int frame = 0; frame < 0x20; frame++) transition.tick();
+        assertEquals(1, transition.waveOffsets(1)[0]);
+        transition.tick();
+        assertEquals(1, transition.waveOffsets(1)[0]);
+    }
+
     private static byte[] loadRom() {
         try (var stream = linksawakening.testing.TestRom.open()) {
             if (stream == null) {

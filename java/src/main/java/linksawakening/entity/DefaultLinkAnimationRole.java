@@ -31,6 +31,16 @@ final class DefaultLinkAnimationRole implements LinkAnimationRole {
     }
 
     @Override
+    public int dreamBedPalette() {
+        return linkAnimator.dreamBedPalette;
+    }
+
+    @Override
+    public void showDreamBed(int palette) {
+        linkAnimator.dreamBedPalette = palette;
+    }
+
+    @Override
     public int romEntityZ() {
         return linkAnimationState.accessRomEntityZ();
     }

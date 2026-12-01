@@ -15,6 +15,7 @@ public final class EquipmentController {
     private final ItemRegistry itemRegistry;
 
     private boolean npcBlockedSwordHold;
+    private boolean dashHeldSword;
 
     public EquipmentController(
             InputState inputState, InputConfig inputConfig, PlayerState playerState, ItemRegistry itemRegistry) {
@@ -70,6 +71,13 @@ public final class EquipmentController {
             if (sword != null) sword.resumeHoldAfterNpc();
         }
         npcBlockedSwordHold = talkTakesA && swordDown;
+        Sword sword = activeSword();
+        boolean running = playerState.equipmentLevels().runningWithPegasusBoots();
+        if (sword != null) {
+            if (running) sword.holdForDash();
+            else if (dashHeldSword && !swordDown) sword.releaseHoldWithoutSpin();
+        }
+        dashHeldSword = running && sword != null;
         boolean aHeld = aDown && !talkTakesA;
         // $00:1251 permits the B press near an NPC. $00:1327 gates the sword hold on either button.
         boolean bHeld = bDown && !(talkTakesA && swordOnB);

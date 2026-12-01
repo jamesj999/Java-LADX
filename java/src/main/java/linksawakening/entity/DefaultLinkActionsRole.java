@@ -105,6 +105,11 @@ final class DefaultLinkActionsRole implements LinkActionsRole {
     }
 
     @Override
+    public void jumpIntoBed() {
+        linkEntityEffects.startBedJump();
+    }
+
+    @Override
     public void clearRoosterCarryState() {
         linkEntityEffects.accessClearRoosterCarryState();
     }

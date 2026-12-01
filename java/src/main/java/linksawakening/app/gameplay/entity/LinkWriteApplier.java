@@ -143,6 +143,13 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
                 playerLink.airborne().startBlainoLaunch(request.positionDeltaX());
                 resetSword();
             }
+            case BED_JUMP -> playerLink.actions().jumpIntoBed();
+            case DREAM_SLEEP -> {
+                playerLink.position().setPixelPosition(0x58 - 8, 0x44 - 16);
+                playerLink.motion().writeRomInteractiveMotionBlock(2);
+                int tunic = playerState.equipmentLevels().tunicType();
+                playerLink.animation().showDreamBed(request.value() == 0 ? 7 : tunic == 0 ? 0 : tunic + 1);
+            }
             case MOTION_BLOCK -> playerLink.apply(LinkCommandAdapter.from(request));
             case MERMAID_SUBMERGED, MERMAID_SURFACED -> {
                 playerLink

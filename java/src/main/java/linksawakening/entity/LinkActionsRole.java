@@ -44,6 +44,8 @@ public interface LinkActionsRole {
 
     void leaveMarinWakeUpBed();
 
+    void jumpIntoBed();
+
     void clearRoosterCarryState();
 
     void setGrabbingObject(boolean grabbing, boolean pulling);

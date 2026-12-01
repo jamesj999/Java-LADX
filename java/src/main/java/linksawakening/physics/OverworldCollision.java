@@ -34,6 +34,18 @@ public final class OverworldCollision {
     private boolean tractorDevicePresent;
     private int switchBlocksState;
 
+    private java.util.function.IntPredicate dashRockSmash = location -> false;
+
+    public void setDashRockSmash(java.util.function.IntPredicate smash) {
+        dashRockSmash = Objects.requireNonNull(smash);
+    }
+
+    public boolean smashDashRockAt(int x, int y, int object) {
+        return usesIndoorPhysicsTable()
+                && (object == 0x4E || object == 0x4F || object == 0x88)
+                && dashRockSmash.test((y & 0xF0) | (x >>> 4));
+    }
+
     public void setTractorDevicePresent(boolean present) {
         tractorDevicePresent = present;
     }

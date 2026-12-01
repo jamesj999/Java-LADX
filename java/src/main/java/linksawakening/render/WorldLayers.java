@@ -84,7 +84,8 @@ final class WorldLayers {
         }
         if (visible) {
             if (state.overworld.hasLink()) {
-                if (state.link().animation().isMarinWakeUpBedVisible()) {
+                if (state.link().animation().isMarinWakeUpBedVisible()
+                        || state.link().animation().dreamBedPalette() >= 0) {
                     if (data.entityTilesPresent) {
                         marin.configure(state);
                         sprites.add(marin);

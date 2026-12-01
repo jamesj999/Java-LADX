@@ -95,7 +95,12 @@ public final class RoomTransitionCoordinator {
 
         Warp entityWarp = dependencies.roomTransitionController().consumeClearedDungeonWarp();
         if (entityWarp != null) {
-            transitionController.startFadeOut(() -> applyWarp(entityWarp, link));
+            if (room.mapId() == 0x13 && room.roomId() == 0xAA && entityWarp.destRoom() == 0xCE)
+                transitionController.startDreamFade(() -> {
+                    link.animation().showDreamBed(-1);
+                    applyWarp(entityWarp, link);
+                });
+            else transitionController.startFadeOut(() -> applyWarp(entityWarp, link));
             return;
         }
 
