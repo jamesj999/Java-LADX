@@ -167,6 +167,24 @@ public final class EntitySpriteSelection {
         return powerRecoilDeathSpriteDefinition;
     }
 
+    public EntitySpriteSelection withFirstSheet(int sheet) {
+        int[] updated = sheetValues();
+        updated[0] = sheet;
+        return new EntitySpriteSelection(
+                roomTable,
+                roomId,
+                groupIndex,
+                updated,
+                standardSheets,
+                objectPalettes,
+                new EntitySpriteSelection.Presentation(
+                        spriteOverrides,
+                        spriteOverlays,
+                        burningSpriteDefinition,
+                        deathSpriteDefinition,
+                        powerRecoilDeathSpriteDefinition));
+    }
+
     public EntitySpriteSelection withObjectPalettes(int[][] palettes) {
         return new EntitySpriteSelection(
                 roomTable,

@@ -167,6 +167,7 @@ public final class EntityHandlerFamilies {
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         DreamShrineBed.install(registry);
+        MarinJourney.install(registry, rom);
         KanaletKnight.install(registry, rom);
         registry.registerTick(0xDC, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> {
             if (f.roomInspection().entityMapId() != 0x1F || f.roomInspection().entityRoomId() != 0xE4) return true;

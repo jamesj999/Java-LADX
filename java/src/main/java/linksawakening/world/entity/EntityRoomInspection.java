@@ -578,6 +578,12 @@ public final class EntityRoomInspection {
         return this.indoorRoom;
     }
 
+    public MarinJourneyProgress marinJourney() {
+        return motions.get(
+                linksawakening.world.entity.handler.MarinJourney.class,
+                linksawakening.world.entity.handler.MarinJourney::new);
+    }
+
     public boolean saleBeachHouse() {
         return indoorRoom() && entityRoomId() == 0xFE;
     }

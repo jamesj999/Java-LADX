@@ -69,6 +69,8 @@ final class WorldWiring {
             TransitionController transition,
             ScrollController scroll,
             GameplaySoundSink sounds) {
+        rooms.story().bindMarinLocation(player.progression()::marinInAnimalVillage, () -> player.progression()
+                .setMarinInAnimalVillage(true));
         rooms.entityState().setOcarinaLessons(new OcarinaLessons(player));
         rooms.entityState().setShopPurchases(new ShopPurchases(player));
 

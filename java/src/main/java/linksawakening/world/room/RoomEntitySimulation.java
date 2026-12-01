@@ -69,6 +69,13 @@ final class RoomEntitySimulation {
                 && !setup.entityInputs().entityInventoryAppearing()) {
             effects.roomPuzzleController().tickSwitchButton(loaded.contents(), linkEntityX, linkEntityY);
         }
+        if (dependencies.followers().followingNpcState().marinFollowing()) {
+            dependencies.followers().followingLinkZ(linkEntityZ);
+            dependencies
+                    .followers()
+                    .followingLinkDirection(RoomInteractionGeometry.romDirectionForProjectileCollision(linkDirection));
+        }
+        setup.roomStoryState().prepareMarinLocation(loaded);
         configureRuntimeForFrame(loaded);
         // rLY is not a meaningful value in the host renderer. Keep the
         // non-emulator policy explicit while preserving the ROM seed update.
@@ -109,6 +116,7 @@ final class RoomEntitySimulation {
                         .linkSpeedY(linkSpeedY)
                         .build());
         applyFrameEffects(loaded, linkEntityX, linkEntityY);
+        setup.roomStoryState().applyMarinHandoff(loaded, linkEntityX, linkEntityY);
         return events;
     }
 

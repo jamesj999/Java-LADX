@@ -207,6 +207,7 @@ final class RoomSessionContext {
         var npcPresentation =
                 new RoomNpcPresentation(new RoomNpcPresentation.Dependencies(storyDependencies.followers()));
         var followerSynchronizer = new RoomFollowerSynchronizer(new RoomFollowerSynchronizer.Dependencies(
+                values.gpu(),
                 storyDependencies.chestContentsTable(),
                 storyDependencies.enemyCombatTables(),
                 storyDependencies.entityInputs(),

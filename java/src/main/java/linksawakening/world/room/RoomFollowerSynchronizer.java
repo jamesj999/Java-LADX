@@ -43,8 +43,23 @@ final class RoomFollowerSynchronizer {
                         dependencies.followers().followingLinkPositionHistory()));
         dependencies.followers().followingNpcState(result.state());
         dependencies.followers().followingNpcRoomNeedsSync(false);
-        loaded.room().replaceEntities(result.snapshot());
-        RoomEntityRuntime replacementRuntime = new RoomEntityRuntimeBuilder(result.snapshot())
+        var snapshot = result.snapshot();
+        var flags = result.state();
+        if (flags.marinFollowing()
+                && !flags.bowWowFollowing()
+                && flags.ghostFollowingState() == 0
+                && !flags.roosterFollowing()
+                && result.changed()
+                && snapshot.spriteSelection() != null
+                && snapshot.spriteSelection().hasStandardSheets()) {
+            // LoadEntitySpritesheet ($00:2EC9): Marin overrides only the first sheet row.
+            var selection = snapshot.spriteSelection().withFirstSheet(0x8F);
+            dependencies.gpu().loadEntitySpriteSheets(dependencies.romData(), new int[] {0x8F, 0xFF, 0xFF, 0xFF});
+            snapshot = snapshot.withSpriteSelection(selection)
+                    .withSpriteTiles(dependencies.gpu().snapshotEntityTiles());
+        }
+        loaded.room().replaceEntities(snapshot);
+        RoomEntityRuntime replacementRuntime = new RoomEntityRuntimeBuilder(snapshot)
                 .eggSong(loaded.contents().puzzles().eggSong())
                 .tileGlintPuzzle(loaded.contents().puzzles().tileGlints())
                 .indoorRoom(loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD)
@@ -82,6 +97,7 @@ final class RoomFollowerSynchronizer {
     }
 
     record Dependencies(
+            linksawakening.gpu.GPU gpu,
             ChestContentsTable chestContentsTable,
             RomEnemyCombatTables enemyCombatTables,
             RoomEntityInputs entityInputs,
