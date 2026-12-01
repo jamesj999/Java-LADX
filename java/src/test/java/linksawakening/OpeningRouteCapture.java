@@ -10,6 +10,7 @@ import linksawakening.app.HeadlessGameDriver;
 
 /** Exercises Main, without scene injection, using the shared button route. */
 public final class OpeningRouteCapture {
+    private static final boolean ALLOW_CONTINUE = Boolean.getBoolean("opening.allowContinue");
     private static HeadlessGameDriver game;
     private static int lastHealth = 24;
     private static final StringBuilder instrumentTrace = new StringBuilder();
@@ -87,6 +88,8 @@ public final class OpeningRouteCapture {
                 System.out.println(
                         segment + " " + game.headlessState() + " entities " + game.headlessEntityPositions());
             }
+            if (game.headlessState().health() <= 0)
+                throw new IllegalStateException("Route ended before Link continued: " + game.headlessState());
         } finally {
             // Failed routes are the most useful evidence when diagnosing the
             // first divergence. Keep their traces without marking them complete.
@@ -168,7 +171,8 @@ public final class OpeningRouteCapture {
         if (s.health() < lastHealth)
             System.out.println("Damage at " + frame + " " + s + " entities " + game.headlessEntityPositions());
         lastHealth = s.health();
-        if (s.health() <= 0) throw new IllegalStateException("Link died at frame " + frame + ": " + s);
+        if (!ALLOW_CONTINUE && s.health() <= 0)
+            throw new IllegalStateException("Link died at frame " + frame + ": " + s);
         trace.append(frame)
                 .append('\t')
                 .append(s.map())

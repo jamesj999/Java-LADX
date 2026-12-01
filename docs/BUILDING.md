@@ -195,6 +195,9 @@ From `java/`, with your ROM configured:
 
 # Record an existing scripted opening route, including partial footage if it fails.
 ./gradlew captureOpeningRoute -PopeningRecording=build/recordings/route.mp4
+
+# Allow a scripted Game Over and Continue. The route must finish with Link alive.
+./gradlew captureOpeningRoute -PopeningAllowContinue=true -PopeningRoute=/path/to/route.tsv
 ```
 
 The default is **160×144 at 60 fps**, independent of window size or display DPI.
