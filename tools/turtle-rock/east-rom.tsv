@@ -54,3 +54,48 @@ right	30
 right+b	34
 right	150
 none	60	room5a
+# Equip the Boots and turn north in the second half of the dash-jump.
+start	8
+none	100
+right	4
+none	10
+a	4
+none	5
+start	8
+none	100
+right	5
+down	18
+right	26
+a	32
+a+right	20
+a+b+right	22
+a+b+right+up	11
+up+right	12
+right	12
+none	110
+up	16
+left	60
+up	32
+left	32
+up	32
+left	32
+up	32
+left	32
+left	32
+down	32
+right	32
+down	32
+right	32
+down	32
+right	32
+down	32
+right	32
+down	32
+right	32
+up	32
+right	32
+down	32
+right	32
+none	90	filled
+left	87
+up	22	key

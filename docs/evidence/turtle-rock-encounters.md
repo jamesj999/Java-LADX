@@ -80,21 +80,19 @@ runs the split routine at $18:$6A31 twice, copies the load order to each bat,
 and records the room clear through $00:$3F5E. The engine runs those handlers
 from the supplied ROM and transfers the resulting room mask to the Java
 room session. Reproduction uses `TurtleRockVireTest` and
-`python tools/turtle-rock/vire.py ROM` (driver SHA-256
-`13aa9dc09c80fc4c55b6ca569138fc8e1477b52529d2d515fa6ddeaeb10eba01`).
+`python tools/turtle-rock/vire.py ROM`.
 
 ## Eastern switch and trap chest
 
 The entrance replay now also stages Roc’s Feather on B and the level-two
-Bracelet in the backpack. After the Vire fight and re-entry check, the same
+Bracelet and Pegasus Boots in the backpack. After the Vire fight and re-entry check, the same
 session travels east without further staging. In $58 Link jumps across the
 lava, equips the Bracelet through the menu, lifts the pot at cell $12 and
 steps on its switch. Both runs verify the exposed $AA floor switch and
 the open east doorway. Both lose health in the lava during the return
 crossing. At the $59 chest, Java reached (72,90) and PyBoy (71,90).
 The opened object became $A1 and both engines spawned a live Zol. A
-Feather jump across the eastern lava strip led into $5A. At the last
-checkpoint Java had 37 health and PyBoy had 34.
+Feather jump across the eastern lava strip led into $5A. At the west entrance to $5A Java had 37 health and PyBoy had 34.
 
 In the ROM chest table, indoors B room $59 contains $22. The chest routine
 at $07:$7BEA branches on this value and spawns actor $1B with horizontal
@@ -103,10 +101,31 @@ $06:$7D0F updates position first and skips background contact while that
 countdown is active. Before the fix the Java Zol crashed on its first
 horizontal movement while trying to call a missing collision probe. The
 room test now plays 100 frames after opening the chest and checks the Zol
-before continuing east. The key in $5A still has a separate staged solution.
+before continuing east.
 
-Reproduce with the Java test and PyBoy command above. The button suffixes
-use SHA-256 `2ceaa15b54787cff5577c06c8f358d570e415da6d5a321eb1d629db80dffe9e7`
+## Eastern lava puzzle and first small key
+
+Both entrance runs continue from the west side of $5A on ordinary buttons.
+Link equips the Boots on A, keeps the Feather on B and crosses the lava.
+In the ROM he takes off at (69,100) and turns northeast during the jump.
+The Java run takes off at (63,96) and jumps straight east. The ROM sets the
+dash-jump speed to 28 sixteenths of a pixel per frame at $00:$1511 using
+the tables at $14C3 and $14C7. Java used the ground speed of 32 here.
+The recordings establish two successful crossings with different trajectories.
+
+Link pushes the block west from the east bank. Bank $07:$512F starts
+the block after 16 directional contact frames. Its moving handler queues
+turns between tile centers. Steering through all 23 lava cells drops a
+small key. Both engines leave Link at (129,80) while it falls. Walking
+west and then north collects it and increases the dungeon key count from
+zero to one. Java ends at (42,58) with 32 health units and the ROM at
+(41,59) with 28. The initial entrance and equipment were staged once.
+Emulator snapshots helped find the jump timing. The recorded verification
+runs replay from the opening setup without loading snapshots.
+
+Reproduce with `TurtleRockVireTest` and `python tools/turtle-rock/vire.py ROM`.
+The SHA-256 hashes of the complete eastern input suffixes are
+`e606e96ac0c64875c58c6ba616f1514a72d471797a415f970138cac79341c17a`
 for [Java](../../tools/turtle-rock/east-java.tsv) and
-`40ab69fb148dc8ba9968af1a44cf93f438ebb978851d096d5f473950b9b7d7a7`
+`85e2d9095e0f09b2aef253464f634acdf68d53412f0253acd567ad38887d370a`
 for [PyBoy](../../tools/turtle-rock/east-rom.tsv).

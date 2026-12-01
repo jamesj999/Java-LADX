@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class TurtleRockVireTest {
     @Test
-    void clearsVireAndOpensTheEasternTrapChest() throws Exception {
+    void clearsVireAndCollectsTheEasternLavaPuzzleKey() throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
             var d = game.diagnostics();
@@ -22,7 +22,7 @@ final class TurtleRockVireTest {
             player.inventory().setItemA(1);
             player.inventory().setItemB(10);
             player.equipmentLevels().setPowerBraceletLevel(2);
-            player.inventory().setSubscreenItems(new int[] {3, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+            player.inventory().setSubscreenItems(new int[] {3, 8, 0, 0, 0, 0, 0, 0, 0, 0});
             player.equipmentLevels().setSwordLevel(1);
             player.vitals().setMaxHearts(14);
             player.vitals().setHealth(112);
@@ -98,6 +98,9 @@ final class TurtleRockVireTest {
                                 .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_ZOL));
                     }
                     case "room5a" -> assertEquals(0x5A, room.roomId());
+                    case "filled" -> assertTrue(room.entities().loadedEntities().stream()
+                            .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT));
+                    case "key" -> assertEquals(1, d.headlessState().smallKeys());
                     default -> throw new AssertionError(fields[2]);
                 }
             }

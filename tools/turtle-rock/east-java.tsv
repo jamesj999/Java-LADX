@@ -51,3 +51,50 @@ right	53
 right+b	34
 right	150
 none	60	room5a
+# Equip the Boots, dash-jump the lava and push the block from the east.
+start	1
+none	55
+right	1
+none	10
+a	1
+none	5
+start	1
+none	55
+right	4
+down	38
+right+a	27
+right	4
+a	32
+a+right	20
+a+b+right	37
+none	8
+right	8
+up	16
+left	12
+up	8
+left	34
+left	30
+up	32
+left	32
+up	32
+left	32
+up	32
+left	32
+left	32
+down	32
+right	32
+down	32
+right	32
+down	32
+right	32
+down	32
+right	32
+down	32
+right	32
+up	32
+right	32
+down	32
+right	32
+none	90	filled
+left	87
+up	22	key

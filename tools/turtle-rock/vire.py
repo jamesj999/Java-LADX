@@ -1,4 +1,4 @@
-"""Turtle Rock entrance to Vire, English DX v1.0. Usage: python vire.py ROM"""
+"""Turtle Rock entrance to the eastern small key, English DX v1.0. Usage: python vire.py ROM"""
 import io
 import sys
 from pathlib import Path
@@ -32,7 +32,7 @@ def capture(rom):
             mem[0xC280+i] = 0
         mem[0xFF98], mem[0xFF99], mem[0xC11C] = 80, 112, 0
         mem[0xDB01], mem[0xDB4E] = 1, 1
-        mem[0xDB00], mem[0xDB02], mem[0xDB43] = 10, 3, 2
+        mem[0xDB00], mem[0xDB02], mem[0xDB03], mem[0xDB43] = 10, 3, 8, 2
         mem[0xDB5A], mem[0xDB5B] = 112, 14
         game.button("down", 16)
         game.tick(120, False)
@@ -107,6 +107,10 @@ def capture(rom):
                 assert mem[0xD755] == 0xA1 and slots(0x1B)
             elif checkpoint == ["room5a"]:
                 assert mem[0xFFF6] == 0x5A
+            elif checkpoint == ["filled"]:
+                assert not slots(0xB1) and slots(0x30) and mem[0xDBD0] == 0
+            elif checkpoint == ["key"]:
+                assert mem[0xFFF6] == 0x5A and mem[0xDBD0] == 1 and not slots(0x30)
             elif checkpoint:
                 raise ValueError(row)
             if checkpoint:
