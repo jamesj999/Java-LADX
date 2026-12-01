@@ -58,6 +58,7 @@ def snapshot(m):
         "room": m[0xFFF6],
         "position": [m[0xFF98], m[0xFF99]],
         "health": m[0xDB5A],
+        "link_motion": m[0xC11C],
         "carry": m[0xC15C],
         "room_event": m[0xC18E],
         "room_event_resolved": m[0xC18F],

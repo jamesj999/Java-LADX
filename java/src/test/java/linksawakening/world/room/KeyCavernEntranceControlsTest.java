@@ -13,15 +13,17 @@ import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.RomRandomByteSource;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Controlled D3 entrance setup followed by the shared Key Cavern buttons. */
 @RequiresRom
 final class KeyCavernEntranceControlsTest {
     private static final Pattern ROUTE_FIELDS = Pattern.compile("\\s+");
 
-    @Test
-    void normalButtonsReachTheBasementAndCollectTwoKeys() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"boots-approach", "nightmare-key-approach"})
+    void normalButtonsReachTheUpperFloorFromTheStagedEntrance(String approach) throws Exception {
         var random = new RomRandomByteSource(0xA2);
         try (var game = new GameSession(random)) {
             game.initializeHeadlessNewGame();
@@ -68,6 +70,18 @@ final class KeyCavernEntranceControlsTest {
                             "upper-junction",
                             "first-bomb"),
                     checkpoints);
+            assertTrue(player.inventory().owns(InventoryItem.BOMBS.romValue()));
+            checkpoints.clear();
+            replay(game, session, approach + "-java.tsv", checkpoints);
+            if (approach.equals("boots-approach")) {
+                assertEquals(List.of("boots-approach"), checkpoints);
+                assertEquals(132, diagnostics.link().position().romEntityX());
+                assertEquals(106, diagnostics.link().position().romEntityY());
+            } else {
+                assertEquals(List.of("wall-open", "pit-bank", "pit-fall"), checkpoints);
+                assertEquals(0, player.ammunition().bombCount());
+                assertTrue(diagnostics.link().airborne().isFallingIntoPit());
+            }
             assertTrue(player.vitals().health() > 0);
         }
     }
@@ -172,6 +186,17 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(0, keys);
             }
             case "upper-junction", "first-bomb" -> assertEquals(0x4A, room.roomId());
+            case "boots-approach" -> {
+                assertEquals(0x46, room.roomId());
+                assertEquals(0xA7, RoomNavigationFixture.objectAt(session, 0x67));
+                assertEquals(0x4F, RoomNavigationFixture.objectAt(session, 0x66));
+                assertEquals(0xA0, RoomNavigationFixture.objectAt(session, 0x24));
+            }
+            case "wall-open" -> {
+                assertEquals(0x4A, room.roomId());
+                assertEquals(0x3E, RoomNavigationFixture.objectAt(session, 0x39));
+            }
+            case "pit-bank", "pit-fall" -> assertEquals(0x4B, room.roomId());
             default -> throw new AssertionError(checkpoint);
         }
     }

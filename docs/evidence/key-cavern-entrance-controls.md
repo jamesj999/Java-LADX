@@ -110,3 +110,34 @@ Health is 24 on PyBoy and 16 on Java. The input file SHA-256 is
 `9b897798c5764139f5725331b9a43b2059250c892e60225c56f1b19cdd98d4bb`.
 Append `--extension tools/key-cavern/upper-floor.tsv` to the PyBoy command
 above. The Java controls test includes the extension.
+
+### Two continuations from the first bomb
+
+Each branch repeats the staged entrance and plays through the first bomb.
+Append one further `--extension` with the corresponding ROM transcript.
+The Java controls test runs both branches independently.
+
+| Checkpoint | PyBoy frame | Java frame | Observation |
+| --- | ---: | ---: | --- |
+| Boots room, southeast approach | 4592 | 4554 | Both stop at (132,106) after 40 frames of Left. The pushable block at tile `$67` has a dashable rock immediately west at `$66`. The Boots chest is still closed. |
+| Bombed east wall of `$4A` | 4666 | 4869 | Both equip the earned bomb on B, place it against wall `$39`, and open the passage. |
+| West bank in `$4B` | 4772 | 4999 | PyBoy (55,67), Java (50,65). Bomb count is zero. |
+| Walking east into the pit | 4822 | 5025 | PyBoy enters falling motion `$06` at (72,67). Java enters its pit fall at (70,68). |
+| PyBoy pit recovery | 4922 | | The ROM returns Link to (10,67), with health reduced from 20 to 16. The Java trace ends at the fall with health 4. |
+
+The three columns of pit tiles `$AF/$B0` in `$4B` separate the west bank
+from the stairs leading to the Nightmare Key chest in `$47`. The entrance
+setup supplies a sword and Bracelet. The long jump requires Roc’s Feather,
+whose chest is in Tail Cave `$1D`. Acquiring it through play would take this
+replay outside D3. The Boots room's southeast approach and the Nightmare
+Key approach are distinct branches. Neither opens the Boots chest.
+[Room layouts](../../LADX-Disassembly/src/data/rooms/indoors_a.asm)
+[Indoor object physics](../../LADX-Disassembly/src/data/objects/physics.asm)
+[Chest contents](../../LADX-Disassembly/src/data/chests/indoors_a.asm)
+
+| Input transcript | SHA-256 |
+| --- | --- |
+| [Boots approach, ROM](../../tools/key-cavern/boots-approach-rom.tsv) | `0f8ddef718355d9ed43cd0be2213a318ec5f7d77ecb93df52347703437258f21` |
+| [Boots approach, Java](../../tools/key-cavern/boots-approach-java.tsv) | `523bdf2fd391a6384af195f8d34ca6304a301534d1c703f4071fe6d6fe372452` |
+| [Nightmare Key approach, ROM](../../tools/key-cavern/nightmare-key-approach-rom.tsv) | `774193b2e38e172cdb6281b3675d3ea892946bba5bba6eb665a2ef92bdf34873` |
+| [Nightmare Key approach, Java](../../tools/key-cavern/nightmare-key-approach-java.tsv) | `8e6576f9f5c42435333d1b59dc78915ad387964d6d89dfc10c14f604ba648d5b` |

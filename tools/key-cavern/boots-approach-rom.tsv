@@ -1,0 +1,10 @@
+# Continue directly from upper-floor.tsv.
+b 3
+left 40
+up 40
+right+a 32
+up+a 180
+up 70
+right 16
+up 16
+left 40 boots-approach

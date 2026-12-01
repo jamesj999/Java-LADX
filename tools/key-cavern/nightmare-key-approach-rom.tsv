@@ -1,0 +1,19 @@
+# Continue directly from upper-floor.tsv.
+b 3
+left 40
+up 45
+right 64
+start 8
+none 60
+b 4
+none 8
+start 8
+none 65
+right 20
+b 4
+up 43
+none 85
+down+a 54 wall-open
+right 106 pit-bank
+right 50 pit-fall
+none 100 pit-recovery
