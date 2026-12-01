@@ -40,33 +40,40 @@ final class EaglesTowerRouteTest {
                 for (String button : buttons) game.headlessButton(button, false);
                 if (fields.length == 2) continue;
 
-                int expectedRoom = switch (fields[2]) {
-                    case "east-hall" -> 0x0F;
-                    case "like-like-room", "small-key" -> 0x10;
-                    case "unlocked-door" -> 0x0C;
-                    case "stairs", "carry" -> 0x1A;
-                    case "west-gate", "first-pillar", "west-exit-blocked" -> 0x15;
-                    case "ball-room", "lift", "return", "gate-intact" -> 0x16;
-                    default -> throw new IllegalArgumentException(line);
-                };
+                int expectedRoom =
+                        switch (fields[2]) {
+                            case "east-hall" -> 0x0F;
+                            case "like-like-room", "small-key" -> 0x10;
+                            case "unlocked-door" -> 0x0C;
+                            case "stairs", "carry" -> 0x1A;
+                            case "west-gate", "first-pillar", "west-exit-blocked" -> 0x15;
+                            case "ball-room", "lift", "return", "gate-intact" -> 0x16;
+                            default -> throw new IllegalArgumentException(line);
+                        };
                 assertEquals(expectedRoom, rooms.rooms().currentRoomId(), line);
                 var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
                 switch (fields[2]) {
-                    case "small-key" -> assertEquals(1, diagnostics.headlessState().smallKeys());
-                    case "unlocked-door" -> assertEquals(0, diagnostics.headlessState().smallKeys());
+                    case "small-key" -> assertEquals(
+                            1, diagnostics.headlessState().smallKeys());
+                    case "unlocked-door" -> assertEquals(
+                            0, diagnostics.headlessState().smallKeys());
                     case "first-pillar" -> {
                         assertEquals(1, rooms.dungeon().eaglesTower().pillars());
                         assertEquals(0x20, rooms.dungeon().indoorBRoomStatusSnapshot()[0x15] & 0x20);
                         assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
                     }
-                    case "lift", "carry", "return", "west-gate", "west-exit-blocked" -> assertTrue(entities.stream()
-                            .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
-                                    && entity.status() == EntityStatus.LIFTED), line);
+                    case "lift", "carry", "return", "west-gate", "west-exit-blocked" -> assertTrue(
+                            entities.stream()
+                                    .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                            && entity.status() == EntityStatus.LIFTED),
+                            line);
                     case "gate-intact" -> {
-                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
-                                && entity.status() == EntityStatus.ACTIVE));
+                        assertTrue(entities.stream()
+                                .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                        && entity.status() == EntityStatus.ACTIVE));
                         assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_TOP));
-                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_BOTTOM));
+                        assertTrue(
+                                entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_BOTTOM));
                     }
                     default -> {}
                 }

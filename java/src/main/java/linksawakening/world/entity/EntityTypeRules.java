@@ -371,7 +371,7 @@ public final class EntityTypeRules {
         return switch (type) {
             case ENTITY_WRECKING_BALL -> 0x80;
             case 0xA7 -> 0xA4;
-            // Normal contact box, block hitbox and HITFLAGS_IGNORE_HITS.
+                // Normal contact box, block hitbox and HITFLAGS_IGNORE_HITS.
             case ENTITY_MOVING_BLOCK_LEFT_TOP,
                     ENTITY_MOVING_BLOCK_LEFT_BOTTOM,
                     ENTITY_MOVING_BLOCK_BOTTOM_LEFT,
