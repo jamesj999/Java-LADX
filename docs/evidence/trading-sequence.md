@@ -173,3 +173,22 @@ At checkpoint 1605 Java and PyBoy both entered indoor room $12:$B2 at (80,124).
 Java had 36 health and PyBoy had 40. YipYip’s position differed on entry,
 at (72,80) in Java and (104,78) in PyBoy on develop revision `9e6cbedd`.
 The recorded segment ends at the doorway before the trade.
+
+### YipYip’s Dog Food exchange in the original game
+
+The [nine further inputs](../../tools/opening/yipyip-trade-extension.tsv) complete
+the trade from the annex doorway in the original English DX v1.0 game. The run
+started from a fresh game. A read-only observer sampled the dialog and trade
+item every frame inside the annex.
+
+| Checkpoint | Capture frame | Observed change |
+|---|---:|---|
+| 1609 | 135223 | YipYip offers the exchange in dialog $181. Link still holds item 2, the Ribbon. |
+| 1611 | 135746 | After acceptance, item 3, Dog Food, appears in inventory and dialog $183 opens. |
+| 1612 | 135969 | The raised item opens dialog $182. It closes at frame 136119. |
+| 1614 | 136810 | Link is back in overworld $A1 at (88,66) with 40 health. |
+
+The inventory write and reward sequence follow
+[YipYipState2Handler and YipYipState3Handler](../../LADX-Disassembly/src/code/entities/06_yip_yip.asm).
+The combined route SHA-256 is `1996c8bda5fad13673beda786bafbdd41b7dd4d08a62262a51bdfc0b370c2cf5`.
+The PyBoy frame trace SHA-256 is `95446e7035ad3daddad0ea1a8d67f0dc6c70fac43996173f2300b692fd8848c8`.
