@@ -191,18 +191,7 @@ public final class GhomaController {
             f.slot().setFlashCountdown(slot, 255);
             c.death++;
         } else if (c.death == 2 && timer == 0) {
-            f.events().sound(slot, e.type(), SoundChannel.NOISE, 0x1A);
-            f.bossRewards().handleTerminalEnemyDeath(e, f.inputs().randomByteSupplier());
-            for (RoomEntity other : f.entities()) {
-                if (other.loaded() && (f.slotProperties().options1(other.slot()) & 0x80) != 0) {
-                    if (f.roomInspection().entityMapId() < 5) {
-                        var room = f.roomVariables();
-                        room.writePendingRoomStatusMask(room.readPendingRoomStatusMask() | 0x20);
-                    }
-                    return;
-                }
-            }
-            f.requestMusic(f.roomInspection().defaultMusicTrack());
+            DungeonBossFrame.finishBankFivePairedBoss(f, e);
         } else if (c.death == 2 && (timer & 7) == 0) {
             int x = e.x() + (f.inputs().randomByteSupplier().getAsInt() & 31) - 16;
             int y = e.y() + (f.inputs().randomByteSupplier().getAsInt() & 31) - 16;

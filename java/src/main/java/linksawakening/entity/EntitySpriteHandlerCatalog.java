@@ -252,6 +252,17 @@ public final class EntitySpriteHandlerCatalog {
         return bosses.forMiniMoldormState(headVariant, entityX, entityY, segment1X, segment1Y, segment2X, segment2Y);
     }
 
+    public EntitySpriteDefinition forDodongoSegments(int direction, int headX, int headY, int bodyX, int bodyY) {
+        var table = linksawakening.rom.RomSymbols.DodongoSnakeSpriteVariants;
+        int type = linksawakening.world.entity.EntityRomConstants.ENTITY_DODONGO_SNAKE;
+        var pairs = decoder.decodePair(type, table.bank(), table.address(), 5, 0);
+        var parts = new java.util.ArrayList<EntitySpriteDefinition.DynamicSprite>(4);
+        if (direction == 2) EntitySpriteGeometry.appendDynamicPairAtOffset(parts, pairs.variant(4), bodyY, bodyX);
+        EntitySpriteGeometry.appendDynamicPairAtOffset(parts, pairs.variant(direction), headY, headX);
+        if (direction != 2) EntitySpriteGeometry.appendDynamicPairAtOffset(parts, pairs.variant(4), bodyY, bodyX);
+        return EntitySpriteDefinition.dynamic(type, table.bank(), table.address(), 0, java.util.List.of(parts));
+    }
+
     /** Builds Moldorm's eight-sprite head and delayed four-pair tail. */
     public EntitySpriteDefinition forMoldormState(
             int headVariant,

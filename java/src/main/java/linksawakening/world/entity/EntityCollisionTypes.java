@@ -158,6 +158,7 @@ final class EntityCollisionTypes {
                     EntityRomConstants.ENTITY_HOT_HEAD,
                     EntityRomConstants.ENTITY_BLAINO,
                     EntityRomConstants.ENTITY_SLIME_EEL,
+                    EntityRomConstants.ENTITY_DODONGO_SNAKE,
                     EntityRomConstants.ENTITY_GHOMA,
                     EntityRomConstants.ENTITY_ANGLER_FISH,
                     EntityRomConstants.ENTITY_CUE_BALL,

@@ -2,6 +2,7 @@ package linksawakening.world.entity;
 
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.world.entity.event.DialogRequest;
+import linksawakening.world.entity.event.EntityCombatEvent.SoundChannel;
 import linksawakening.world.entity.motion.BossIntroMotion;
 
 /** Shared ROM calls used by dungeon boss handlers. */
@@ -23,6 +24,27 @@ final class DungeonBossFrame {
                         frame.lifecycle().transitionSequenceCounter());
         if (intro.musicTrack() >= 0) frame.requestMusic(intro.musicTrack());
         if (intro.dialogLowId() >= 0) frame.emit(new DialogRequest(intro.dialogTableId(), intro.dialogLowId()));
+    }
+
+    /** Shared bank $05 finish routine at $7E9D used by Ghoma and Dodongo Snake. */
+    static void finishBankFivePairedBoss(EntityFrameExecution f, RoomEntity e) {
+        f.events()
+                .sound(
+                        e.slot(),
+                        e.type(),
+                        SoundChannel.NOISE,
+                        0x1A);
+        f.bossRewards().handleTerminalEnemyDeath(e, f.inputs().randomByteSupplier());
+        for (RoomEntity other : f.entities()) {
+            if (other.loaded() && (f.slotProperties().options1(other.slot()) & 0x80) != 0) {
+                if (f.roomInspection().entityMapId() < 5) {
+                    var room = f.roomVariables();
+                    room.writePendingRoomStatusMask(room.readPendingRoomStatusMask() | 0x20);
+                }
+                return;
+            }
+        }
+        f.requestMusic(f.roomInspection().defaultMusicTrack());
     }
 
     static int spawn(

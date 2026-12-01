@@ -55,6 +55,7 @@ public final class EntityRomConstants {
     static final int[] INSTRUMENT_MUSIC_TRACKS = {0x20, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E};
     public static final int ENTITY_CHEST_WITH_ITEM = 0x07;
     public static final int ENTITY_KEY_DROP_POINT = 0x30;
+    public static final int ENTITY_DODONGO_SNAKE = 0x60;
     public static final int ENTITY_GHOMA = 0x5E;
     public static final int ENTITY_EVIL_EAGLE = 0x63;
     public static final int ENTITY_GRIM_CREEPER = 0xBC;

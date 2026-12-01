@@ -642,4 +642,16 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_015_4DB1 = new RomAddress(0x15, 0x4DB1);
     public static final RomAddress Data_015_4DB3 = new RomAddress(0x15, 0x4DB3);
     public static final RomAddress SideViewWeightsSpriteVariants = new RomAddress(0x07, 0x61CE);
+    public static final RomAddress DodongoSnakeFullbodySpriteVariants = new RomAddress(0x05, 0x6AF7);
+    public static final RomAddress DodongoSnakeModeratelyExplodedSpriteVariants = new RomAddress(0x05, 0x6BD7);
+    public static final RomAddress DodongoSnakeVeryExplodedSpriteVariants = new RomAddress(0x05, 0x6B37);
+    public static final RomAddress DodongoSnakeSpriteVariants = new RomAddress(0x05, 0x6A24);
+    public static final RomAddress DodongoSnakeHeadPositionHistoryOffset = new RomAddress(0x05, 0x6867);
+    public static final RomAddress DodongoSnakeBodyPositionHistoryOffset = new RomAddress(0x05, 0x686B);
+    public static final RomAddress DodongoSnakeSpeedXPerDirection = new RomAddress(0x05, 0x685F);
+    public static final RomAddress DodongoSnakeSpeedYPerDirection = new RomAddress(0x05, 0x6863);
+    public static final RomAddress DodongoSnakeDeathExplosionOffsetXPerDirection = new RomAddress(0x05, 0x69A1);
+    public static final RomAddress DodongoSnakeDeathExplosionOffsetYPerDirection = new RomAddress(0x05, 0x69A5);
+    public static final RomAddress DodongoSnakeBurpVfxOffsetXPerDirection = new RomAddress(0x05, 0x69A9);
+    public static final RomAddress DodongoSnakeBurpVfxOffsetYPerDirection = new RomAddress(0x05, 0x69AD);
 }
