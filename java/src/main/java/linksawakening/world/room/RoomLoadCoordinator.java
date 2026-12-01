@@ -419,13 +419,13 @@ final class RoomLoadCoordinator implements RoomRooms {
                     dependencies.romData(), tileGlintSequence, dependencies.terrain()::linkGroundObjectUnderEntity));
         }
         if (active.mapCategory() == Warp.CATEGORY_OVERWORLD && active.roomId() == 6) {
-            puzzles.eggSong = java.util.Optional.of(new linksawakening.world.entity.EggSongEvent(
+            puzzles.setEggSong(new linksawakening.world.entity.EggSongEvent(
                     dependencies.romData(),
                     dependencies.roomState().dungeonProgressFlags(),
                     () -> dependencies.roomObjectMutations().openEgg(contents)));
         }
         var runtime = new RoomEntityRuntimeBuilder(entities)
-                .eggSong(puzzles.eggSong)
+                .eggSong(puzzles.eggSong())
                 .tileGlintPuzzle(puzzles.tileGlints())
                 .indoorRoom(active.mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())

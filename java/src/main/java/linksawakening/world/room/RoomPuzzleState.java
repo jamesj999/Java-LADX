@@ -21,7 +21,15 @@ final class RoomPuzzleState {
     private int tailCaveResumeMusicTrack = 5;
 
     static final class PerRoom {
-        Optional<EggSongEvent> eggSong = Optional.empty();
+        private Optional<EggSongEvent> eggSong = Optional.empty();
+
+        Optional<EggSongEvent> eggSong() {
+            return eggSong;
+        }
+
+        void setEggSong(EggSongEvent event) {
+            eggSong = Optional.of(event);
+        }
 
         private Optional<TileGlintPuzzle> tileGlints = Optional.empty();
 

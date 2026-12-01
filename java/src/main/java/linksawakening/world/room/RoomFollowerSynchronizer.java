@@ -45,7 +45,7 @@ final class RoomFollowerSynchronizer {
         dependencies.followers().followingNpcRoomNeedsSync(false);
         loaded.room().replaceEntities(result.snapshot());
         RoomEntityRuntime replacementRuntime = new RoomEntityRuntimeBuilder(result.snapshot())
-                .eggSong(loaded.contents().puzzles().eggSong)
+                .eggSong(loaded.contents().puzzles().eggSong())
                 .tileGlintPuzzle(loaded.contents().puzzles().tileGlints())
                 .indoorRoom(loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
