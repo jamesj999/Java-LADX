@@ -404,8 +404,12 @@ final class EntitySlotPipeline {
         if (slotState.finishingLethalSwordHit()) {
             slotState.entity(withStatus(slotState.entity(), EntityStatus.ACTIVE));
         }
-        if (state.liftThrow().advanceStatueRubble(slotState.entity(), timerGates.sideViewPotInteractive()))
-            return false;
+        if (state.liftThrow()
+                .advanceAirborneStatue(
+                        slotState.entity(),
+                        timerGates.sideViewPotInteractive(),
+                        frameInput.hinoxBackgroundInteraction(),
+                        frameInput.frame())) return false;
         slotState.moldormIntroOpenedThisFrame(false);
         slotState.rollingBonesHitThisFrame(slotState.entity().type() == EntityRomConstants.ENTITY_ROLLING_BONES
                 && resolvedRollingBonesMotion.swordHitFrame(slotState.index()) == frameInput.frame() + 1);

@@ -149,8 +149,12 @@ public final class EntityPlayerCommands {
         this.liftThrow.writeThrownDirection(slot, romDirection);
 
         boolean ball = entity.type() == EntityRomConstants.ENTITY_WRECKING_BALL;
+        boolean statue = entity.type() == EntityRomConstants.ENTITY_LIFTABLE_STATUE;
         if (ball) {
             motions.get(WreckingBallMotion.class, WreckingBallMotion::new).launch(romDirection);
+        } else if (statue) {
+            // The lifted handler releases the statue this frame. Bank $19 first moves it next frame.
+            resolvedThrownEntityMotion.clear(slot);
         } else {
             resolvedThrownEntityMotion.start(
                     slot, romDirection, entity.type(), this.physicsTables.readGroundInteractionSideScrolling());
@@ -163,7 +167,7 @@ public final class EntityPlayerCommands {
         this.liftThrow.writeLiftedEntitySlot(-1);
         this.physicsTables.writeEnemyTransitionCountdown(
                 slot, entity.type() == EntityRomConstants.ENTITY_BOMB ? BombMotion.INITIAL_COUNTDOWN : 0);
-        this.slots.replace(slot, withStatus(entity, ball ? EntityStatus.ACTIVE : EntityStatus.THROWN));
+        this.slots.replace(slot, withStatus(entity, ball || statue ? EntityStatus.ACTIVE : EntityStatus.THROWN));
         return true;
     }
 

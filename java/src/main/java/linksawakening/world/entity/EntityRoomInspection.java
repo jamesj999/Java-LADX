@@ -94,6 +94,14 @@ public final class EntityRoomInspection {
         this.liveView = RoomEntitySnapshot.liveView(this);
     }
 
+    public boolean canGrabStandingStatue(RoomEntity entity) {
+        return entity.type() == EntityRomConstants.ENTITY_LIFTABLE_STATUE
+                && entity.status() == EntityStatus.ACTIVE
+                && entity.sourceLoadOrder() >= 0
+                && linkState.readLinkAttackStepAnimationCountdown() == 0
+                && !liftThrow.readThrownMotionInitialized(entity.slot());
+    }
+
     public LiftedEntityState liftedEntityState() {
         if (this.liftThrow.readLiftedEntitySlot() < 0 || this.liftThrow.readLiftedEntitySlot() >= this.slots.size()) {
             return LiftedEntityState.none();
