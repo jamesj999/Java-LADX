@@ -14,10 +14,30 @@ import linksawakening.entity.Link;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.testing.TestRom;
+import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
 class LinkMotionCaptureTest {
+    @Test
+    void airborneWestExitHoldsLinkAtTheEdgeUntilLanding() {
+        try (var game = new GameSession()) {
+            game.initializeHeadlessNewGame();
+            game.debugTeleport(new Warp(0, 0, 0x43, 4, 73, -1));
+            game.diagnostics().playerState().inventory().setItemB(InventoryItem.ROCS_FEATHER.romValue());
+            game.headlessButton("left+b", true);
+            for (int i = 0; i < 24; i++) {
+                game.headlessFrame();
+                var state = game.diagnostics().headlessState();
+                assertTrue(state.z() > 0);
+                assertEquals(0x43, state.room());
+                assertEquals(4, state.x());
+            }
+            for (int i = 0; i < 80 && game.diagnostics().headlessState().room() == 0x43; i++) game.headlessFrame();
+            assertEquals(0x42, game.diagnostics().headlessState().room());
+        }
+    }
+
     @Test
     void airborneSwordUsesTheVerticalAnchorFromBeforeCurrentMotion() {
         var game = new GameSession();

@@ -141,7 +141,7 @@ final class RoomBoundaryControllerTest {
                         new linksawakening.world.transition.RoomBoundaryInputs.Link(
                                 40, ROOM_PIXEL_HEIGHT, true, 0, false))));
 
-        assertEquals(RoomBoundaryDecision.Type.NONE, decision.type());
+        assertEquals(RoomBoundaryDecision.Type.RESTORE_LINK_POSITION, decision.type());
     }
 
     @Test
@@ -164,7 +164,7 @@ final class RoomBoundaryControllerTest {
                         new linksawakening.world.transition.RoomBoundaryInputs.Link(
                                 40, ROOM_PIXEL_HEIGHT, true, 0, false))));
 
-        assertEquals(RoomBoundaryDecision.Type.NONE, decision.type());
+        assertEquals(RoomBoundaryDecision.Type.RESTORE_LINK_POSITION, decision.type());
     }
 
     @Test

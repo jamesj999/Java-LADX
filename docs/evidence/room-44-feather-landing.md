@@ -237,3 +237,32 @@ The committed build passed the ROM-backed Gradle `spotlessApply check`
 with 3,168 tests passed and one skipped. The block regressions exercise
 the initialization tick, cached contact edge, 33 moving ticks, settlement,
 slot release and room-event effects. All route inputs retain their original bytes.
+
+## Airborne contact with the west screen edge
+
+An exploratory fresh Java swamp run steered Link to the west edge of room
+`$43` during a Feather jump. In the old engine he reached raw X−17 and
+entered the next screen only after landing. The ROM’s transition routine
+compares unsigned position bytes at `$02:6C99–6CB1`. At the horizontal
+edge it restores the saved X and clears horizontal speed. The common path
+at `$02:6D5C` restores both saved integer coordinates. If Link is airborne
+in a top-down room, `$02:6D81–6D85` takes the rejection path at `$02:6E0C`,
+which clears both speeds and the collision-ignore countdown. The position
+copies preserve the current fractional accumulators.
+
+A controlled PyBoy probe replayed the rescue and swamp route and, on a
+room-`$43` airborne call to `$02:6C99`, set raw X to 3, saved X to 4,
+and vertical speed to 16. On PyBoy frame 88836 the hook at `$02:6D85`
+read (4,73), airborne 1 and speeds (0,16). At `$02:6E12` the position
+was still (4,73), both speeds were zero and the ignore countdown was zero.
+This probe changed registers in RAM. The separate uninterrupted traversal
+below used only buttons.
+
+Java now restores the saved pixel coordinates when the ordinary top-down
+airborne check rejects the transition. The game-loop regression stages Link
+at (4,73) in the real room with the Feather on B. Holding Left+B keeps him
+at X4 through the first 24 airborne frames and then takes him into `$42`.
+The ledge-fall handler at `$02:4960–49C7` handles movement separately. An
+initial implementation also restored coordinates during that handler and
+blocked the cliff descent into the Angler’s Tunnel approach. The final
+implementation preserves the descent, including the saved-game route.

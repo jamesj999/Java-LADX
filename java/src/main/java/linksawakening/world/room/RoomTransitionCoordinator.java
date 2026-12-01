@@ -4,6 +4,7 @@ import java.util.Objects;
 import linksawakening.entity.Link;
 import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.gameplay.GameplaySoundSink;
+import linksawakening.state.LinkMotionState;
 import linksawakening.world.transition.RoomBoundaryController;
 import linksawakening.world.transition.RoomBoundaryDecision;
 import linksawakening.world.transition.ScrollController;
@@ -146,9 +147,21 @@ public final class RoomTransitionCoordinator {
                 .boundaryView(loaded, previousX, previousY, link.airborne().isAirborne()));
         if (boundary.type() == RoomBoundaryDecision.Type.OVERWORLD_SCROLL) {
             startAdjacentScroll(loaded, link, boundary);
+        } else if (boundary.type() == RoomBoundaryDecision.Type.RESTORE_LINK_POSITION) {
+            restoreBlockedBoundary(link);
         } else if (boundary.type() == RoomBoundaryDecision.Type.CLAMP_LINK) {
             link.position().setPixelPosition(boundary.linkTargetX(), boundary.linkTargetY());
         }
+    }
+
+    private static boolean restoreBlockedBoundary(Link link) {
+        // The ledge fall ($02:4960–49C7) runs its own motion loop until landing.
+        if (link.airborne().romMotionState() == LinkMotionState.UNSTUCKING.romValue()) return false;
+        link.position().restoreRomFinalPositionPixels();
+        // clearIncrementAndReturn ($02:6E0C).
+        link.position().clearRomPositionIncrement();
+        link.status().setCollisionIgnoreFrames(0);
+        return true;
     }
 
     private void startAdjacentScroll(RoomRuntime loaded, Link link, RoomBoundaryDecision boundary) {
@@ -259,6 +272,9 @@ public final class RoomTransitionCoordinator {
                         link.position().pixelY(),
                         link.airborne().isAirborne(),
                         link.motion().romPhysicsModifier()));
+        if (boundary.type() == RoomBoundaryDecision.Type.RESTORE_LINK_POSITION) {
+            return restoreBlockedBoundary(link);
+        }
         if (boundary.type() == RoomBoundaryDecision.Type.CLAMP_LINK
                 && room.mapCategory() == Warp.CATEGORY_SIDESCROLL
                 && room.mapId() == 6

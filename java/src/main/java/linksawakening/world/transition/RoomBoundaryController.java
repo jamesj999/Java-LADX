@@ -32,7 +32,7 @@ public final class RoomBoundaryController {
         // particular, the bottom edge must not start a scroll in the middle
         // of a ledge flip.
         if (state.linkAirborne()) {
-            return RoomBoundaryDecision.none();
+            return airborneBoundary(x, y);
         }
 
         if (y < SCROLL_TOP && roomRow > 0) {
@@ -78,7 +78,7 @@ public final class RoomBoundaryController {
         // transition initiation. Side-scrolling rooms take a separate source
         // path below and intentionally remain exempt from this guard.
         if (state.linkAirborne() && !sideScrolling) {
-            return RoomBoundaryDecision.none();
+            return airborneBoundary(x, y);
         }
         // Side-view rooms can warp instead of scrolling at a vertical edge ($02:6CD1).
         if (sideScrolling && (y < SCROLL_TOP || y >= SCROLL_BOTTOM)) {
@@ -121,6 +121,14 @@ public final class RoomBoundaryController {
         }
         if (x >= SCROLL_RIGHT) {
             return adjacentScroll(RoomBoundaryDecision.Type.INDOOR_SCROLL, ScrollController.RIGHT, x, y);
+        }
+        return RoomBoundaryDecision.none();
+    }
+
+    private static RoomBoundaryDecision airborneBoundary(int x, int y) {
+        // $02:6D5C restores the saved pixel coordinates before the airborne guard at $6D81.
+        if (x < SCROLL_LEFT || x >= SCROLL_RIGHT || y < SCROLL_TOP || y >= SCROLL_BOTTOM) {
+            return RoomBoundaryDecision.restoreLinkPosition();
         }
         return RoomBoundaryDecision.none();
     }

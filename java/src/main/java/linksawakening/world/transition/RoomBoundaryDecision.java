@@ -4,6 +4,7 @@ public record RoomBoundaryDecision(Type type, int direction, int linkTargetX, in
     public enum Type {
         NONE,
         CLAMP_LINK,
+        RESTORE_LINK_POSITION,
         OVERWORLD_SCROLL,
         INDOOR_SCROLL,
         INDOOR_FRONT_DOOR_WARP,
@@ -12,6 +13,13 @@ public record RoomBoundaryDecision(Type type, int direction, int linkTargetX, in
     }
 
     private static final RoomBoundaryDecision NONE = new RoomBoundaryDecision(Type.NONE, ScrollController.NONE, 0, 0);
+
+    private static final RoomBoundaryDecision RESTORE =
+            new RoomBoundaryDecision(Type.RESTORE_LINK_POSITION, ScrollController.NONE, 0, 0);
+
+    public static RoomBoundaryDecision restoreLinkPosition() {
+        return RESTORE;
+    }
 
     public static RoomBoundaryDecision none() {
         return NONE;
