@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import linksawakening.save.SaveRamStore;
-import linksawakening.state.Direction;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.transition.Warp;
@@ -62,24 +61,20 @@ final class TurtleRockEntranceTest {
                         .anyMatch(
                                 e -> e.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD && e.sourceLoadOrder() < 0))
                     fragments++;
-                if (frame > 900) {
-                    int hp = rooms.entityState().entityHealth(head.slot());
-                    if (hp < lastHealth) {
-                        hits++;
-                        lastHealth = hp;
-                    }
-                    player.vitals().setHealth(24);
-                    d.link().position().setRoomEntryRomPosition(head.x() - 12, head.y());
-                    d.link().animation().setDirection(Direction.RIGHT.javaIndex());
-                    game.headlessButton("a", frame % 24 < 2 && hp > 0);
+                int hp = rooms.entityState().entityHealth(head.slot());
+                if (hp < lastHealth) {
+                    hits++;
+                    lastHealth = hp;
                 }
+                game.headlessButton("up", frame >= 780 && frame < 785);
+                game.headlessButton("a", frame > 785 && frame % 16 >= 3 && frame % 16 < 7 && hp > 0);
                 game.headlessFrame();
             }
             assertTrue(fragments > 0);
             assertEquals(16, hits);
             assertEquals(0x20, rooms.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
             game.headlessButton("a", false);
-            d.link().position().setRoomEntryRomPosition(88, 48);
+            assertEquals(24, player.vitals().health());
             game.headlessButton("up", true);
             for (int frame = 0; frame < 220 && rooms.rooms().requireActiveRoom().mapId() != 7; frame++)
                 game.headlessFrame();

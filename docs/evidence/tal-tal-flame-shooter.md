@@ -55,3 +55,24 @@ The extended PyBoy driver SHA-256 was
 `1ef65308b4e019511c6705f84fff862ea944d4cb11f6df6be81682af9bc1fc6c`.
 The separate Java house replay passed all 22 checkpoints with state-trace
 SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## Stone head defeat and D8 entry
+
+A separate approach begins at (88,80) in overworld room $10 with the level-one
+sword on A and Frog's Song on B. From the song onward, both engines used only
+buttons. Java held Up for five frames during the awakening and pulsed A for
+four frames every 16 frames. The ROM run used the same attack cadence and
+approached again with Up when Link was displaced south of Y=76. In both
+engines the head lost 16 single HP, room $10 acquired bit $20, and Link
+walked north into $07:$5D with all 24 health. The ROM head disappeared on
+tick 1768 after the song input. The Java test also reopened the save and
+verified the cleared approach. The comparison covers fight outcomes and
+entry. The cave and head recordings still start separately.
+
+The disassembly initializes the awakened HP at bank $18:$735C and addresses
+the overworld clear flag at $18:$7374. Run the Java case with
+`./gradlew test --tests '*TurtleRockEntranceTest'` from `java/` with the ROM
+configured. From the project root, run `python tools/flame-shooter/head.py ROM`
+with PyBoy installed. The original-ROM controller driver's SHA-256 is
+`9ab6a47b0f656cccb97e23b73b63ed27c697c46bbf7676b5ddc952670b0d9374`.
+The 22-checkpoint opening replay reproduced the state-trace hash above.
