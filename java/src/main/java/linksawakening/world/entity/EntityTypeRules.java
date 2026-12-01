@@ -282,7 +282,8 @@ public final class EntityTypeRules {
                 || entityType == ENTITY_DESERT_LANMOLA
                 || entityType == ENTITY_ARMOS_KNIGHT
                 || entityType == ENTITY_HINOX
-                || entityType == EntityRomConstants.ENTITY_CUE_BALL;
+                || entityType == EntityRomConstants.ENTITY_CUE_BALL
+                || entityType == EntityRomConstants.ENTITY_SMASHER;
     }
 
     static int initialPhysicsFlags(int type, IntUnaryOperator romDefaults) {

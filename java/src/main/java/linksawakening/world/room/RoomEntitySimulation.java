@@ -434,6 +434,7 @@ final class RoomEntitySimulation {
         for (var tile : loaded.entities().outbox().consumeHolesFilled()) {
             effects.roomObjectMutations().fillHole(loaded, tile);
         }
+        effects.roomTileRedraw().advanceFacadeTerrain(loaded);
         effects.roomTileRedraw().advanceSlimeEelTerrain(loaded);
         effects.roomTileRedraw()
                 .applyHookshotBridgeUpdates(

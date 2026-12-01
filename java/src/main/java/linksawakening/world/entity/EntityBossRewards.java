@@ -461,7 +461,8 @@ public final class EntityBossRewards {
             slot = source.slot();
             int timer = owner.physicsTables.readEnemyTransitionCountdown(slot);
             state = owner.readBossDeathProducerState(slot);
-            boolean timedExplosion = source.type() == EntityRomConstants.ENTITY_CUE_BALL
+            boolean timedExplosion = source.type() == EntityRomConstants.ENTITY_SMASHER
+                    || source.type() == EntityRomConstants.ENTITY_CUE_BALL
                     || source.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
             if (timer != 0 && !(timedExplosion && state == 0)) {
                 if (timedExplosion && state == 2 && (timer & 7) == 0) {
@@ -489,6 +490,7 @@ public final class EntityBossRewards {
 
             if (source.type() == EntityRomConstants.ENTITY_ARMOS_KNIGHT
                     || source.type() == EntityRomConstants.ENTITY_HINOX
+                    || source.type() == EntityRomConstants.ENTITY_SMASHER
                     || source.type() == EntityRomConstants.ENTITY_CUE_BALL) {
                 switch (state) {
                     case 0 -> {

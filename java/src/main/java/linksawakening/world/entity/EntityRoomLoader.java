@@ -258,7 +258,10 @@ public final class EntityRoomLoader {
         if (type == 0x39) {
             x += 8;
         }
-        if (type == 0x43 || type == 0x7C || type == EntityRomConstants.ENTITY_CUE_BALL) {
+        if (type == 0x43
+                || type == 0x7C
+                || type == EntityRomConstants.ENTITY_CUE_BALL
+                || type == EntityRomConstants.ENTITY_FACADE) {
             x += 8;
             y += 8;
         }
@@ -299,7 +302,7 @@ public final class EntityRoomLoader {
         if (type == ENTITY_DROPPABLE_SECRET_SEASHELL || EntityTypeRules.isCommonDroppableType(type)) {
             return -1;
         }
-        if (!definition.supported()) {
+        if (type == EntityRomConstants.ENTITY_FACADE || !definition.supported()) {
             return -1;
         }
         if (FloatingItemMotion.isFloatingItem(type)) {

@@ -11,12 +11,14 @@ import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityTickStage;
+import linksawakening.world.entity.FacadeController;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.GhomaController;
 import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.SlimeEelController;
 import linksawakening.world.entity.SlimeEyeController;
 import linksawakening.world.entity.WreckingBallMotion;
+import linksawakening.world.entity.SmasherController;
 
 /** Ordered family registration; the slot phases establish tick execution order. */
 public final class EntityHandlerFamilies {
@@ -148,6 +150,18 @@ public final class EntityHandlerFamilies {
     }
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                EntityRomConstants.ENTITY_FACADE,
+                EntityTickStage.PHASE_1_BOSS_DOORWAY,
+                f -> f.slotFrame().entity().sourceLoadOrder() < 0 || MoldormHandler.moveLinkInsideArena(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_FACADE, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                                FacadeController.class, () -> new FacadeController(rom))
+                        .advance(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_SMASHER, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                                SmasherController.class, () -> new SmasherController(rom))
+                        .advance(f));
         registry.registerTick(
                 EntityRomConstants.ENTITY_SLIME_EEL,
                 EntityTickStage.PHASE_1_BOSS_DOORWAY,

@@ -568,6 +568,14 @@ final class EntitySpriteRegistrationData {
             var table = RomSymbols.Data_005_579C;
             return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 1, 19, 0);
         }
+        if (entityType == 0x5A) {
+            var table = RomSymbols.Data_004_538F;
+            return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 5, 8, 0);
+        }
+        if (entityType == 0x92) {
+            var table = RomSymbols.Data_006_4727;
+            return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 4, 4, 0);
+        }
         if (entityType == 0x8E) {
             var table = RomSymbols.Data_006_4D64;
             return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 8, 8, 0);

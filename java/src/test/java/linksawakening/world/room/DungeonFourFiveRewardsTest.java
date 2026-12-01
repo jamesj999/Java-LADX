@@ -107,7 +107,7 @@ final class DungeonFourFiveRewardsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"3,98", "4,130"})
+    @CsvSource({"3,98", "4,130", "5,181"})
     void instrumentRoomAwardsItsDungeonInstrumentAfterThePickupTimer(int map, int room) {
         RoomSession session = RoomSessionTestSupport.newSession();
         session.rooms().loadIndoor(map, room);

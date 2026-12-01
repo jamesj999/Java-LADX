@@ -399,4 +399,25 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress HoleFillerSpriteVariants = new RomAddress(0x07, 0x5104);
     public static final RomAddress SmashablePillarSpriteVariants = new RomAddress(0x07, 0x5CF8);
     public static final RomAddress WreckingBallSprite = new RomAddress(0x07, 0x6003);
+    public static final RomAddress Data_004_5138 = new RomAddress(0x04, 0x5138);
+    public static final RomAddress Data_004_517E = new RomAddress(0x04, 0x517E);
+    public static final RomAddress Data_004_5182 = new RomAddress(0x04, 0x5182);
+    public static final RomAddress Data_004_5192 = new RomAddress(0x04, 0x5192);
+    public static final RomAddress Data_004_51A2 = new RomAddress(0x04, 0x51A2);
+    public static final RomAddress Data_004_51B6 = new RomAddress(0x04, 0x51B6);
+    public static final RomAddress Data_004_51CA = new RomAddress(0x04, 0x51CA);
+    public static final RomAddress Data_004_51DE = new RomAddress(0x04, 0x51DE);
+    public static final RomAddress Data_004_51E2 = new RomAddress(0x04, 0x51E2);
+    public static final RomAddress Data_004_537F = new RomAddress(0x04, 0x537F);
+    public static final RomAddress Data_004_538F = new RomAddress(0x04, 0x538F);
+    public static final RomAddress FacadePitSpriteVariants = new RomAddress(0x04, 0x5446);
+    public static final RomAddress Data_004_5456 = new RomAddress(0x04, 0x5456);
+    public static final RomAddress FacadeFlyingTileSpriteVariants0 = new RomAddress(0x04, 0x54F1);
+    public static final RomAddress Facade4SpriteVariants = new RomAddress(0x04, 0x5599);
+    public static final RomAddress Data_006_45FA = new RomAddress(0x06, 0x45FA);
+    public static final RomAddress Data_006_45FE = new RomAddress(0x06, 0x45FE);
+    public static final RomAddress Data_006_4650 = new RomAddress(0x06, 0x4650);
+    public static final RomAddress Data_006_4660 = new RomAddress(0x06, 0x4660);
+    public static final RomAddress Data_006_4727 = new RomAddress(0x06, 0x4727);
+    public static final RomAddress SmasherSpriteVariants = new RomAddress(0x06, 0x477D);
 }

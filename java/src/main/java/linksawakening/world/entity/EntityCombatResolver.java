@@ -255,6 +255,12 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_FACADE
+                && (slot.entity.sourceLoadOrder() >= 0
+                        || runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) != 0x12)) return false;
+        if (slot.entity.type() == EntityRomConstants.ENTITY_SMASHER
+                && slot.entity.sourceLoadOrder() < 0
+                && runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) != 0x12) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_BOULDERS && slot.entity.sourceLoadOrder() >= 0) {
             return false;
         }
@@ -522,6 +528,7 @@ public final class EntityCombatResolver {
         }
         var likeLikeMotion = runtime.motions.get(LikeLikeMotion.class, LikeLikeMotion::new);
         slot.swordHit = frame.swordCollisionActive()
+                && !(slot.entity.type() == EntityRomConstants.ENTITY_SMASHER && slot.entity.sourceLoadOrder() < 0)
                 && !(slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL && frame.linkAirborne())
                 && runtime.swordHitTarget != slot.entity.slot() + 1
                 && slot.booBuddyAllowsSwordCollision
@@ -842,6 +849,7 @@ public final class EntityCombatResolver {
                         ((slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
                                                 || slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EEL)
                                         && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0)
+                                || slot.entity.type() == EntityRomConstants.ENTITY_SMASHER
                                 || slot.peaHatSwordClink
                                 || slot.entity.type() == EntityRomConstants.ENTITY_GHOMA
                                 || slot.spikedBeetleSwordClink
@@ -1269,6 +1277,10 @@ public final class EntityCombatResolver {
                     moblinKingMotion.speedX(slot.entity.slot()), 0, 0x28, 0x40);
         }
         if (slot.linkDamage > 0 && runtime.linkCanTakeContactDamage) {
+            // $03:6DF4 marks Facade's flying tile or pot for smashing on body contact.
+            if (slot.entity.type() == EntityRomConstants.ENTITY_FACADE) {
+                runtime.combatTables.writeEnemyFlashCountdown(slot.entity.slot(), 2);
+            }
             runtime.linkCanTakeContactDamage = false;
             if (slot.linkCollisionResponse.active()) {
                 runtime.bodyRecoilThisPass = true;
