@@ -83,6 +83,22 @@ final class SideViewPlatformRuntimeTest {
         assertEquals(0, EntityRuntimeFixture.inspection(runtime).sideViewPlatformSpeedYForTest(0));
     }
 
+    @ParameterizedTest
+    @CsvSource({"0x3A,4", "0x3B,0"})
+    void platformFaceChangesOnTheFrameAfterContactAndClearsAfterEightTicks(int room, int pressedOffset) {
+        RoomEntityRuntime runtime = runtime(room, platform());
+        tick(runtime, 0, 0x48, 0x40, 0, 0);
+        assertEquals(0, runtime.inspection().snapshot().slots().get(0).spriteTileOffset());
+        for (int frame = 1; frame < 8; frame++) {
+            tick(runtime, frame, 0x10, 0x20, 0, 0);
+            assertEquals(
+                    pressedOffset,
+                    runtime.inspection().snapshot().slots().get(0).spriteTileOffset());
+        }
+        tick(runtime, 8, 0x10, 0x20, 0, 0);
+        assertEquals(0, runtime.inspection().snapshot().slots().get(0).spriteTileOffset());
+    }
+
     @Test
     void carryingEntityActivatesPlatformOutsideRoom3B() {
         RoomEntityRuntime runtime = runtime(

@@ -1207,6 +1207,8 @@ final class EntitySlotPipeline {
                 || slotState.updated().spriteDefinition() != slotState.entity().spriteDefinition()
                 || slotState.updated().x() != slotState.originalEntity().x()
                 || slotState.updated().y() != slotState.originalEntity().y()
+                || slotState.updated().spriteTileOffset()
+                        != slotState.originalEntity().spriteTileOffset()
                 || slotState.renderFlipAttribute() != slotState.originalEntity().entityFlipAttribute()
                 || slotState.updated().z() != slotState.originalEntity().z()) {
             state.slots()

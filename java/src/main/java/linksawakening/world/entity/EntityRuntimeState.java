@@ -15,11 +15,14 @@ final class EntityRuntimeState {
     private final EntityMotionRegistry motions = new EntityMotionRegistry();
     private final EntitySlotView slotView;
 
-    EntityRuntimeState(EntitySlots slots) {
+    EntityRuntimeState(EntitySlots slots, EntityBossState slotTimers) {
         combatTables = slots.combat();
         physicsTables = slots.physics();
         slotView = new EntitySlotView(
-                combatTables, physicsTables, motions.get(UnmaskedIronMaskMotion.class, UnmaskedIronMaskMotion::new));
+                combatTables,
+                physicsTables,
+                slotTimers,
+                motions.get(UnmaskedIronMaskMotion.class, UnmaskedIronMaskMotion::new));
     }
 
     EntityPresentationState presentationState() {

@@ -68,6 +68,24 @@ public final class EntitySnapshots {
                         false));
     }
 
+    public static RoomEntity withTileOffset(RoomEntity entity, int offset) {
+        if (entity.spriteTileOffset() == offset) return entity;
+        return new RoomEntity(
+                entity.slot(),
+                entity.sourceLoadOrder(),
+                entity.type(),
+                entity.x(),
+                entity.y(),
+                entity.status(),
+                entity.spriteDefinition(),
+                entity.spriteVariant(),
+                entity.entityFlipAttribute(),
+                offset,
+                entity.z(),
+                entity.deathSpriteVariant(),
+                entity.powerRecoilDeath());
+    }
+
     public static RoomEntity withFlipAttribute(RoomEntity entity, int flipAttribute) {
         return preserveDeathMetadata(
                 entity,

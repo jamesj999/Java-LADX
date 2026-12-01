@@ -186,7 +186,7 @@ public final class RoomEntityRuntimeBuilder {
         final EntitySlots slots = romTablesSupplied
                 ? new EntitySlots(initial().slots(), romTables.entityPropertyTables()::entityPhysicsFlags)
                 : new EntitySlots(initial().slots());
-        final EntityRuntimeState entityState = new EntityRuntimeState(slots);
+        final EntityRuntimeState entityState = new EntityRuntimeState(slots, bossRewardsState);
         final EntityFrameExecution frameExecution;
         final EntityPlayerCommands playerCommands;
         final EntityRoomInitialization roomInitialization;

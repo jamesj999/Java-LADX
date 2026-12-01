@@ -8,11 +8,25 @@ public final class EntitySlotView {
     private final EntityCombatTables combat;
     private final EntityPhysicsTables physics;
     private final UnmaskedIronMaskMotion ironMask;
+    private final EntityBossState slotTimers;
 
-    EntitySlotView(EntityCombatTables combat, EntityPhysicsTables physics, UnmaskedIronMaskMotion ironMask) {
+    EntitySlotView(
+            EntityCombatTables combat,
+            EntityPhysicsTables physics,
+            EntityBossState slotTimers,
+            UnmaskedIronMaskMotion ironMask) {
+        this.slotTimers = Objects.requireNonNull(slotTimers, "slot timers");
         this.combat = Objects.requireNonNull(combat, "combat");
         this.physics = Objects.requireNonNull(physics, "physics");
         this.ironMask = Objects.requireNonNull(ironMask, "ironMask");
+    }
+
+    public int platformFaceCountdown(int slot) {
+        return slotTimers.readDropPrivateCountdown1(slot);
+    }
+
+    public void setPlatformFaceCountdown(int slot, int value) {
+        slotTimers.writeDropPrivateCountdown1(slot, value);
     }
 
     public int transitionCountdown(int slot) {

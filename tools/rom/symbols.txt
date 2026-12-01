@@ -695,3 +695,7 @@ Data_036_6DCB
 Data_036_6DDF
 TractorDeviceSpriteVariants
 TractorDeviceBottleGrottoSpriteVariants
+
+# Weighted platform and side-view pot
+Data_007_6422
+SideViewPotSpriteVariants

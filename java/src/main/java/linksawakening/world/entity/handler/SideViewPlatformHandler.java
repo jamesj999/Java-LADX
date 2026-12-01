@@ -4,6 +4,7 @@ import static linksawakening.world.entity.EntityMotionMath.sideViewPlatformOverl
 
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
+import linksawakening.world.entity.EntitySnapshots;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntity;
@@ -93,9 +94,13 @@ final class SideViewPlatformHandler {
                 slotState.updated(movedPlatform);
                 return true;
             }
+            int tilesOffset = state.slot().platformFaceCountdown(slot) != 0 ? 4 : 0;
+            if (standing && state.roomInspection().entityRoomId() != 0x3B) {
+                state.slot().setPlatformFaceCountdown(slot, 8);
+            }
             SideViewPlatformMotion.Update platformUpdate = resolvedSideViewPlatformMotion.finishFrame(
                     movedPlatform, platformFrame, frameInput.frame(), standing, activationAllowed);
-            slotState.updated(platformUpdate.entity());
+            slotState.updated(EntitySnapshots.withTileOffset(platformUpdate.entity(), tilesOffset));
             if (platformUpdate.rumble()) {
                 state.emit(new EntityCombatEvent(
                         slotState.entity().slot(),

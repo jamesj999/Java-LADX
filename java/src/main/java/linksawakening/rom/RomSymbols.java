@@ -531,4 +531,6 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_036_6DDF = new RomAddress(0x36, 0x6DDF);
     public static final RomAddress TractorDeviceSpriteVariants = new RomAddress(0x04, 0x6814);
     public static final RomAddress TractorDeviceBottleGrottoSpriteVariants = new RomAddress(0x04, 0x681C);
+    public static final RomAddress Data_007_6422 = new RomAddress(0x07, 0x6422);
+    public static final RomAddress SideViewPotSpriteVariants = new RomAddress(0x19, 0x58D9);
 }

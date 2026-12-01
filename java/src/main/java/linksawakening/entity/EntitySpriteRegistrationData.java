@@ -1184,6 +1184,14 @@ final class EntitySpriteRegistrationData {
     }
 
     private static EntitySpriteRecipe sideViewLookup(int entityType) {
+        if (entityType == 0xA5) {
+            var table = RomSymbols.Data_007_6422;
+            return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 1, 4, 0);
+        }
+        if (entityType == 0xD6) {
+            var table = RomSymbols.SideViewPotSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, table.bank(), table.address(), 1, 0);
+        }
         if (entityType == ENTITY_SIDE_VIEW_PLATFORM_HORIZONTAL || entityType == ENTITY_SIDE_VIEW_PLATFORM_VERTICAL) {
             return EntitySpriteRecipe.rectangle(
                     entityType,
