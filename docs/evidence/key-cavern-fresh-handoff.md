@@ -71,3 +71,76 @@ and its trace to
 `06ad0564331e18bf9fc2301441aaffbe25777d72bce127e47c4e11b455b861e3`.
 The ROM SHA-256 is
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+
+## Fresh-file Continue and the bomb refill
+
+On develop at `e753d877`, the alternate probe still loses the first heart
+in room `$51`. The [controller continuation](../../tools/key-cavern/fresh-continue-java.tsv)
+waits for the Game Over menu, presses Up to select **Continue**, then A to
+confirm. Link respawns in `$52` with 24 health units out of 40 and retains
+his earned gear. The selection and resume are ordinary game actions.
+The [ROM's Game Over handler](../../LADX-Disassembly/src/code/game_over.asm)
+routes option 2 past the save call, and its
+[respawn health table](../../LADX-Disassembly/src/code/bank1.asm) grants
+three hearts at this capacity.
+
+All checkpoints below come from one fresh-file Java run. Health is in
+eighth-hearts and frame counts are elapsed ticks.
+
+| Elapsed frames | Room | Health | Checkpoint |
+| ---: | :--- | ---: | :--- |
+| 187053 | `02:51` | 0 | Fatal hit in the alternate probe |
+| 187658 | `02:52` | 24 | Continue returned Link to (80,124) |
+| 188906 | `02:51` | 16 | Last Bombite gone and first chest revealed |
+| 189220 | `02:51` | 16 | First small key collected |
+| 189798 | `02:4F` | 16 | All four hiding Zols defeated and shutters open |
+| 190584 | `02:54` | 8 | First key spent on the north basement door |
+| 190786 | `02:54` | 12 | Heart collected from under the northwest pot |
+| 190918 | `02:54` | 12 | Second key collected after throwing that pot through the Moblin and Stalfos |
+| 191380 | `02:57` | 12 | Second key spent on the east basement door |
+| 192264 | `02:4D` | 12 | Conveyor room stairs reached |
+| 192628 | `02:4A` | 20 | Southeast heart and bomb collected |
+| 193585 | `02:49` | 16 | Zol and Gels cleared and west shutter open |
+| 194061 | `02:44` | 16 | Passed through `$48` toward the refill |
+| 194444 | `02:40` | 4 | Entered the refill room after taking damage at the `$44` doorway |
+| 195003 | `02:40` | 4 | Jumped with Roc’s Feather and collected the floating refill, bringing the bomb count from 1 to 11 |
+
+The new replay blocker is leaving `$40` alive with the refill. Closing the
+inventory with a 55-frame pause let the Sword Moblin reach Link before he
+could jump. Shortening that pause and tapping B during the following frames
+collected the refill at (72,58). Extending that successful pickup with
+`right 16 0` and `down 46 0` led to a fatal contact at (92,61) on elapsed
+frame 195035. The committed route ends at the live pickup checkpoint.
+The known staged route reaches this room with 8 health units and clears
+its enemies before equipping the Feather. The fresh run demonstrates a
+combat and health bottleneck. It has yet to reach the Dodongos or Bell.
+[Room and enemy records](../../LADX-Disassembly/src/data/rooms/indoors_a.asm) ·
+[Entity placements](../../LADX-Disassembly/src/data/entities/indoors_a.asm) ·
+[Staged D3 route](key-cavern-entrance-controls.md#connected-west-doorway-and-nightmare-key-route)
+
+Rebuild the Java base input as in the [Slime Key replay](pothole-field-slime-key.md#replay-and-hashes).
+From the repository root, with the same `out` variable:
+
+```sh
+{
+  cat "$out/java.tsv"
+  sed '/^#/d' tools/key-cavern/fresh-handoff-java.tsv
+  awk '!/^#/ && NF && ++n <= 32 {print $1, $2, 0}' tools/key-cavern/entrance.tsv
+  sed '/^#/d' tools/key-cavern/fresh-room-51-java-probe.tsv
+  cat tools/key-cavern/fresh-continue-java.tsv
+} > "$out/java-continue.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-continue.tsv" -PopeningOutput="$out/java-continue")
+```
+
+The default capture still stops at zero HP. The alternate probe reproduced
+its original trace hash through the fatal hit. The opt-in records Game Over
+frames and requires Link to be alive at the end. This run used the same
+English DX v1.0 ROM identified above. The existing staged emulator route
+provides the comparison through the refill.
+
+| SHA-256 | Java |
+| --- | --- |
+| Continue suffix | `0875842e055f3d021639ac480071fe379567c4c26f5fc02e02f6abe30292b589` |
+| Full controller input | `c80fe271ec695927831391c50b08a3707f71863a82e1eb0015a4ff23db5c09b4` |
+| Full frame trace | `1e8316e3c94f6c5ad2cee8725bb22234dd05859baf1d47f4827be5484deb81b9` |

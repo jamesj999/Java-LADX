@@ -180,7 +180,9 @@ checkpoint 2229 and PyBoy at 2194.
 
 ## Pending
 
-- Continue the fresh route inside Key Cavern from its title dialog.
+- Continue the [fresh Key Cavern route](evidence/key-cavern-fresh-handoff.md#fresh-file-continue-and-the-bomb-refill)
+  from the bomb refill in room `$40`. The replay has spent the first two
+  small keys and reaches the refill with half a heart.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
