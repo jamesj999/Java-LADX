@@ -60,6 +60,6 @@ final class EggArenaEntryTest {
         var arena = RoomSessionInspection.loadedRoom(session);
         assertEquals(
                 0xE6, arena.entities().inspection().view().slots().getFirst().type());
-        assertFalse(session.endingReached());
+        assertFalse(session.entities().endingReached());
     }
 }

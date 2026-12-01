@@ -234,7 +234,7 @@ public final class FinalNightmare implements RomRoutineCpu.Bus {
 
     private void importLink(EntityFrameExecution f) {
         var in = f.inputs();
-        var attack = f.linkState().attackContext;
+        var attack = f.linkState().attackContext();
         var link = in.projectileLinkState();
         write8(hFrameCounter, in.frame());
         write8(hLinkPositionX, in.linkEntityX());
@@ -246,7 +246,7 @@ public final class FinalNightmare implements RomRoutineCpu.Bus {
         write8(wInvincibilityCounter, link == null ? 0 : link.invincibilityCounter());
         write8(wIsLinkImmuneToCollisionDamage, link != null && link.ignoringContactCollisions() ? 1 : 0);
         write8(wIgnoreLinkCollisionsCountdown, 0);
-        write8(wSwordSwingPhase, f.linkState().swordAnimationState);
+        write8(wSwordSwingPhase, f.linkState().swordAnimationState());
         write8(wLinkPlayingOcarinaCountdown, f.link().linkPlayingOcarinaCountdown());
         write8(wHasToadstool, f.story().playerHasToadstool() ? 1 : 0);
         write8(wInventoryB, f.linkState().readLinkItemB());
@@ -266,7 +266,7 @@ public final class FinalNightmare implements RomRoutineCpu.Bus {
         write8(swordHeight, in.swordHeight());
         write8(wSwordCollisionEnabled, in.swordCollisionActive() ? 1 : 0);
         if (!in.swordCollisionActive()) ram[wSwordHitTarget] = 0;
-        if (read8(wFinalNightmareForm) == 2 && f.linkState().shovelActive) {
+        if (read8(wFinalNightmareForm) == 2 && f.linkState().shovelActive()) {
             // Bank 02:4B55 enables the directional shovel rectangle only against Agahnim.
             write8(swordOriginY, in.linkEntityY() - read8(hLinkPositionZ));
             run(RomSymbols.func_020_4B4A, 0);
@@ -339,7 +339,7 @@ public final class FinalNightmare implements RomRoutineCpu.Bus {
     }
 
     private void publishEffects(EntityFrameExecution f, int s) {
-        f.roomVariables().dethlForm = read8(wFinalNightmareForm) == 5;
+        f.roomVariables().setDethlForm(read8(wFinalNightmareForm) == 5);
         int selectors = read8(sheet2) * 256 + read8(sheet3);
         if (selectors != sheets && f.roomInspection().spriteTiles() != null) {
             f.roomInspection()

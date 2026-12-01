@@ -487,7 +487,7 @@ public final class EntityProjectileController {
     private boolean blocksProjectile(RoomEntity target, RoomEntity projectile) {
         // Bank 03:7645-7654 checks the attacking projectile's active variant before the eye hitbox.
         return (target.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE
-                        && roomVariables.dethlForm
+                        && roomVariables.dethlForm()
                         && projectile.spriteVariant() != 2)
                 || (combatTables.readEnemyHitboxFlags(target.slot()) & EntityRomConstants.HITFLAGS_IGNORE_HITS) != 0;
     }

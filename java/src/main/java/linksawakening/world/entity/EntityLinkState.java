@@ -2,9 +2,9 @@ package linksawakening.world.entity;
 
 /** Link-relative input, cached motion, and interaction gates. */
 final class EntityLinkState {
-    int swordAnimationState;
-    boolean shovelActive;
-    EnemyAttackContext attackContext = EnemyAttackContext.standard();
+    private int swordAnimationState;
+    private boolean shovelActive;
+    private EnemyAttackContext attackContext = EnemyAttackContext.standard();
     private int followingLinkZ;
     private int followingLinkDirection;
     private int lastRomLinkDirection;
@@ -347,5 +347,29 @@ final class EntityLinkState {
     boolean writeCurrentLinkFinalPositionXConfigured(boolean value) {
         currentLinkFinalPositionXConfigured = value;
         return currentLinkFinalPositionXConfigured;
+    }
+
+    int swordAnimationState() {
+        return swordAnimationState;
+    }
+
+    void setSwordAnimationState(int value) {
+        swordAnimationState = value;
+    }
+
+    EnemyAttackContext attackContext() {
+        return attackContext;
+    }
+
+    void setAttackContext(EnemyAttackContext value) {
+        attackContext = value;
+    }
+
+    boolean shovelActive() {
+        return shovelActive;
+    }
+
+    void setShovelActive(boolean value) {
+        shovelActive = value;
     }
 }

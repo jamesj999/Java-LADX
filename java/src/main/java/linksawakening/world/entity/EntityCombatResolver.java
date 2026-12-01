@@ -215,8 +215,8 @@ public final class EntityCombatResolver {
         bodyRecoilThisPass = false;
         linkCanTakeContactDamage = inputs.linkCanTakeContactDamage();
         swordHitTarget = inputs.swordHitTarget();
-        this.linkState.swordAnimationState = inputs.swordAnimationState();
-        this.linkState.attackContext = attackContext;
+        this.linkState.setSwordAnimationState(inputs.swordAnimationState());
+        this.linkState.setAttackContext(attackContext);
         this.linkState.writeRunningWithPegasusBoots(attackContext.pegasusBoots());
         List<EntityCombatEvent> events = this.events.channel(EntityCombatEvent.class, "resolvedCombat");
         events.clear();

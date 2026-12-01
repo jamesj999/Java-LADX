@@ -381,7 +381,7 @@ public final class EntityRuntimeConfiguration {
     }
 
     public void setShovelActive(boolean active) {
-        linkState.shovelActive = active;
+        linkState.setShovelActive(active);
     }
 
     public void setOcarinaPlayback(int countdown, int songFlags, int selectedSong) {

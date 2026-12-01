@@ -35,6 +35,12 @@ import linksawakening.world.object.SwitchBlockAnimation;
 final class RoomEntityBridge implements RoomEntities, RoomEntityOutputSource {
     private final LoadedRoomHandle rooms;
 
+    /** The Egg stairs have selected GAMEPLAY_CREDITS, subtype zero. */
+    @Override
+    public boolean endingReached() {
+        return rooms.test(room -> room.entities().inspection().endingReached());
+    }
+
     boolean gelClingingToLink() {
         return rooms.test(room -> room.entities().enemies().gelClingingToLink());
     }
