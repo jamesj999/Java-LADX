@@ -2,7 +2,7 @@
 
 ## Playable route
 
-The ROM-backed `DreamShrineTest` starts a headless game, resets the debug player's inventory and progression, and stages Link in Mabe room `$83` at ROM coordinates (40,110). He has six full hearts, the level-one sword on A, the level-one Power Bracelet on B, and Pegasus Boots in the first backpack slot. He has no Ocarina or songs. This is the only teleport. All subsequent movement, item changes, interactions and dialogue use normal game buttons.
+The ROM-backed `DreamShrineTest` starts a headless game, resets the debug player's inventory and progression, and stages Link in Mabe room `$83` at ROM coordinates (40,110). He has six full hearts, the level-one sword on A, the level-one Power Bracelet on B, and Pegasus Boots in the first backpack slot. He has no Ocarina or songs. Tarin’s story flag starts at 2 for the return visit to Marin. This is the only teleport. All subsequent movement, item changes, interactions and dialogue use normal game buttons.
 
 | Checkpoint | What the Java session verifies |
 | --- | --- |
@@ -27,3 +27,15 @@ The evidence covers progression, representative emulator states and the original
 The existing `captureOpeningRoute` replay completed all 22 checkpoints of `tools/opening/house-route.tsv` (SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`). All 22 checkpoint PNGs were byte-identical to a replay of the starting commit `a589a30a` using the same ROM. The final state was overworld `$A2`, (88,82), shield level 1 and health 24. Captures stayed local.
 
 The ROM-enabled Gradle `check` passed, including formatting, compilation and both focused shrine checks. The default suite reported 3,256 passing tests and one skipped.
+
+
+## From the chest to Marin
+
+The same Java run continues from the shrine door. Link equips the bracelet
+through the inventory screen, lifts the respawned rock from the north and
+throws it. He walks south into room 93, west into 92, and around the statue
+to Marin. Speaking with A opens dialog 004. He hears the performance, accepts
+at 016, reads 013 and receives the Ballad at 014 with mask 4 and selection 0.
+Every input from the blocked shrine approach to the learned song is a
+controller input. The original-ROM comparisons sample the shrine and lesson
+separately. [Lesson timing and original-ROM setup](marin-ballad.md)

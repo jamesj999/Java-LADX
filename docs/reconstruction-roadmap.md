@@ -33,7 +33,10 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
 [Route inputs and crossing evidence](evidence/trading-sequence.md#fresh-crossing-of-kikis-bridge)
 
 The fresh routes continue through all five Golden Leaves and Richard’s handoff.
-Java finishes at checkpoint 2016 and PyBoy at 1980 with separate castle inputs.
+Both games obtain the shovel from the shop, dig up the Slime Key in Pothole
+Field and enter Key Cavern at (80,124). Java reaches the title dialog at
+checkpoint 2229 and PyBoy at 2194.
+[Pothole Field and D3 entry](evidence/pothole-field-slime-key.md)
 [Castle route and checkpoints](evidence/kanalet-golden-leaves.md)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
@@ -153,11 +156,11 @@ Java finishes at checkpoint 2016 and PyBoy at 1980 with separate castle inputs.
 
 ## Pending
 
-- Continue the fresh route from Richard’s leaf handoff through Pothole Field to Key Cavern.
+- Continue the fresh route inside Key Cavern from its title dialog.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
-- Normal-route D3 approach/entry/completion and the rest of the game remain
+- Normal-route D3 completion and the later dungeons remain
   unverified and are not production-ready.
 
 ## How verification works

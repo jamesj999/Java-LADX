@@ -27,6 +27,7 @@ final class DreamShrineTest {
             p.inventory().giveInventoryItem(InventoryItem.PEGASUS_BOOTS.romValue());
             p.equipmentLevels().setPowerBraceletLevel(1);
             p.equipmentLevels().setSwordLevel(1);
+            h.d().roomSession().story().setTarinFlag(2);
             game.debugTeleport(new Warp(0, 0, 0x83, 40, 110, -1));
 
             hold(h, 40, "up");
@@ -102,6 +103,46 @@ final class DreamShrineTest {
             assertEquals(0x10, h.d().roomSession().dungeon().indoorBRoomStatusSnapshot()[0xBE] & 0x10);
             assertEquals(0, p.progression().ocarinaSongFlags());
             assertTrue(p.inventory().owns(InventoryItem.OCARINA.romValue()));
+            hold(h, 2, "start");
+            h.frames(80);
+            hold(h, 2, "b");
+            h.frames(4);
+            hold(h, 2, "start");
+            h.frames(80);
+            assertEquals(InventoryItem.POWER_BRACELET.romValue(), p.inventory().itemB());
+            hold(h, 30, "down");
+            game.headlessButton("b", true);
+            hold(h, 4, "down");
+            hold(h, 30, "up");
+            game.headlessButton("b", false);
+            assertTrue(h.d().link().actions().isCarryingLiftedObject());
+            h.frames(2);
+            hold(h, 2, "b");
+            h.frames(30);
+            until(h, () -> y(h) == 110, 60, "down");
+            until(h, () -> x(h) == 24, 40, "left");
+            until(h, () -> room(h) == 0x93, 120, "down");
+            h.frames(80);
+            until(h, () -> y(h) == 80, 120, "down");
+            until(h, () -> room(h) == 0x92, 160, "left");
+            h.frames(80);
+            until(h, () -> x(h) == 100, 100, "left");
+            until(h, () -> y(h) == 98, 50, "down");
+            until(h, () -> x(h) == 40, 180, "left");
+            hold(h, 6, "up");
+            h.press("a");
+            assertTrue(h.showsDialog(4), () -> h.lastComparison);
+            h.finishDialog(0);
+            assertTrue(h.runUntilDialog(2030));
+            assertTrue(h.showsDialog(0x16));
+            h.finishDialog(0);
+            assertTrue(h.runUntilDialog(130));
+            assertTrue(h.showsDialog(0x13));
+            h.finishDialog(0);
+            assertTrue(h.runUntilDialog(10));
+            assertTrue(h.showsDialog(0x14));
+            assertEquals(4, p.progression().ocarinaSongFlags());
+            assertEquals(0, p.progression().selectedSongIndex());
         }
     }
 
