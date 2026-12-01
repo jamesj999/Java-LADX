@@ -232,7 +232,7 @@ final class LinkTest extends LinkFixture {
     }
 
     @Test
-    void holdingPegasusBootsChargesForTheRomThirtyTwoFramesThenStartsTheDash() throws IOException {
+    void pegasusBootsChargeThenCarryFeatherBoostUntilSteered() throws IOException {
         InputConfig inputConfig = new InputConfig(1, 2, 3, 4, 5, 6, 7);
         InputState inputState = new InputState();
         inputState.onKeyEvent(inputConfig.bKey(), GLFW_PRESS);
@@ -262,6 +262,22 @@ final class LinkTest extends LinkFixture {
         assertTrue(playerState.equipmentLevels().runningWithPegasusBoots());
         assertEquals(0x20, link.motion().pegasusBootsChargeMeter());
         assertEquals(0x20, link.position().romSpeedY());
+
+        link.airborne().useRocsFeather();
+        link.motion().update();
+        assertEquals(0, link.position().romSpeedX());
+        assertEquals(28, link.position().romSpeedY());
+        assertTrue(link.airborne().isAirborne());
+
+        link.motion().update();
+        assertEquals(28, link.position().romSpeedY());
+
+        inputState.onKeyEvent(inputConfig.rightKey(), GLFW_PRESS);
+        inputState.onKeyEvent(inputConfig.downKey(), GLFW_PRESS);
+        link.motion().update();
+        assertFalse(playerState.equipmentLevels().runningWithPegasusBoots());
+        assertEquals(1, link.position().romSpeedX());
+        assertEquals(27, link.position().romSpeedY());
     }
 
     @Test

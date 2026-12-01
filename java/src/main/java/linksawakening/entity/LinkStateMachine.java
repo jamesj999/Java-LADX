@@ -328,6 +328,15 @@ final class LinkStateMachine {
             linkAnimationState.get().direction = Direction.fromJava(newDirection);
         }
         dash.updatePegasusBootsUse(true);
+        // $02:43CE ends the run on a nonempty D-pad mask that differs from
+        // the running direction. Air steering then acts after this frame's XY step.
+        var equipment = linkServices.get().playerState.equipmentLevels();
+        if (linkAirborne.get().elevation().airborne()
+                && equipment.runningWithPegasusBoots()
+                && frame.mask != 0
+                && newDirection != linkAnimationState.get().direction.javaIndex()) {
+            equipment.setRunningWithPegasusBoots(false);
+        }
         if (!linkAirborne.get().elevation().airborne()) {
             linkServices
                     .get()
@@ -385,7 +394,8 @@ final class LinkStateMachine {
         } else if (linkEntityEffects.get().marinBedJumpMotionLocked) {
             frame.speedX = 0x0C;
             frame.speedY = 0;
-        } else if (linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()) {
+        } else if (!linkAirborne.get().elevation().airborne()
+                && linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()) {
             frame.speedX = dash.pegasusRunningSpeedX();
             frame.speedY = dash.pegasusRunningSpeedY();
         } else if (linkMotion.get().position().forcedSpeedPending()) {

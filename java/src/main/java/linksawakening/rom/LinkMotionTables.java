@@ -30,6 +30,8 @@ public final class LinkMotionTables {
     private final byte[] waterCurrentY;
     private final byte[] linkSpeedX;
     private final byte[] linkSpeedY;
+    private final byte[] pegasusJumpBoostX;
+    private final byte[] pegasusJumpBoostY;
     private final byte[] airSpeedX;
     private final byte[] airSpeedY;
     private final byte[] divingSpeedX;
@@ -49,6 +51,8 @@ public final class LinkMotionTables {
         waterCurrentY = new byte[WATER_CURRENT_Y_LENGTH];
         linkSpeedX = new byte[LINK_SPEED_X_LENGTH];
         linkSpeedY = new byte[LINK_SPEED_Y_LENGTH];
+        pegasusJumpBoostX = new byte[4];
+        pegasusJumpBoostY = new byte[4];
         airSpeedX = new byte[AIR_SPEED_X_LENGTH];
         airSpeedY = new byte[AIR_SPEED_Y_LENGTH];
         divingSpeedX = new byte[16];
@@ -74,6 +78,8 @@ public final class LinkMotionTables {
         waterCurrentY = rom.bytes(RomSymbols.Data_002_7C48, WATER_CURRENT_Y_LENGTH);
         linkSpeedX = rom.bytes(RomSymbols.HorizontalIncrementForLinkPosition, LINK_SPEED_X_LENGTH);
         linkSpeedY = rom.bytes(RomSymbols.VerticalIncrementForLinkPosition, LINK_SPEED_Y_LENGTH);
+        pegasusJumpBoostX = rom.bytes(RomSymbols.PegasusBootsJumpBoostXTable, 4);
+        pegasusJumpBoostY = rom.bytes(RomSymbols.PegasusBootsJumpBoostYTable, 4);
         airSpeedX = rom.bytes(RomSymbols.Data_002_68B1, AIR_SPEED_X_LENGTH);
         airSpeedY = rom.bytes(RomSymbols.Data_002_44E7, AIR_SPEED_Y_LENGTH);
         divingSpeedX = rom.bytes(RomSymbols.Data_002_68ED, 16);
@@ -116,6 +122,14 @@ public final class LinkMotionTables {
     /** Signed ground speed for the D-Pad mask and power-up row bit. */
     public int linkSpeedX(int joypadMask) {
         return linkSpeedX[joypadMask & 0x1F];
+    }
+
+    public int pegasusJumpBoostX(int romDirection) {
+        return pegasusJumpBoostX[romDirection];
+    }
+
+    public int pegasusJumpBoostY(int romDirection) {
+        return pegasusJumpBoostY[romDirection];
     }
 
     /** ApplyLinkGroundMotion's per-axis targets, including opposite-button inputs. */

@@ -310,7 +310,16 @@ final class LinkAirborne {
             linkSideView.get().sideViewFeatherPending = true;
             return;
         }
-        linkAnimationState.get().topDownFeatherStarted = true;
+        boolean running = linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots();
+        // $00:1511 writes both speed bytes before the airborne motion update.
+        if (running) {
+            int direction = linkAnimationState.get().direction.romIndex();
+            var tables = linkServices.get().linkMotionTables;
+            var position = linkMotion.get().position();
+            position.lastRomSpeedX(tables.pegasusJumpBoostX(direction) & 0xFF);
+            position.lastRomSpeedY(tables.pegasusJumpBoostY(direction) & 0xFF);
+        }
+        linkAnimationState.get().topDownFeatherStarted = !running;
         elevation.airborne(true);
         elevation.zSubPixels(0);
         elevation.zVelocity(0x20);

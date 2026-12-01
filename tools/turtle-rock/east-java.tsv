@@ -63,10 +63,14 @@ none	55
 right	4
 down	38
 right+a	27
-right	4
+right	21
+down	4
+right	1
 a	32
-a+right	20
-a+b+right	37
+a+right	15
+a+b+right	23
+a+b+right+up	10
+right	10
 none	8
 right	8
 up	16

@@ -13,6 +13,8 @@ EntityCollisionPointsX
 EntityCollisionPointsY
 FineCollisionShapes
 Data_002_49CA
+PegasusBootsJumpBoostXTable
+PegasusBootsJumpBoostYTable
 HorizontalIncrementForLinkPosition
 VerticalIncrementForLinkPosition
 Data_002_4EF0

@@ -210,9 +210,20 @@ python tools/key-cavern/live.py --rom /path/to/azle.gbc \
 Through the Pairodd key, the SHA-256 of the five transcript files
 concatenated in replay order is
 `4749fa118d9151d3a4c49e77c50a56131633c0788c0aa08e79f35cef09d3511a` (ROM)
-and `e5b697e398ac4be9691c82cc3f42105622fc4249f7abb6e59d05e025b0875d78` (Java).
+and `beb3fbb32056c54b6a221294bdd7df48f86f88789235916668321700ca39e002` (Java).
 These are progression and controller checks. Combat trajectories and frame
 counts differ between the engines.
+
+After the Pegasus/Feather boost correction, the Java return route starts
+four frames earlier and holds the westward dash jump four frames longer.
+An earlier sword swing in $4D restores the enemy-drop timing used by the
+continuation. The revised inputs keep the two small-key checkpoint frames
+listed above. `KeyCavernEntranceControlsTest` then continues through the
+boss door, Slime Eye and Sea Lily’s Bell. A separate PyBoy replay of the
+ROM controls through the Bell finished at frame 30841 of its staged route
+with the Bell’s inventory flag set. Both replays start at the staged D3
+entrance. See the [D8 velocity comparison](turtle-rock-encounters.md#eastern-lava-puzzle-and-first-small-key)
+for the takeoff and midair steering samples.
 
 ## Recovery on the current branch
 

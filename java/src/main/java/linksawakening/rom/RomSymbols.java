@@ -15,6 +15,8 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress EntityCollisionPointsY = new RomAddress(0x03, 0x786F);
     public static final RomAddress FineCollisionShapes = new RomAddress(0x03, 0x7A85);
     public static final RomAddress Data_002_49CA = new RomAddress(0x02, 0x49CA);
+    public static final RomAddress PegasusBootsJumpBoostXTable = new RomAddress(0x00, 0x14C3);
+    public static final RomAddress PegasusBootsJumpBoostYTable = new RomAddress(0x00, 0x14C7);
     public static final RomAddress HorizontalIncrementForLinkPosition = new RomAddress(0x02, 0x48C5);
     public static final RomAddress VerticalIncrementForLinkPosition = new RomAddress(0x02, 0x48E5);
     public static final RomAddress Data_002_4EF0 = new RomAddress(0x02, 0x4EF0);

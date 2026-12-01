@@ -107,25 +107,32 @@ before continuing east.
 
 Both entrance runs continue from the west side of $5A on ordinary buttons.
 Link equips the Boots on A, keeps the Feather on B and crosses the lava.
-In the ROM he takes off at (69,100) and turns northeast during the jump.
-The Java run takes off at (63,96) and jumps straight east. The ROM sets the
-dash-jump speed to 28 sixteenths of a pixel per frame at $00:$1511 using
-the tables at $14C3 and $14C7. Java used the ground speed of 32 here.
-The recordings establish two successful crossings with different trajectories.
+The revised Java inputs approach the lava along Y=100 and steer northeast
+late in the jump, as the ROM inputs do. In this replay both engines first
+report Link airborne at (73,100) with Z=2 and velocity (28,0) in sixteenths
+of a pixel per frame. The $00:$14C3/$14C7 tables supply the takeoff velocity.
+Both engines carry (28,0) through straight flight. The first northeast frame
+uses the carried speed for XY movement, clears the run flag at $02:$43F4,
+and leaves velocity (27,-1) for the next frame. Java turns after 23 airborne
+frames and PyBoy after 21. The comparison covers those motion states and the
+key route. Java can continue a straight run on dry ground after landing.
+The ROM clears the run flag at $02:$456C. Room-wide timing and side-view
+motion are outside this comparison.
 
 Link pushes the block west from the east bank. Bank $07:$512F starts
 the block after 16 directional contact frames. Its moving handler queues
 turns between tile centers. Steering through all 23 lava cells drops a
-small key. Both engines leave Link at (129,80) while it falls. Walking
+small key. Link waits at (129,72) in Java and (129,80) in PyBoy while it
+falls. Walking
 west and then north collects it and increases the dungeon key count from
-zero to one. Java ends at (42,58) with 32 health units and the ROM at
+zero to one. Java ends at (42,50) with 32 health units and the ROM at
 (41,59) with 28. The initial entrance and equipment were staged once.
 Emulator snapshots helped find the jump timing. The recorded verification
 runs replay from the opening setup without loading snapshots.
 
 Reproduce with `TurtleRockVireTest` and `python tools/turtle-rock/vire.py ROM`.
 The SHA-256 hashes of the complete eastern input suffixes are
-`e606e96ac0c64875c58c6ba616f1514a72d471797a415f970138cac79341c17a`
+`402a559949e9a47b57e9be21abfc01f24900730d455dd5dfaf5437cb63fa3e6a`
 for [Java](../../tools/turtle-rock/east-java.tsv) and
 `85e2d9095e0f09b2aef253464f634acdf68d53412f0253acd567ad38887d370a`
 for [PyBoy](../../tools/turtle-rock/east-rom.tsv).
