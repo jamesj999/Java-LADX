@@ -102,6 +102,21 @@ final class KeyCavernEntranceControlsTest {
         player.equipmentLevels().setPowerBraceletLevel(1);
         player.inventory().setItemA(InventoryItem.SWORD.romValue());
         player.inventory().setItemB(InventoryItem.POWER_BRACELET.romValue());
+        player.equipmentLevels().setShieldLevel(1);
+        // Leave the first backpack slot free for the bomb under the pot in $4A.
+        player.inventory().setSubscreenItems(new int[] {
+            0,
+            InventoryItem.SHIELD.romValue(),
+            InventoryItem.ROCS_FEATHER.romValue(),
+            InventoryItem.MAGIC_POWDER.romValue(),
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        });
+        player.ammunition().setMagicPowderCount(19);
 
         var session = diagnostics.roomSession();
         session.rooms().loadIndoor(0x02, room);

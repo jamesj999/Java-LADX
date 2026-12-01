@@ -44,8 +44,13 @@ def setup(p, *, boots_west=False):
         0xFFA3: 0,
         0xFF9E: direction,
         0xDB43: 1,
+        0xDB44: 1,
         0xDB00: 3,
         0xDB01: 1,
+        0xDB03: 4,  # shield, Feather and powder in backpack slots 1–3
+        0xDB04: 10,
+        0xDB05: 12,
+        0xDB4C: 0x19,
         0xDB4E: 1,
         0xDB5A: 24,
         0xDB5B: 3,
