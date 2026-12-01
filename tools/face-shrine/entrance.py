@@ -37,6 +37,7 @@ def stage_entrance(game):
 def replay(game):
     memory = game.memory
     frame = 0
+    bombs_before_chest = None
     for line in Path(__file__).with_name("entrance-rom.tsv").read_text().splitlines():
         if line.startswith("#") or not line.strip():
             continue
@@ -52,8 +53,15 @@ def replay(game):
             continue
         label = checkpoint[0]
         room = memory[0xFFF6]
-        assert room == {"wizrobes": 0xD3, "shutter": 0xD3, "rupees": 0xCF,
-                        "crystal-room": 0xC8, "hidden-room": 0xC2}[label]
+        assert room == {
+            "wizrobes": 0xD3, "shutter": 0xD3, "rupees": 0xCF,
+            "crystal-room": 0xC8, "hidden-room": 0xC2, "east-basement": 0xD9,
+            "west-basement": 0xD8, "lower-blocks": 0xD2, "shrine-door": 0xD2,
+            "bracelet-room": 0xCE, "bracelet": 0xCE, "statue-lifted": 0xCE,
+            "statue-cleared": 0xCE, "return-crystal": 0xC8, "crystal-restored": 0xC8,
+            "west-hall": 0xC1, "north-hall": 0xB9, "north-passage": 0xBA,
+            "northwest-approach": 0xBB, "northwest-boundary": 0xBB,
+        }[label], (frame, label, hex(room))
         if label in {"wizrobes", "shutter"}:
             wizrobes = sum(memory[0xC280 + slot] != 0 and memory[0xC3A0 + slot] == 0x21
                            for slot in range(16))
@@ -61,9 +69,35 @@ def replay(game):
             assert memory[0xD718] == (0x35 if label == "wizrobes" else 0x43)
         if label == "rupees":
             assert memory[0xD9CF] & 0x10
+        if label == "hidden-room":
+            assert (memory[0xDB5D], memory[0xDB5E]) == (0, 0x50)
+            assert memory[0xDB43] == 1
+        if label == "east-basement":
+            assert memory[0xD9C2] & 0x10
+        if label == "lower-blocks":
+            assert memory[0xD6FB] == 0
+            # Same checkpoint assistance as the Java replay.
+            memory[0xD6FB] = 2
+        if label == "shrine-door":
+            assert memory[0xD715] == 0x43
+        if label == "bracelet-room":
+            assert memory[0xD722] == 0xA0 and memory[0xDB43] == 1
+            bombs_before_chest = memory[0xDB4D]
+        if label == "bracelet":
+            assert memory[0xD722] == 0xA1 and memory[0xDB43] == 2
+            assert memory[0xDB4D] == bombs_before_chest
+        if label == "northwest-boundary":
+            assert (memory[0xFF98], memory[0xFF99]) == (100, 120)
+        if label == "crystal-restored":
+            assert memory[0xD6FB] == 0
+        if label == "statue-lifted":
+            assert any(memory[0xC280 + slot] == 7 and memory[0xC3A0 + slot] == 0x9D
+                       for slot in range(16))
+        if label == "statue-cleared":
+            assert not any(memory[0xC280 + slot] and memory[0xC3A0 + slot] == 0x9D
+                           for slot in range(16))
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99], memory[0xDB5A])
-    assert (memory[0xDB5D], memory[0xDB5E]) == (0, 0x50)
-    assert memory[0xDB43] == 1
+    assert memory[0xDB43] == 2
 
 
 if __name__ == "__main__":

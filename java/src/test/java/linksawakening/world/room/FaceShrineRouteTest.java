@@ -10,6 +10,7 @@ import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ final class FaceShrineRouteTest {
             var player = diagnostics.playerState();
             assertEquals(0xD4, session.rooms().currentRoomId());
             assertEquals(1, player.equipmentLevels().powerBraceletLevel());
+            int bombsBeforeBraceletChest = -1;
             for (String line : Files.readAllLines(Path.of("../tools/face-shrine/entrance-java.tsv"))) {
                 if (line.startsWith("#") || line.isBlank()) continue;
                 String[] fields = FIELDS.split(line, -1);
@@ -49,12 +51,62 @@ final class FaceShrineRouteTest {
                         assertEquals(50, player.wallet().rupees());
                     }
                     case "crystal-room" -> assertEquals(0xC8, session.rooms().currentRoomId());
+                    case "revealed-stairs" -> {
+                        assertEquals(0xC2, session.rooms().currentRoomId());
+                        assertEquals(0xBE, RoomNavigationFixture.objectAt(session, 0x18));
+                    }
+                    case "east-basement" -> assertEquals(0xD9, session.rooms().currentRoomId());
+                    case "west-basement" -> assertEquals(0xD8, session.rooms().currentRoomId());
+                    case "lower-blocks" -> {
+                        assertEquals(0xD2, session.rooms().currentRoomId());
+                        assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
+                        // The route entered C2 before striking the C8 crystal.
+                        RoomDebugFixture.of(session).setEntitySwitchBlocksStateForTest(2);
+                    }
                     case "hidden-room" -> assertEquals(0xC2, session.rooms().currentRoomId());
+                    case "shrine-door" -> {
+                        assertEquals(0xD2, session.rooms().currentRoomId());
+                        assertEquals(0x43, RoomNavigationFixture.objectAt(session, 0x04));
+                    }
+                    case "bracelet-room" -> {
+                        assertEquals(0xCE, session.rooms().currentRoomId());
+                        assertEquals(0xA0, RoomNavigationFixture.objectAt(session, 0x11));
+                        assertEquals(1, player.equipmentLevels().powerBraceletLevel());
+                        bombsBeforeBraceletChest = player.ammunition().bombCount();
+                    }
+                    case "bracelet" -> {
+                        assertEquals(0xCE, session.rooms().currentRoomId());
+                        assertEquals(0xA1, RoomNavigationFixture.objectAt(session, 0x11));
+                        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+                        assertEquals(
+                                bombsBeforeBraceletChest, player.ammunition().bombCount());
+                    }
+                    case "statue-lifted" -> assertTrue(
+                            session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                    .anyMatch(
+                                            entity -> entity.type() == 0x9D && entity.status() == EntityStatus.LIFTED));
+                    case "statue-cleared" -> assertTrue(
+                            session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                    .noneMatch(entity -> entity.type() == 0x9D));
+                    case "return-crystal" -> assertEquals(0xC8, session.rooms().currentRoomId());
+                    case "crystal-restored" -> {
+                        assertEquals(0xC8, session.rooms().currentRoomId());
+                        assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
+                    }
+                    case "west-hall" -> assertEquals(0xC1, session.rooms().currentRoomId());
+                    case "north-hall" -> assertEquals(0xB9, session.rooms().currentRoomId());
+                    case "north-passage" -> assertEquals(0xBA, session.rooms().currentRoomId());
+                    case "northwest-approach" -> assertEquals(
+                            0xBB, session.rooms().currentRoomId());
+                    case "northwest-boundary" -> {
+                        assertEquals(0xBB, session.rooms().currentRoomId());
+                        assertEquals(100, diagnostics.link().position().romEntityX());
+                        assertEquals(120, diagnostics.link().position().romEntityY());
+                    }
                     default -> throw new IllegalArgumentException("Unknown route checkpoint: " + fields[2]);
                 }
             }
-            assertEquals(0xC2, session.rooms().currentRoomId());
-            assertEquals(1, player.equipmentLevels().powerBraceletLevel());
+            assertEquals(2, player.equipmentLevels().powerBraceletLevel());
             assertTrue(player.vitals().health() > 0);
         }
     }

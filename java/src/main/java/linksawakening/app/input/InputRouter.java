@@ -33,6 +33,7 @@ import linksawakening.gameplay.GameplayDialogInput;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;
 import linksawakening.rom.RomTables;
+import linksawakening.state.InventoryItem;
 import linksawakening.world.room.ActiveRoom;
 import linksawakening.world.transition.ScrollController;
 import linksawakening.world.transition.Warp;
@@ -138,6 +139,13 @@ public final class InputRouter implements DebugScroll {
             return;
         }
         if (actions.dialogs().tryOpenChest(key)) {
+            var inventory = player.playerState().inventory();
+            int item = key == input.inputConfig().aKey() ? inventory.itemA() : inventory.itemB();
+            if (item == InventoryItem.BOMBS.romValue()) {
+                // The chest interaction owns this press. The ROM spawns the chest item
+                // without a bomb, even when the opening button has Bombs equipped.
+                input.inputState().consumePress(key);
+            }
             return;
         }
         if (actions.dialogs().tryOpenOverworldDialog(key)) {

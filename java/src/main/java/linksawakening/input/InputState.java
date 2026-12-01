@@ -55,6 +55,11 @@ public final class InputState {
         return pressed[key];
     }
 
+    /** Consume a press handled by an interaction before equipment dispatch. */
+    public void consumePress(int key) {
+        if (key >= 0 && key < MAX_KEYS) pressed[key] = false;
+    }
+
     public boolean wasReleased(int key) {
         if (key < 0 || key >= MAX_KEYS) {
             return false;

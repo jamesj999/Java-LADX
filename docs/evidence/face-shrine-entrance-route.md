@@ -1,43 +1,89 @@
-# Face Shrine entrance route
+# Face Shrine entrance and Powerful Bracelet route
 
 The route starts at map $05, room $D4, with Link at ROM coordinates (80,124).
 The $8C overworld room warp in `data/rooms/overworld_b.asm` supplies this destination.
-The first reward on this route is the 50-rupee chest in $CF, listed in
-`data/chests/indoors_a.asm`. After opening it, the route returns through $D3 and
-takes the separate northwest passage through the west side of $CF. It crosses
-$C9 and $C8, then bombs the east wall of $C1 and enters $C2. The next objective
-is to clear $C2 and reveal the stairs on the way to the Powerful Bracelet in
-$CE. The recorded route ends at $C2 with the level-one bracelet still equipped
-in inventory.
+Link opens the 50-rupee chest in $CF, returns through $D3, and takes the west
+corridor of $CF through $C9 and $C8. He bombs the east wall of $C1 and enters $C2.
+
+In $C2, Link equips the sword and clears the four hiding Zols. The room event
+reveals stairs at $18, leading to $D9. Link uses Roc's Feather and the ladders
+to cross $D9 and $D8 to $D2. After clearing two Wizrobes and a Mini-Moldorm
+with bombs, he takes the north shutter into $CE. The chest at $11 grants
+bracelet level two. Link equips it, lifts and throws both statues in the
+middle passage, and exits north into $C8.
+
+## Setup and assistance
 
 Both runs stage a fresh session with the five previous instrument flags, the
 Face Key, Flippers, Hookshot, level-one sword, shield and bracelet, Bombs on A,
 Roc's Feather on B, Boots, Ocarina, Magic Powder, eight full hearts, one dose of
-medicine, ten bombs and the optional Blue Tunic. The Java harness loads the
-production destination through the normal warp loader. The original-ROM
-driver redirects Marin's house exit before walking through it. After arrival,
-both runs use controller inputs exclusively. The recordings include different
-dialog and movement timings.
+medicine, ten bombs and the optional Blue Tunic. Java loads the production warp
+destination. The original-ROM verifier redirects Marin's house exit before
+walking through it.
 
-| Checkpoint | Original ROM frame | Observation |
-| --- | ---: | --- |
-| $D3 arrival | 311 | Three Wizrobes and a closed north shutter |
-| $D3 cleared | 530 | One bomb killed all three and opened the north shutter |
-| $CF chest | 1063 | Chest opened and the wallet began counting up to 50 rupees |
-| $C8 | 1863 | Reached the crystal-switch room via $CF's west corridor |
-| $C2 | 2786 | Entered through the bombed wall, wallet at 50 and health at 60 eighth-hearts |
+Both recordings retain the integrated start through $C2. At the `lower-blocks`
+checkpoint, after Link arrives in $D2 by controller input, the verifier asserts
+crystal state zero and sets it to two. This supplies the state normally set
+by striking the $C8 crystal before going into the basement. The raised blocks
+around the $D2 staircase otherwise enclose Link. Java synchronizes the collision
+view through its test fixture. PyBoy writes only `wSwitchBlocksState` at $D6FB.
+The fights, chest, pickup, inventory swaps, lifts and all room crossings after
+entrance use controller input. The return through $C8 uses a sword strike to
+restore crystal state zero in both runs.
 
-The Java route initially crashed during the Wizrobe appearance cycle.
-`06_wizrobe.asm` writes $FF to hide its sprite in states 0 and 1. Java maps that
-byte to -1, but its normalizer converted an already-normalized -1 back to 255
-on a frame that retained the previous variant. Keeping the hidden value stable
-lets the normal room update proceed through the bomb and shutter sequence.
+| Checkpoint | Java frame | Original ROM frame | Observation |
+| --- | ---: | ---: | --- |
+| $D3 arrival | 311 | 311 | Three Wizrobes |
+| $D3 cleared | 530 | 530 | Bomb opens the north shutter |
+| $CF chest | 1166 | 1063 | Chest opened and the wallet counted up to 50 |
+| $C8 | 2031 | 1863 | Arrived via $CF's west corridor |
+| $C2 | 2972 | 2786 | Entered through the bombed wall |
+| $D9 | 3913 | 3757 | Took the stairs revealed by clearing $C2 |
+| $D8 | 4571 | 4391 | Crossed the east basement room |
+| $D2 | 5114 | 4934 | Arrived from the basement and applied the crystal-state assist |
+| $D2 north shutter | 6195 | 6007 | Cleared the room |
+| $CE arrival | 6360 | 6157 | Chest still closed and bracelet at level one |
+| $CE chest | 6735 | 6512 | Chest opened and bracelet advanced to level two |
+| $CE statue | 7421 | 7316 | Verified a statue in lifted status |
+| $CE passage cleared | 7593 | 7453 | Both statue obstacles removed |
+| $C8 return | 7793 | 7653 | Crossed the passage and exited north |
+| $C8 crystal restored | 8501 | 8361 | Sword strike reset the block state |
+| $C1 | 8709 | 8569 | Returned to the west hall |
+| $B9 | 9839 | 9071 | Reached the north hall |
+| $BA | 10309 | 9541 | Entered the lower corridor |
+| $BB | 10512 | 9744 | Crossed the east edge of $BA below the shutter |
+| $BB south boundary | 11097 | 10329 | Link stopped at (100,120) |
 
-Reproduce from the repository root with
+Both routes tested the lower corridor in $BB. After 160 frames of south
+input, Link stayed at (100,120). The route to $C3 remains unresolved from
+that approach. These replays ended before Smasher, Facade or the instrument.
+
+The Java entrance originally crashed when Wizrobe states zero and one used
+the hidden sprite byte $FF. The integrated route already includes the fix that
+keeps the normalized value -1 stable.
+
+At the $CE chest, one Java action press opened the chest and placed a bomb.
+The ROM used the press on the chest, leaving the bomb count intact. The Java
+input router now consumes the opening edge when its button has Bombs equipped.
+The chest handler in `07_chest_with_item.asm` sets the interaction movement
+block and clears the sword animation. The route asserts that the actual $CE
+chest opens and the bomb count stays constant.
+
+At $BA, Java applied the east shutter bit to the entire edge and clamped
+Link to X=152. The ROM's `CheckPositionForMapTransition` reaches the
+horizontal transition at X=$9C. `Data_002_5BF4` places the two shutter
+halves at the decoded location and the row immediately below it. Java now
+limits the horizontal clamp to those rows. The route crosses below the
+shutter into $BB.
+
+The basement comparison showed moving giant bubbles in the ROM and static
+bubble positions in Java. Both routes crossed with different contact and
+movement timings.
+
+Reproduce the ROM replay from the repository root with
 `/tmp/ladx-dungeon-py312/bin/python tools/face-shrine/entrance.py --rom /path/to/azle.gbc`.
 From `java/`, run `./gradlew test --rerun --tests '*FaceShrineRouteTest' -Pla.rom=/path/to/azle.gbc`.
-The ROM run used English DX v1.0, SHA-256
+The English DX v1.0 ROM SHA-256 was
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
-
-- Java input SHA-256 `018412e9267255afb99615d73fc3e7405d03d9f88f2cc98232a8e03e7bd16af1`
-- ROM input SHA-256 `9eee483ecafa213c2dec549d7c357e44baec979cf62f4640417a161ff533108a`
+- entrance-java.tsv SHA-256 `b65e98749b29f0382942858da83ea9786a68b5293e5d838d73a4143f17639d65`
+- entrance-rom.tsv SHA-256 `b3c8c984aab9b84bb4d3210051eebe446cb10529ab9efb483cd9f5ec805762e7`

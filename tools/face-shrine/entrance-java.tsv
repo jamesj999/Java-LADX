@@ -52,3 +52,176 @@ none 165
 up 32
 right 100
 none 70 hidden-room
+start 1
+none 90
+a 1
+none 8
+start 1
+none 90
+a 12
+none 2
+a 12
+none 20
+up 42
+up 10
+right 26
+down 12
+a 12
+none 2
+a 12
+none 22
+right 42
+down 13
+a 12
+none 2
+a 12
+none 2
+a 12
+none 20
+up 23
+right 42
+down 54
+left 16
+a 12
+none 2
+a 12
+none 2
+a 12
+none 35
+left 11
+a 12
+none 2
+a 12
+none 35
+right 35
+up 54 revealed-stairs
+none 80 east-basement
+down 80
+left 160
+none 30
+left+b 55
+none 3
+left+b 55
+none 60
+up 50
+left 95
+none 70 west-basement
+right+a 125
+up 90
+up+left 114
+left+b 24
+left 10
+up 110
+none 70 lower-blocks
+left 13
+up 52
+right 93
+start 1
+none 90
+a 1
+none 8
+start 1
+none 60
+down 54
+down 6
+a 1
+up 70
+none 135
+left 64
+up 115
+none 48
+down 73
+a 1
+up 65
+none 130 shrine-door
+up 105
+none 60 bracelet-room
+down 20
+left 50
+up 110
+none 4
+a 1
+none 190 bracelet
+a 1
+none 80
+a 1
+none 80
+a 1
+none 80
+a 1
+none 80
+start 1
+none 90
+right 1
+none 4
+a 1
+none 4
+start 1
+none 70
+down 75
+right 48
+up 40
+a 3
+a+down 24 statue-lifted
+none 4
+a 1
+none 50
+right 16
+up 19
+a 3
+a+down 24
+none 4
+a 1
+none 50 statue-cleared
+up 145
+none 55 return-crystal
+left 57
+up 140
+right 17
+up 124
+none 65
+start 1
+none 90
+left 1
+none 4
+a 1
+none 4
+start 1
+none 60
+down 38
+right 36
+a 14
+none 55 crystal-restored
+left 23
+up 125
+none 60 west-hall
+right+a 23
+none 2
+right+a 24
+up+a 47
+right 50
+up 180
+none 70
+down 32
+right+a 58
+up+b 130
+none 75
+right+a 16
+up 135
+none 75
+right 15
+up 128
+none 70 north-hall
+up 100
+left 55
+up 105
+right 140
+none 70 north-passage
+right 138
+none 65 northwest-approach
+right 130
+up 65
+right 100
+none 65
+down 160
+none 65 northwest-boundary
