@@ -39,7 +39,10 @@ final class RoomLoadCoordinator implements RoomRooms {
         // including the recent-room ring and transient entity-clear masks.
         // Scrolling between adjacent rooms does not take this path.
         int category = warp.category();
-        dependencies.roomStoryState().rememberFollowingNpcPosition(warp.destX(), warp.destY());
+        var story = dependencies.roomStoryState();
+        if (story.followingNpcState().ghostFollowingState() == 1) {
+            story.rememberFollowingNpcPosition(warp.destX(), warp.destY());
+        }
         boolean wasIndoor = previous != null && previous.room().mapCategory() != Warp.CATEGORY_OVERWORLD;
         if (category != Warp.CATEGORY_SIDESCROLL) {
             Warp spawn = warp;

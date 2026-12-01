@@ -39,3 +39,17 @@ python tools/ghost-escort/checkpoints.py "$LA_ROM"
 ```
 
 ROM SHA-256 was `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`. The PyBoy route SHA-256 was `48af8a7962ea9ffad96de04414a9e4b925d817635ed4bb50a6b47c83da3bfaa1`. The Java opening replay completed all 22 checkpoints of `house-route.tsv`, SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. Link exited into $A2 at (88,82) with shield level 1 and health 24.
+
+### Integrated fresh-file regression
+
+Applying the ghost's warp placement to every follower changed BowWow's
+position on leaving Bottle Grotto. The established Java recording then
+lost Link in overworld room $24 on frame 120094. Updating the destination
+coordinates for the active ghost alone preserves BowWow's established exit.
+The unchanged fresh recording completed all 2,229 checkpoints and 185,864
+frames through Key Cavern's title at (80,124) with 8/40 health. Its trace
+SHA-256 was `c0a3c03fc61c60d6413072df0bd618eabc3589041ca9512eeff20fbdf834bed0`.
+Against the previous full capture, only the small-key counter differed, for
+56 frames. The integrated bank 03 pickup change checks that dropped keys
+are on the ground before collection. The route controls and reproduction
+commands are in [the Slime Key record](pothole-field-slime-key.md).

@@ -304,7 +304,9 @@ final class RoomEntitySimulation {
     }
 
     private void synchronizeQuestState(RoomRuntime loaded) {
-        for (var event : loaded.entities().outbox().consumeGhostQuestEvents()) {
+        var ghostEvents = loaded.entities().outbox().consumeGhostQuestEvents();
+        for (int i = 0; i < ghostEvents.size(); i++) {
+            var event = ghostEvents.get(i);
             var followers = effects.followers().followingNpcState();
             switch (event) {
                 case HOUSE_VISITED -> {
