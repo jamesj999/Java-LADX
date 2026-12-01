@@ -164,3 +164,12 @@ house and the item presentation. They do not establish frame or audio parity.
 | Combined route | `5699a68153a187833c80ee3c0dcbcdba1432d737db426a66d9a56951b60fa718` |
 | Java frame trace | `c746b2b95b65d921e4abfe73c852bfd31a59ff70a085696138ed74262be70c1c` |
 | PyBoy frame trace | `6454df0d236cb3a7b8616d4f18e70dc656c067cb61a809abc9fe46e6287d96a8` |
+
+### From Papahl’s house to YipYip
+
+Appending [these 14 input segments](../../tools/opening/yipyip-approach-extension.tsv)
+to the Ribbon route takes Link from overworld room $82 to the annex in $A1.
+At checkpoint 1605 Java and PyBoy both entered indoor room $12:$B2 at (80,124).
+Java had 36 health and PyBoy had 40. YipYip’s position differed on entry,
+at (72,80) in Java and (104,78) in PyBoy on develop revision `9e6cbedd`.
+The recorded segment ends at the doorway before the trade.

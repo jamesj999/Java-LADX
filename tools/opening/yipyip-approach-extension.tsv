@@ -1,0 +1,14 @@
+down y=89 1
+right room=0x83 4
+right x=24 1
+down room=0x93 4
+down room=0xa3 4
+down y=22 1
+left room=0xa2 4
+left x=20 1
+down y=119 1
+left room=0xa1 4
+left x=100 1
+up y=74 1
+left x=88 1
+up 40 100
