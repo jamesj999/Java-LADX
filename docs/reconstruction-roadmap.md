@@ -115,6 +115,10 @@ checkpoint 2229 and PyBoy at 2194.
   shutters. A controlled Evil Eagle defeat drops the heart and opens
   the route from the rooftop to the Coral Triangle. Both fights used
   assisted positioning. [Encounter checkpoints](evidence/eagles-tower-encounters.md)
+- On the approach to Turtle Rock, the raised Mirror Shield splits the cave
+  flames and lets Link cross the upper passage with full health. A lowered
+  shield or raised level-one shield takes 20 damage on first contact.
+  [Tal Tal cave comparison](evidence/tal-tal-flame-shooter.md)
 - In Turtle Rock, controlled Java and PyBoy fights reach Hot Head’s heart
   reward and both Blaino outcomes. Defeating Blaino activates the miniboss
   warp. Taking his late uppercut sends Link back to entrance room `$5D`.

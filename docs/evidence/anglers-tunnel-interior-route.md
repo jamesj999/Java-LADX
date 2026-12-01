@@ -57,3 +57,8 @@ Input-file SHA-256 digests, including the checkpoint annotations:
 - Original entrance, 3,403 frames: `553a68b857e79f3a9440d2d5e18c452a9e8223d5385ae01629d3dc146bdf99eb`
 
 All 37 selected ROM-backed tests passed (D4 entrance route, dungeon puzzle entities, room reward lifecycle and D3 entrance controls), with zero skips. Spotless passed. The opening regression completed all 22 checkpoints of `tools/opening/house-route.tsv` (SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`), ending in overworld A2 at (88,82) with the shield and 24 health. The original comparisons cover room state, rewards and actor motion. Frame captures stayed outside the repository.
+
+The D4 recording passed on integrated develop `560c7a51`. The shared button
+and key changes also preserved all 2,229 checkpoints of the existing fresh
+Java recording to the D3 doorway. Its 185,864-frame state trace SHA-256
+remained `c0a3c03fc61c60d6413072df0bd618eabc3589041ca9512eeff20fbdf834bed0`.
