@@ -11,6 +11,7 @@ import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.EntityEvent;
+import linksawakening.world.entity.event.FacadeFloor;
 import linksawakening.world.entity.event.HeartContainerRewardEvent;
 import linksawakening.world.entity.event.HeartPiecePickupUpdate;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
@@ -96,6 +97,12 @@ final class EntityEventChannels {
             outbox.channel(LinkAttackStepRequest.class, "pendingPreTickLinkAttackStepRequests");
     private final List<LinkAttackClearRequest> pendingLinkAttackClearRequests =
             outbox.channel(LinkAttackClearRequest.class, "pendingLinkAttackClearRequests");
+    private final List<FacadeFloor> facadeFloors = outbox.channel(FacadeFloor.class, "facadeFloors");
+
+    void facadeFloor(FacadeFloor event) {
+        facadeFloors.add(event);
+    }
+
     private final List<HoleFilled> holesFilled = outbox.channel(HoleFilled.class, "holesFilled");
 
     void holeFilled(HoleFilled event) {

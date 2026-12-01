@@ -29,6 +29,7 @@ public sealed interface EntityRequest extends EntityRequestBridge
                 OwlEventCompletion,
                 RichardProgressEvent,
                 HoleFilled,
+                FacadeFloor,
                 RoomStatusPersistenceRequest,
                 RoosterLinkStateRequest,
                 ScreenShakeRequest,

@@ -610,3 +610,12 @@ Data_018_71BC
 Data_018_71EC
 Data_018_7280
 EvilEagle2SpriteVariants
+
+# Flying tile spawner and Facade's floor draw columns
+Data_007_741F
+Data_007_749F
+FacadeFlyingTileSpriteVariants2
+Data_004_55F3
+Data_004_55F7
+Data_004_55FF
+Data_004_5603

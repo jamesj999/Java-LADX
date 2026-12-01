@@ -167,6 +167,11 @@ public final class EntityHandlerFamilies {
                 f -> registry.motion(GrimCreeperController.class, () -> new GrimCreeperController(rom))
                         .advance(f));
         registry.registerTick(
+                EntityRomConstants.ENTITY_FLYING_TILES,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(FacadeController.class, () -> new FacadeController(rom))
+                        .advanceSpawner(f));
+        registry.registerTick(
                 EntityRomConstants.ENTITY_FACADE,
                 EntityTickStage.PHASE_1_BOSS_DOORWAY,
                 f -> f.slotFrame().entity().sourceLoadOrder() < 0 || MoldormHandler.moveLinkInsideArena(f));

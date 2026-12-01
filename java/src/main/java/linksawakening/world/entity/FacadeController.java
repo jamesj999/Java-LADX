@@ -8,6 +8,7 @@ import linksawakening.rom.RomSymbols;
 import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.EntityCombatEvent.SoundChannel;
+import linksawakening.world.entity.event.FacadeFloor;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.motion.EnemyRecoilMotion;
 
@@ -15,7 +16,9 @@ import linksawakening.world.entity.motion.EnemyRecoilMotion;
 public final class FacadeController {
     private static final int TYPE = EntityRomConstants.ENTITY_FACADE;
     private final Rom rom;
-    private final EntitySpriteDefinition pit, tile, pot;
+    private final EntitySpriteDefinition pit, tile, towerTile, pot;
+    private final int[] spawnedTiles = new int[RoomEntity.SLOT_COUNT];
+    private final FacadeFloor[] pendingFloor = new FacadeFloor[RoomEntity.SLOT_COUNT];
     private final DungeonBossFrame.Motion[] flight = new DungeonBossFrame.Motion[RoomEntity.SLOT_COUNT];
     private int phase, death, tiles, pots, tileTimer, potTimer, hidden, lastPit;
 
@@ -24,11 +27,49 @@ public final class FacadeController {
         var catalog = new EntitySpriteHandlerCatalog(rom);
         pit = pair(catalog, RomSymbols.FacadePitSpriteVariants, 4);
         tile = pair(catalog, RomSymbols.FacadeFlyingTileSpriteVariants0, 2);
+        towerTile = pair(catalog, RomSymbols.FacadeFlyingTileSpriteVariants2, 2);
         pot = pair(catalog, RomSymbols.Facade4SpriteVariants, 1);
     }
 
     private static EntitySpriteDefinition pair(EntitySpriteHandlerCatalog catalog, RomAddress table, int count) {
         return catalog.decodePair(TYPE, table.bank(), table.address(), count, 0);
+    }
+
+    public boolean advanceSpawner(EntityFrameExecution f) {
+        var parent = f.slotFrame().entity();
+        int s = parent.slot();
+        if (!f.gates().handlerInteractive()) return false;
+        if (f.slotFrame().wasInitializing()) {
+            spawnedTiles[s] = 0;
+            f.slot().setTransitionCountdown(s, 0x80);
+            f.replaceEntity(
+                    EntitySnapshots.withStatus(parent, EntityStatus.ACTIVE).withSpriteVariant(-1));
+        } else if (spawnedTiles[s] == 16) {
+            f.lifecycle().disableEntityWithoutPersistence(s);
+        } else if (f.slot().transitionCountdown(s) == 0) {
+            int map = f.roomInspection().entityMapId();
+            f.slot().setTransitionCountdown(s, rom.u8(RomSymbols.Data_007_749F.plus(map)));
+            int location = rom.u8(RomSymbols.Data_007_741F.plus((parent.x() & 0x70) + spawnedTiles[s]));
+            int x = ((location & 15) << 4) + 8;
+            int y = (location & 0xF0) + 16;
+            int child = DungeonBossFrame.spawn(f, 15, TYPE, x, y, map == 6 ? towerTile : tile, 0, 0x12, 0);
+            if (child >= 0) {
+                spawnedTiles[s]++;
+                f.slot().setHitboxFlags(child, 0);
+                f.slot().setHealthGroup(child, 0);
+                prepareFlight(child, location, (parent.y() - 16) & 0xF0, false);
+            }
+        }
+        return false;
+    }
+
+    private void prepareFlight(int slot, int location, int selector, boolean flyingPot) {
+        pendingFloor[slot] = switch (selector) {
+            case 0x10 -> new FacadeFloor(location, 0x1D, RomSymbols.Data_004_5603);
+            case 0x20 -> new FacadeFloor(location, 0xAE, RomSymbols.Data_004_55FF);
+            default -> new FacadeFloor(location, 0x0D, flyingPot ? RomSymbols.Data_004_55F7 : RomSymbols.Data_004_55F3);
+        };
+        flight[slot] = null;
     }
 
     public boolean advance(EntityFrameExecution f) {
@@ -146,8 +187,8 @@ public final class FacadeController {
         }
         f.slot().setHitboxFlags(s, 0);
         f.slot().setHealthGroup(s, def == pot ? 0x1B : 2);
-        f.slot().setTransitionCountdown(s, def == pit ? 0x7F : 0x61);
-        flight[s] = null;
+        if (def == pit) f.slot().setTransitionCountdown(s, 0x7F);
+        else prepareFlight(s, ((child.y() - 15) & 0xF0) | ((child.x() - 7) >> 4), 0, def == pot);
         return true;
     }
 
@@ -166,11 +207,15 @@ public final class FacadeController {
             smash(f, e);
             return;
         }
-        if (e.spriteDefinition() == tile) {
+        if (e.spriteDefinition() != pot) {
             e = e.withSpriteVariant((f.inputs().frame() >> 3) & 1);
             if ((f.inputs().frame() & 7) == 0) f.events().sound(s, TYPE, SoundChannel.JINGLE, 0x3F);
         }
-        if (timer > 0) {
+        if (pendingFloor[s] != null) {
+            f.emit(pendingFloor[s]);
+            pendingFloor[s] = null;
+            f.slot().setTransitionCountdown(s, 0x60);
+        } else if (timer > 0) {
             if (timer < 0x60 && timer >= 0x30 && (timer & 3) == 0) e = EntitySnapshots.withZ(e, e.z() + 1);
         } else if (flight[s] == null) {
             var v = EnemyRecoilMotion.vectorTowardsLink(
@@ -182,9 +227,9 @@ public final class FacadeController {
             var motion = flight[s];
             var moved = motion.move(e);
             var bg = f.inputs().backgroundCollision();
-            if (bg.blocks(e, motion.speedX() < 0 ? 1 : 0, moved.x(), e.y())
-                    || bg.blocks(e, motion.speedY() < 0 ? 2 : 3, moved.x(), moved.y())) {
-                smash(f, e);
+            if ((motion.speedX() != 0 && bg.blocks(e, motion.speedX() < 0 ? 1 : 0, moved.x(), e.y()))
+                    || (motion.speedY() != 0 && bg.blocks(e, motion.speedY() < 0 ? 2 : 3, moved.x(), moved.y()))) {
+                smash(f, moved);
                 return;
             }
             e = moved;
@@ -193,8 +238,9 @@ public final class FacadeController {
     }
 
     private static void smash(EntityFrameExecution f, RoomEntity e) {
-        f.events().sound(e.slot(), TYPE, SoundChannel.NOISE, 0x13);
-        f.emit(new TransientVfxRequest(TransientVfxType.POOF, e.x(), e.y() - e.z()));
-        f.lifecycle().disableEntityWithoutPersistence(e.slot());
+        if (f.playerSpawns()
+                        .spawnLiftableRockSmash(
+                                e.x(), (e.y() - e.z()) & 255, EntityRomConstants.LIFTABLE_ROCK_SMASH_MODE_ROCK)
+                >= 0) f.lifecycle().disableEntityWithoutPersistence(e.slot());
     }
 }
