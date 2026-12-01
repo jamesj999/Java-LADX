@@ -9,6 +9,7 @@ import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
+import linksawakening.world.entity.event.HoleFilled;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
 import linksawakening.world.entity.event.KeyRewardEvent;
 import linksawakening.world.entity.event.LikeLikeEvent;
@@ -266,6 +267,10 @@ public final class EntityFrameExecution {
 
     public void emit(LinkMotionBlockRequest event) {
         events.linkMotionBlock(event);
+    }
+
+    public void emit(HoleFilled event) {
+        events.holeFilled(event);
     }
 
     public void emit(RoomStatusPersistenceRequest event) {

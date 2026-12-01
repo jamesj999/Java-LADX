@@ -159,3 +159,22 @@ the parent's counter from 0 to 64 and produced a beetle in slot 4 at
 32. Sixteen ticks later the beetle was at (99,88). The Java room test
 checks the slot and both positions. Later random turns and framebuffer
 timing remain unmeasured.
+
+## Turtle Rock hole filler
+
+The four Turtle Rock rooms with entity `$B1` are `$32`, `$4D`, `$50` and
+`$5A`. Bank `$07:510C` starts movement after 16 consecutive ticks of
+contact with a held direction. New directional presses steer the next grid
+step. At each aligned position the filler lays object `$0D`. It continues
+over physics flags `$0B`, `$50` and `$51`. On stopping it scans for the
+last two flags in rooms using trigger `$0E`.
+
+In PyBoy, a redirected house exit loaded map 7 room `$4D`. Link was
+placed at (116,64) beside the filler at (104,64). Holding Left and
+changing to Up, Left and Down just before the three corners filled every
+gap. On input frame 399 the filler stopped at (24,112) and the event flag
+was set. After 90 more frames the chest occupied packed location `$28`.
+The Java gameplay check uses the same start and turns at the same
+coordinates. It verifies all 12 floor cells and the chest. A separate
+Java route fills all 23 gaps in `$5A` and verifies its small-key drop.
+Neither route traverses the dungeon from its entrance.

@@ -14,6 +14,7 @@ import linksawakening.world.entity.event.EntityEvent;
 import linksawakening.world.entity.event.HeartContainerRewardEvent;
 import linksawakening.world.entity.event.HeartPiecePickupUpdate;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
+import linksawakening.world.entity.event.HoleFilled;
 import linksawakening.world.entity.event.HookshotBridgeUpdate;
 import linksawakening.world.entity.event.InstrumentCompletionEvent;
 import linksawakening.world.entity.event.InstrumentRewardEvent;
@@ -95,6 +96,12 @@ final class EntityEventChannels {
             outbox.channel(LinkAttackStepRequest.class, "pendingPreTickLinkAttackStepRequests");
     private final List<LinkAttackClearRequest> pendingLinkAttackClearRequests =
             outbox.channel(LinkAttackClearRequest.class, "pendingLinkAttackClearRequests");
+    private final List<HoleFilled> holesFilled = outbox.channel(HoleFilled.class, "holesFilled");
+
+    void holeFilled(HoleFilled event) {
+        holesFilled.add(event);
+    }
+
     private final List<RoomStatusPersistenceRequest> pendingRoomStatusPersistenceRequests =
             outbox.channel(RoomStatusPersistenceRequest.class, "pendingRoomStatusPersistenceRequests");
     private final List<LinkHeldItemPoseRequest> pendingLinkHeldItemPoseRequests =

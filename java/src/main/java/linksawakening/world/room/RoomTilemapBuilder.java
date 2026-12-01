@@ -123,6 +123,21 @@ final class RoomTilemapBuilder {
         return new RoomTilemap(tileIds, tileAttrs, gbcOverlay, renderValues);
     }
 
+    /** The filler draws the four tiles of indoor floor object $0D at the current grid cell. */
+    void drawHoleFillerFloor(ActiveRoom room, int location) {
+        int col = location & 15;
+        int row = location >>> 4;
+        if (col >= RoomConstants.OBJECTS_PER_ROW || row >= RoomConstants.OBJECTS_PER_COLUMN) return;
+        int first = 2 * (row * RoomConstants.ROOM_TILE_WIDTH + col);
+        int attr = indoorObjectAttrOffset(room.mapId(), room.roomId());
+        int tiles = RomSymbols.IndoorObjectsTilemapCGB.offset() + 0x0D * 4;
+        for (int q = 0; q < 4; q++) {
+            int index = first + (q / 2) * RoomConstants.ROOM_TILE_WIDTH + q % 2;
+            room.tileIds()[index] = readRomByte(tiles + q);
+            room.tileAttrs()[index] = attr < 0 ? 0 : readRomByte(attr + 0x0D * 4 + q);
+        }
+    }
+
     /** The middle two tiles of each door row change before the collision objects do. */
     void drawShutterFrame(ActiveRoom room, int direction, int location, boolean opening) {
         int x = (location & 15) * 2 + (direction < 2 ? 1 : 0);

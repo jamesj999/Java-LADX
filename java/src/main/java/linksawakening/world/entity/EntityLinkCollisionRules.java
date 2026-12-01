@@ -13,6 +13,7 @@ public final class EntityLinkCollisionRules {
     public static final LinkPushPolicy RESTORE_ONLY = new LinkPushPolicy(true, false, false, false);
     public static final LinkPushPolicy STANDARD_PUSH = new LinkPushPolicy(true, true, true, false);
     static final LinkPushPolicy STANDARD_PUSH_WITH_SPEED_CLEAR = new LinkPushPolicy(true, true, true, false, true);
+    public static final LinkPushPolicy PUSHING = new LinkPushPolicy(true, true, true, true);
     public static final LinkPushPolicy URCHIN = new LinkPushPolicy(true, false, false, false);
     public static final LinkPushPolicy ZORA = new LinkPushPolicy(true, true, false, false);
     static final LinkPushPolicy PUSHED_BLOCK = new LinkPushPolicy(true, false, false, true);
@@ -88,7 +89,7 @@ public final class EntityLinkCollisionRules {
         return switch (type & 0xFF) {
             case 0x06, 0x0F, 0x7C, 0x7E, 0x88, 0xC5, 0xCB -> NONE;
                 // Trading-sequence handlers call PushLinkOutOfEntity_* at the source call site.
-            case 0xB5, 0xB6, 0xCE -> NONE;
+            case 0xB1, 0xB5, 0xB6, 0xCE -> NONE;
             default -> policyFor(type);
         };
     }

@@ -16,6 +16,7 @@ import static linksawakening.world.room.RoomSessionRules.OW_ROOM_STATUS_OPENED;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.physics.OverworldCollision;
 import linksawakening.physics.PhysicsFlags;
 import linksawakening.rom.RomAddress;
@@ -28,6 +29,7 @@ import linksawakening.world.entity.event.BackgroundDrawCommand;
 import linksawakening.world.entity.event.BombExplosionEvent;
 import linksawakening.world.entity.event.BoomerangObjectRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
+import linksawakening.world.entity.event.HoleFilled;
 import linksawakening.world.entity.event.HookshotBridgeUpdate;
 import linksawakening.world.entity.event.MagicPowderObjectAction;
 import linksawakening.world.entity.event.MagicPowderObjectRequest;
@@ -548,6 +550,27 @@ final class RoomObjectMutations implements RoomTerrain {
         this.queuePuzzleSolvedJingle(sourceSlot);
         this.refreshActiveRoomTilemap(contents);
         this.refreshOverworldCollisionAfterObjectMutation(contents);
+    }
+
+    void fillHole(RoomRuntime loaded, HoleFilled tile) {
+        var contents = loaded.contents();
+        int index = RoomConstants.ROOM_OBJECTS_BASE + tile.location();
+        int[] objects = loaded.room().roomObjectsArea();
+        if (index < 0 || index >= objects.length) return;
+        objects[index] = 0x0D;
+        if (loaded.room().renderValues() != null) loaded.room().renderValues()[index] = 0x0D;
+        dependencies.roomTilemapBuilder().drawHoleFillerFloor(loaded.room(), tile.location());
+        if (!tile.stopped()
+                || (contents.puzzles().activeRoomEvent() & 15) != 0x0E
+                || contents.puzzles().roomEventEffectExecuted()) return;
+        var physics = dependencies.romTables().physicsTables();
+        for (int object : objects) {
+            int flag = physics.objectPhysicsFlag(RomTables.PHYSICS_TABLE_INDOORS1, object);
+            if (flag == 0x50 || flag == 0x51) return;
+        }
+        contents.puzzles().roomEventEffectExecuted(true);
+        loaded.entities().configuration().setRoomEventEffectExecuted(true);
+        dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
     }
 
     void writeBombPuzzleObject(RoomContents contents, int location, int objectId) {

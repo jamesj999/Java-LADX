@@ -633,6 +633,10 @@ final class EntitySpriteRegistrationData {
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.COLOR_SHELL, entityType);
         }
 
+        if (entityType == 0xB1) {
+            RomAddress variants = RomSymbols.HoleFillerSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 2, 0);
+        }
         if (entityType >= ENTITY_ROTOSWITCH_RED && entityType <= ENTITY_ROTOSWITCH_BLUE) {
             RomAddress variants = RomSymbols.RotoswitchSpriteVariants;
             return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 12, 0);

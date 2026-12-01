@@ -538,3 +538,4 @@ Data_004_78A5
 Data_004_7B56
 Unknown091SpriteVariants
 Data_004_7B5A
+HoleFillerSpriteVariants

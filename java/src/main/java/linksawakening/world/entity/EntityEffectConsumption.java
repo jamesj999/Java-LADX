@@ -11,6 +11,7 @@ import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.HeartContainerRewardEvent;
 import linksawakening.world.entity.event.HeartPiecePickupUpdate;
 import linksawakening.world.entity.event.HinoxLinkEffectRequest;
+import linksawakening.world.entity.event.HoleFilled;
 import linksawakening.world.entity.event.InstrumentCompletionEvent;
 import linksawakening.world.entity.event.InstrumentRewardEvent;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
@@ -145,6 +146,10 @@ public final class EntityEffectConsumption {
         events.clearPendingPreTickLinkAttackStepRequests();
         events.clearPendingLinkAttackStepRequests();
         return List.copyOf(pending);
+    }
+
+    public List<HoleFilled> consumeHolesFilled() {
+        return events.drainChannel(HoleFilled.class, "holesFilled");
     }
 
     public List<RoomStatusPersistenceRequest> consumePendingRoomStatusPersistenceRequests() {
