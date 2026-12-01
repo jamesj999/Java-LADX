@@ -77,8 +77,7 @@ Previously the Java indoor scroll placed the rooster on the far side
 of the room, out of reach for the second flight. The ROM placed it at
 (149,96), beside Link. After the fix both crossings and the pickup work
 without repositioning. Link reached (74,26) after the last Up input in
-Java and (68,58) in the ROM. Exact pickup timing, rooster revival, and
-the uninterrupted mountain route from cave to tower remain unverified.
+Java and (68,58) in the ROM. Exact pickup timing and the uninterrupted mountain route from cave to tower remain unverified.
 
 The opening replay matched the prior Java baseline at all 22 checkpoints,
 including the frame trace (SHA-256
@@ -107,10 +106,50 @@ The Java test stages the same approach and bracelet levels, then uses
 Up to push the vane and enter the grave. It checks the exposed stairs
 while the status bit is still clear, the final vane base 64 frames
 later, the destination map and room, and the three restored cells on
-return to the village. Frame-aligned rendering, audio comparison and
-the subsequent revival in room `$E4` remain open.
+return to the village. Frame-aligned rendering and audio comparison remain open.
 
 The inscription also opened through a normal A press in Java. All
 22 opening replay checkpoints and the Java trace matched the preceding
 Bird Key build (trace SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).
+
+### Frog’s Song and the rooster's revival
+
+The skeleton is entity `$DC` in indoor room `$1F:$E4`. Bank
+`$19:4DBC–4DFC` checks the learned song bit, selected song index two,
+and playback countdown one. It starts the revival music and spawns
+the spirit at (148,216). The child handler at `$19:4F30–4FDA` moves it
+along the ROM velocity tables and leaves a fading trail every eight
+frames. On path step `$49` it flashes the skeleton and starts a
+128-frame timer. The parent then spawns a bomb with a 32-frame fuse,
+changes to the revived sprite and requests the item music. Dialog
+`$16D` opens after the 160-frame award timer. Its dismissal spawns
+entity `$D5` at (80,64), writes the follower flag and sets room bit
+`$20` (`$19:4E09–4EA7`).
+
+The Java and PyBoy routes started at (88,104) in village room `$92`
+with a level-two bracelet and the ocarina. Holding Up opened the vane,
+entered `$F4`, and continued north to `$E4`. Both released Up there,
+waited 100 frames and used B to play the song. Java first played the
+Ballad and waited for it to finish, then set the song selection to two.
+PyBoy started with the Frog's Song selected and its learned bit set.
+
+| Milestone, measured from the Frog's Song button press | Java | English DX v1.0 in PyBoy |
+| --- | --- | --- |
+| Spirit appears | Frame 187 | Frame 186 |
+| Bomb appears at the skeleton | Frame 898 | Frame 898 |
+| Award dialog | Open before the follower flag is set | Opens on frame 1058, follower byte still zero |
+| Dismiss the dialog | Rooster appears, follower flag set | Frame 1230, rooster appears, grave status changes from `$80` to `$A0` |
+| Idle 45, Up 28, A 110 | Carrying the revived rooster | Carry flag one, entity type `$D5`, Link height 21 |
+
+The Java run saved with the earned follower, reopened the file in a
+new game session and re-entered the grave. The rooster was present and
+the skeleton was gone. Both runs used normal movement and item inputs
+after staging the village approach and inventory. The comparison
+covers progression and selected state timings. Frame-aligned sprite
+and audio output and uninterrupted travel onward to Bird Key cave
+remain unverified.
+
+All 22 opening replay checkpoints and the frame trace matched the prior
+Java build (trace SHA-256
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).

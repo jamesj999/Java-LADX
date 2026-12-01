@@ -20,6 +20,72 @@ final class BirdKeyEntranceTest {
     private static final Warp TOWER = new Warp(0, 0, 0x0E, 0x38, 0x64, -1);
 
     @Test
+    void frogSongRevivesTheRoosterAndSavesTheFollower(@TempDir Path dir) throws Exception {
+        var save = dir.resolve("rooster.sav");
+        var grave = new Warp(1, 0x1F, 0xE4, 88, 96, -1);
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            var store = SaveRamStore.open(save);
+            store.createNewGame(0, new int[] {1, 0, 0, 0, 0});
+            game.saveState().saveRamStore = store;
+            game.state().screens().selectSaveSlot(0);
+            game.debugTeleport(new Warp(0, 0, 0x92, 88, 104, -1));
+            var d = game.diagnostics();
+            var rooms = d.roomSession();
+            var player = d.playerState();
+            player.inventory().setItemB(InventoryItem.OCARINA.romValue());
+            player.progression().setOcarinaSongFlags(5);
+            player.equipmentLevels().setPowerBraceletLevel(2);
+            player.inventory().setItemA(InventoryItem.POWER_BRACELET.romValue());
+            game.headlessButton("up", true);
+            for (int i = 0; i < 550 && rooms.rooms().currentRoomId() != 0xE4; i++) game.headlessFrame();
+            game.headlessButton("up", false);
+            frames(game, 100);
+            assertEquals(0xE4, rooms.rooms().currentRoomId());
+            player.progression().setSelectedSongIndex(0);
+            walk(game, "b", 2);
+            frames(game, 280);
+            assertFalse(rooms.story().followerFlags().roosterFollowing());
+            player.progression().setSelectedSongIndex(2);
+            walk(game, "b", 2);
+            int spiritFrame = -1, bombFrame = -1;
+            for (int i = 0; i < 1250 && !d.headlessState().dialog(); i++) {
+                game.headlessFrame();
+                for (var e : rooms.rooms().requireActiveRoom().entities().loadedEntities()) {
+                    if (e.sourceLoadOrder() < 0 && e.type() == 0xDC && spiritFrame < 0) spiritFrame = i + 4;
+                    if (e.type() == 2 && bombFrame < 0) bombFrame = i + 4;
+                }
+            }
+            assertTrue(spiritFrame > 0);
+            assertTrue(bombFrame > spiritFrame);
+            assertTrue(d.headlessState().dialog());
+            assertFalse(rooms.story().followerFlags().roosterFollowing());
+            for (int i = 0; i < 100 && !rooms.story().followerFlags().roosterFollowing(); i++) walk(game, "a", 4);
+            assertTrue(rooms.story().followerFlags().roosterFollowing());
+            assertTrue(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .anyMatch(e -> e.type() == 0xD5));
+            frames(game, 45);
+            walk(game, "up", 28);
+            walk(game, "a", 110);
+            assertTrue(d.link().actions().isRoosterCarryActive());
+            game.flows().saves().saveCurrentPlayerState();
+        }
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessIntro();
+            game.saveState().saveRamStore = SaveRamStore.open(save);
+            game.flows().saves().startSavedGame(game.saveState().saveRamStore.readSlot(0));
+            var rooms = game.diagnostics().roomSession();
+            assertTrue(rooms.story().followerFlags().roosterFollowing());
+            game.debugTeleport(grave);
+            frames(game, 3);
+            assertTrue(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .noneMatch(e -> e.type() == 0xDC));
+            assertTrue(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .anyMatch(e -> e.type() == 0xD5));
+        }
+    }
+
+    @Test
     void readTheInscriptionOnTheClosedWeatherVane() {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();

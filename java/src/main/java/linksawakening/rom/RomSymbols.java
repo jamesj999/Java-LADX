@@ -491,4 +491,11 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_6334 = new RomAddress(0x19, 0x6334);
     public static final RomAddress Data_019_63A3 = new RomAddress(0x19, 0x63A3);
     public static final RomAddress Data_019_51AD = new RomAddress(0x19, 0x51AD);
+    public static final RomAddress Unknown064SpriteVariants = new RomAddress(0x19, 0x4DB8);
+    public static final RomAddress Data_019_4E37 = new RomAddress(0x19, 0x4E37);
+    public static final RomAddress Data_019_4EAA = new RomAddress(0x19, 0x4EAA);
+    public static final RomAddress Data_019_4EB0 = new RomAddress(0x19, 0x4EB0);
+    public static final RomAddress Data_019_4EB4 = new RomAddress(0x19, 0x4EB4);
+    public static final RomAddress Data_019_4F1C = new RomAddress(0x19, 0x4F1C);
+    public static final RomAddress Data_019_4F20 = new RomAddress(0x19, 0x4F20);
 }

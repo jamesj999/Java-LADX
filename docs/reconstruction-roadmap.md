@@ -55,6 +55,9 @@ and dies on the return through the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- From a prepared Mabe Village approach, Link can push the weathervane,
+  enter the grave, revive the rooster with the Frog’s Song and lift it.
+  A separate two-room flight reaches the Bird Key. [Rooster route evidence](evidence/eagles-tower-encounters.md#rooster-flight-to-the-bird-key)
 - In Eagle’s Tower, defeating one full Grim Creeper bat wave opens the
   shutters. A controlled Evil Eagle defeat drops the heart and opens
   the route from the rooftop to the Coral Triangle. Both fights used

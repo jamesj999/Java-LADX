@@ -420,6 +420,11 @@ final class RoomEntitySimulation {
                     : effects.roomSessionViews()
                             .indoorStatusTableForMap(loaded.room().mapId());
             int room = loaded.room().roomId();
+            if (loaded.room().mapId() == 0x1F && room == 0xE4 && (roomStatusMask & 0x20) != 0) {
+                var followers = effects.followers().followingNpcState().withRoosterFollowing(true);
+                effects.followers().followingNpcState(followers);
+                loaded.entities().configuration().setFollowingNpcState(followers);
+            }
             if (inTower
                     && (room == 0x14 || room == 0x15 || room == 0x18 || room == 0x19)
                     && (roomStatusMask & 0x20) != 0

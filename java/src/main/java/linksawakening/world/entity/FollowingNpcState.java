@@ -30,6 +30,17 @@ public record FollowingNpcState(
         return new FollowingNpcState(false, 0, false, false, 0, 0, false);
     }
 
+    public FollowingNpcState withRoosterFollowing(boolean following) {
+        return new FollowingNpcState(
+                following,
+                ghostFollowingState,
+                marinFollowing,
+                bowWowFollowing,
+                instrument4Flags,
+                powerBraceletLevel,
+                db10);
+    }
+
     public FollowingNpcState withGhostFollowingState(int state) {
         return new FollowingNpcState(
                 roosterFollowing, state, marinFollowing, bowWowFollowing, instrument4Flags, powerBraceletLevel, db10);

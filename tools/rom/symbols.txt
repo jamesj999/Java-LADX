@@ -645,3 +645,12 @@ Data_019_63A3
 
 # Rectangle drawn while the rooster weathervane moves
 Data_019_51AD
+
+# Rooster grave sprites and spirit path
+Unknown064SpriteVariants
+Data_019_4E37
+Data_019_4EAA
+Data_019_4EB0
+Data_019_4EB4
+Data_019_4F1C
+Data_019_4F20
