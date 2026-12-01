@@ -225,7 +225,7 @@ public final class SmasherController {
         f.replaceEntity(moved);
         if (owner == Ball.FREE
                 && f.link().linkAttackStepAnimationCountdown() == 0
-                && f.liftThrow().sideViewPotPowerBraceletHeld()
+                && f.linkState().braceletPressed()
                 && near(f.inputs().linkEntityX() - moved.x(), 12)
                 && near(f.inputs().linkEntityY() - (moved.y() - moved.z()), 12)
                 && f.liftThrow().beginLift(ballSlot, f.inputs().romLinkDirection())) {

@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
+import linksawakening.world.room.DungeonItemState;
 import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class TurtleRockVireTest {
     @Test
-    void clearsVireAndCollectsTheEasternLavaPuzzleKey() throws Exception {
+    void clearsVireAndSmasherAndCollectsTheStoneBeak() throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
             var d = game.diagnostics();
@@ -76,7 +77,9 @@ final class TurtleRockVireTest {
             assertTrue(rooms.requireActiveRoom().entities().loadedEntities().stream()
                     .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_VIRE));
             game.headlessButton("up", false);
-            for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/east-java.tsv"))) {
+            var route = Files.readAllLines(Path.of("../tools/turtle-rock/east-java.tsv"));
+            route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/smasher-java.tsv")));
+            for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
                 String[] fields = row.split("\t", -1);
                 game.headlessButton(fields[0], true);
@@ -101,6 +104,24 @@ final class TurtleRockVireTest {
                     case "filled" -> assertTrue(room.entities().loadedEntities().stream()
                             .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT));
                     case "key" -> assertEquals(1, d.headlessState().smallKeys());
+                    case "smasher" -> {
+                        assertEquals(0x5B, room.roomId());
+                        assertEquals(8, d.roomSession().entityState().entityHealth(0));
+                    }
+                    case "hp6", "hp4", "hp2", "hp0" -> assertEquals(
+                            Integer.parseInt(fields[2].substring(2)),
+                            d.roomSession().entityState().entityHealth(0));
+                    case "clear" -> assertTrue(room.entities().loadedEntities().stream()
+                            .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_SMASHER));
+                    case "beak" -> {
+                        assertEquals(0x5F, room.roomId());
+                        assertEquals(0xA1, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x28]);
+                        assertEquals(
+                                1,
+                                d.roomSession()
+                                        .dungeon()
+                                        .currentDungeonItemFlagsSnapshot()[DungeonItemState.STONE_BEAK_INDEX]);
+                    }
                     default -> throw new AssertionError(fields[2]);
                 }
             }

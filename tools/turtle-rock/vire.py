@@ -1,4 +1,4 @@
-"""Turtle Rock entrance to the eastern small key, English DX v1.0. Usage: python vire.py ROM"""
+"""Turtle Rock entrance to the Stone Beak, English DX v1.0. Usage: python vire.py ROM"""
 import io
 import sys
 from pathlib import Path
@@ -87,7 +87,9 @@ def capture(rom):
         assert mem[0xFFF6] == 0x57 and not slots(0xBD)
         print("Re-entered", hex(mem[0xFFF6]), "without Vire")
         game.button_release("up")
-        for row in Path(__file__).with_name("east-rom.tsv").read_text().splitlines():
+        route = Path(__file__).with_name("east-rom.tsv").read_text().splitlines()
+        route.extend(Path(__file__).with_name("smasher-rom.tsv").read_text().splitlines())
+        for row in route:
             if not row or row.startswith("#"):
                 continue
             buttons, ticks, *checkpoint = row.split()
@@ -111,6 +113,14 @@ def capture(rom):
                 assert not slots(0xB1) and slots(0x30) and mem[0xDBD0] == 0
             elif checkpoint == ["key"]:
                 assert mem[0xFFF6] == 0x5A and mem[0xDBD0] == 1 and not slots(0x30)
+            elif checkpoint == ["smasher"]:
+                assert mem[0xFFF6] == 0x5B and slots(0x92) and mem[0xC360] == 8
+            elif checkpoint and checkpoint[0] in ("hp6", "hp4", "hp2", "hp0"):
+                assert mem[0xC360] == int(checkpoint[0][2:])
+            elif checkpoint == ["clear"]:
+                assert mem[0xFFF6] == 0x5B and not slots(0x92)
+            elif checkpoint == ["beak"]:
+                assert mem[0xFFF6] == 0x5F and mem[0xD739] == 0xA1 and mem[0xDBCE] == 1
             elif checkpoint:
                 raise ValueError(row)
             if checkpoint:

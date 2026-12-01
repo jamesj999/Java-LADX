@@ -145,6 +145,12 @@ final class FaceShrineEncounterTest {
         assertTrue(contactHurts(slots.get(s)));
         int throwsMade = 0;
         session.entityState().setEntityPowerBraceletButtonHeld(true);
+        for (int i = 0; i < 200; i++) {
+            ball = slots.get(s);
+            tick(ball.x(), ball.y() - ball.z());
+            assertFalse(slots.get(s).status() == EntityStatus.LIFTED, "Holding before contact must not lift the ball");
+        }
+        var input = RoomSessionInspection.component(session, RoomEntityInputs.class);
         List<Integer> health = new ArrayList<>();
         int hp = 8;
         for (int i = 0; i < 1800 && slots.get(0).loaded(); i++) {
@@ -153,7 +159,11 @@ final class FaceShrineEncounterTest {
             if (ball.status() == EntityStatus.LIFTED) {
                 tick(boss.x() - 20, boss.y() + 16);
                 if (runtime.commands().throwLiftedEntity(0)) throwsMade++;
-            } else tick(ball.x(), ball.y() - ball.z());
+            } else {
+                input.updateBraceletPressed((i & 1) == 0);
+                tick(ball.x(), ball.y() - ball.z());
+                input.updateBraceletPressed(false);
+            }
             if (hp != runtime.enemies().enemyHealth(0)) {
                 hp = runtime.enemies().enemyHealth(0);
                 health.add(hp);
