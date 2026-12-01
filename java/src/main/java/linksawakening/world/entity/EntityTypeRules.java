@@ -69,6 +69,10 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOBLIN_ARROW
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOBLIN_KING;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOBLIN_SWORD;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOLDORM;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_BOTTOM_LEFT;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_BOTTOM_RIGHT;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_OCTOROK;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_OCTOROK_ROCK;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PAIRODD;
@@ -367,6 +371,11 @@ public final class EntityTypeRules {
         return switch (type) {
             case ENTITY_WRECKING_BALL -> 0x80;
             case 0xA7 -> 0xA4;
+            // Normal contact box, block hitbox and HITFLAGS_IGNORE_HITS.
+            case ENTITY_MOVING_BLOCK_LEFT_TOP,
+                    ENTITY_MOVING_BLOCK_LEFT_BOTTOM,
+                    ENTITY_MOVING_BLOCK_BOTTOM_LEFT,
+                    ENTITY_MOVING_BLOCK_BOTTOM_RIGHT -> 0x84;
             case ENTITY_GEL -> 0x10;
             case ENTITY_GENIE -> GenieMotion.INITIAL_HITBOX_FLAGS;
             case ENTITY_SIDE_VIEW_POT -> 0xBD;

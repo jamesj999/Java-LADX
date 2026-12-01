@@ -1,0 +1,107 @@
+package linksawakening.world.room;
+
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.regex.Pattern;
+import linksawakening.app.GameSession;
+import linksawakening.state.Direction;
+import linksawakening.state.Tunic;
+import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.EntityStatus;
+import linksawakening.world.entity.RomRandomByteSource;
+import linksawakening.world.transition.Warp;
+import org.junit.jupiter.api.Test;
+
+@RequiresRom
+final class EaglesTowerRouteTest {
+    private static final Pattern FIELDS = Pattern.compile("\\s+");
+    private static final Pattern CHORD = Pattern.compile("\\+");
+
+    @Test
+    void entranceToFirstPillar() throws Exception {
+        try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
+            stageEntrance(game);
+            var diagnostics = game.diagnostics();
+            var rooms = diagnostics.roomSession();
+            assertEquals(0x0E, rooms.rooms().currentRoomId());
+            for (String line : Files.readAllLines(Path.of("../tools/eagles-tower/entrance-java.tsv"))) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                String[] fields = FIELDS.split(line, -1);
+                String[] buttons = fields[0].equals("none") ? new String[0] : CHORD.split(fields[0], -1);
+                for (String button : buttons) game.headlessButton(button, true);
+                int frames = Integer.parseInt(fields[1]);
+                for (int i = 0; i < frames; i++) game.headlessFrame();
+                for (String button : buttons) game.headlessButton(button, false);
+                if (fields.length == 2) continue;
+
+                int expectedRoom = switch (fields[2]) {
+                    case "east-hall" -> 0x0F;
+                    case "like-like-room", "small-key" -> 0x10;
+                    case "unlocked-door" -> 0x0C;
+                    case "stairs", "carry" -> 0x1A;
+                    case "west-gate", "first-pillar", "west-exit-blocked" -> 0x15;
+                    case "ball-room", "lift", "return", "gate-intact" -> 0x16;
+                    default -> throw new IllegalArgumentException(line);
+                };
+                assertEquals(expectedRoom, rooms.rooms().currentRoomId(), line);
+                var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
+                switch (fields[2]) {
+                    case "small-key" -> assertEquals(1, diagnostics.headlessState().smallKeys());
+                    case "unlocked-door" -> assertEquals(0, diagnostics.headlessState().smallKeys());
+                    case "first-pillar" -> {
+                        assertEquals(1, rooms.dungeon().eaglesTower().pillars());
+                        assertEquals(0x20, rooms.dungeon().indoorBRoomStatusSnapshot()[0x15] & 0x20);
+                        assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
+                    }
+                    case "lift", "carry", "return", "west-gate", "west-exit-blocked" -> assertTrue(entities.stream()
+                            .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                    && entity.status() == EntityStatus.LIFTED), line);
+                    case "gate-intact" -> {
+                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                && entity.status() == EntityStatus.ACTIVE));
+                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_TOP));
+                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_BOTTOM));
+                    }
+                    default -> {}
+                }
+                if (fields[2].equals("west-exit-blocked")) {
+                    assertEquals(20, diagnostics.link().position().romEntityX());
+                    assertEquals(80, diagnostics.link().position().romEntityY());
+                    assertEquals(0xDC, RoomNavigationFixture.objectAt(rooms, 0x51));
+                }
+            }
+        }
+    }
+
+    private static void stageEntrance(GameSession game) {
+        game.initializeHeadlessNewGame();
+        game.openingState().wakeUp(null);
+        game.openingState().shield(null);
+        var diagnostics = game.diagnostics();
+        var player = diagnostics.playerState();
+        player.equipmentLevels().setTunic(Tunic.BLUE);
+        player.vitals().setMaxHearts(8);
+        player.vitals().setHealth(64);
+        player.progression().setMedicineCount(1);
+        player.progression().setHasFlippers(true);
+        player.progression().setBirdKeyCount(1);
+        player.equipmentLevels().setSwordLevel(1);
+        player.equipmentLevels().setShieldLevel(1);
+        player.equipmentLevels().setPowerBraceletLevel(2);
+        player.inventory().setItemA(1);
+        player.inventory().setItemB(3);
+        player.inventory().setSubscreenItems(new int[] {2, 4, 6, 8, 9, 10, 12, 0, 0, 0});
+        player.ammunition().setBombCount(10);
+        var session = diagnostics.roomSession();
+        session.dungeon().restoreDungeonProgressFlags(new byte[] {3, 3, 3, 3, 3, 3, 0, 0});
+        session.transitions().loadWarpDestination(new Warp(1, 6, 0x0E, 80, 124, -1));
+        diagnostics.link().position().setRoomEntryRomPosition(80, 124);
+        diagnostics.link().animation().setDirection(Direction.UP.javaIndex());
+    }
+}
