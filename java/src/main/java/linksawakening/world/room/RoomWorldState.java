@@ -6,6 +6,7 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
 import linksawakening.state.EaglesTowerState;
+import linksawakening.world.entity.SavedRoomStatusView;
 import linksawakening.world.transition.Warp;
 
 /** Persistent room-status regions, dungeon inventory, and ROM map-layout queries. */
@@ -241,6 +242,10 @@ final class RoomWorldState implements RoomDungeon {
             if ((overworldRoomStatus[next] & 0x80) != 0) return next;
         }
         return source;
+    }
+
+    SavedRoomStatusView savedRoomStatusView() {
+        return SavedRoomStatusView.of(overworldRoomStatus, indoorARoomStatus, indoorBRoomStatus);
     }
 
     byte[] overworldRoomStatus() {

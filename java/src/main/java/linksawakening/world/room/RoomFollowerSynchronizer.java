@@ -160,6 +160,7 @@ final class RoomFollowerSynchronizer {
         var configuration = loaded.entities().configuration();
 
         configuration.setLiftedLinkC13B(dependencies.followers().followingEntityYOffset());
+        configuration.setSavedRoomStatus(dependencies.roomState().savedRoomStatusView());
         configuration.setEntityRoomStatus(dependencies.roomSessionViews().activeRoomStatusFlags(loaded.room()));
         configuration.setDungeonMinibossReady(loaded.room().mapId() >= 0
                 && loaded.room().mapId() < dependencies.roomState().dungeonProgressFlags().length
