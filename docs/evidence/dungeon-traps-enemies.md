@@ -1,7 +1,8 @@
 # Dungeon traps and enemies source audit
 
-This audit records source locations and existing engine behavior. It adds no
-entity implementations or ROM data.
+The initial audit recorded source locations and existing engine behavior.
+The implementation and verification notes below cover the laser dispatch
+change and the two real-room tests.
 
 ## Handler and room references
 
@@ -40,7 +41,7 @@ The Beetle Spawner's child uses type `$B2` too. Hardhit Beetle has a separate
 handler and room entry.
 [Child spawn](../../LADX-Disassembly/src/code/entities/15_beetle_spawner.asm#L27)
 
-## Production integration findings
+## Production integration findings at the audit baseline
 
 - `RoomLoader` reads ROM entity streams. `RoomLoadCoordinator` passes the
   loaded snapshot and ROM collaborators to `RoomEntityRuntimeBuilder`.
@@ -64,7 +65,7 @@ handler and room entry.
   [Saved location default](../../LADX-Disassembly/src/code/bank1.asm#L377),
   [Room loader spawn](../../LADX-Disassembly/src/code/bank0.asm#L7375)
 
-## Verification scope
+## Audit baseline verification
 
 The room references come from static source inspection. No new tests,
 production room replays or emulator comparisons were added for this audit.
@@ -73,3 +74,65 @@ The existing `EntityRuntimeLasersTest`, `IronMaskRuntimeTest`, and
 `EntityRuntimeHookshotTest` passed all 10 focused tests. The full
 `./gradlew test` gate passed 3,118 tests, with zero failures and one skipped
 OpenAL live test.
+
+## Implementation and real-room coverage
+
+Types `$2A` and `$2B` now dispatch through `EntityHandlerRegistry`. The
+handler owns the existing parent, sensor and beam callbacks. Room setup still
+prepares each slot's role. The registry runs the callbacks between the same two
+stages that bracketed direct dispatch in the slot pipeline.
+[LaserHandler](../../java/src/main/java/linksawakening/world/entity/LaserHandler.java)
+
+`DungeonTrapRoomTest` loads the room streams through `RoomSession` and reads
+the ROM through `TestRom.open()` via the room fixture. It covers sensor movement,
+beam spawn, travel and the eight-point Link damage event in Eagle's Tower
+`06:03`. It also covers the standard hookshot removing the Iron Mask's mask
+in Angler's Tunnel `03:63`. The detached mask appears at the hookshot head
+with a ROM-backed sprite definition. Both cases run against real room
+collision, using scripted Link coordinates at the entity-frame boundary.
+[DungeonTrapRoomTest](../../java/src/test/java/linksawakening/world/room/DungeonTrapRoomTest.java)
+
+The first baseline probe aimed below the laser at `(64,120)`. The beam
+disappeared after `(66,112)` without a damage event. The first mask probe
+sampled after one frame and missed the odd-slot target. The final scenarios aim
+along the beam's horizontal path and exercise both hookshot slot parities.
+Those scenarios passed against the baseline Java dispatch before the move.
+
+
+With `LA_ROM` set to English DX v1.0, `./gradlew spotlessApply` passed.
+The focused Gradle test selection covered `DungeonTrapRoomTest`,
+`EntityRuntimeLasersTest`, `IronMaskRuntimeTest` and both test classes
+matching `*EntityRuntimeHookshotTest`. It passed 31 tests with zero failures
+or skips. The full `./gradlew test` gate passed 3,120 tests, with zero
+failures and one skipped OpenAL live test.
+
+## PyBoy state comparison
+
+PyBoy 2.8.1 used the English DX v1.0 ROM and an empty in-memory save. The setup
+followed the house-door redirection used by the Slime Eye capture. It replaced
+the four warp entries with dungeon map `06`, room `03`, spawn `(80,96)`,
+cleared the house entity statuses and positioned Link at the door. The ROM
+loader populated the dungeon slots. After the transition settled, the probe
+cleared Link's invincibility once and held his position at `(52,96)` with zero
+X/Y speed each frame. Entity slots, timers and RNG ran normally after room
+entry. This was an injected room visit. [PyBoy warp setup reference](../../tools/slime-eye/capture.py)
+
+| Checkpoint | Baseline Java room tick | PyBoy observation |
+| --- | --- | --- |
+| Beam spawn | Frame 26, slot 15 at (72,96) | Sample 23, slot 15 at (72,96) |
+| Four live ticks after spawn | X 68, 64, 60, 56 at Y 96 | X 68, 64, 60, 56 at Y 96 |
+| Fifth live tick | Beam removed with 8 points of Link damage | Beam removed with 8 in the health subtraction buffer |
+
+The comparison aligns at beam spawn. The frame numbers use different entry
+points and the sensor has an existing trajectory discrepancy. In PyBoy its
+first step was from `(72,96)` to `(56,96)`. The existing Java direction-1
+step uses `(-6,+14)`. Java's movement table and sensor collision behavior
+remain as they were at the audit baseline. No mask or pixel comparison was
+performed.
+
+## Remaining scope
+
+The detached mask's weapon-grab follow-through remains open. The Flame
+Shooter, Fireball Shooter, both Tractor Devices, Knight, Anti-Kirby, Vire,
+Hopper, Flying Hopper Bombs, Beetle Spawner, Hardhit Beetle, Bouncing Boulder,
+Wrecking Ball, Thwimp and both Thwomp types retain their audit status.
