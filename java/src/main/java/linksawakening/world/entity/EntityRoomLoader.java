@@ -255,6 +255,7 @@ public final class EntityRoomLoader {
             x += 8;
             y += 8;
         }
+        // EntityInitMrWrite shares the X-only shift at $03:4A52.
         if (type == 0x39 || type == EntityRomConstants.ENTITY_MR_WRITE) {
             x += 8;
         }

@@ -7,10 +7,8 @@ import java.util.List;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
-import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityLinkCollisionRules;
 import linksawakening.world.entity.EntityStatus;
-import linksawakening.world.entity.EntityTickStage;
 
 /** MrWriteEntityHandler, Christine's branch in indoor B room D9 ($18:4B9D–4C74). */
 final class ChristineHandler {
@@ -27,12 +25,8 @@ final class ChristineHandler {
     private int bodyVariant;
     private EntitySpriteDefinition sprites;
 
-    static void install(EntityHandlerRegistry registry) {
-        registry.registerTick(ENTITY_MR_WRITE, EntityTickStage.PHASE_4_BEFORE_FOLLOWER, frame -> {
-            var room = frame.roomInspection();
-            if (!room.indoorRoom() || room.entityRoomId() != 0xD9) return true;
-            return frame.motion(ChristineHandler.class, ChristineHandler::new).tick(frame);
-        });
+    static boolean advance(EntityFrameExecution frame) {
+        return frame.motion(ChristineHandler.class, ChristineHandler::new).tick(frame);
     }
 
     private boolean tick(EntityFrameExecution frame) {

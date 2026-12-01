@@ -20,7 +20,7 @@ public final class GameplayScreenAdapter implements GameplayScreenDriver {
 
     @Override
     public boolean interceptFrameInput() {
-        return input.tryPresentFileSave() || input.tryPresentWorldMap();
+        return input.tryPresentLetterPicture() || input.tryPresentFileSave() || input.tryPresentWorldMap();
     }
 
     @Override

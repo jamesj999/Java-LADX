@@ -18,6 +18,7 @@ import linksawakening.app.host.Host;
 import linksawakening.app.input.GameplayScreenAdapter;
 import linksawakening.app.input.SessionInput;
 import linksawakening.app.presentation.FramePresentation;
+import linksawakening.app.screen.LetterPictureScreen;
 import linksawakening.app.screen.ScreenSet;
 import linksawakening.app.screen.WorldMapScreen;
 import linksawakening.app.services.SessionServices;
@@ -117,6 +118,7 @@ public final class SessionWiring {
                 navigator,
                 wired.saves(),
                 prepared.completion(),
+                new LetterPictureScreen(s.input(), state.screens(), state.sounds(), navigator, prepared.completion()),
                 new WorldMapScreen(
                         s.rom().romData(),
                         s.world().roomSession(),

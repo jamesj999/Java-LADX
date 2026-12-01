@@ -8,6 +8,7 @@ import linksawakening.app.screen.FileSaveScreen;
 import linksawakening.app.screen.GameplayScreen;
 import linksawakening.app.screen.GameplayScreenDriver;
 import linksawakening.app.screen.InputCompletion;
+import linksawakening.app.screen.LetterPictureScreen;
 import linksawakening.app.screen.SaveActions;
 import linksawakening.app.screen.ScreenNavigator;
 import linksawakening.app.screen.ScreenSet;
@@ -31,6 +32,7 @@ final class ScreenWiring {
             ScreenNavigator navigator,
             SaveActions saves,
             InputCompletion completion,
+            LetterPictureScreen letterPicture,
             WorldMapScreen worldMap,
             GameplayScreenDriver driver) {
         return new ScreenSet(
@@ -53,6 +55,7 @@ final class ScreenWiring {
                         completion)),
                 new FileSaveScreen(new FileSaveScreen.Dependencies(
                         c.screens(), c.input().inputState(), c.input().inputConfig(), saves, navigator, completion)),
+                letterPicture,
                 worldMap,
                 new GameplayScreen(driver));
     }

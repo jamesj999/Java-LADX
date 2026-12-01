@@ -13,6 +13,7 @@ import linksawakening.app.input.InputRouter;
 import linksawakening.app.presentation.RenderStateAssembler;
 import linksawakening.app.screen.FileSaveScreen;
 import linksawakening.app.screen.GameplayScreen;
+import linksawakening.app.screen.LetterPictureScreen;
 import linksawakening.app.screen.WorldMapScreen;
 import linksawakening.app.services.SessionServices;
 import linksawakening.app.state.FrameClock;
@@ -214,7 +215,8 @@ public class GameSession implements AutoCloseable {
             context.state().input().complete();
         }
 
-        boolean attenuated = ((screens.currentScreen() instanceof WorldMapScreen
+        boolean attenuated = ((screens.currentScreen() instanceof LetterPictureScreen
+                                || screens.currentScreen() instanceof WorldMapScreen
                                 || screens.currentScreen() instanceof FileSaveScreen)
                         && (screens.menuTransition == null || screens.menuTransition.menuAudioActive()))
                 || (screens.currentScreen() instanceof GameplayScreen

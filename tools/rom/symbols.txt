@@ -760,3 +760,8 @@ KnightIronBallSpinningYOffsets
 Data_018_4B15
 MrWrite1SpriteVariants
 MrWrite2SpriteVariants
+Data_018_4B55
+ChristineTiles
+PeachTilemap
+PeachAttrmap
+Data_021_7696

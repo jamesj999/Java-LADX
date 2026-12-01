@@ -582,4 +582,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_018_4B15 = new RomAddress(0x18, 0x4B15);
     public static final RomAddress MrWrite1SpriteVariants = new RomAddress(0x18, 0x4B99);
     public static final RomAddress MrWrite2SpriteVariants = new RomAddress(0x18, 0x4B95);
+    public static final RomAddress Data_018_4B55 = new RomAddress(0x18, 0x4B55);
+    public static final RomAddress ChristineTiles = new RomAddress(0x10, 0x5800);
+    public static final RomAddress PeachTilemap = new RomAddress(0x08, 0x7422);
+    public static final RomAddress PeachAttrmap = new RomAddress(0x24, 0x6459);
+    public static final RomAddress Data_021_7696 = new RomAddress(0x21, 0x7696);
 }

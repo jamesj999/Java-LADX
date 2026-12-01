@@ -22,12 +22,13 @@ public final class BackgroundSceneLoader {
 
     public BackgroundScene load(BackgroundSceneSpec spec) {
         var tileAddress = sceneAddress(spec.tilemapBank(), spec.tilemapAddr());
-        boolean save = spec.equals(BackgroundSceneCatalog.FILE_SAVE);
-        int[] tilemap = save
-                ? RomBank.decodeBackgroundMap(romData, tileAddress, saveMenuBase())
+        boolean checkerboard =
+                spec.equals(BackgroundSceneCatalog.FILE_SAVE) || spec.equals(BackgroundSceneCatalog.LETTER_PICTURE);
+        int[] tilemap = checkerboard
+                ? RomBank.decodeBackgroundMap(romData, tileAddress, checkerboardBase())
                 : RomBank.decodeBackgroundMap(romData, tileAddress, 0x7E);
         int[] attrmap = RomBank.decodeBackgroundMap(
-                romData, sceneAddress(spec.attrmapBank(), spec.attrmapAddr()), save ? 0x06 : 0x00);
+                romData, sceneAddress(spec.attrmapBank(), spec.attrmapAddr()), checkerboard ? 0x06 : 0x00);
         // Erase/copy attrmaps are partial writes over the selection screen's VRAM.
         if (spec.equals(BackgroundSceneCatalog.FILE_ERASE) || spec.equals(BackgroundSceneCatalog.FILE_COPY)) {
             var selection = BackgroundSceneCatalog.FILE_SELECTION_COMMANDS;
@@ -43,7 +44,7 @@ public final class BackgroundSceneLoader {
                 RomBank.loadPalettes(romData, sceneAddress(spec.palettesBank(), spec.palettesAddr() + 0x40), 8));
     }
 
-    private static int[] saveMenuBase() {
+    private static int[] checkerboardBase() {
         int[] tiles = new int[BG_MAP_TILE_COUNT];
         for (int y = 0; y < BG_MAP_TILE_HEIGHT; y++) {
             for (int x = 0; x < SCREEN_TILE_WIDTH; x++) {

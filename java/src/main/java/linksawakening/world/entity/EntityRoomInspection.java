@@ -34,6 +34,18 @@ public final class EntityRoomInspection {
         spriteTiles = tiles;
     }
 
+    private boolean letterPictureRequested;
+
+    void requestLetterPicture() {
+        letterPictureRequested = true;
+    }
+
+    public boolean consumeLetterPictureRequest() {
+        boolean requested = letterPictureRequested;
+        letterPictureRequested = false;
+        return requested;
+    }
+
     void reachEnding() {
         endingReached = true;
     }

@@ -35,7 +35,8 @@ final class WorldLayers {
                 if (state.worldMap() != null) layers.add(state.worldMap());
                 return;
             }
-            case TITLE, CUTSCENE, FILE_MENU, FILE_SAVE -> background.fill(layers, state, showMenuObjects);
+            case LETTER_PICTURE, TITLE, CUTSCENE, FILE_MENU, FILE_SAVE -> background.fill(
+                    layers, state, showMenuObjects);
         }
         addDialog(state, painter);
         if (state.screen() == RenderScreen.OVERWORLD

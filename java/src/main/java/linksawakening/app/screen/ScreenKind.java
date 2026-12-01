@@ -6,6 +6,7 @@ public enum ScreenKind {
     CUTSCENE,
     FILE_MENU,
     FILE_SAVE,
+    LETTER_PICTURE,
     WORLD_MAP,
     GAMEPLAY
 }

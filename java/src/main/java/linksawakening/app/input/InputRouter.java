@@ -17,6 +17,7 @@ import linksawakening.app.debug.DebugLog;
 import linksawakening.app.gameplay.DebugScroll;
 import linksawakening.app.screen.FileSaveScreen;
 import linksawakening.app.screen.GameplayScreen;
+import linksawakening.app.screen.LetterPictureScreen;
 import linksawakening.app.screen.Screen;
 import linksawakening.app.screen.ScreenKind;
 import linksawakening.app.screen.TitleScreen;
@@ -77,7 +78,9 @@ public final class InputRouter implements DebugScroll {
                 Screen current = actions.navigator().current();
                 if (current instanceof GameplayScreen gameplay) {
                     gameplay.requestFileSave();
-                } else if (!(current instanceof FileSaveScreen) && !(current instanceof WorldMapScreen)) {
+                } else if (!(current instanceof FileSaveScreen)
+                        && !(current instanceof WorldMapScreen)
+                        && !(current instanceof LetterPictureScreen)) {
                     actions.lifecycle().requestStop();
                 }
             }
@@ -265,6 +268,12 @@ public final class InputRouter implements DebugScroll {
             return true;
         }
         return false;
+    }
+
+    public boolean tryPresentLetterPicture() {
+        if (!world.roomSession().entities().consumeLetterPictureRequest()) return false;
+        ((LetterPictureScreen) actions.navigator().screen(ScreenKind.LETTER_PICTURE)).open();
+        return true;
     }
 
     public boolean tryPresentWorldMap() {

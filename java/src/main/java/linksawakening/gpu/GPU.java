@@ -88,6 +88,13 @@ public final class GPU {
         titleIntro.loadIntroSequenceTiles(romData);
     }
 
+    /** LoadChristinePortraitTiles ($00:2E10) copies the adjusted GBC sheet to vTiles2. */
+    public void loadLetterPictureTiles(Rom rom) {
+        loadBaseOverworldTiles(rom);
+        var source = RomSymbols.ChristineTiles.withGbcBank();
+        vram.loadTilesFromROM(rom, source.bank(), source.address(), 0x80, 0x100);
+    }
+
     public void loadWorldMapTiles(Rom rom) {
         loadBaseOverworldTiles(rom);
         vram.loadTilesFromROM(rom, 0x2C, 0x7800, 0x80, 0x0F0);

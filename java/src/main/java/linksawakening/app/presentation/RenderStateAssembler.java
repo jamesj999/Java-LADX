@@ -8,9 +8,12 @@ import linksawakening.app.services.UiServices;
 import linksawakening.app.services.VisualServices;
 import linksawakening.app.services.WorldServices;
 import linksawakening.app.state.SessionState;
+import linksawakening.gpu.GPU;
 import linksawakening.render.GameFrameSceneBuilder;
 import linksawakening.render.GameFrameState;
 import linksawakening.render.RenderScreen;
+import linksawakening.scene.BackgroundScene;
+import linksawakening.scene.BackgroundSceneCatalog;
 import linksawakening.world.transition.Warp;
 
 /**
@@ -23,7 +26,9 @@ public final class RenderStateAssembler {
     private final GameFrameSceneBuilder frameSceneBuilder = new GameFrameSceneBuilder();
     private final int[] greenObjectsSpritePalette = {0, 0, 0x0010A840, 0x00F8B888};
     private final RomServices rom;
-    private linksawakening.gpu.GPU saveMenuTiles;
+    private GPU saveMenuTiles;
+    private GPU letterTiles;
+    private BackgroundScene letterPicture;
     private final WorldServices world;
     private final PlayerServices player;
     private final UiServices ui;
@@ -62,10 +67,16 @@ public final class RenderStateAssembler {
         var gpu = rom.gpu();
         if (currentRenderScreen() == RenderScreen.FILE_SAVE) {
             if (saveMenuTiles == null) {
-                saveMenuTiles = new linksawakening.gpu.GPU();
+                saveMenuTiles = new GPU();
                 saveMenuTiles.loadSaveMenuTiles(rom.romData());
             }
             gpu = saveMenuTiles;
+        } else if (currentRenderScreen() == RenderScreen.LETTER_PICTURE) {
+            if (letterTiles == null) {
+                letterTiles = new GPU();
+                letterTiles.loadLetterPictureTiles(rom.romData());
+            }
+            gpu = letterTiles;
         }
         var tiles = gpu;
         var menu = state.screens().menuTransition;
@@ -96,6 +107,15 @@ public final class RenderStateAssembler {
                 .withDialogController(ui.dialogController());
         switch (screen) {
             case OVERWORLD -> fillOverworld();
+            case LETTER_PICTURE -> {
+                if (letterPicture == null)
+                    letterPicture = rom.backgroundSceneLoader().load(BackgroundSceneCatalog.LETTER_PICTURE);
+                inputs.withBackground(
+                        letterPicture.tilemap(),
+                        letterPicture.attrmap(),
+                        letterPicture.palettes(),
+                        letterPicture.objectPalettes());
+            }
             case TITLE, CUTSCENE -> fillBackground();
             case FILE_MENU, FILE_SAVE, WORLD_MAP -> {
                 /* The screen publishes its menu frame below. */

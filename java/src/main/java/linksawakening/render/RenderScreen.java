@@ -6,6 +6,7 @@ public enum RenderScreen {
     OVERWORLD,
     CUTSCENE,
     FILE_MENU,
+    LETTER_PICTURE,
     WORLD_MAP,
     FILE_SAVE
 }

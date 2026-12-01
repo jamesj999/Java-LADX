@@ -8,6 +8,8 @@ import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.EntityProjectileEvent;
 
 public interface RoomEntities {
+    boolean consumeLetterPictureRequest();
+
     boolean endingReached();
 
     boolean inBossBattle();

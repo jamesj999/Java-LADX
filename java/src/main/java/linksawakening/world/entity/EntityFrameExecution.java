@@ -399,6 +399,10 @@ public final class EntityFrameExecution {
         presentationState.writeSpriteSelection(selection.withObjectPalettes(palettes));
     }
 
+    public void requestLetterPicture() {
+        roomInspection().requestLetterPicture();
+    }
+
     public void requestMusic(int track) {
         presentationState.writePendingMusicTrack(track);
     }

@@ -85,6 +85,10 @@ public final class BackgroundSceneCatalog {
             RomSymbols.MenuFileSaveAttrmap.address(),
             RomSymbols.Data_021_75B6.bank(),
             RomSymbols.Data_021_75B6.address());
+    public static final BackgroundSceneSpec LETTER_PICTURE = new BackgroundSceneSpec(
+            RomSymbols.PeachTilemap.bank(), RomSymbols.PeachTilemap.address(),
+            RomSymbols.PeachAttrmap.bank(), RomSymbols.PeachAttrmap.address(),
+            RomSymbols.Data_021_7696.bank(), RomSymbols.Data_021_7696.address());
     public static final BackgroundSceneSpec WORLD_MAP = new BackgroundSceneSpec(
             RomSymbols.WorldMapTilemap.bank(),
             RomSymbols.WorldMapTilemap.address(),

@@ -6,6 +6,7 @@ public record ScreenSet(
         CutsceneScreen cutscene,
         FileMenuScreen fileMenu,
         FileSaveScreen fileSave,
+        LetterPictureScreen letterPicture,
         WorldMapScreen worldMap,
         GameplayScreen gameplay) {
     public Screen screen(ScreenKind kind) {
@@ -14,6 +15,7 @@ public record ScreenSet(
             case CUTSCENE -> cutscene;
             case FILE_MENU -> fileMenu;
             case FILE_SAVE -> fileSave;
+            case LETTER_PICTURE -> letterPicture;
             case WORLD_MAP -> worldMap;
             case GAMEPLAY -> gameplay;
         };
