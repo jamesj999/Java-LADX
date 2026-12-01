@@ -12,6 +12,7 @@ import static linksawakening.world.entity.EntitySnapshots.withVariant;
 import static linksawakening.world.entity.EntitySnapshots.withZ;
 
 import java.util.Objects;
+import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
@@ -155,6 +156,10 @@ public final class EntityStoryController {
         }
     }
 
+    private final int[] madamDirection = new int[EntityRoomLoader.MAX_ENTITIES];
+    private final int[] madamSpeedZ = new int[EntityRoomLoader.MAX_ENTITIES];
+    private final int[] madamFractionZ = new int[EntityRoomLoader.MAX_ENTITIES];
+
     public void advanceMadamMeowMeow(
             RoomEntity entity, int frameCounter, int linkEntityX, int linkEntityY, boolean linkAirborne) {
         int slot = entity.slot();
@@ -164,24 +169,34 @@ public final class EntityStoryController {
         }
         int xDistance = signedByte((linkEntityX - entity.x()) & 0xFF);
         int yDistance = signedByte((linkEntityY - entity.y()) & 0xFF);
-        int direction = Math.abs(xDistance) >= Math.abs(yDistance) ? (xDistance < 0 ? 1 : 0) : (yDistance < 0 ? 2 : 3);
-        int variant = direction * 2 + ((frameCounter >>> 4) & 0x01);
-        this.slots.replace(entity.slot(), withVariant(entity, variant));
-        boolean linkFacingMadam = (this.linkState.readLastRomLinkDirection() ^ 0x01) == direction;
-        boolean interactionWindow = ((yDistance + 0x14) & 0xFF) < 0x28 && ((xDistance + 0x10) & 0xFF) < 0x20;
-        if (this.linkState.readActionButtonAHeld()
-                && interactionWindow
-                && linkFacingMadam
-                && !this.linkState.readDialogActive()
-                && !this.linkState.readInventoryAppearing()
-                && !linkAirborne
-                && this.linkState.readDialogCooldown() == 0
-                && this.linkState.readWindowY() == 0x80) {
-            var bowWowMotion = this.motions.get(BowWowMotion.class, BowWowMotion::new);
+        // GetEntityDirectionToLink_06 chooses the vertical axis on ties.
+        int direction = Math.abs(yDistance) >= Math.abs(xDistance) ? (yDistance < 0 ? 2 : 3) : (xDistance < 0 ? 1 : 0);
+        if ((frameCounter & 0x1F) == 0) madamDirection[slot] = direction;
+        int inertia = (physicsTables.readEntityInertia(slot) + 1) & 0xFF;
+        physicsTables.writeEntityInertia(slot, inertia);
+        int variant = (3 - madamDirection[slot]) * 2 + ((inertia >>> 4) & 1);
+        var updated = withVariant(entity, variant);
+        var bowWowMotion = this.motions.get(BowWowMotion.class, BowWowMotion::new);
+        if (bowWowMotion.readBowWowState() == 0x80) {
+            int z = addFallingSpeedToPosition(entity.z(), madamSpeedZ[slot], madamFractionZ, slot);
+            madamSpeedZ[slot] -= 2;
+            if (z == 0 || (z & 0x80) != 0) {
+                z = 0;
+                madamSpeedZ[slot] = (frameCounter & 0x3F) == 0 ? 0x10 : 0;
+            }
+            updated = withZ(updated, z);
+        }
+        this.slots.replace(slot, updated);
+        if (!roomInspection.gameplayEntityTimersInteractive(false)) return;
+        // $5BC7 restores ground Y before pushing Link, even during a hop.
+        if (RoomEntityCombatRules.overlapsLink(withZ(updated, 0), linkEntityX, linkEntityY)) {
+            backgroundMechanics.requestLinkPush(updated, EntityLinkCollisionRules.STANDARD_PUSH);
+        }
+        if (roomInspection.sourceNpcInteractionAllowed(xDistance, yDistance, linkAirborne, direction)) {
             if ((this.roomVariables.readInstrument2Flags() & 0x02) != 0 && bowWowMotion.readBowWowState() == 0x01) {
                 bowWowMotion.writeBowWowState(0);
                 this.physicsTables.writeEnemyTransitionCountdown(slot, 0x10);
-                this.events.dialog(1, 0x2F);
+                this.events.dialog(DialogRequest.atLinkY(1, 0x2F, 0));
                 return;
             }
             int dialogLowId =
@@ -190,7 +205,7 @@ public final class EntityStoryController {
                         case 1 -> 0x32;
                         default -> 0x31;
                     };
-            this.events.dialog(1, dialogLowId);
+            this.events.dialog(DialogRequest.atLinkY(1, dialogLowId, 0));
         }
     }
 
