@@ -62,6 +62,7 @@ final class RoomLoadCoordinator implements RoomRooms {
             dependencies.location().setRespawnPoint(spawn, indoorRoom);
         }
         dependencies.entityFrame().recentRoomEntityClears().reset();
+        dependencies.puzzles().switchButtonPressed(0); // wSwitchButtonPressed ($C1CB)
         // hFreeWarpDataAddress is the source wIsIndoor ($00:18AD–18B0).
         // $00:1904/$00:1952 clear only when destination indoor status differs.
         if (wasIndoor != (warp.category() != Warp.CATEGORY_OVERWORLD)) {
