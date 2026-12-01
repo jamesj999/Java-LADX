@@ -350,6 +350,7 @@ final class EntitySlotPipeline {
         state.events().clearPendingLikeLikeEvents();
         state.events().clearPendingBombExplosionEvents();
         state.events().clearHookshotBridgeUpdates();
+        state.events().clearBackgroundDrawCommands();
         state.roomVariables().writePendingSwitchBlockAnimationRequest(false);
         if (state.linkState().readLinkPlayingOcarinaCountdown() >= 0x10
                 && state.linkState().readOcarinaAnimationCounter() == 0x14) {

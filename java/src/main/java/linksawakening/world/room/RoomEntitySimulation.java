@@ -415,6 +415,9 @@ final class RoomEntitySimulation {
         effects.roomTileRedraw()
                 .applyHookshotBridgeUpdates(
                         loaded.contents(), loaded.entities().inspection().hookshotBridgeUpdates());
+        effects.roomTileRedraw()
+                .applyBackgroundDrawCommands(
+                        loaded.contents(), loaded.entities().inspection().backgroundDrawCommands());
         loaded.room().replaceEntities(loaded.entities().inspection().view());
         boolean objectRequests = !bombExplosionEvents.isEmpty();
         effects.roomObjectMutations().applyBombObjectInteractions(loaded, bombExplosionEvents);

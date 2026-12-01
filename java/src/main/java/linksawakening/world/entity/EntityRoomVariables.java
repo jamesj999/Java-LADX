@@ -41,6 +41,16 @@ final class EntityRoomVariables {
     private boolean roomTransitionActive;
     private int entityGoldenLeavesCount;
     private int instrument1Flags;
+    private int shopItemInHand = -1;
+
+    int shopItemInHand() {
+        return shopItemInHand;
+    }
+
+    void setShopItemInHand(int item) {
+        shopItemInHand = item;
+    }
+
     private int instrument2Flags;
     private int entityInteractionCountdown;
     private boolean freeMovementMode;

@@ -46,6 +46,7 @@ public final class PlayerSaveLoader {
         progression.setSeashells(saved.seashells());
         progression.setHasFlippers(saved.hasFlippers() != 0);
         progression.setTradeSequenceItem(saved.tradeSequenceItem());
+        progression.boomerangTradedItem = saved.boomerangTradedItem();
         progression.setExchangingTradeSequenceItem(saved.exchangingTradeSequenceItem());
         progression.setMedicineCount(saved.medicineCount());
         progression.setTailKeyCount(saved.tailKeyCount());

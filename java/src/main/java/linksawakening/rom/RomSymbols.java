@@ -382,4 +382,18 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress CatfishMawSwimWarpDataLeft = new RomAddress(0x19, 0x4838);
     public static final RomAddress CatfishMawSwimWarpDataRight = new RomAddress(0x19, 0x483D);
     public static final RomAddress FisherUnderBridgeWarpData = new RomAddress(0x19, 0x4842);
+    public static final RomAddress ShopOwnerSpriteVariants = new RomAddress(0x04, 0x76CB);
+    public static final RomAddress EntityVariantForDirection_04 = new RomAddress(0x04, 0x7C94);
+    public static final RomAddress Data_004_7732 = new RomAddress(0x04, 0x7732);
+    public static final RomAddress Data_004_7775 = new RomAddress(0x04, 0x7775);
+    public static final RomAddress Data_004_77B5 = new RomAddress(0x04, 0x77B5);
+    public static final RomAddress ShopItemPresentationDialogs = new RomAddress(0x04, 0x77C9);
+    public static final RomAddress Data_004_77D3 = new RomAddress(0x04, 0x77D3);
+    public static final RomAddress Data_004_77DC = new RomAddress(0x04, 0x77DC);
+    public static final RomAddress Data_004_77E5 = new RomAddress(0x04, 0x77E5);
+    public static final RomAddress Data_004_77EE = new RomAddress(0x04, 0x77EE);
+    public static final RomAddress Data_004_78A5 = new RomAddress(0x04, 0x78A5);
+    public static final RomAddress Data_004_7B56 = new RomAddress(0x04, 0x7B56);
+    public static final RomAddress Unknown091SpriteVariants = new RomAddress(0x04, 0x7B58);
+    public static final RomAddress Data_004_7B5A = new RomAddress(0x04, 0x7B5A);
 }

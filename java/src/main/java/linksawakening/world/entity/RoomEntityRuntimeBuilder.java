@@ -1,6 +1,7 @@
 package linksawakening.world.entity;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.IntSupplier;
 import java.util.function.IntUnaryOperator;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
@@ -8,6 +9,7 @@ import linksawakening.gpu.EntitySpriteTileSnapshot;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomTables;
+import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.handler.EntityHandlerFamilies;
 import linksawakening.world.entity.motion.WarpMotion;
 import linksawakening.world.room.ChestContentsTable;
@@ -34,6 +36,13 @@ public final class RoomEntityRuntimeBuilder {
     private boolean chestContentsTableSupplied;
     private boolean romTablesSupplied;
     private boolean romDataSupplied;
+
+    private Optional<ShopPurchases> shopPurchases = Optional.empty();
+
+    public RoomEntityRuntimeBuilder shopPurchases(Optional<ShopPurchases> purchases) {
+        shopPurchases = Objects.requireNonNull(purchases);
+        return this;
+    }
 
     public RoomEntityRuntimeBuilder(RoomEntitySnapshot initial) {
         this.initial = initial;
@@ -512,6 +521,7 @@ public final class RoomEntityRuntimeBuilder {
         entityHandlers = roomInitialization.createEntityHandlers(slimeEye);
         if (this.hasRom()) {
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
+            shopPurchases.ifPresent(purchases -> EntityHandlerFamilies.installShop(entityHandlers, romData, purchases));
             roomInitialization.initializeRomPresentation(romData);
             EntityHandlerFamilies.installRomBosses(entityHandlers, romData);
         }

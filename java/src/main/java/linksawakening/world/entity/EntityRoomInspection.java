@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import linksawakening.entity.EntitySpriteDefinition;
+import linksawakening.world.entity.event.BackgroundDrawCommand;
 import linksawakening.world.entity.event.HeartPieceVisual;
 import linksawakening.world.entity.event.HookshotBridgeUpdate;
 import linksawakening.world.entity.event.InstrumentWarpVisual;
@@ -296,6 +297,15 @@ public final class EntityRoomInspection {
             }
         }
         return false;
+    }
+
+    /** Draw commands queued during the last tick, in emission order. */
+    public List<BackgroundDrawCommand> backgroundDrawCommands() {
+        return this.events.backgroundDrawCommands();
+    }
+
+    public int shopItemInHand() {
+        return roomVariables.shopItemInHand();
     }
 
     public List<HookshotBridgeUpdate> hookshotBridgeUpdates() {

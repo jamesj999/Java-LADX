@@ -24,6 +24,7 @@ import linksawakening.rom.RomTables;
 import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.RoomEntity;
+import linksawakening.world.entity.event.BackgroundDrawCommand;
 import linksawakening.world.entity.event.BombExplosionEvent;
 import linksawakening.world.entity.event.BoomerangObjectRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
@@ -797,6 +798,50 @@ final class RoomObjectMutations implements RoomTerrain {
                             puzzle.shutterCloseDirection(),
                             puzzle.shutterCloseLocation(),
                             puzzle.shutterOpening());
+    }
+
+    /**
+     * Executes entity {@code wDrawCommand} streams against the active room's $9800 tile map, as
+     * {@code ExecuteDrawCommands}/{@code DrawCommandToVRAM} ($00:2927/$00:2941) do at VBlank. Rows wrap
+     * within their 32-tile BG row; columns advance by 32. Only VRAM bank 0 tile numbers change, so GBC
+     * attributes keep their room values. Cells outside the 20x16 room view have no Java backing store.
+     */
+    void applyBackgroundDrawCommands(RoomContents contents, List<BackgroundDrawCommand> commands) {
+        int[] tileIds = contents.room().tileIds();
+        for (int commandIndex = 0; commandIndex < commands.size(); commandIndex++) {
+            BackgroundDrawCommand command = commands.get(commandIndex);
+            int cursor = 0;
+            while (cursor < command.length() && command.byteAt(cursor) != 0) {
+                int destination = (command.byteAt(cursor) << 8) | command.byteAt(cursor + 1);
+                int lengthAndMode = command.byteAt(cursor + 2);
+                cursor += 3;
+                int count = (lengthAndMode & 0x3F) + 1;
+                int mode = (lengthAndMode >>> 6) & 0x03;
+                boolean fill = (mode & 0x01) != 0;
+                boolean column = (mode & 0x02) != 0;
+                for (int written = 0; written < count; written++) {
+                    writeBackgroundTile(tileIds, destination, command.byteAt(cursor));
+                    if (!fill) cursor++;
+                    if (column) {
+                        destination = (destination + 0x20) & 0xFFFF;
+                    } else {
+                        int next = destination + 1;
+                        // DrawCommandToVRAM moves back to the row start after a $20 boundary.
+                        destination = (next & 0x1F) == 0 ? next - 0x20 : next;
+                    }
+                }
+                if (fill) cursor++;
+            }
+        }
+    }
+
+    private static void writeBackgroundTile(int[] tileIds, int vramAddress, int tile) {
+        int offset = vramAddress - 0x9800;
+        if (offset < 0 || offset >= 0x400) return;
+        int row = offset >>> 5;
+        int column = offset & 0x1F;
+        if (row >= RoomConstants.ROOM_TILE_HEIGHT || column >= RoomConstants.ROOM_TILE_WIDTH) return;
+        tileIds[row * RoomConstants.ROOM_TILE_WIDTH + column] = tile;
     }
 
     void applyHookshotBridgeUpdates(RoomContents contents, List<HookshotBridgeUpdate> updates) {

@@ -8,6 +8,7 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
 import linksawakening.state.PlayerState;
+import linksawakening.state.ShopPurchases;
 import linksawakening.vfx.CutLeavesEffectRenderer;
 import linksawakening.vfx.TransientVfxSpriteSheet;
 import linksawakening.vfx.TransientVfxSystem;
@@ -67,6 +68,8 @@ final class WorldWiring {
             TransitionController transition,
             ScrollController scroll,
             GameplaySoundSink sounds) {
+        rooms.entityState().setShopPurchases(new ShopPurchases(player));
+
         rooms.progress().onMapBoundaryWarp(player.equipmentLevels()::clearActivePowerUpForWarp);
         return rooms.transitions().coordinator(new RoomBoundaryController(), transition, scroll, sounds);
     }

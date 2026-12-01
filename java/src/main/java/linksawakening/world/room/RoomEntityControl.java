@@ -3,6 +3,7 @@ package linksawakening.world.room;
 import java.util.List;
 import java.util.Objects;
 import linksawakening.gameplay.GameplaySoundSink;
+import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
@@ -135,6 +136,11 @@ final class RoomEntityControl implements RoomEntityState {
     @Override
     public int entityHealth(int slot) {
         return dependencies.entityBridge().entityHealth(slot);
+    }
+
+    @Override
+    public void setShopPurchases(ShopPurchases purchases) {
+        dependencies.entityFrame().setShopPurchases(purchases);
     }
 
     @Override

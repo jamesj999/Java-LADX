@@ -49,5 +49,8 @@ public interface RoomRooms {
     /** Borrowed until next tick/room change; null before the first room load. */
     RoomRenderSnapshot.View renderViewOrNull();
 
+    /** -1 outside an active shop, 0 for empty hands, or the one-based merchandise type. */
+    int shopItemInHand();
+
     LiftedEntityState liftedEntityState();
 }

@@ -522,3 +522,19 @@ Data_005_79A5
 CatfishMawSwimWarpDataLeft
 CatfishMawSwimWarpDataRight
 FisherUnderBridgeWarpData
+
+# Mabe Village shop (bank 04)
+ShopOwnerSpriteVariants
+EntityVariantForDirection_04
+Data_004_7732
+Data_004_7775
+Data_004_77B5
+ShopItemPresentationDialogs
+Data_004_77D3
+Data_004_77DC
+Data_004_77E5
+Data_004_77EE
+Data_004_78A5
+Data_004_7B56
+Unknown091SpriteVariants
+Data_004_7B5A

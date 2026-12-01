@@ -3,6 +3,7 @@ package linksawakening.world.entity;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import linksawakening.world.entity.event.BackgroundDrawCommand;
 import linksawakening.world.entity.event.BombExplosionEvent;
 import linksawakening.world.entity.event.BoomerangObjectRequest;
 import linksawakening.world.entity.event.ChestRewardEvent;
@@ -136,6 +137,8 @@ final class EntityEventChannels {
             outbox.channel(BombExplosionEvent.class, "pendingBombExplosionEvents");
     private final List<HookshotBridgeUpdate> hookshotBridgeUpdates =
             outbox.channel(HookshotBridgeUpdate.class, "hookshotBridgeUpdates");
+    private final List<BackgroundDrawCommand> backgroundDrawCommands =
+            outbox.channel(BackgroundDrawCommand.class, "backgroundDrawCommands");
     private final List<HeartPiecePickupUpdate> heartPieceUpdates =
             outbox.channel(HeartPiecePickupUpdate.class, "heartPieceUpdates");
     private final List<BoomerangObjectRequest> boomerangObjectRequests =
@@ -186,6 +189,22 @@ final class EntityEventChannels {
 
     void clearPendingDialogRequests() {
         pendingDialogRequests.clear();
+    }
+
+    void backgroundDraw(BackgroundDrawCommand event) {
+        backgroundDrawCommands.add(event);
+    }
+
+    void clearBackgroundDrawCommands() {
+        backgroundDrawCommands.clear();
+    }
+
+    private final List<BackgroundDrawCommand> backgroundDrawCommandsView =
+            Collections.unmodifiableList(backgroundDrawCommands);
+
+    /** Read-only live channel; valid for synchronous consumption before the next drain. */
+    List<BackgroundDrawCommand> backgroundDrawCommands() {
+        return backgroundDrawCommandsView;
     }
 
     void hookshotBridge(HookshotBridgeUpdate event) {

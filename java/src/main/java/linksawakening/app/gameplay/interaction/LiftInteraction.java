@@ -50,7 +50,8 @@ public final class LiftInteraction {
             }
             link.actions()
                     .setCarryingLiftedObjectState(
-                            0, Direction.fromJava(link.animation().direction()).romIndex());
+                            roomSession.rooms().shopItemInHand() > 0 ? 1 : 0,
+                            Direction.fromJava(link.animation().direction()).romIndex());
         }
     }
 }

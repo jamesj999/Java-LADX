@@ -5,6 +5,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_CUE_BALL;
 import java.util.List;
 import java.util.function.Consumer;
 import linksawakening.rom.Rom;
+import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.AnglerFishController;
 import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
@@ -132,6 +133,10 @@ public final class EntityHandlerFamilies {
             FireballShooterHandler::install,
             ThwimpHandler::install,
             BeetleSpawnerHandler::install);
+
+    public static void installShop(EntityHandlerRegistry registry, Rom rom, ShopPurchases purchases) {
+        ShopOwnerHandler.install(registry, rom, purchases);
+    }
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         DivableWaterHandler.install(registry, rom);
