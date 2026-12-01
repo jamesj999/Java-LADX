@@ -813,93 +813,93 @@ down+a* y=64 0
 right+a* room=0xE1 120
 a* dialog=0 0
 # Bait the King’s charge and attack during the wall stun.
-right 36 0 right x=32 20
-up 12 0 down+b* y=112 0
-down 12 0 b* kingstate=3 0
-up 12 0 up y=80 0
-down 12 0 none kingstate=5 0
-down+b 12 0 down+a* y=96 0
-down 24 0 a* 72 0
-up 36 0 b* kingstate=3 0
-down 33 0 down y=96 0
-up 39 0 none kingstate=5 0
-down 9 0 up+a* y=68 0
-up 15 0 a* 72 0
-down 10 0 none 0 0
-left 2 0 none 0 0
-down+a 4 20 none 0 0
-left 12 0 none 0 0
-down 12 0 b* kingstate=3 0
-right 12 0 up y=48 0
-up 12 0 none kingstate=5 0
-down 12 0 down+a* y=90 0
-up 10 0 a* 72 0
-down 14 0 none 0 0
-up 12 0 none 0 0
-down 12 0 b* kingstate=3 0
-up 12 0 up y=72 0
-down 12 0 none kingstate=5 0
-up 2 0 down+a* y=90 0
-right 58 0 right+a* 96 0
-up 12 0 none 80 0
-down 24 0 left+b* x=52 20
-right 12 0 none 0 0
+right+b 8 0 right x=32 20
+right 16 0 down+b* y=112 0
+right+b 8 0 b* kingstate=3 0
+right 16 0 up y=80 0
+right+b 4 0 none kingstate=5 0
+down+b 4 0 down+a* y=96 0
+left 16 0 a* 72 0
+left+b 8 0 b* kingstate=3 0
+left 8 0 down y=96 0
+down 8 0 none kingstate=5 0
+b 8 0 up+a* y=68 0
+none 16 0 a* 72 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 b* kingstate=3 0
+none 12 0 up y=48 0
+right 24 0 none kingstate=5 0
+down 16 0 down+a* y=90 0
+none 36 0 a* 72 0
+up+a 8 0 none 0 0
+up 16 0 none 0 0
+up+a 8 0 b* kingstate=3 0
+up 16 0 up y=72 0
+up+a 8 0 none kingstate=5 0
+up 16 0 down+a* y=90 0
+up+a 8 0 right+a* 96 0
+up 16 0 none 80 0
+down 16 0 left+b* x=52 20
+none 56 0 none 0 0
+b 8 0 none 0 0
+none 16 0 b* kingstate=3 0
+b 8 0 up y=56 0
+none 16 0 none kingstate=5 0
+b 8 0 down+a* y=76 0
+none 16 0 a* 96 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 8 0 none 0 0
+up 28 0 none 0 0
+none 52 0 none 0 0
+down 28 0 none 0 0
+none 68 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 16 0 none 0 0
+b 8 0 none 0 0
+none 4 0 none 0 0
 up 24 0 none 0 0
-right 12 0 b* kingstate=3 0
-down 12 13 up y=56 0
-down 35 35 none kingstate=5 0
-up 13 0 down+a* y=76 0
-left 12 0 a* 96 0
-up+a 7 17 none 0 0
-left 36 0 none 0 0
-right 24 0 none 0 0
-up 12 0 none 0 0
-right 12 0 none 0 0
-up 12 0 none 0 0
+none 52 0 none 0 0
+down 8 0 none 0 0
+down+a 8 0 none 0 0
+down 16 0 none 0 0
+down+a 8 0 none 0 0
 down 12 0 none 0 0
-up 3 0 none 0 0
-left 69 0 none 0 0
-down 36 0 none 0 0
-up 48 0 none 0 0
-down 12 0 none 0 0
-up 12 0 none 0 0
-down 12 0 none 0 0
-up 12 0 none 0 0
-down 12 0 none 0 0
-left 12 0 none 0 0
-right 12 0 none 0 0
-down 12 0 none 0 0
-down+a 7 17 none 0 0
-right 24 0 none 0 0
-up 5 0 none 0 0
-left 19 0 none 0 0
-down 12 0 none 0 0
-left 12 0 none 0 0
-down 12 0 none 0 0
-up 9 0 none 0 0
-down 3 0 none 0 0
-right 12 0 none 0 0
-left 12 0 none 0 0
-up 12 0 none 0 0
-down 12 0 none 0 0
-up 36 0 none 0 0
-down 36 0 none 0 0
-up 12 0 none 0 0
-down 12 0 none 0 0
-up 36 0 none 0 0
-down 36 0 none 0 0
-right 9 0 none 0 0
-down 15 0 none 0 0
-up 12 0 none 0 0
-down 12 0 none 0 0
-up 12 0 none 0 0
-down 12 0 none 0 0
-up 8 0 none 0 0
 left 4 0 none 0 0
-up 12 0 none 0 0
-left 12 0 none 0 0
-right 12 0 none 0 0
-up+a 4 0 none 0 0
+down+a 8 0 none 0 0
+down 12 0 none 0 0
+left 4 0 none 0 0
+down+a 8 0 none 0 0
+down 4 0 none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
+none 0 0
 none 360 0
 up y=64 0
 right room=0xE2 20

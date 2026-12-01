@@ -294,3 +294,13 @@ To replay the rescue from the repository root with a locally configured ROM:
 python tools/opening/capture.py --route tools/opening/bowwow-rescue-route.tsv \
   --output /tmp/ladx-rescue-rom
 ```
+
+## Fresh rescue after the Moldorm landing correction
+
+The integrated game now completes the [899-checkpoint route](../../tools/opening/bowwow-rescue-route.tsv) from the opening house on `develop`. The route keeps the original ROM inputs and records separate Java inputs for the fights. In Java the [Tail Cave fight](tail-cave-moldorm.md#fresh-game-cello-and-moblin-hideout) yields the Cello at checkpoint 666. Link enters the Moblin King’s room at 797 with 32 health.
+
+The Java controller waited near the west wall, moved clear of the horizontal charge, then attacked while the King recovered from hitting the wall. In the disassembly, `$15:48A6–48AC` enters state 5 with a 96-frame countdown. At `$15:48CF–48D9` the handler changes the sword response and sets the harmless flag. In the standard fresh replay the four hits landed in state 5 on frames 81555, 82279, 82320 and 82352, reducing health from 8 to 6, 4, 2 and 0. All inputs were recorded before the verification replay.
+
+At checkpoint 891 Java and PyBoy both triggered the rescue. At 899 both had BowWow and stood at (104,80) in overworld `$35`. Java had 28 health out of 32 and the ROM had 32. The rescue route SHA-256 is `785c4d018163618a1e249cc60569433125e56f98025355d3df680120788f0d81`. The Java frame trace SHA-256 is `b8d7449165afd0bf40bdab64c6208865cc182bb02960d34456a592a0950e1cdb`.
+
+Appending the existing 80 swamp rows gives route SHA-256 `fef5f8ae70e4c6717bc80d13f3ea61e8111cd5290042d0052e236658a9d5346c`. PyBoy 2.8.1 played the full 979 rows from a fresh English DX v1.0 game without memory injection. The first 899 checkpoint records matched the preceding original-ROM rescue capture byte for byte. Java and PyBoy both crossed from `$44` to `$43` at checkpoint 918. At 920 Java was at (83,64) and PyBoy at (46,73). The first post-rescue room mismatch was 922. At 979 Java was still in overworld `$43` at (108,42) with 24 health. PyBoy entered Bottle Grotto `$01:$36` at (80,124) with 28.
