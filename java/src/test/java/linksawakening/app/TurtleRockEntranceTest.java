@@ -49,6 +49,8 @@ final class TurtleRockEntranceTest {
             game.headlessFrame();
             game.headlessButton("b", false);
             int fragments = 0, lastHealth = 16, hits = 0;
+            int approachUntil = 0;
+            boolean deflected = false;
             var rooms = d.roomSession();
             for (int frame = 0; frame < 4200; frame++) {
                 var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
@@ -66,11 +68,15 @@ final class TurtleRockEntranceTest {
                     hits++;
                     lastHealth = hp;
                 }
-                game.headlessButton("up", frame >= 780 && frame < 785);
+                int y = d.link().position().romEntityY();
+                if (hp == 16 && y >= 88) deflected = true;
+                if (frame > 780 && frame % 16 == 0 && y > 76) approachUntil = frame + Math.min(5, y - 75);
+                game.headlessButton("up", frame < approachUntil);
                 game.headlessButton("a", frame > 785 && frame % 16 >= 3 && frame % 16 < 7 && hp > 0);
                 game.headlessFrame();
             }
             assertTrue(fragments > 0);
+            assertTrue(deflected, "The armored head knocks Link back before taking damage");
             assertEquals(16, hits);
             assertEquals(0x20, rooms.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
             game.headlessButton("a", false);

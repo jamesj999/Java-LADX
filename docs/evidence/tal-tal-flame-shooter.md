@@ -60,9 +60,8 @@ SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
 
 A separate approach begins at (88,80) in overworld room $10 with the level-one
 sword on A and Frog's Song on B. From the song onward, both engines used only
-buttons. Java held Up for five frames during the awakening and pulsed A for
-four frames every 16 frames. The ROM run used the same attack cadence and
-approached again with Up when Link was displaced south of Y=76. In both
+buttons. Both pulsed A for four frames every 16 frames and approached again
+with Up when Link was displaced south of Y=76. In both
 engines the head lost 16 single HP, room $10 acquired bit $20, and Link
 walked north into $07:$5D with all 24 health. The ROM head disappeared on
 tick 1768 after the song input. The Java test also reopened the save and
@@ -76,3 +75,20 @@ configured. From the project root, run `python tools/flame-shooter/head.py ROM`
 with PyBoy installed. The original-ROM controller driver's SHA-256 is
 `9ab6a47b0f656cccb97e23b73b63ed27c697c46bbf7676b5ddc952670b0d9374`.
 The 22-checkpoint opening replay reproduced the state-trace hash above.
+
+### Sword deflection during awakening
+
+In the original-ROM run, execution hooks at $03:$70E9 and $03:$6DE4 both
+fired on frames 793 and 811 (zero-based after B). The active actor was $7F
+in state 5 both times. Its options byte was $C4. Link moved south with
+Y speed $14 and a 16-frame collision countdown while the head retained all
+16 HP. The shared clink routine at $03:$70FF jumps to the same recoil
+routine used for body contact. At $18:$74AC the head clears the clink flag
+and becomes vulnerable.
+
+Previously Java skipped weapon contact while the head was harmless. Link
+could stand at Y=75 throughout the fight. After enabling sword deflection,
+five Up frames followed by repeated attacks left him at Y=96 by frame 1000
+with the head still at full health. The connected fight test now checks
+for displacement before the first damaging hit and uses the ROM approach
+controls to return to sword range. Both engines enter D8 with 24 health.

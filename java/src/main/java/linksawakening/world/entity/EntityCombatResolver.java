@@ -264,9 +264,8 @@ public final class EntityCombatResolver {
         if (slot.entity.type() == EntityRomConstants.ENTITY_DESERT_LANMOLA
                 && (slot.entity.sourceLoadOrder() < 0
                         || (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0)) return false;
-        if (slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD
-                && (slot.entity.sourceLoadOrder() < 0
-                        || (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0x80) != 0)) return false;
+        if (slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD && slot.entity.sourceLoadOrder() < 0)
+            return false;
         if ((slot.entity.type() == EntityRomConstants.ENTITY_GRIM_CREEPER
                         || slot.entity.type() == EntityRomConstants.ENTITY_EVIL_EAGLE)
                 && (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0) return false;
@@ -915,7 +914,8 @@ public final class EntityCombatResolver {
                 && RoomEntityCombatRules.swordPokeForSwordCollision(
                         slot.entity.type(),
                         ((slot.entity.type() == EntityRomConstants.ENTITY_ANGLER_FISH
-                                                || slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EEL)
+                                                || slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EEL
+                                                || slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD)
                                         && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0)
                                 || slot.entity.type() == EntityRomConstants.ENTITY_SMASHER
                                 || slot.peaHatSwordClink
@@ -1391,11 +1391,18 @@ public final class EntityCombatResolver {
                     0x14);
             slot.linkCollisionResponse = new EntityCombatEvent.LinkCollisionResponse(v.x() & 255, v.y() & 255, 8);
         }
-        if (slot.entity.type() == EntityRomConstants.ENTITY_MOLDORM && slot.swordPokeVfx != null) {
+        if ((slot.entity.type() == EntityRomConstants.ENTITY_MOLDORM
+                        || slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD)
+                && slot.swordPokeVfx != null) {
             // The head clink ($03:70FF) uses the same Link recoil as body contact
             // without adding damage. It can occur during a Feather jump.
             EnemyRecoilMotion.Vector vector = EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(
-                    slot.entity.x(), slot.entity.y(), slot.entity.z(), frame.linkEntityX(), frame.linkEntityY(), 0x18);
+                    slot.entity.x(),
+                    slot.entity.y(),
+                    slot.entity.z(),
+                    frame.linkEntityX(),
+                    frame.linkEntityY(),
+                    slot.entity.type() == EntityRomConstants.ENTITY_MOLDORM ? 0x18 : 0x14);
             slot.linkCollisionResponse =
                     new EntityCombatEvent.LinkCollisionResponse(vector.x() & 0xFF, vector.y() & 0xFF, 0x10);
             runtime.shieldOrBladeRecoilThisPass = true;
