@@ -2,7 +2,16 @@ package linksawakening.world.entity;
 
 /** Owned RoomVariables storage; preserves ROM slot indexing. */
 final class EntityRoomVariables {
-    int screenShakeCountdown;
+    private int screenShakeCountdown;
+
+    int screenShakeCountdown() {
+        return screenShakeCountdown;
+    }
+
+    void setScreenShakeCountdown(int countdown) {
+        screenShakeCountdown = countdown & 255;
+    }
+
     private boolean switchBlockAnimationActive;
     private boolean pendingSwitchBlockAnimationRequest;
     private int pendingClearedEntityMask;

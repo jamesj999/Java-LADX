@@ -249,7 +249,7 @@ public final class EntityRuntimeConfiguration {
     }
 
     public void setScreenShakeCountdown(int countdown) {
-        this.roomVariables.screenShakeCountdown = countdown & 255;
+        this.roomVariables.setScreenShakeCountdown(countdown);
         this.slimeEye.setScreenShakeCountdown(countdown);
     }
 

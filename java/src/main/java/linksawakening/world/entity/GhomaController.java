@@ -5,7 +5,6 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.event.EntityCombatEvent.SoundChannel;
 import linksawakening.world.entity.motion.EnemyRecoilMotion;
-import linksawakening.world.entity.motion.ZoraMotion;
 
 /** Bank 05 GhomaEntityHandler. Each room crab independently owns its timers and attack choice. */
 public final class GhomaController {
@@ -13,9 +12,9 @@ public final class GhomaController {
     private final Crab[] crabs = new Crab[RoomEntity.SLOT_COUNT];
 
     private static final class Crab {
-        final DungeonBossFrame.Motion motion = new DungeonBossFrame.Motion();
-        int state, direction, animation, private1, private2, private3, originY, targetY, death;
-        boolean returning, wall;
+        private final DungeonBossFrame.Motion motion = new DungeonBossFrame.Motion();
+        private int state, direction, animation, private1, private2, private3, originY, targetY, death;
+        private boolean returning, wall;
     }
 
     public GhomaController(Rom rom) {
@@ -55,15 +54,15 @@ public final class GhomaController {
         DungeonBossFrame.decrementIgnoreHits(f, slot);
         RoomEntity moved = c.motion.move(e);
         var collision = f.inputs().backgroundCollision();
-        c.wall = collision.blocks(e, (byte) c.motion.speedX < 0 ? 1 : 0, moved.x(), e.y());
+        c.wall = collision.blocks(e, (byte) c.motion.speedX() < 0 ? 1 : 0, moved.x(), e.y());
         if (c.wall) moved = moved.withPosition(e.x(), moved.y());
-        if (collision.blocks(e, (byte) c.motion.speedY < 0 ? 2 : 3, moved.x(), moved.y()))
+        if (collision.blocks(e, (byte) c.motion.speedY() < 0 ? 2 : 3, moved.x(), moved.y()))
             moved = moved.withPosition(moved.x(), e.y());
         int variant =
                 switch (c.state) {
                     case 0 -> {
                         c.direction = f.inputs().randomByteSupplier().getAsInt() & 1;
-                        c.motion.speedX = rom.s8(RomSymbols.Data_005_7B51.plus(c.direction));
+                        c.motion.setSpeedX(rom.s8(RomSymbols.Data_005_7B51.plus(c.direction)));
                         c.state = 1;
                         yield e.spriteVariant();
                     }
@@ -78,7 +77,7 @@ public final class GhomaController {
 
     private static void openEye(Crab c) {
         c.state = 3;
-        c.motion.speedX = c.motion.speedY = 0;
+        c.motion.setSpeed(0, 0);
         c.private2 = 0x40;
     }
 
@@ -88,17 +87,15 @@ public final class GhomaController {
             int timer = f.slot().transitionCountdown(e.slot());
             if (timer == 1) {
                 int side = (byte) (f.inputs().linkEntityX() - e.x()) < 0 ? 1 : 0;
-                c.motion.speedX = rom.s8(RomSymbols.Data_005_7B53.plus(side));
-                c.motion.speedY = 0;
+                c.motion.setSpeedX(rom.s8(RomSymbols.Data_005_7B53.plus(side)));
+                c.motion.setSpeedY(0);
                 c.private1 = (f.inputs().randomByteSupplier().getAsInt() & 63) + 0x60;
             } else if (timer != 0 || ((e.y() + 8) & 255) >= f.inputs().linkEntityY()) {
-                int phase = timer;
                 if (timer == 0) {
                     f.slot().setTransitionCountdown(e.slot(), 0x60);
-                    phase = (e.y() + 8) & 255;
                 }
-                c.motion.speedY = 0;
-                c.motion.speedX = (phase & 4) == 0 ? 8 : -8;
+                c.motion.setSpeedY(0);
+                c.motion.setSpeedX((timer & 4) == 0 ? 8 : -8);
                 return animate(f, c, 7);
             } else if (((f.inputs().linkEntityY() - e.y()) & 255) < 0x28 && c.private3 == 0) {
                 c.private3 = (f.inputs().randomByteSupplier().getAsInt() & 127) + 0x40;
@@ -117,11 +114,11 @@ public final class GhomaController {
             }
         }
         if (c.private1 != 0) {
-            if (c.wall) c.motion.speedX ^= 0xF0;
+            if (c.wall) c.motion.setSpeedX(c.motion.speedX() ^ 0xF0);
             return animate(f, c, 7);
         }
         if (c.wall) c.direction ^= 1;
-        c.motion.speedX = rom.s8(RomSymbols.Data_005_7B51.plus(c.direction));
+        c.motion.setSpeedX(rom.s8(RomSymbols.Data_005_7B51.plus(c.direction)));
         return animate(f, c, 15);
     }
 
@@ -130,30 +127,30 @@ public final class GhomaController {
         if (c.returning) {
             if (c.originY >= e.y()) stopCharge(c);
         } else if (timer >= 2) {
-            c.motion.speedX = (timer & 4) == 0 ? 8 : -8;
+            c.motion.setSpeedX((timer & 4) == 0 ? 8 : -8);
         } else if (timer == 1) {
             c.targetY = f.inputs().linkEntityY();
             if ((f.inputs().randomByteSupplier().getAsInt() & 2) != 0) {
-                c.motion.speedX = 0;
-                c.motion.speedY = 16;
+                c.motion.setSpeedX(0);
+                c.motion.setSpeedY(16);
             } else {
                 var v = EnemyRecoilMotion.vectorTowardsLink(
                         e.x(), e.y(), 0, f.inputs().linkEntityX(), c.targetY, 16);
-                c.motion.speedX = v.x();
-                c.motion.speedY = v.y();
+                c.motion.setSpeedX(v.x());
+                c.motion.setSpeedY(v.y());
             }
             if (((e.y() + 8) & 255) >= c.targetY) stopCharge(c);
         } else if (((c.targetY - 8) & 255) < e.y()) {
             c.returning = true;
-            c.motion.speedX = 0;
-            c.motion.speedY = -16;
+            c.motion.setSpeedX(0);
+            c.motion.setSpeedY(-16);
             f.events().sound(e.slot(), e.type(), SoundChannel.WAVE, 0x16);
         }
         return animate(f, c, 15);
     }
 
     private static void stopCharge(Crab c) {
-        c.motion.speedX = c.motion.speedY = 0;
+        c.motion.setSpeed(0, 0);
         c.state = 1;
         c.direction = c.returning ? 1 : 0;
     }
@@ -175,7 +172,13 @@ public final class GhomaController {
         else if (c.private1 == 0x18) {
             var v = EnemyRecoilMotion.vectorTowardsLink(
                     e.x(), e.y(), 0, f.inputs().linkEntityX(), f.inputs().linkEntityY(), 0x18);
-            f.enemySpawns().spawnZoraProjectile(new ZoraMotion.ProjectileSpawn(e.x(), e.y(), v.x(), v.y()));
+            f.enemySpawns()
+                    .spawnFlashingGopongaProjectile(
+                            e.x(),
+                            e.y(),
+                            v.x(),
+                            v.y(),
+                            f.slotProperties().initialHealth(EntityRomConstants.ENTITY_GOPONGA_FLOWER_PROJECTILE));
         }
         f.slot().setHitboxFlags(e.slot(), 0);
         return 4;

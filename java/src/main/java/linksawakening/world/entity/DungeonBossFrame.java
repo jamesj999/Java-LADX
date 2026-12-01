@@ -63,8 +63,30 @@ final class DungeonBossFrame {
     }
 
     static final class Motion {
-        int speedX;
-        int speedY;
+        private int speedX;
+        private int speedY;
+
+        int speedX() {
+            return speedX;
+        }
+
+        int speedY() {
+            return speedY;
+        }
+
+        void setSpeedX(int x) {
+            speedX = x;
+        }
+
+        void setSpeedY(int y) {
+            speedY = y;
+        }
+
+        void setSpeed(int x, int y) {
+            speedX = x;
+            speedY = y;
+        }
+
         private int fractionX;
         private int fractionY;
 

@@ -81,6 +81,8 @@ final class AnglersTunnelBossTest {
         tick(r);
         RoomEntity boss = slots.get(0);
         assertEquals(EntityRomConstants.ENTITY_ANGLER_FISH, boss.type());
+        assertEquals(0x68, boss.x());
+        assertEquals(0x30, boss.y());
         assertEquals(10, r.enemies().enemyHealth(0));
         strike(r, boss, 0x50, boss.x() + 8, boss.y() + 8);
         assertEquals(10, r.enemies().enemyHealth(0));

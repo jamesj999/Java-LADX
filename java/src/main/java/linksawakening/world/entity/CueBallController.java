@@ -72,7 +72,7 @@ public final class CueBallController {
             } else {
                 if ((timer & 3) == 0) direction = (direction + 1) & 3;
                 moved = animate(f, moved);
-                speed.speedX = speed.speedY = 0;
+                speed.setSpeed(0, 0);
             }
         } else {
             boolean hit = f.slot().flashCountdown(slot) != 0;
@@ -82,7 +82,7 @@ public final class CueBallController {
                             ? moved.withPosition(entity.x(), moved.y())
                             : moved.withPosition(moved.x(), entity.y());
                     f.slot().setTransitionCountdown(slot, 0x15);
-                    speed.speedX = speed.speedY = 0;
+                    speed.setSpeed(0, 0);
                 } else moved = animate(f, moved);
             } else if (timer == 1) {
                 direction = (direction + turn) & 3;
@@ -93,7 +93,7 @@ public final class CueBallController {
                 beforeSpin = direction;
                 f.slot().setTransitionCountdown(slot, 0x58);
                 if ((f.inputs().randomByteSupplier().getAsInt() & 1) == 0) turn = -turn;
-                speed.speedX = speed.speedY = 0;
+                speed.setSpeed(0, 0);
             }
         }
         publishGuard(f);
@@ -109,8 +109,8 @@ public final class CueBallController {
 
     private RoomEntity animate(EntityFrameExecution f, RoomEntity entity) {
         var speed = motion[entity.slot()];
-        speed.speedX = rom.s8(RomSymbols.Data_006_4BE8.plus(direction));
-        speed.speedY = rom.s8(RomSymbols.Data_006_4BEC.plus(direction));
+        speed.setSpeedX(rom.s8(RomSymbols.Data_006_4BE8.plus(direction)));
+        speed.setSpeedY(rom.s8(RomSymbols.Data_006_4BEC.plus(direction)));
         int index = direction * 2;
         int variant = rom.u8(RomSymbols.Data_006_4BF0.plus(index + ((f.inputs().frame() >> 2) & 1)));
         if ((f.inputs().frame() & 15) == 0) {
@@ -128,8 +128,8 @@ public final class CueBallController {
                         0);
                 if (child < 0) break;
                 motion[child] = new DungeonBossFrame.Motion();
-                motion[child].speedX = rom.s8(RomSymbols.Data_006_4C08.plus(i));
-                motion[child].speedY = rom.s8(RomSymbols.Data_006_4C10.plus(i));
+                motion[child].setSpeedX(rom.s8(RomSymbols.Data_006_4C08.plus(i)));
+                motion[child].setSpeedY(rom.s8(RomSymbols.Data_006_4C10.plus(i)));
                 f.slot().setTransitionCountdown(child, 0x0C);
             }
         }
