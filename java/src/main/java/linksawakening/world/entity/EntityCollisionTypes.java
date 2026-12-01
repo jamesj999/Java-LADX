@@ -150,6 +150,7 @@ final class EntityCollisionTypes {
                     EntityRomConstants.ENTITY_MASTER_STALFOS,
                     EntityRomConstants.ENTITY_GRIM_CREEPER,
                     EntityRomConstants.ENTITY_EVIL_EAGLE,
+                    EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD,
                     EntityRomConstants.ENTITY_FINAL_NIGHTMARE,
                     EntityRomConstants.ENTITY_FACADE,
                     EntityRomConstants.ENTITY_SMASHER,

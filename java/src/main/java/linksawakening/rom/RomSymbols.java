@@ -468,4 +468,12 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress FinalNightmareEntityHandler = new RomAddress(0x15, 0x5080);
     public static final RomAddress EntityInitFinalNightmare = new RomAddress(0x03, 0x49A6);
     public static final RomAddress func_020_4B4A = new RomAddress(0x20, 0x4B4A);
+    public static final RomAddress Data_018_758E = new RomAddress(0x18, 0x758E);
+    public static final RomAddress Data_018_72F5 = new RomAddress(0x18, 0x72F5);
+    public static final RomAddress Data_018_73EE = new RomAddress(0x18, 0x73EE);
+    public static final RomAddress Data_018_73F4 = new RomAddress(0x18, 0x73F4);
+    public static final RomAddress Data_018_73FA = new RomAddress(0x18, 0x73FA);
+    public static final RomAddress Data_018_7400 = new RomAddress(0x18, 0x7400);
+    public static final RomAddress Data_018_7406 = new RomAddress(0x18, 0x7406);
+    public static final RomAddress TurtleRockHeadSpriteVariants = new RomAddress(0x18, 0x7666);
 }

@@ -414,9 +414,11 @@ final class RoomEntitySimulation {
             }
         }
         int roomStatusMask = loaded.entities().outbox().consumePendingRoomStatusMask();
-        if (roomStatusMask != 0 && loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD) {
-            byte[] status = effects.roomSessionViews()
-                    .indoorStatusTableForMap(loaded.room().mapId());
+        if (roomStatusMask != 0) {
+            byte[] status = loaded.room().mapCategory() == Warp.CATEGORY_OVERWORLD
+                    ? effects.roomState().overworldRoomStatus()
+                    : effects.roomSessionViews()
+                            .indoorStatusTableForMap(loaded.room().mapId());
             int room = loaded.room().roomId();
             if (inTower
                     && (room == 0x14 || room == 0x15 || room == 0x18 || room == 0x19)

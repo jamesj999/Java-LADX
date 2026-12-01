@@ -260,6 +260,9 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD
+                && (slot.entity.sourceLoadOrder() < 0
+                        || (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0x80) != 0)) return false;
         if ((slot.entity.type() == EntityRomConstants.ENTITY_GRIM_CREEPER
                         || slot.entity.type() == EntityRomConstants.ENTITY_EVIL_EAGLE)
                 && (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0) return false;
@@ -1194,6 +1197,24 @@ public final class EntityCombatResolver {
     private static boolean resolveSlotCombat(EntityCombatSlot slot) {
         if (!entityCombatGatesAcceptInitialStatus(slot)) return false;
         if (!entityCombatGatesAcceptOrdinaryCollision(slot)) return false;
+        if (slot.entity.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD
+                && slot.entity.sourceLoadOrder() >= 0
+                && slot.inputs.linkInteractive()
+                && slot.runtime.linkCanTakeContactDamage) {
+            int recoil = slot.runtime
+                    .motions
+                    .get(TurtleRockHeadController.Neck.class, TurtleRockHeadController.Neck::new)
+                    .recoilX(slot.inputs.linkEntityX(), slot.inputs.linkEntityY());
+            if (recoil != 0) {
+                slot.runtime.linkCanTakeContactDamage = false;
+                slot.events.add(EntityCombatEvent.builder(slot.entity.slot(), slot.entity.type())
+                        .linkDamage(8)
+                        .soundChannel(EntityCombatEvent.SoundChannel.WAVE)
+                        .soundId(3)
+                        .linkCollisionResponse(new EntityCombatEvent.LinkCollisionResponse(recoil & 255, 0, 24))
+                        .build());
+            }
+        }
         if (!entityCombatGatesAcceptHandlerCollision(slot)) return false;
         if (!entityCombatGatesAcceptMovementState(slot)) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_MOBLIN_SWORD) {

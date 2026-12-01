@@ -22,6 +22,7 @@ import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.SlimeEelController;
 import linksawakening.world.entity.SlimeEyeController;
 import linksawakening.world.entity.SmasherController;
+import linksawakening.world.entity.TurtleRockHeadController;
 import linksawakening.world.entity.WreckingBallMotion;
 
 /** Ordered family registration; the slot phases establish tick execution order. */
@@ -147,6 +148,11 @@ public final class EntityHandlerFamilies {
     }
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(TurtleRockHeadController.class, () -> new TurtleRockHeadController(rom))
+                        .advance(f));
         HoleFillerHandler.install(registry);
         DivableWaterHandler.install(registry, rom);
         FishermanUnderBridgeHandler.install(registry, rom);

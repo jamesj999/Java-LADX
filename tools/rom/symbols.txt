@@ -615,3 +615,13 @@ UpdateEntityTimers
 FinalNightmareEntityHandler
 EntityInitFinalNightmare
 func_020_4B4A
+
+# Turtle Rock head and shell fragments
+Data_018_758E
+Data_018_72F5
+Data_018_73EE
+Data_018_73F4
+Data_018_73FA
+Data_018_7400
+Data_018_7406
+TurtleRockHeadSpriteVariants

@@ -16,3 +16,42 @@ The comparisons used PyBoy with an empty in-memory save. After normal file-menu 
 The controls-only route through Turtle Rock, exact fight RNG and per-frame trajectory alignment remain unverified. Fight framebuffer comparisons are open, including Hot Head's shadow, splash overlay and shell fragments, and Blaino's dazed-Link presentation. The separate Java opening-house replay reached room A2 with the shield. Its 22 checkpoint images matched the existing local Java capture for route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
 Disassembly entry points are `HotHeadEntityHandler`, `BlainoEntityHandler`, bank 03's glove collision at 73EB, `LinkMotionUnknownHandler` in bank 02, `AnimateBossAgony_18` and `DropHeartContainer_05`. The ROM-backed regression is `TurtleRockEncounterTest`.
+
+## Waking the entrance head
+
+Overworld room `$10` places entity `$7F` at (88,32) in front of its door
+to dungeon 7, room `$5D`. The head and its shell fragments read their
+sprites from bank `$18`. At `$18:733C` the handler checks for song index
+2 and active ocarina playback. The Ballad leaves the stone head in place.
+
+A PyBoy run on English DX v1.0 used an empty in-memory save, redirected
+the opening-house warp to (88,80) in room `$10`, and supplied an ocarina
+on B, all three songs and a level-one sword on A. From a snapshot before
+playing, one run played the Ballad and another held Up from (88,48).
+The head stayed in state 0 with one HP. The closed entrance stopped Link
+at (88,41). A third run selected the Frog’s Song and pressed B. Frames
+below count from the first update after that press.
+
+| Frame | ROM observation |
+| ---: | --- |
+| 0 | Head state 1, 16 HP, options `$C4`, ocarina countdown 186 |
+| 187 | Ocarina finished, awakening timer 128 |
+| 315 | Shell shedding began with timer 255 |
+| 570 | Face animation began with timer 128 |
+| 698 | Head began extending downward |
+| 826 | Position (87,63), sword clink cleared, options `$84` |
+| 922 | Reached (103,63) at the end of the first horizontal sweep |
+| 1470 | Sixteenth level-one sword hit, HP zero, dying status |
+| 1823 | Entity cleared and room status became `$A0` |
+
+For the fight, the probe repositioned Link below the head, aimed him up,
+restored health and pressed A every 24 frames after frame 1100. It left
+enemy position, HP and timers to the ROM. From a staged approach at
+(88,48), holding Up after the defeat entered `$07:$5D` at (80,124).
+
+The Java game-loop regression plays both songs with B and checks the
+closed approach, shell fragments, 16 sword hits, room flag, dungeon entry
+and absence of the head on overworld re-entry. It stages Link beside
+the moving head and restores his health during combat. The two runs use
+different attack positions. A controls-only fight and frame-aligned
+comparisons of neck collision, sprites and audio remain open.
