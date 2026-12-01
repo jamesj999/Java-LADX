@@ -35,6 +35,17 @@ final class RoomStoryState implements RoomStory {
         marinArrives = arrive;
     }
 
+    private Runnable muralReading = () -> {};
+
+    @Override
+    public void onMuralReading(Runnable start) {
+        muralReading = Objects.requireNonNull(start);
+    }
+
+    void startMural() {
+        muralReading.run();
+    }
+
     private Runnable startBeach;
 
     @Override

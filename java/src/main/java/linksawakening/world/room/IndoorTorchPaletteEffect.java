@@ -103,6 +103,11 @@ final class IndoorTorchPaletteEffect {
         return transitionEffect != 0;
     }
 
+    int backgroundPalette(int frame) {
+        // UpdatePaletteEffectForInteractiveObjects at $14:4C82.
+        return romData.u8(new RomAddress(0x14, 0x4C20 + effectAddress + (frame & 3)));
+    }
+
     int effectAddress() {
         return effectAddress;
     }

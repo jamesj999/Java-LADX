@@ -22,6 +22,7 @@ import linksawakening.app.presentation.FramePresentation;
 import linksawakening.app.screen.EndingScreen;
 import linksawakening.app.screen.LetterPictureScreen;
 import linksawakening.app.screen.MarinBeachScreen;
+import linksawakening.app.screen.RoomPictureScreen;
 import linksawakening.app.screen.ScreenKind;
 import linksawakening.app.screen.ScreenSet;
 import linksawakening.app.screen.WorldMapScreen;
@@ -38,6 +39,7 @@ import linksawakening.app.state.SessionOptions;
 import linksawakening.app.state.SessionState;
 import linksawakening.app.wiring.ScreenWiring.ScreenDependencies;
 import linksawakening.cutscene.EggEnding;
+import linksawakening.cutscene.FaceShrineMural;
 import linksawakening.cutscene.MarinBeach;
 import linksawakening.dialog.DialogController;
 import linksawakening.gameplay.PcmSoundOutput;
@@ -173,12 +175,29 @@ public final class SessionWiring {
                                         .recruitShoreMarin(
                                                 s.player().link().position().romEntityX(),
                                                 s.player().link().position().romEntityY()),
+                                () -> navigator.show(ScreenKind.GAMEPLAY)),
+                        new RoomPictureScreen<>(
+                                () -> new FaceShrineMural(
+                                        s.rom().romData(),
+                                        state.clock().value(),
+                                        s.player()
+                                                .playerState()
+                                                .equipmentLevels()
+                                                .tunicType(),
+                                        playerName.get()),
+                                s.input(),
+                                wired.music(),
+                                state.sounds(),
                                 () -> navigator.show(ScreenKind.GAMEPLAY))),
                 new GameplayScreenAdapter(wired.input(), frame, wired.passOut()));
         s.world().roomSession().story().onBeachConversation(() -> {
             s.player().playerState().equipmentLevels().clearActivePowerUpForWarp();
             screens.cinematics().beach().enter();
             navigator.show(ScreenKind.MARIN_BEACH);
+        });
+        s.world().roomSession().story().onMuralReading(() -> {
+            screens.cinematics().mural().enter();
+            navigator.show(ScreenKind.FACE_SHRINE_MURAL);
         });
         navigator.attach(
                 screens,

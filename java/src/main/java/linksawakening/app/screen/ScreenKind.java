@@ -9,6 +9,7 @@ public enum ScreenKind {
     LETTER_PICTURE,
     WORLD_MAP,
     MARIN_BEACH,
+    FACE_SHRINE_MURAL,
     ENDING,
     GAMEPLAY
 }

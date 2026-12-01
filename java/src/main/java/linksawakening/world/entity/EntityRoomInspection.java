@@ -578,6 +578,10 @@ public final class EntityRoomInspection {
         return this.indoorRoom;
     }
 
+    public FaceShrineMuralState mural() {
+        return motions.get(FaceShrineMuralState.class, FaceShrineMuralState::new);
+    }
+
     public MarinJourneyProgress marinJourney() {
         return motions.get(
                 linksawakening.world.entity.handler.MarinJourney.class,

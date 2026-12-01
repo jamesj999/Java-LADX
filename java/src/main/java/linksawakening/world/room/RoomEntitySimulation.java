@@ -75,7 +75,11 @@ final class RoomEntitySimulation {
                     .followingLinkDirection(RoomInteractionGeometry.romDirectionForProjectileCollision(linkDirection));
         }
         setup.roomStoryState().prepareMarinLocation(loaded);
+        boolean muralRoom = loaded.room().mapId() == 0x16 && loaded.room().roomId() == 0x6F;
+        var light = setup.indoorTorchPaletteEffect();
+        int bgPalette = muralRoom ? light.backgroundPalette(frameCounter) : 0;
         configureRuntimeForFrame(loaded);
+        if (muralRoom) loaded.entities().inspection().mural().setLight(light.effectAddress(), bgPalette);
         // rLY is not a meaningful value in the host renderer. Keep the
         // non-emulator policy explicit while preserving the ROM seed update.
         dependencies.entityRandomByteSource().beginFrame(frameCounter & 0xFF, 0);
@@ -116,6 +120,8 @@ final class RoomEntitySimulation {
                         .build());
         applyFrameEffects(loaded, linkEntityX, linkEntityY);
         setup.roomStoryState().applyMarinHandoff(loaded);
+        if (muralRoom && loaded.entities().inspection().mural().consumeStart())
+            setup.roomStoryState().startMural();
         return events;
     }
 

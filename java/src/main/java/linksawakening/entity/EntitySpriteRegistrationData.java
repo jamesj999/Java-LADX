@@ -1157,7 +1157,10 @@ final class EntitySpriteRegistrationData {
 
     private static EntitySpriteRecipe roomObjectLookup(
             int entityType, EntityRoomLoader.RoomTable roomTable, int mapId) {
-        if (entityType == 0x42 && mapId != 0x16) {
+        if (entityType == 0x42 && mapId == 0x16) {
+            return EntitySpriteRecipe.rectangle(entityType, 0x18, 0x5DFB, 2, 4, 0);
+        }
+        if (entityType == 0x42) {
             return EntitySpriteRecipe.owlStatue(
                     entityType,
                     ROOMOBJECT_OWL_STATUE_SPRITE_VARIANTS.bank(),

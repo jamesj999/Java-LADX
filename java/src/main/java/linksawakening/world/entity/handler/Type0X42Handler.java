@@ -23,9 +23,15 @@ final class Type0X42Handler {
             EntityFrameInputLatch frameInput,
             EntityRoomInspection roomInspection,
             EntityStoryController story) {
-        if (slotState.status() == EntityStatus.ACTIVE
-                && roomInspection.indoorRoom()
-                && roomInspection.entityMapId() != 0x16) {
+        if (slotState.status() == EntityStatus.ACTIVE && roomInspection.indoorRoom()) {
+            if (roomInspection.entityMapId() == 0x16) {
+                story.advanceMural(
+                        slotState.entity(),
+                        frameInput.linkEntityX(),
+                        frameInput.linkEntityY(),
+                        frameInput.linkAirborne());
+                return false;
+            }
             story.advanceOwlStatue(
                     slotState.entity(),
                     frameInput.linkEntityX(),

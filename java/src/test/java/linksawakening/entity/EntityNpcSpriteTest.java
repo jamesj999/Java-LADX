@@ -1,7 +1,6 @@
 package linksawakening.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import linksawakening.rom.Rom;
 import linksawakening.testing.TestRoms;
@@ -26,8 +25,10 @@ final class EntityNpcSpriteTest extends EntitySpriteHandlerCatalogFixture {
         assertEquals(0x5E, pair.get(1).oam().tile());
         assertEquals(0x01, pair.get(0).oam().attributes());
         assertEquals(0x21, pair.get(1).oam().attributes());
-        assertFalse(catalog.forEntityType(0x42, EntityRoomLoader.RoomTable.INDOORS_B, 0x16)
-                .supported());
+        var mural = catalog.forEntityType(0x42, EntityRoomLoader.RoomTable.INDOORS_B, 0x16);
+        assertDefinition(mural, 0x18, 0x5DFB, EntitySpriteDefinition.Shape.RECTANGLE, 2, 0);
+        assertEquals(6, mural.rectangleVariant(0).getFirst().oam().attributes());
+        assertEquals(3, mural.rectangleVariant(1).getFirst().oam().attributes());
     }
 
     @Test

@@ -209,6 +209,31 @@ public final class EntityStoryController {
         }
     }
 
+    public void advanceMural(RoomEntity entity, int linkX, int linkY, boolean airborne) {
+        var mural = inspection.mural();
+        slots.replace(entity.slot(), withPositionAndVariant(entity, 0x50, entity.y(), mural.spriteVariant));
+        if (mural.state == 0) {
+            mural.state = 1;
+            return;
+        }
+        if (!inspection.gameplayEntityTimersInteractive(false)) return;
+        if (mural.state == 2) {
+            orOverworldRoomStatus(entity.slot(), 0xAC, 0x10);
+            physicsTables.writeEnemyTransitionCountdown(entity.slot(), 0x20);
+            mural.startRequested = true;
+            mural.state = 0;
+            return;
+        }
+        int dx = linkX - 0x50;
+        int dy = linkY - entity.y();
+        if (physicsTables.readEnemyTransitionCountdown(entity.slot()) == 0
+                && linkState.readActionButtonAPressed()
+                && inspection.sourceNpcInteractionAllowed(dx, dy, airborne, directionToLink(dx, dy))) {
+            if (mural.readable) mural.state = 2;
+            else events.dialog(0, 0xE6);
+        }
+    }
+
     public void advanceOwlStatue(
             RoomEntity entity, int linkEntityX, int linkEntityY, int linkZ, int linkMotionState, boolean linkAirborne) {
         // The shipped handler pushes before ReturnIfNonInteractive_18.

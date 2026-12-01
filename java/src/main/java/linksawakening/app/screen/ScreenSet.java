@@ -1,5 +1,7 @@
 package linksawakening.app.screen;
 
+import linksawakening.cutscene.FaceShrineMural;
+
 /** The lifecycle instances retained by one session. */
 public record ScreenSet(
         TitleScreen title,
@@ -10,7 +12,7 @@ public record ScreenSet(
         WorldMapScreen worldMap,
         Cinematics cinematics,
         GameplayScreen gameplay) {
-    public record Cinematics(EndingScreen ending, MarinBeachScreen beach) {}
+    public record Cinematics(EndingScreen ending, MarinBeachScreen beach, RoomPictureScreen<FaceShrineMural> mural) {}
 
     public Screen screen(ScreenKind kind) {
         return switch (kind) {
@@ -21,6 +23,7 @@ public record ScreenSet(
             case LETTER_PICTURE -> letterPicture;
             case WORLD_MAP -> worldMap;
             case MARIN_BEACH -> cinematics.beach();
+            case FACE_SHRINE_MURAL -> cinematics.mural();
             case ENDING -> cinematics.ending();
             case GAMEPLAY -> gameplay;
         };

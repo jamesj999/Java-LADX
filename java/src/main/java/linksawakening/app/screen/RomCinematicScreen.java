@@ -12,7 +12,7 @@ import linksawakening.render.RomCinematicLayer;
 
 /** Button sampling and ROM sound requests shared by gameplay cinematics. */
 public abstract sealed class RomCinematicScreen<T extends RomCinematic> implements Screen
-        permits EndingScreen, MarinBeachScreen {
+        permits EndingScreen, RoomPictureScreen {
     private final Supplier<T> entry;
     private final InputServices input;
     private final int[] keys;
@@ -25,7 +25,14 @@ public abstract sealed class RomCinematicScreen<T extends RomCinematic> implemen
         this.entry = entry;
         var config = input.inputConfig();
         keys = new int[] {
-            config.rightKey(), config.leftKey(), config.upKey(), config.downKey(), config.aKey(), config.bKey()
+            config.rightKey(),
+            config.leftKey(),
+            config.upKey(),
+            config.downKey(),
+            config.aKey(),
+            config.bKey(),
+            config.selectKey(),
+            config.menuOpenKey()
         };
 
         this.input = input;

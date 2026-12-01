@@ -65,3 +65,56 @@ covers damage, defeat and reward, with exact trajectories and frame timing open.
 The integrated house replay cleared all 22 checkpoints, reaching overworld A2 at
 (88,82) with the shield and 24 health. Its Java state trace SHA-256 was
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## Reading the ancient mural
+
+From the cleared Knight room, walk north into `$16:$6F`. Pressing A while
+facing the inscription in the dark opens dialog `$0E6`. Use powder on the two
+torches in the lower part of the room, then approach the inscription facing
+north and press A. The close-up displays dialog `$0E7`. After advancing the
+text and waiting for the picture to settle, A, B or Start dismisses it.
+
+The room stream places unlit objects `$AB` at `$53` and `$56` and entity
+`$42` at the north wall. `OwlStatueSouthFaceShrine` ($18:5E1B) moves the
+entity to X=$50 and selects a four-sprite ROM display list based on the torch
+palette effect. Its A interaction tests the current background palette for
+`$E4`. The next interactive tick enters gameplay $0A, sets a $20 re-read
+countdown and sets bit 4 of the **overworld** $AC status ($D8AC).
+Bank 01's mural handler ($6AF8) requests tileset $14 and tilemap $15. In
+subtype 4 it opens $0E7 at counter $80, pauses the counter during dialog,
+and waits for the counter to wrap before accepting the exit button.
+
+### Staged comparison
+
+Run `python tools/face-shrine/ancient-mural.py ROM` with PyBoy 2.8.1 and the
+English DX v1.0 ROM identified above. The dark and lit routes each start with
+fresh SRAM. In house $A3 the script redirects all four exit records to indoor
+$16:$7F at (80,40), clears the previous entity slots, places Link at the house
+exit, sets Knight room status $9C and Face Key count 1, and equips ten powder
+uses on B. After taking the house exit, both routes use only controller input.
+`AncientMuralTest` stages the same inventory, Knight flag and room destination
+in a fresh Java session. It uses the room scroll, entity interaction, equipment
+and cinematic input paths from there.
+
+| PyBoy frame after staging | Observed checkpoint |
+| --- | --- |
+| 184, dark route | A at (80,27) opened $0E6. Both torches remained $AB, BGP was $FE and $D8AC was zero. |
+| 188, lit route | The left torch became $AC at (68,99), with BGP $F9. |
+| 263 | The right torch became $AC at (92,99), with BGP $E4. Two uses consumed. |
+| 360 | A at (80,35) had entered the mural and $D8AC was $10. |
+| 581 | Subtype 4 displayed $0E7. |
+| 1592 | After advancing with A and dismissing with Start, Link was back in interactive $16:$6F at (80,35) with both torches lit and $D8AC still $10. |
+
+Java reproduced the dark refusal, separate torch changes, powder consumption,
+story flag at scene entry, dialog, and return to player control. The settled
+160×144 picture matched PyBoy over every pixel. SHA-256 of row-major RGB
+channels reduced to five bits each was
+`abba6877d6f525a31a71f178308ee1c337e5b5d6678e09d4bac6011a0761843b`.
+Only the settled picture was pixel-compared. Java used a 22-frame Right hold
+to approach the second torch, versus 25 in PyBoy, and paced dialog advances
+independently. Transition timing, audio, saving/reloading and the subsequent
+outdoor owl encounter were outside this comparison.
+
+All nine focused cases passed across the mural, Knight/Face Key, NPC sprites
+and Marin cinematic regressions. The opening house replay again cleared 22
+checkpoints with the Java state trace hash recorded above.
