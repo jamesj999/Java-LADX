@@ -495,3 +495,46 @@ rooms remain unverified.
 | Combined route | `7e285ffa467f44c95dc15b05e70929edcb3b145d5c31743d71a4a487e0f0a60d` |
 | Java frame trace | `7fe5aaa667f3506890217616386662cbe84cca14b87d1c7dc1f12b309c022dde` |
 | Original ROM frame trace | `a147806334b499958f6cb4fa66abc04adc9fc425e0cfb36e1c7e862757777569` |
+
+### Fresh route through the Nightmare Key
+
+Append [the Nightmare Key inputs](../../tools/opening/bottle-grotto-nightmare-key-extension.tsv)
+to the five files in the native replay command above. From the opening house,
+Java and PyBoy both collect the bracelet, equip it on B, defeat the two Keese
+in room `$21` and clear the two pots in the lower east passage. In room `$22`,
+Link lifts the pot at location `$54`, uncovers the heart, and throws the pot
+north across the ledge at the crystal. This changes the switch from `$02` to
+`$00` and opens the way east through room `$23`. The native switch state was
+also read directly after the throw in an exploratory run.
+
+| Checkpoint | Java | Original ROM |
+|---|---|---|
+| 1298, lifting the pot | Heart collected, health 24 → 32, carried pot at (72,106) | Heart collected, health 12 → 20, carried pot at (72,106) |
+| 1303, enter the ordered fight | Room `$27`, (120,15) | Room `$27`, (120,16) |
+| 1334, chest dialog closed | (136,58), Nightmare Key, one small key, 12 health | (136,58), Nightmare Key, one small key, 8 health |
+
+The four hearts under the row of pots are authored entities. Lifting one
+pot reveals only the heart beneath it. The bracelet calls the pickup scan at
+`$14:50C3` for objects `$20` and `$8E`. It tests active grabbable slots against
+the lifted object's coordinates, clears the hidden state, and sets the
+disappearance and collection timers. At `$00:0FAF` the game clears the
+vertical pose offset each frame. The upward pull sets it to four at
+`$00:211A`, then the carried pot follows Link at his own Y. Before these
+changes Java kept the heart hidden and held the pot at (72,110).
+[Bracelet routine](../../LADX-Disassembly/src/code/bank0.asm)
+and [pickup scan](../../LADX-Disassembly/src/code/bank14.asm).
+
+Both games push blocks in `$27`, hit Pols Voice with a pot, then defeat the
+Keese and the Moblin with the sword. Clearing them in load order 0, 1, 2
+reveals the chest at room location `$28`. The runs use common controls from
+the bracelet through room entry and separate controls during the fight. The
+final captures start with fresh game state and use controller input throughout.
+Health, enemy trajectories and combat timing differ. Framebuffer and audio
+parity for the fight remain unmeasured. [Room entities](../../LADX-Disassembly/src/data/entities/indoors_a.asm)
+and [ordered trigger](../../LADX-Disassembly/src/code/events.asm).
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `855650e100c51e038adfe3f687dcb9af48f68240e7a1059f421614fe3aa51ecf` |
+| Original ROM frame trace | `ce6b00643ab126a4c9d9728fd51538dbc8979017cce16053a0e411d3defd6950` |
+| Java frame trace | `d02a03a770abb46631a5def31e90f2af6806a7584473d5331a2685290852148f` |
