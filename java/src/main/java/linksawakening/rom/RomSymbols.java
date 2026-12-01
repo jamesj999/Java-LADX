@@ -654,4 +654,6 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress DodongoSnakeDeathExplosionOffsetYPerDirection = new RomAddress(0x05, 0x69A5);
     public static final RomAddress DodongoSnakeBurpVfxOffsetXPerDirection = new RomAddress(0x05, 0x69A9);
     public static final RomAddress DodongoSnakeBurpVfxOffsetYPerDirection = new RomAddress(0x05, 0x69AD);
+    public static final RomAddress Data_019_554B = new RomAddress(0x19, 0x554B);
+    public static final RomAddress Data_019_556B = new RomAddress(0x19, 0x556B);
 }

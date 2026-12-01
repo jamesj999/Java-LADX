@@ -61,7 +61,7 @@ final class LinkDash {
     }
 
     /** Mirrors CheckItemsToUse's two Pegasus-Boots slot branches and UsePegasusBoots. */
-    void updatePegasusBootsUse() {
+    void updatePegasusBootsUse(boolean motionAllowsCharge) {
 
         boolean aHeld = linkServices.get().playerState.inventory().itemA() == InventoryItem.PEGASUS_BOOTS.romValue()
                 && linkServices
@@ -77,7 +77,8 @@ final class LinkDash {
             pegasusBootsChargeMeter = 0;
             return;
         }
-        if (linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()
+        if (!motionAllowsCharge
+                || linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()
                 || status.romInteractiveMotionBlocked()
                 || linkAirborne.get().elevation().airborne()
                 || linkAirborne.get().accessZPixels() != 0

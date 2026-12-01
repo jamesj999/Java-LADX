@@ -327,7 +327,7 @@ final class LinkStateMachine {
                 && !linkEntityEffects.get().accessIsLiftTransitionBlockingMotion()) {
             linkAnimationState.get().direction = Direction.fromJava(newDirection);
         }
-        dash.updatePegasusBootsUse();
+        dash.updatePegasusBootsUse(true);
         if (!linkAirborne.get().elevation().airborne()) {
             linkServices
                     .get()

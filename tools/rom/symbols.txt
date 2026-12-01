@@ -841,3 +841,5 @@ DodongoSnakeDeathExplosionOffsetXPerDirection
 DodongoSnakeDeathExplosionOffsetYPerDirection
 DodongoSnakeBurpVfxOffsetXPerDirection
 DodongoSnakeBurpVfxOffsetYPerDirection
+Data_019_554B
+Data_019_556B

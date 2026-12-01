@@ -65,6 +65,12 @@ final class LinkSideView {
             linkMotion.get().collisionState().doorWarpPending(true);
             return;
         }
+        var dash = linkStateMachine.get().dash();
+        var equipment = linkServices.get().playerState.equipmentLevels();
+        boolean wasRunning = equipment.runningWithPegasusBoots();
+        dash.updatePegasusBootsUse(
+                sideViewModifier == 0 && (linkAnimationState.get().direction.romIndex() & 2) == 0);
+        if (!wasRunning && equipment.runningWithPegasusBoots()) sideViewSpeedX = dash.pegasusRunningSpeedX();
         boolean recoiling = linkDamage.get().collisionIgnoreFramesRemaining > 0;
         boolean gravityFrame = sideViewModifier == 0;
         if (linkMotion.get().position().forcedSpeedPending()) {
@@ -115,7 +121,12 @@ final class LinkSideView {
             sideViewSpeedX = (mask & 3) == 1 ? 8 : (mask & 3) == 2 ? -8 : 0;
             sideViewSpeedY = (mask & 12) == 4 ? -16 : (mask & 12) == 8 ? 16 : 0;
             linkAnimationState.get().direction = Direction.UP;
+        } else if (equipment.runningWithPegasusBoots() && mask == 0) {
+            // $02:6A24 retains the horizontal speed supplied by UsePegasusBoots.
+            linkAnimationState.get().romConsecutiveStepsCount =
+                    (linkAnimationState.get().romConsecutiveStepsCount + 2) & 255;
         } else {
+            if (linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()) dash.resetPegasusBoots();
             int targetX = (mask & 3) == 1 ? 16 : (mask & 3) == 2 ? -16 : 0;
             if (sideViewGrounded || standingOnSideViewEntity) {
                 if (linkAirborne.get().elevation().airborne()) {
@@ -323,6 +334,10 @@ final class LinkSideView {
         }
         if (sideViewFeatherPending) {
             sideViewFeatherPending = false;
+            if (linkServices.get().playerState.equipmentLevels().runningWithPegasusBoots()) {
+                // PegasusBootsJumpBoostXTable ($00:14C3).
+                sideViewSpeedX = linkAnimationState.get().direction == Direction.LEFT ? -28 : 28;
+            }
             linkAirborne.get().elevation().airborne(true);
             sideViewSpeedY = (mask & 3) == 0 ? -22 : -24;
             sideViewGrounded = false;

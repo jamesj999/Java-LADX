@@ -24,6 +24,7 @@ import linksawakening.world.entity.GrimCreeperController;
 import linksawakening.world.entity.HotHeadController;
 import linksawakening.world.entity.KanaletKnight;
 import linksawakening.world.entity.MasterStalfosController;
+import linksawakening.world.entity.RammableThwomp;
 import linksawakening.world.entity.RoosterRevival;
 import linksawakening.world.entity.SlimeEelController;
 import linksawakening.world.entity.SlimeEyeController;
@@ -172,6 +173,9 @@ public final class EntityHandlerFamilies {
         DreamShrineBed.install(registry);
         MarinJourney.install(registry, rom);
         KanaletKnight.install(registry, rom);
+        registry.registerTick(RammableThwomp.TYPE, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                        RammableThwomp.class, () -> new RammableThwomp(rom))
+                .advance(f));
         registry.registerTick(
                 EntityRomConstants.ENTITY_DODONGO_SNAKE,
                 EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,

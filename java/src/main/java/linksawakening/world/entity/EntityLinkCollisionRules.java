@@ -93,7 +93,7 @@ public final class EntityLinkCollisionRules {
      */
     static LinkPushPolicy genericPolicyFor(int type) {
         return switch (type & 0xFF) {
-            case 0x06, 0x0F, 0x7C, 0x7E, 0x88, 0xC5, 0xCB -> NONE;
+            case 0x06, 0x0F, 0x7C, 0x7E, 0x88, 0xC5, 0xCB, RammableThwomp.TYPE -> NONE;
                 // Trading-sequence handlers call PushLinkOutOfEntity_* at the source call site.
             case 0x4F -> NONE; // Only the Trendy Game owner calls the push helper.
             case 0x79 -> NONE; // Madam uses her ground Y even while hopping.
