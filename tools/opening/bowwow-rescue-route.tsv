@@ -622,51 +622,51 @@ none 60 0
 
 # Close the dialogue and pursue Moldorm’s tail with normal controller inputs.
 a 8 16
-up 32 0 up+a*+b* y=88 0
-a 8 16 a*+b* 24 0
-right 16 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-right 8 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-right 8 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-right 8 0 up+a+b 24 0
-up 16 0 a*+b* 24 0
-down 8 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-down 24 0 a*+b* 24 0
-a 8 8 a*+b* 24 0
-a 8 8 a*+b* 24 0
-left 32 0 a*+b* 24 0
-down 8 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-down 8 0 a*+b* 24 0
-left 8 0 a*+b* 24 0
-a 8 16 a*+b* 24 0
-left 8 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-left 8 0 a*+b* 24 0
-down 8 0 a*+b* 24 0
-a 8 8 a*+b* 24 0
-right 8 0 a*+b* 24 0
-up 16 0 a*+b* 24 0
-right 8 0 a*+b* 24 0
-up 8 8 a*+b* 24 0
-a 8 8 a*+b* 24 0
-down 24 0 a*+b* 24 0
-up 8 0 a*+b* 24 0
-down 8 0 a*+b* 24 0
-a 8 8 a*+b* 24 0
-down 8 0 a*+b* 24 0
-left 8 0 a*+b* 24 0
-down 8 0 a*+b* 24 0
-left 8 0 a*+b* 24 0
-right 8 0 none 0 0
-left 8 0 none 0 0
-right 16 0 none 0 0
-left 8 0 none 0 0
-up 16 0 none 0 0
-a 7 0 none 0 0
+up+a+b 6 0 up+a*+b* y=88 0
+up 18 0 a*+b* 24 0
+up+a+b 6 0 a*+b* 24 0
+up 3 0 a*+b* 24 0
+left 12 0 a*+b* 24 0
+down 3 0 a*+b* 24 0
+up+a+b 3 0 a*+b* 24 0
+down+a+b 3 0 a*+b* 24 0
+down 18 0 up+a+b 24 0
+down+a+b 6 0 a*+b* 24 0
+down 18 0 a*+b* 24 0
+down+a+b 6 0 a*+b* 24 0
+left 18 0 a*+b* 24 0
+left+a+b 6 0 a*+b* 24 0
+left 3 0 a*+b* 24 0
+up 12 0 a*+b* 24 0
+down 3 0 a*+b* 24 0
+up+a+b 3 0 a*+b* 24 0
+down+a+b 3 0 a*+b* 24 0
+down 18 0 a*+b* 24 0
+down+a+b 6 0 a*+b* 24 0
+down 18 0 a*+b* 24 0
+up+a+b 3 0 a*+b* 24 0
+down+a+b 3 0 a*+b* 24 0
+down 6 0 a*+b* 24 0
+left 12 0 a*+b* 24 0
+left+a+b 6 0 a*+b* 24 0
+left 9 0 a*+b* 24 0
+up 9 0 a*+b* 24 0
+up+a+b 6 0 a*+b* 24 0
+up 9 0 a*+b* 24 0
+right 9 0 a*+b* 24 0
+right+a+b 6 0 a*+b* 24 0
+right 3 0 a*+b* 24 0
+down 9 0 a*+b* 24 0
+right 6 0 a*+b* 24 0
+right+a+b 3 0 a*+b* 24 0
+left+a+b 3 0 a*+b* 24 0
+none 0 0 a*+b* 24 0
+none 0 0 none 0 0
+none 0 0 none 0 0
+none 0 0 none 0 0
+none 0 0 none 0 0
+none 0 0 none 0 0
+none 0 0 none 0 0
 none 360 0 none 500 0
 # Collect the Heart Container at each engine’s boss-death position.
 right x=113 0 none 0 0
@@ -799,7 +799,7 @@ left+a* x=24 0
 up+a* y=16 0
 up+a* room=0xE0 20
 up+a*+b* y=48 0
-right+a*+b* x=136 0
+right+a*+b* x=120 0 right+a*+b* x=136 0
 down+a*+b* y=88 0
 left+a*+b* x=40 20
 right+a* x=56 0

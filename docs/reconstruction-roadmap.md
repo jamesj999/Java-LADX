@@ -7,8 +7,8 @@ Never commit or distribute ROMs or extracted original assets.
 
 On the recorded November rescue revision, fresh Java and PyBoy games complete
 the BowWow rescue. With the December equipment correction on that revision,
-both enter Bottle Grotto. The current fresh Java route returns from the Witch, earns Roc’s Feather
-and reaches Moldorm in Tail Cave. During the fight Link falls into the basement.
+both enter Bottle Grotto. The current fresh Java route defeats Moldorm, collects the Full Moon Cello
+and reaches the Moblin King with four full hearts.
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -102,10 +102,9 @@ and reaches Moldorm in Tail Cave. During the fight Link falls into the basement.
 
 ## Pending
 
-- Complete the fresh Tail Cave boss fight. Java reaches Moldorm at checkpoint
-  613 with 16 health and falls to room `$1A` at checkpoint 636. The recording
-  stalls there at checkpoint 663. The ROM stays in the arena.
-  [Fresh replay and input differences](evidence/dungeon-puzzle-entities.md#world-load-seed-and-fresh-rescue-comparison)
+- Complete the Moblin King fight on the current fresh Java route. Link reaches
+  room `$E1` at checkpoint 797 and dies during 887. The original ROM completes
+  the rescue on its recorded inputs. [Fight and route evidence](evidence/tail-cave-moldorm.md#fresh-game-cello-and-moblin-hideout)
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
