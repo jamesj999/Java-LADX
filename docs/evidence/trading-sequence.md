@@ -532,3 +532,43 @@ The opening house replay reached all 22 checkpoints, ending in $A2 at
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 The Java state trace SHA-256 matched the previous opening capture at
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## Christine’s Hibiscus for the Letter
+
+Indoor B room $D9 places the shared Mr. Write actor ($76). Its bank $03
+initializer shifts X by eight, placing Christine at (112,80), and selects
+track $37 when Link owns a sword. Her bank $18 handler draws four body
+sprites and a pair at offset (+24,+8). It switches the pair when the trade
+slot reaches the Letter. [Initialization](../../LADX-Disassembly/src/code/entities/bank3.asm)
+and [exchange handler](../../LADX-Disassembly/src/code/entities/18_mr_write.asm).
+
+The Java gameplay test stages the Hibiscus, sword and Link at (40,80) in
+overworld $CD. The PyBoy run used English DX v1.0 with fresh SRAM, seeded
+the Hibiscus and redirected the opening-house exit to the same position.
+From there, both used Up to enter $10:$D9, walked up and right to Christine,
+refused, spoke again, accepted and completed the reward using buttons.
+The separate Java check for the earlier-item greeting ($166) stages an
+indoor position and a Pineapple. [Production-room checks](../../java/src/test/java/linksawakening/app/ChristineTradeRomTest.java).
+
+| Checkpoint | Observed in Java and PyBoy |
+|---|---|
+| Refuse | $167 → $169. Link keeps the Hibiscus and can ask again. |
+| Accept | $167 → $168. Link still has the Hibiscus during the reply. |
+| Receive | After the reply closes, the trade slot becomes $09 and actor $AF presents the Letter with $16A. |
+| Finish | After $16A closes, $AF disappears and saved room $D9 gains bit $20. Facing Christine and pressing A opens $16B. |
+
+With dialogue advances pulsed every 14 frames, the accepted PyBoy run
+wrote the Letter and spawned $AF at frame 723 from the talk input, opened
+$16A at 812, and changed the saved room byte from $81 to $A1 at 960.
+The exchange byte stayed zero. RGB555 comparisons of Christine’s 16×32
+body at screen (104,64) and the 16×16 decoration at (128,72) matched all
+768 pixels at each of two facing-left checkpoints, before and after the
+trade. The decoration changed at 88 pixels. These samples cover Christine
+and the decoration. The other room resident, full-room animation, audio
+timing and a fresh route from Papahl were outside the comparison.
+
+The separate Java opening replay completed 22 checkpoints and ended in
+$A2 at (88,82) with the shield and 24 health. Input SHA-256 was
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+The Java state trace matched the existing opening baseline at
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
