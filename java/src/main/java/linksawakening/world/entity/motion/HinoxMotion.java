@@ -39,9 +39,6 @@ public final class HinoxMotion {
     // ROM wEntitiesPrivateCountdown1Table.
     private final int[] linkHoldCountdown = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] entityCollisionFlags = new int[EntityRoomLoader.MAX_ENTITIES];
-    private final int[] bombOriginX = new int[EntityRoomLoader.MAX_ENTITIES];
-    private final int[] bombOriginY = new int[EntityRoomLoader.MAX_ENTITIES];
-    private final boolean[] bombOriginWritten = new boolean[EntityRoomLoader.MAX_ENTITIES];
     private final boolean[] initialized = new boolean[EntityRoomLoader.MAX_ENTITIES];
 
     public record BombSpawn(
@@ -80,9 +77,6 @@ public final class HinoxMotion {
         inertia[slot] = 0;
         linkHoldCountdown[slot] = 0;
         entityCollisionFlags[slot] = 0;
-        bombOriginX[slot] = 0;
-        bombOriginY[slot] = 0;
-        bombOriginWritten[slot] = false;
         initialized[slot] = true;
     }
 
@@ -439,13 +433,6 @@ public final class HinoxMotion {
                 wave = 0x16;
             }
             dust = (frame & 0x07) == 0;
-            if (dust) {
-                // State 3 writes hMultiPurpose0/1 for the later bomb
-                // handler. Preserve those source registers per entity.
-                owner.bombOriginX[slot] = x & 0xFF;
-                owner.bombOriginY[slot] = (y + 0x0A) & 0xFF;
-                owner.bombOriginWritten[slot] = true;
-            }
             // This branch advances inertia twice in the ROM; preserve both calls.
             owner.tickInertia(slot);
             spriteVariant = owner.tickInertia(slot);
@@ -484,12 +471,10 @@ public final class HinoxMotion {
             if (transition == 0) {
                 owner.state[slot] = STATE_INITIAL;
             } else if (transition == 0x10) {
-                int originX = owner.bombOriginWritten[slot] ? owner.bombOriginX[slot] : x;
-                int originY = owner.bombOriginWritten[slot] ? owner.bombOriginY[slot] : y;
-                HinoxMotion.Vector vector =
-                        HinoxMotion.vectorTowardsLink((originX - 0x0C) & 0xFF, originY, 0x10, linkX, linkY, 0x10);
-                bomb = new HinoxMotion.BombSpawn(
-                        ENTITY_BOMB, (originX - 0x0C) & 0xFF, originY, 0x10, vector.x(), vector.y(), 0x18, 0x40);
+                // SpawnNewEntity refreshes hMultiPurpose0/1 from the parent's position ($03:64E8).
+                int bombX = (x - 0x0C) & 0xFF;
+                HinoxMotion.Vector vector = HinoxMotion.vectorTowardsLink(bombX, y, 0x10, linkX, linkY, 0x10);
+                bomb = new HinoxMotion.BombSpawn(ENTITY_BOMB, bombX, y, 0x10, vector.x(), vector.y(), 0x18, 0x40);
                 jingle = 0x08;
             }
             spriteVariant = transition >= 0x10 ? 1 : 0;

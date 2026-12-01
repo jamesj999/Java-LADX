@@ -495,7 +495,7 @@ final class HinoxMotionTest {
     }
 
     @Test
-    void bombUsesTheLastStateThreeDustOriginInsteadOfCurrentPosition() {
+    void bombUsesTheCurrentParentPositionAfterAChargeDustPuff() {
         HinoxMotion motion = new HinoxMotion();
         RoomEntity entity = entity(0x50, 0x40);
         motion.initialize(entity.slot());
@@ -518,7 +518,7 @@ final class HinoxMotionTest {
 
         MotionTestFixture.setStateForTest(motion, entity.slot(), HinoxMotion.STATE_BOMB, 0, 0);
         HinoxMotion.Update bomb = motion.advance(new HinoxFrame(
-                dust.entity(),
+                entity(0x63, 0x35),
                 0x10,
                 1,
                 0x30,
@@ -530,8 +530,8 @@ final class HinoxMotionTest {
                 0,
                 0));
 
-        assertEquals(0x44, bomb.bombSpawn().x());
-        assertEquals(0x4A, bomb.bombSpawn().y());
+        assertEquals(0x57, bomb.bombSpawn().x());
+        assertEquals(0x35, bomb.bombSpawn().y());
     }
 
     private static RoomEntity entity(int x, int y) {

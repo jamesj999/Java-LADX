@@ -403,3 +403,19 @@ Java now uses the floating hitbox's vertical offset 12 and extent 8 from
 `$00:3AE2`. Replaying the same inputs from the opening house removes
 the item and restores 20 powder at checkpoint 1094. Java lands at
 (103,77) and the ROM at (104,78). The later return jump still differs.
+
+### Hinox bomb release
+
+Hinox calls the allocator at `$06:51D6`. On success, `SpawnNewEntity`
+copies the parent's current X and Y into `hMultiPurpose0/1` at
+`$03:64E8–64F4`. Hinox then subtracts 12 from X, copies Y, sets the
+bomb's height to 16 and calls the shared throw routine. Charge dust writes
+to the same scratch bytes earlier, but the allocator overwrites both.
+
+Read-only PyBoy hooks on the fresh D2 route sampled three throws in
+room `$28` at `$06:51DB` (after allocation) and `$06:41F8` (after
+child positioning). Parent positions (113,30), (136,49) and (138,46)
+produced bombs at (101,30), (124,49) and (126,46), respectively.
+Before this fix Java reused a previous charge dust position after a puff.
+The regression now moves Hinox between a charge puff and a throw and
+checks that the child starts relative to his new position.
