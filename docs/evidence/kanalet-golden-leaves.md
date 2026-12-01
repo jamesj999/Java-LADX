@@ -24,4 +24,22 @@ In D2, clearing the three qualifying enemy slots left the Anti-Fairy active and 
 
 46 focused tests passed across KanaletLeafRoomTest, EntityRuntimeKanaletTest, CrowRuntimeTest, BomberSpawnTest, EntityRuntimePickupsTest and RoomSessionStoryTest. The house opening replay matched the pre-change replay byte for byte across the trace and checkpoint captures. The route reported 22 checkpoints and finished outdoors in A2 at (88,82) with shield level one. Route SHA-256 was `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`; state trace SHA-256 was `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
 
-The Knight still lacks the ROM's walking, wind-up and iron-ball attack. The bombed-wall handler releases the correct enemy but omits the ROM's debris and wall metatile redraw. The room checks establish leaf acquisition and persistence at the reward checkpoint. Castle traversal, frame-by-frame fight fidelity and a continuous five-leaf route were outside this comparison.
+The bombed-wall handler releases the correct enemy but omits the ROM's debris and wall metatile redraw. The room checks establish leaf acquisition and persistence at the reward checkpoint. Castle traversal, frame-by-frame fight fidelity and a continuous five-leaf route were outside this comparison.
+
+## C6 terrestrial Knight follow-up
+
+The implementation follows bank 04 from `KnightEntityHandler` through `KnightAttackingHandler` and `RenderKnightAndHandleIronBall`, including the 4.4 fixed-point radius at `04:6E1D`. The walking and wind-up angles use the ROM tables. The outward ball checks Link and his equipment at the ball position before the handler restores the body position for recoil, sword damage and movement. A shield or sword deflection takes the Knight-specific branch at `03:6F04`. A solid object instead reverses the radial speed at `04:6C0F`. The room uses the existing forced leaf drop and pickup persistence.
+
+Both staged fights started Link at ROM coordinates (104,80), with four leaves, a level-one sword on A and 128 eighth-hearts. The C6 loader placed the full-health Knight at (104,48). Java entered through the debug warp. PyBoy ran the English DX v1.0 ROM identified above, with the house exit staged to map 14, room C6. Its frame zero was 52 ticks after pressing Down to enter that warp. After setup, both fights used buttons alone. At frame 155 the driver began walking toward the live Knight on the axis of greatest distance, with vertical priority on ties. It tapped A every 22 frames when within 22 pixels on each axis, then walked to the drop.
+
+| Checkpoint | Java game loop | PyBoy |
+| --- | --- | --- |
+| First downward swing | The test matched all seven OAM tuples at full extension. | Frame 24 entered wind-up with timer 40. Frame 65 entered attack with radial speed 56. At frame 92 the body was at (104,48), ball at (104,98), links at (105,60), (106,72), (107,84). |
+| Recovery and walking | Link took damage from the unguarded swing. The Knight walked south before the first A input. | Frame 122 returned to walking with timer 16. By frame 150 the Knight had moved south to Y=50. |
+| Shield, separate run | Facing up with B held turned the first swing back at 16 pixels. Link recoiled to Y=92, with both actors at starting health. | One Up tick on frame 32, shield on B from frame 34. The deflection handler ran at frame 70 with radius 16 and speed 46. By frame 75 the radius was zero. Link reached Y=92. |
+| Body hits and defeat | Eight one-point hits. Leaf in slot 15 at frame 489. | Eight one-point hits. Death at frame 469, leaf in slot 15 at frame 502. |
+| Fifth leaf | Contact at frame 513. Five leaves and dialog at frame 600. C6 event bit 10 suppressed the Knight on reload. | Contact at frame 527. Five leaves and dialog E9 at frame 615. C6 status changed from 88 to 98. |
+
+The attack comparison uses shadow OAM and Java's generated sprite entries. At the apex the tile sequence was `74 76 78 78 24 24 24` with attributes `02 02 02 22 00 00 00`. Fight clocks and contact histories diverged. Link finished with 72 eighth-hearts in Java and 88 in PyBoy. The full Java game loop also ticks the leaf countdown on its pickup frame, ending that frame at `67` and awarding the leaf 87 frames later. PyBoy ended contact at `68` and awarded it 88 frames later. The earlier room-level test above runs collection after the entity tick.
+
+41 focused tests passed across the Kanalet and sword filters. The 22-checkpoint house-opening replay matched the pre-Knight captures and traces byte for byte, including the route and state-trace hashes above.
