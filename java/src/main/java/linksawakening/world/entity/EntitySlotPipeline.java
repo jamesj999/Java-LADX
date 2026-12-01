@@ -1017,7 +1017,7 @@ final class EntitySlotPipeline {
         if (slotState.status() == EntityStatus.ACTIVE
                 && !slotState.wasInitializing()
                 && !slotState.keyDropTransitionActive()
-                && state.bossRewards().readEnemyDropActive(slotState.updated().slot())) {
+                && usesBouncingPhysics(state, slotState.updated())) {
             slotState.updated(state.motion(EnemyDropMotion.class, EnemyDropMotion::new)
                     .advance(
                             slotState.updated(),
@@ -1032,14 +1032,20 @@ final class EntitySlotPipeline {
         return true;
     }
 
+    private static boolean usesBouncingPhysics(EntityFrameExecution state, RoomEntity entity) {
+        // Room-authored side-view keys also run BouncingEntityPhysics ($03:5CE7).
+        return state.bossRewards().readEnemyDropActive(entity.slot())
+                || (entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT
+                        && state.physicsTables().readGroundInteractionSideScrolling());
+    }
+
     private static void bounceDroppedItem(
             EntityFrameExecution state, RoomEntity beforeDropPhysics, RoomEntityGroundInteraction.Result groundResult) {
         var resolvedEnemyDropMotion = state.motion(EnemyDropMotion.class, EnemyDropMotion::new);
 
         var slotState = state.slotFrame();
         var frameInput = state.inputs();
-        if (slotState.status() == EntityStatus.ACTIVE
-                && state.bossRewards().readEnemyDropActive(slotState.updated().slot())) {
+        if (slotState.status() == EntityStatus.ACTIVE && usesBouncingPhysics(state, slotState.updated())) {
             // BouncingEntityPhysics calls the complete background helper before
             // bouncing. Ground effects alone omit the neighbouring bush walls.
             RoomEntityBackgroundInteraction dropBackground = frameInput.hinoxBackgroundInteraction();

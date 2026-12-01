@@ -37,6 +37,7 @@ import java.util.Objects;
 import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.gpu.GPU;
 import linksawakening.physics.OverworldCollision;
+import linksawakening.physics.PhysicsFlags;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomTables;
 import linksawakening.vfx.TransientVfxSystem;
@@ -198,7 +199,7 @@ final class RoomPuzzleController {
         if (loaded.contents().puzzles().pushedBlockMotionFrames() != 0) {
             return;
         }
-        finishPushedBlock(loaded);
+        finishPushedBlock(loaded, x, y);
     }
 
     boolean pushedBlocksTriggerResolved(RoomContents contents) {
@@ -522,6 +523,10 @@ final class RoomPuzzleController {
             loaded.contents().puzzles().activeRoomEvent(0);
             dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.DOOR_UNLOCKED);
         } else if (effect == EVENT_EFFECT_DROP_KEY) {
+            // DropKeyEffectHandler ($02:5E06) hands this key to the basement room loader.
+            if (loaded.room().mapId() == 3 && loaded.room().roomId() == 0x69) {
+                dependencies.roomState().markCompleted(loaded.room());
+            }
             if (loaded.entities().spawns().spawnRoomEventKeyDrop() >= 0) {
                 loaded.room().replaceEntities(loaded.entities().inspection().view());
             }
@@ -553,10 +558,15 @@ final class RoomPuzzleController {
         }
     }
 
-    private void finishPushedBlock(RoomRuntime loaded) {
+    private void finishPushedBlock(RoomRuntime loaded, int x, int y) {
+        // $03:5295 checks the entity background before writing the settled block.
+        boolean submerged =
+                dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(x, y) == PhysicsFlags.DEEP_WATER;
         int destinationIndex =
                 RoomConstants.ROOM_OBJECTS_BASE + loaded.contents().puzzles().pushedBlockDestinationLocation();
-        if (destinationIndex >= 0 && destinationIndex < loaded.room().roomObjectsArea().length) {
+        if (!submerged
+                && destinationIndex >= 0
+                && destinationIndex < loaded.room().roomObjectsArea().length) {
             loaded.room().roomObjectsArea()[destinationIndex] = OBJECT_SETTLED_PUSHED_BLOCK;
         }
 
@@ -566,6 +576,7 @@ final class RoomPuzzleController {
         loaded.room().replaceEntities(loaded.entities().inspection().view());
 
         loaded.contents().puzzles().pushedBlockEntitySlot(-1);
+        if (submerged) return;
         dependencies.roomTileRedraw().refreshActiveRoomTilemap(loaded.contents());
         dependencies.overworldCollision().setRoom(loaded.room().roomObjectsArea());
         dependencies.overworldCollision().setGbcOverlay(null);

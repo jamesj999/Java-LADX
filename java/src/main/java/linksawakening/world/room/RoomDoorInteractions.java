@@ -384,8 +384,9 @@ final class RoomDoorInteractions implements RoomDoors {
         int sourceIndex = RoomConstants.ROOM_OBJECTS_BASE + touchedLocation;
         int destinationX = ((destination & 0x0F) << 4) + 0x08;
         int destinationY = (destination & 0xF0) + 0x10;
-        if (PhysicsFlags.blocksWalking(
-                dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(destinationX, destinationY))) {
+        int destinationPhysics =
+                dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(destinationX, destinationY);
+        if (destinationPhysics != PhysicsFlags.DEEP_WATER && PhysicsFlags.blocksWalking(destinationPhysics)) {
             return true;
         }
         int sourceX = ((touchedLocation & 0x0F) << 4) + 0x08;

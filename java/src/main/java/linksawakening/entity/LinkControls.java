@@ -33,8 +33,14 @@ final class LinkControls {
     }
 
     int accessRomPressedButtonsMask() {
-
-        return accessBuildJoypadMask();
+        var input = linkServices.get().inputState;
+        var keys = linkServices.get().inputConfig;
+        int mask = accessBuildJoypadMask();
+        if (input.isDown(keys.aKey())) mask |= 0x10;
+        if (input.isDown(keys.bKey())) mask |= 0x20;
+        if (input.isDown(keys.selectKey())) mask |= 0x40;
+        if (input.isDown(keys.menuOpenKey())) mask |= 0x80;
+        return mask;
     }
 
     static final class Dependencies {
