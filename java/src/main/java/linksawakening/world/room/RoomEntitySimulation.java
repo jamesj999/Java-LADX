@@ -431,8 +431,9 @@ final class RoomEntitySimulation {
 
     private void applyObjects(
             RoomRuntime loaded, List<BombExplosionEvent> bombExplosionEvents, int linkEntityX, int linkEntityY) {
-        for (var tile : loaded.entities().outbox().consumeHolesFilled()) {
-            effects.roomObjectMutations().fillHole(loaded, tile);
+        var filled = loaded.entities().outbox().consumeHolesFilled();
+        for (int i = 0; i < filled.size(); i++) {
+            effects.roomObjectMutations().fillHole(loaded, filled.get(i));
         }
         effects.roomTileRedraw().advanceFacadeTerrain(loaded);
         effects.roomTileRedraw().advanceSlimeEelTerrain(loaded);

@@ -107,7 +107,7 @@ public final class WreckingBallMotion {
                 vy -= Integer.signum(vy);
             }
             if (frame.gates().handlerLinkCollisionEnabled()
-                    && frame.linkState().braceletPressed
+                    && frame.linkState().braceletPressed()
                     && frame.link().linkAttackStepAnimationCountdown() == 0
                     && Math.abs((byte) (moved.x() - frame.inputs().linkEntityX())) < 9
                     && Math.abs((byte) (moved.y() - moved.z() - frame.inputs().linkEntityY())) < 9

@@ -161,7 +161,7 @@ public final class EntityRuntimeConfiguration {
     }
 
     public void setBraceletPressed(boolean pressed) {
-        linkState.braceletPressed = pressed;
+        linkState.setBraceletPressed(pressed);
     }
 
     public void setPowerBraceletButtonHeld(boolean powerBraceletButtonHeld) {

@@ -210,7 +210,15 @@ final class EntityLinkState {
         return linkInventoryConfigured;
     }
 
-    boolean braceletPressed;
+    private boolean braceletPressed;
+
+    boolean braceletPressed() {
+        return braceletPressed;
+    }
+
+    void setBraceletPressed(boolean pressed) {
+        braceletPressed = pressed;
+    }
 
     boolean readPowerBraceletButtonHeld() {
         return powerBraceletButtonHeld;
