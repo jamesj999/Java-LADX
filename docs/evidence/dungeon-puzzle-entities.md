@@ -189,6 +189,34 @@ They were skipped. The [hole-filler routes](dungeon-traps-enemies.md#turtle-rock
 and [dive entrances](d4-d5-bosses.md#catfishs-maw-dive-approach-and-fishermans-passage)
 now have separate gameplay evidence.
 
+## Angler’s Tunnel glint sequences
+
+In English DX v1.0, bank `$36:6E1F` handles the visible hint in room
+`$63` and the hidden target in room `$67`. Both index the same five-step
+coordinate tables at `$36:6DB7` and `$36:6DCB`. The overworld inventory
+loader selects the sequence at `$01:4419–4422` from the low two bits of
+the random byte ORed with the frame counter.
+
+A controlled PyBoy run entered both rooms through a redirected opening-house
+warp, once for each seeded sequence. The probe placed Link at the target,
+then on ordinary floor between visits. Holding him on the first tile for
+eight frames advanced exactly once. Stepping away and returning to that
+same tile reset progress to zero. The table records the order subsequently
+accepted in both rooms. Positions use raw Link coordinates.
+
+| Selector | First | Second | Third | Fourth | Fifth |
+| --- | --- | --- | --- | --- | --- |
+| 0 | (88,64) | (120,48) | (120,80) | (40,80) | (40,48) |
+| 1 | (40,48) | (120,80) | (88,64) | (40,80) | (120,48) |
+| 2 | (40,80) | (120,80) | (40,48) | (120,48) | (88,64) |
+| 3 | (88,64) | (40,80) | (120,48) | (40,48) | (120,80) |
+
+On the fifth correct tile the entity slot cleared and the room effect
+executed in all eight runs. Room `$63` began with event `$29`. Room
+`$67` began with event `$A9` and replaced object `$1B` at room location
+`$18` with staircase `$BE`. These are original-ROM observations. The
+probe supplied Link’s positions and did not traverse the staircase.
+
 ## Eagle's Tower ball and pillars
 
 On English DX v1.0, the loader spawns the unique ball from the saved room

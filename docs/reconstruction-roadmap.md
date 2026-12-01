@@ -7,8 +7,8 @@ Never commit or distribute ROMs or extracted original assets.
 
 On the recorded November rescue revision, fresh Java and PyBoy games complete
 the BowWow rescue. With the December equipment correction on that revision,
-both enter Bottle Grotto. Fresh Java on revision `510a833e` stops earlier
-in the forest.
+both enter Bottle Grotto. Fresh Java on integrated `6e156258` reaches the Witch
+and dies on the return through the forest.
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -76,8 +76,9 @@ in the forest.
 
 ## Pending
 
-- Restore the fresh rescue approach on the integrated build. Checkpoint 159
-  ends in `$42` at (68,128) with four health. On the recorded rescue revision
+- Restore the fresh rescue route beyond checkpoint 210. The integrated
+  replay reaches room `$43` at (109,95) with eight health and dies during
+  checkpoint 211 at (124,58). On the recorded rescue revision
   with corrected equipment input, the next room mismatch is inside Bottle
   Grotto at checkpoint 1038. See the [west-exit traces](evidence/room-44-feather-landing.md#fresh-replay-of-the-missed-west-exit-2026-12-01).
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
