@@ -583,3 +583,49 @@ The recording ends before combat.
 | Combined route | `a95327c6dca8a94e5759395a49634070eebb9d26276b8435debe6878657a83e7` |
 | Java frame trace | `9ced46e3d59e64a331e3e975a73310291743c8d10a252c4eefa04f2fae26ad23` |
 | Original ROM frame trace | `1de245c464d9e37ddf8b944a8968e5cd8d48429305c1a2b896a16593aa4e31e4` |
+
+### Genie's first attack cycle
+
+Append [the first-cycle inputs](../../tools/opening/bottle-grotto-genie-fight-extension.tsv)
+to the arena approach above. Both fresh runs close the intro dialog, walk north
+to activate the bottle, hear Genie's taunt, equip the bracelet on B and cross
+the room repeatedly while Genie throws fireballs. Link survives this cycle
+with 32 health in both games. The cycle uses the same inputs after entering
+the arena. Earlier segments retain the separate combat controls described above.
+
+| Checkpoint | Java | Original ROM |
+|---|---|---|
+| 1389 | Bottle at (80,48) | Bottle at (80,48) |
+| 1391 | Bottle at rest at (80,70) | Bottle at rest at (80,70) |
+| 1393 | Bottle at (80,70), Genie at (80,32), taunt open | Same entity positions, taunt open |
+| 1403 | Link (80,94), bottle (80,70) | Link (80,112), bottle pursuing him at (97,112) |
+
+In the original handler, reaching the center sets private state 3 and skips
+the remaining horizontal movement on subsequent frames (`$04:40C7–4118`).
+Java previously kept applying the last Y velocity. It reached (80,127) by
+checkpoint 1391 and (80,239) at the taunt. The four-sprite jar, its airborne
+shadow, the ten-sprite body and its tail, the appearance sequence and the paired
+fireballs now use the display lists selected by their respective handlers.
+[Genie handler](../../LADX-Disassembly/src/code/entities/04_genie.asm).
+
+At the northward scroll on checkpoint 1388 a PyBoy hook at `$21:5185`
+read room `$2D`, direction 2. At `$21:51A7` it selected `$D0`. By the
+palette copy at `$21:425E` the active room was `$2B`. The engine now
+uses the departing room for adjacent scroll selectors and the arriving
+room for warp selectors. At RGB555 precision, the bottle's 16 × 32 crop
+matches all 512 original pixels at both checkpoint 1389 (x72, y16) and
+1391 (x72, y38). Looking up the destination room had produced 272 and 283
+mismatching pixels in those crops. [Palette routines and selector table](../../LADX-Disassembly/src/code/palettes.asm).
+
+The fight still diverges. A separate ROM run stood still after checkpoint
+1398 and died on frame 110732. Java remained at full health with those
+inputs. After dodging instead, a rightward sword strike in PyBoy stunned
+the pursuing jar, which opened its hint dialog. Java's jar stayed in the
+middle after Genie disappeared. The recording stops before the first throw.
+Full-body movement, hit timing, audio, and the complete fight remain unverified.
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `ee8cbde2ebd25b7b242bbb6843ffe75dfe39472e80075d0a69b100199567c39a` |
+| Java frame trace | `8cff3fd4aa15d5974648f8bc369fd900ab3d0f0bf490918042d45c70c5d5a167` |
+| Original ROM frame trace | `11d84c1a6854f9481122ce3ea6a0ee2a0c89ed7be36852f5a8e577554dbe7a9a` |

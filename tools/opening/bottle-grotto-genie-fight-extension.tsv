@@ -1,0 +1,15 @@
+a* 220 1
+up y=94 1
+none 0 140
+a* 240 1
+none 0 70
+a* 220 1
+start 8 55
+b 4 6
+start 8 55
+none 0 220
+left x=24 1
+right x=136 1
+left x=24 1
+right x=136 1
+left x=80 1

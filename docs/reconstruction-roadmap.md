@@ -9,9 +9,9 @@ From the opening house, Java and PyBoy collect the Full Moon Cello, rescue
 BowWow, and reach Hinox in Bottle Grotto with 20 health. Both defeat Hinox,
 collect his Fairy and obtain the Power Bracelet. They then throw a pot at the
 crystal switch and solve the ordered fight for the Nightmare Key. Both ride the weighted
-platforms and cross the pit with the Feather. Checkpoint 1388 reaches Genie’s
-intro dialog in room `$2B` with 32 health. The recordings use separate combat
-inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#fresh-route-to-genies-arena)
+platforms and cross the pit with the Feather. Both survive Genie’s first
+fireball cycle with 32 health at checkpoint 1403. Jar pursuit diverges here. The recordings use separate combat
+inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#genies-first-attack-cycle)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
