@@ -43,3 +43,33 @@ Both staged fights started Link at ROM coordinates (104,80), with four leaves, a
 The attack comparison uses shadow OAM and Java's generated sprite entries. At the apex the tile sequence was `74 76 78 78 24 24 24` with attributes `02 02 02 22 00 00 00`. Fight clocks and contact histories diverged. Link finished with 72 eighth-hearts in Java and 88 in PyBoy. The full Java game loop also ticks the leaf countdown on its pickup frame, ending that frame at `67` and awarding the leaf 87 frames later. PyBoy ended contact at `68` and awarded it 88 frames later. The earlier room-level test above runs collection after the entity tick.
 
 41 focused tests passed across the Kanalet and sword filters. The 22-checkpoint house-opening replay matched the pre-Knight captures and traces byte for byte, including the route and state-trace hashes above.
+
+## Fresh original-ROM route and Richard handoff
+
+Append the [PyBoy controller suffix](../../tools/opening/kanalet-leaves-rom-extension.tsv)
+to the [fresh Kiki bridge route](trading-sequence.md#fresh-crossing-of-kikis-bridge)
+ending at checkpoint 1730. PyBoy 2.8.1 replayed all 1980 checkpoints from empty
+in-memory cartridge RAM on English DX v1.0. The 250 new segments use controller
+inputs. Room and position targets read live state to end a button hold.
+Pathfinding branched from local snapshots to try movements and combat timing.
+The final replay used no snapshots, warps, inventory grants or memory writes.
+
+| Checkpoint | Room | Observed result |
+|---:|---|---|
+| 1773 | Overworld `58` | Threw a rock toward the tree, struck the Crow and collected leaf 1. |
+| 1806 | Overworld `5A` | Defeated the Mad Bomber and collected leaf 2. |
+| 1830 | `14:D2` | Cleared both Moblins and the Zol family. The Anti-Fairy survived. Collected leaf 3. |
+| 1889 | `14:C6` | Took bombs and a recovery heart from beneath pots in D6. Threw a pot at its north shutter, entered the Knight's arena and collected leaf 4. |
+| 1920 | `14:C5` | Bombed the left wall, defeated its Sword Moblin and collected leaf 5. |
+| 1979–1980 | `10:C7` | After opening the castle gate in C3, returned via the southern prairie. Richard accepted the leaves in dialog `13D`, set the count to `FF` and moved to (88,32). |
+
+Each of the first four rewards opened dialog `0E8`. The fifth opened `0E9`.
+The five source-room status bytes at the fifth reward were `90/90/90/98/90`
+in the order above. The Slime Key was outside this route.
+
+| SHA-256 | Recording |
+|---|---|
+| `85434dc5be7e7284b53c8c42b3dcd8f674f73bc052da1ecad70e82d62a03e31e` | Shared 1730-checkpoint input prefix |
+| `427d4b423bd820c213a9678ea9bf0b2146a24cb196f39b333eb14058ace99ee7` | PyBoy suffix |
+| `ea00f70a470fed97645d81a9329c52d57eebfe831a4f812448e4bf05ff54f2e8` | Full PyBoy input |
+| `10379f225efe178824111caeab5e99377f70e9f13d3ed89348e6d3006bc0e39b` | Full PyBoy frame trace |
