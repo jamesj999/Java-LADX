@@ -1,0 +1,54 @@
+left x=120 2
+up room=0x24 2
+up y=69 1
+right 78 45
+none 0 1 none 0 0
+right x=56 1
+down 24 2
+down+b 4 0
+b+up 16 36
+right 2 1
+b 1 50
+down 28 2
+down+b 4 0
+b+up 16 42
+up 18 2
+right 21 2
+b 1 45
+right+a* 82 2
+right 5 2
+right+b 4 0
+b+left 16 40
+right 37 2
+b 1 50
+right+a* 102 2
+up+a* 110 2
+down 18 2 none 0 0
+left+a* 80 2 none 0 0
+right+a* 67 2 none 0 0
+up 34 102 up 28 100
+down 57 2
+left x=59 2
+none 0 260
+left 92 65
+left 34 2
+left+b 6 0
+b+right 18 42
+right x=136 1
+up 96 2
+left 80 2
+none 0 345
+b 1 50
+left x=24 2
+up 142 70
+start 8 55
+left 1 4
+left 1 4
+b 4 6
+start 8 55
+left x=120 1
+down y=108 1
+left x=80 1
+up+b 32 3
+up y=57 1
+up+b 60 80

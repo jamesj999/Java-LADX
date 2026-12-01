@@ -8,9 +8,10 @@ Never commit or distribute ROMs or extracted original assets.
 From the opening house, Java and PyBoy collect the Full Moon Cello, rescue
 BowWow, and reach Hinox in Bottle Grotto with 20 health. Both defeat Hinox,
 collect his Fairy and obtain the Power Bracelet. They then throw a pot at the
-crystal switch and solve the ordered fight for the Nightmare Key. Checkpoint
-1334 ends in room `$27` at (136,58) in both games. The recordings use separate
-combat inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#fresh-route-through-the-nightmare-key)
+crystal switch and solve the ordered fight for the Nightmare Key. Both ride the weighted
+platforms and cross the pit with the Feather. Checkpoint 1388 reaches Genie’s
+intro dialog in room `$2B` with 32 health. The recordings use separate combat
+inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torches.md#fresh-route-to-genies-arena)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -104,8 +105,8 @@ combat inputs. [Fresh route and comparison](evidence/bottle-grotto-entrance-torc
 
 ## Pending
 
-- Extend the fresh Bottle Grotto route from the Nightmare Key through the
-  platform passage, Genie and the Conch Horn.
+- Extend the fresh Bottle Grotto route through the Genie fight and Conch Horn
+  collection.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

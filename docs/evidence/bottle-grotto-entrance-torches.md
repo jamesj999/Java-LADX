@@ -538,3 +538,48 @@ and [ordered trigger](../../LADX-Disassembly/src/code/events.asm).
 | Combined route | `855650e100c51e038adfe3f687dcb9af48f68240e7a1059f421614fe3aa51ecf` |
 | Original ROM frame trace | `ce6b00643ab126a4c9d9728fd51538dbc8979017cce16053a0e411d3defd6950` |
 | Java frame trace | `d02a03a770abb46631a5def31e90f2af6806a7584473d5331a2685290852148f` |
+
+### Fresh route to Genie's arena
+
+Append [the arena approach inputs](../../tools/opening/bottle-grotto-genie-approach-extension.tsv)
+to the Nightmare Key route above. Link spends the remaining small key on the
+east gate in room `$24`. In `$25` he throws pots at the two Pols Voices,
+collects the Fairy under a pot and clears the remaining enemies with the sword.
+Both engines reveal the northeast stairs and enter the platform passage with
+32 health. The recording uses separate controls to finish the Gel fight.
+
+| Checkpoint | Room | Outcome in Java and the original ROM |
+|---|---|---|
+| 1364 | `$3B` | Link stands on the ladder at (136,64). The platform is at (56,80) and both pots are on the floor. |
+| 1366 | `$3B` | The platform carries Link down without a pot. He reaches (59,98). |
+| 1374 | `$3A` | Link carries the pot onto the second platform. It sinks to (56,114), with Link at (56,98) and the pot at (56,84). |
+| 1377 | `$2D` | Link climbs the west ladder and emerges at (136,32). |
+
+The ROM draws the weighted platform from four OAM entries at `$07:6422`.
+Its handler selects a four-tile offset while the private countdown is active.
+Standing on the platform outside `$3B` refreshes that countdown to eight after
+the draw. It takes a carried object to make this platform descend. The pot
+uses the sprite pair at `$19:58D9`. Both tables now load from the player's
+ROM. The stationary platform also updates its face on contact and release.
+[Platform handler](../../LADX-Disassembly/src/code/entities/07_sideviewplatform.asm)
+and [side-view pot](../../LADX-Disassembly/src/code/entities/19_side_view_pot.asm).
+
+At checkpoint 1375 a single B frame releases the pot in Java. In the ROM Link
+still carries it at checkpoint 1376. Both take the same ladder. In the boss
+approach room, Link equips the Feather, walks along the east and south banks
+and jumps north from (80,108) to the center island. He walks to its north
+edge and jumps toward the Nightmare Key door. The room data places the door
+at location `$04`. [Room layout](../../LADX-Disassembly/src/data/rooms/indoors_a.asm).
+
+Checkpoint 1388 ends in Genie's arena `$2B` with the intro dialog open and
+32 health in both games. Link is at (80,128) in Java and (80,115) in PyBoy.
+At RGB555 precision, the 160 × 128 playfields match pixel for pixel at
+checkpoints 1364, 1374 and 1386 (landing on the center island). At 1366,
+68 of 20,480 playfield pixels differ. These comparisons exclude the HUD.
+The recording ends before combat.
+
+| Recording | SHA-256 |
+|---|---|
+| Combined route | `a95327c6dca8a94e5759395a49634070eebb9d26276b8435debe6878657a83e7` |
+| Java frame trace | `9ced46e3d59e64a331e3e975a73310291743c8d10a252c4eefa04f2fae26ad23` |
+| Original ROM frame trace | `1de245c464d9e37ddf8b944a8968e5cd8d48429305c1a2b896a16593aa4e31e4` |
