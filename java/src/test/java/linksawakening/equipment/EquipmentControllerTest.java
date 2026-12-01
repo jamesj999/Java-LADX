@@ -58,6 +58,40 @@ final class EquipmentControllerTest {
     }
 
     @Test
+    void directionChangeWithBHeldDoesNotRetriggerFeather() {
+        InputState input = new InputState();
+        InputConfig keys = new InputConfig(
+                GLFW_KEY_ENTER, GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT, GLFW_KEY_A, GLFW_KEY_B);
+        PlayerState player = new PlayerState();
+        player.inventory().setItemB(InventoryItem.ROCS_FEATHER.romValue());
+        ItemRegistry registry = new ItemRegistry();
+        RecordingItem feather = new RecordingItem();
+        registry.register(InventoryItem.ROCS_FEATHER.romValue(), feather);
+        EquipmentController controller = new EquipmentController(input, keys, player, registry);
+
+        input.onKeyEvent(GLFW_KEY_LEFT, GLFW_PRESS);
+        input.onKeyEvent(GLFW_KEY_B, GLFW_PRESS);
+        controller.dispatchButtonEdges();
+        input.tickEdges();
+        input.onKeyEvent(GLFW_KEY_LEFT, GLFW_RELEASE);
+        input.onKeyEvent(GLFW_KEY_B, GLFW_RELEASE);
+        input.onKeyEvent(GLFW_KEY_DOWN, GLFW_PRESS);
+        input.onKeyEvent(GLFW_KEY_B, GLFW_PRESS);
+        controller.dispatchButtonEdges();
+        assertEquals(1, feather.presses);
+        assertEquals(0, feather.releases);
+
+        input.tickEdges();
+        input.onKeyEvent(GLFW_KEY_B, GLFW_RELEASE);
+        controller.dispatchButtonEdges();
+        input.tickEdges();
+        input.onKeyEvent(GLFW_KEY_B, GLFW_PRESS);
+        controller.dispatchButtonEdges();
+        assertEquals(2, feather.presses);
+        assertEquals(1, feather.releases);
+    }
+
+    @Test
     void forwardsTheGlobalFrameCounterToEquippedItems() {
         InputState input = new InputState();
         InputConfig inputConfig = new InputConfig(

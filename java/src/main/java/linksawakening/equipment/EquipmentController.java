@@ -63,12 +63,10 @@ public final class EquipmentController {
     }
 
     private void dispatchButtonEdges(int glfwKey, int inventoryId) {
+        // CheckItemsToUse reads sampled A/B edges ($00:124B, $00:125E).
+        // A host release/repress between two held samples cannot retrigger an item.
         EquipmentItem item = itemRegistry.item(inventoryId);
-        boolean pressed = inputState.wasPressed(glfwKey);
-        boolean released = inputState.wasReleased(glfwKey);
-        boolean releaseFirst = released && inputState.isDown(glfwKey);
-        if (releaseFirst) item.onRelease();
-        if (pressed) item.onPress();
-        if (released && !releaseFirst) item.onRelease();
+        if (inputState.wasPressed(glfwKey) && !inputState.wasDownLastFrame(glfwKey)) item.onPress();
+        if (inputState.wasReleased(glfwKey) && !inputState.isDown(glfwKey)) item.onRelease();
     }
 }

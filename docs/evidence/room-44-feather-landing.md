@@ -1,13 +1,12 @@
 # Roc's Feather landing in overworld room $44
 
-The first controlled post-rescue Java replay diverged in room `$44`
+The original controlled post-rescue Java replay diverged in room `$44`
 when the route changed from `left+b` to `down+b` without an idle frame.
 The probe released and pressed B between frames. Java's keyboard event
 queue records another press in that case. The ROM keeps B held when its
 next joypad sample sees no release. Keeping buttons held across adjacent
-rows removes the extra Feather activation. The production keyboard path
-continues to handle taps, and the existing capture's input behavior is
-unchanged.
+rows removes the extra Feather activation. The fresh replay below exercises the original keyboard events through the
+production equipment dispatcher.
 
 The room `$44` state comes from checkpoint 854 of the uninterrupted
 PyBoy run documented in [the swamp traversal evidence](bowwow-follower-spawn-height.md).
@@ -95,3 +94,68 @@ match on raw position, speeds, Z, and XY fractions in the shifted-phase
 comparison. Both engines are falling at `(38,84)` at the final sample.
 The isolated focused run passed 64 tests covering Link airborne and pit
 behavior, cracked floors, and follower spawn and scroll behavior.
+
+## Fresh replay of the missed west exit, 2026-12-01
+
+The [1,190-row route and capture commands](bottle-grotto-entrance-torches.md#native-replay)
+use English DX v1.0 (ROM SHA-256
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`).
+The combined route SHA-256 is
+`bcfc1ddf568c9f80db05e4cc7eb1755c22d1c7ef6f178214d306c0a6a91b35e0`.
+The same bytes were used in every fresh run, including the existing ROM input
+overrides. Checkpoints below are one-based and positions are raw Link X,Y.
+
+On the recorded rescue revision `ea23905c`, the two fresh Java captures
+(first unmodified, then with the equipment/input correction alone) agree on
+all 85,924 trace rows preceding checkpoint 916's first frame. Link is on
+the ground at the end of 915. When Left+B becomes Down+B, the capture
+releases and presses B with no intervening frame. Previously Link jumped
+again on frame 85924 (Z 2, velocity 30). At this frame both Java versions
+reach (68,55), but the corrected one stays grounded, as PyBoy does on this
+leg. The ROM computes new presses from consecutive joypad samples at
+`$00:2879–2880`; item dispatch checks the resulting B/A edges at
+`$00:124B` and `$00:125E`. Equipment now treats two held samples as a
+continuous hold. A sampled release rearms the next press, and the host
+input queue still records short taps.
+
+| Checkpoint | Original Java on ea23905c | Corrected Java on ea23905c | Fresh PyBoy 2.8.1 |
+| ---: | --- | --- | --- |
+| 911 | $44 (94,15) | $44 (94,15) | $44 (94,16) |
+| 916 | $44 (68,78), Z 13 | $44 (68,72), Z 0 | $44 (69,73), Z 0 |
+| 917 | $44 (67,84) | $44 (63,72) | $44 (64,73) |
+| 918 | $44 (54,97) | $43 (149,72) | $43 (148,73) |
+| 979 | — | $01:$36 (80,124), 28 health | $01:$36 (80,124), 28 health |
+| 1037 | — | $01:$38 (36,25), 4 health | $01:$38 (57,104), 28 health |
+| 1038 | — | $01:$33 (36,128), 4 health | $01:$38 (57,90), 28 health |
+
+The corrected historical run and PyBoy agree on room through checkpoint
+1037. Java completes 1087 and dies on frame 96612 in Bottle Grotto
+`$01:$33`. PyBoy completes all 1190. The one-pixel coordinate differences
+at the west exit and the later dungeon encounter remain open.
+
+| Full per-frame trace | SHA-256 |
+| --- | --- |
+| Java ea23905c, original | `ba39d45a95538550c11f7ccb354e95fdd8936fb4454f0ac56d2f6e1ae57b35c1` |
+| Java ea23905c, corrected | `baf3158e8b21d8297052057ecf5aabea4e0e7f452d37798b7e86b70de68a3e94` |
+| PyBoy, 102,019 frames | `a147806334b499958f6cb4fa66abc04adc9fc425e0cfb36e1c7e862757777569` |
+
+### Assigned revision 510a833e
+
+Fresh Java on this revision dies earlier, during checkpoint 160 in
+overworld `$42` at (68,90), frame 20452. The before/after per-frame traces
+are byte-identical (SHA-256
+`3b990497d185fc3201251ebc740cef9cffe6ec8be574751f25d2e3d2599e651c`).
+This blocks uninterrupted verification of the swamp on this revision.
+
+A controlled session on the corrected build starts in `$35` at (104,80),
+clock 240, with 32 health, sword on A, Feather on B, BowWow following,
+first instrument flags 3 and the heart piece in `$44` already collected.
+Using the original swamp rows with the capture's release/press events,
+it reproduces the corrected historical positions at 911, 916, 917 and
+918, then crosses into `$42` at (149,48) at 922. An initial probe that
+omitted the collected heart piece opened its pickup dialog at 916.
+
+The 37 equipment, input, Feather and pit tests passed. The ROM-backed
+full check ran 3,154 tests with one unrelated failure. The world-field
+visibility test flags the three captured arrays in `SavedRoomStatusView`'s
+anonymous implementation. Spotless passed.

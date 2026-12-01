@@ -10,9 +10,8 @@ import java.util.Arrays;
  * The GLFW key callback feeds {@link #onKeyEvent(int, int)}; game logic then
  * queries {@link #isDown(int)} each frame.
  *
- * <p>{@link #wasPressed(int)} / {@link #wasReleased(int)} expose edge
- * detection, mirroring the disassembly's {@code hPressedButtonsMask} /
- * {@code hReleasedButtonsMask}. Call {@link #tickEdges()} once per frame
+ * <p>{@link #wasPressed(int)} / {@link #wasReleased(int)} retain host
+ * edges, including a short tap between frames. Call {@link #tickEdges()} once per frame
  * after all game logic has consumed the edges to arm the next frame.
  */
 public final class InputState {
@@ -20,6 +19,7 @@ public final class InputState {
     private static final int MAX_KEYS = 512;
 
     private final boolean[] down = new boolean[MAX_KEYS];
+    private final boolean[] previouslyDown = new boolean[MAX_KEYS];
     private final boolean[] pressed = new boolean[MAX_KEYS];
     private final boolean[] released = new boolean[MAX_KEYS];
 
@@ -41,6 +41,11 @@ public final class InputState {
             return false;
         }
         return down[key];
+    }
+
+    /** ReadJoypadState ($00:2879–2880) sees a continuous hold when both samples are down. */
+    public boolean wasDownLastFrame(int key) {
+        return key >= 0 && key < MAX_KEYS && previouslyDown[key];
     }
 
     public boolean wasPressed(int key) {
@@ -65,6 +70,7 @@ public final class InputState {
 
     /** Clear consumed edges while retaining held state for the next frame. */
     public void tickEdges() {
+        System.arraycopy(down, 0, previouslyDown, 0, down.length);
         Arrays.fill(pressed, false);
         Arrays.fill(released, false);
     }
