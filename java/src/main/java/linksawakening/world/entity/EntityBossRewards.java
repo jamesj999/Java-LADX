@@ -324,6 +324,10 @@ public final class EntityBossRewards {
         spawnHeartContainer(x, y, source.z(), false);
     }
 
+    void dropSlimeEelHeart(RoomEntity source) {
+        spawnHeartContainer(source.x(), source.y(), 8, false);
+    }
+
     void dropAnglerHeart(RoomEntity source) {
         spawnHeartContainer(source.x(), source.y(), 0, true);
     }

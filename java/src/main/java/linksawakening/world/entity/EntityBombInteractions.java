@@ -290,6 +290,7 @@ public final class EntityBombInteractions {
                 if (this.combatTables.readEnemyHealth(targetSlot) == 0) {
                     // ApplySwordDamagesToEnemy uses $2F for the ordinary
                     // dying countdown; $40 is the Piece-of-Power override.
+                    this.slotProperties.scheduleDungeonBossDeathCry(target);
                     this.combatTables.writeDyingCountdown(targetSlot, 0x2F);
                     this.combatTables.writePowerRecoilDeath(targetSlot, false);
                     this.slots.replace(

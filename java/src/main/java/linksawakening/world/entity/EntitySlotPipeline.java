@@ -335,7 +335,8 @@ final class EntitySlotPipeline {
                 state.events()
                         .sound(
                                 state.bossRewards().readBossAgonySourceSlot(),
-                                EntityRomConstants.ENTITY_GENIE,
+                                state.entityAt(state.bossRewards().readBossAgonySourceSlot())
+                                        .type(),
                                 EntityCombatEvent.SoundChannel.WAVE,
                                 0x10);
             }
@@ -501,6 +502,7 @@ final class EntitySlotPipeline {
                         || (!EntityTypeRules.isSparkType(type)
                                 && type != EntityRomConstants.ENTITY_MOLDORM
                                 && type != EntityRomConstants.ENTITY_SPIKE_TRAP
+                                && type != EntityRomConstants.ENTITY_SLIME_EEL
                                 && type != EntityRomConstants.ENTITY_MASTER_STALFOS
                                 && type != EntityRomConstants.ENTITY_CUE_BALL
                                 && type != EntityRomConstants.ENTITY_GHOMA
@@ -522,6 +524,7 @@ final class EntitySlotPipeline {
                                         && type != EntityRomConstants.ENTITY_BEETLE_SPAWNER
                                         && type != EntityRomConstants.ENTITY_SLIME_EYE
                                         && type != EntityRomConstants.ENTITY_GHOMA
+                                        && type != EntityRomConstants.ENTITY_SLIME_EEL
                                         && type != EntityRomConstants.ENTITY_MASTER_STALFOS
                                         && type != EntityRomConstants.ENTITY_CUE_BALL
                                         && type != EntityRomConstants.ENTITY_ANGLER_FISH));

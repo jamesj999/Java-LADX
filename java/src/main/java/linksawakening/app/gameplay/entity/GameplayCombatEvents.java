@@ -5,6 +5,7 @@ import java.util.Objects;
 import linksawakening.app.audio.MusicDirector;
 import linksawakening.app.state.GameplaySounds;
 import linksawakening.entity.Link;
+import linksawakening.entity.LinkCommand;
 import linksawakening.gameplay.DamageConsequences;
 import linksawakening.gameplay.EnemyCombatEventConsumer;
 import linksawakening.vfx.TransientVfxSystem;
@@ -47,7 +48,10 @@ public final class GameplayCombatEvents implements DamageConsequences, RoomFrame
         EnemyCombatEventConsumer.consume(events, sounds.sink(), effects);
         for (int i = 0; i < events.size(); i++) {
             var event = events.get(i);
-            if (event.linkDamage() == 0 && event.linkCollisionResponse().active())
+            if (event.linkAction() == EntityCombatEvent.LinkAction.HURT_BY_SPIKES) {
+                var speed = event.linkCollisionResponse();
+                link.apply(new LinkCommand.SpikeContact(speed.speedX(), speed.speedY()));
+            } else if (event.linkDamage() == 0 && event.linkCollisionResponse().active())
                 link.apply(LinkCommandAdapter.from(event));
         }
     }

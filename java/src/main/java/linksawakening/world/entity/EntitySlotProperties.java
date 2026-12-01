@@ -141,6 +141,20 @@ public final class EntitySlotProperties {
         return this.roomInspection.initialHealth(type);
     }
 
+    /** $03:7304 schedules the wave-channel cry when a boss takes lethal damage. */
+    void scheduleDungeonBossDeathCry(RoomEntity target) {
+        if (target.sourceLoadOrder() < 0) return;
+        switch (target.type()) {
+            case EntityRomConstants.ENTITY_ANGLER_FISH,
+                    EntityRomConstants.ENTITY_CUE_BALL,
+                    EntityRomConstants.ENTITY_GHOMA,
+                    EntityRomConstants.ENTITY_MASTER_STALFOS -> {
+                bossRewards.writeBossAgonySourceSlot(target.slot());
+                bossRewards.writeBossAgonySfxCountdown(3);
+            }
+        }
+    }
+
     public int contactDamage(int slot) {
         return this.roomInspection.contactDamage(slot);
     }

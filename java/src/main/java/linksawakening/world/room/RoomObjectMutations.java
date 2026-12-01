@@ -759,6 +759,7 @@ final class RoomObjectMutations implements RoomTerrain {
                                 contents.room().roomId(),
                                 contents.room().roomObjectsArea());
         contents.room().replaceTilemap(tilemap.tileIds(), tilemap.tileAttrs());
+        contents.overrides().slimeEel().draw(contents);
         this.applyHookshotBridgeTileOverrides(contents);
         this.applyBombedWallTileOverrides(contents);
         this.applyBombedBlockTileOverrides(contents);
@@ -766,6 +767,21 @@ final class RoomObjectMutations implements RoomTerrain {
         this.applyRetainedTorchTiles(contents);
         if (contents.puzzles().shutterCloseTicks() > 0 && contents.puzzles().shutterCloseDirection() >= 0)
             drawMovingShutter(contents);
+    }
+
+    void advanceSlimeEelTerrain(RoomRuntime loaded) {
+        if (loaded.room().mapId() == 4
+                && loaded.room().roomId() == 0x85
+                && loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD) {
+            loaded.contents()
+                    .overrides()
+                    .slimeEel()
+                    .advance(
+                            loaded.entities().enemies().slimeEelArenaStage(),
+                            loaded.contents(),
+                            dependencies.romData(),
+                            dependencies.roomTilemapBuilder());
+        }
     }
 
     void drawMovingShutter(RoomContents contents) {

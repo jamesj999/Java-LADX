@@ -129,6 +129,7 @@ public record EntityCombatEvent(
     /** A handler-written response that must be applied to Link immediately. */
     public enum LinkAction {
         NONE,
+        HURT_BY_SPIKES,
         GOOMBA_BOUNCE_TOP_DOWN,
         GOOMBA_BOUNCE_SIDE_SCROLLING,
         SWORD_MOBLIN_BLADE_CLASH,

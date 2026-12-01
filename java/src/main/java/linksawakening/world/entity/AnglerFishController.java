@@ -76,7 +76,7 @@ public final class AnglerFishController {
             }
             return false;
         }
-        if (!f.link().inventoryAppearing() && !f.roomInspection().roomTransitionActive()) DungeonBossFrame.intro(f, e);
+        DungeonBossFrame.intro(f, e);
         e = EntitySnapshots.withDefinition(e, body[f.inputs().frame() & 1][bodyVariant], 0);
         e = EntitySnapshots.withFlipAttribute(e, (f.slot().flashCountdown(s) << 2) & 0x10);
         f.replaceEntity(e);
@@ -89,7 +89,7 @@ public final class AnglerFishController {
         } else if (e.status() == EntityStatus.ACTIVE && f.gates().handlerInteractive()) {
             spawnChildren(f, e);
             DungeonBossFrame.decrementIgnoreHits(f, s);
-            bodyVariant = (inertia[s] >> 3) & 1;
+            bodyVariant = (inertia[s] >> 4) & 1;
             inertia[s] = (inertia[s] + 1) & 255;
             f.slot().setHitboxFlags(s, 0x14);
             f.replaceEntity(moveBoss(f, e));
@@ -197,13 +197,13 @@ public final class AnglerFishController {
                 inertia[s] = (inertia[s] + 1) & 255;
                 motion.setSpeedX((inertia[s] & 16) == 0 ? -4 : 4);
                 motion.setSpeedY(12);
-                f.replaceEntity(motion.move(e).withSpriteVariant((inertia[s] >> 3) & 1));
+                f.replaceEntity(motion.move(e).withSpriteVariant((inertia[s] >> 4) & 1));
                 if (e.y() >= 0x8B) f.lifecycle().disableEntityWithoutPersistence(s);
             }
             case BUBBLE -> {
                 inertia[s] = (inertia[s] + 1) & 255;
                 motion.setSpeedY((inertia[s] & 0x30) == 0 ? 0 : -8);
-                f.replaceEntity(motion.move(e).withSpriteVariant((inertia[s] >> 2) & 1));
+                f.replaceEntity(motion.move(e).withSpriteVariant((inertia[s] >> 3) & 1));
                 if (e.y() < 16) f.lifecycle().disableEntityWithoutPersistence(s);
             }
             default -> {
@@ -212,7 +212,7 @@ public final class AnglerFishController {
                     motion.setSpeedY((motion.speedY() + rom.s8(RomSymbols.Data_005_5980.plus(index))) & 255);
                     if (motion.speedY() == rom.u8(RomSymbols.Data_005_5982.plus(index))) state[s] ^= 1;
                 }
-                RoomEntity moved = motion.move(e).withSpriteVariant((frame >> 3) & 1);
+                RoomEntity moved = motion.move(e).withSpriteVariant((frame >> 4) & 1);
                 f.replaceEntity(EntitySnapshots.withFlipAttribute(moved, motion.speedX() >= 0 ? 0x20 : 0));
                 if (f.slot().transitionCountdown(s) == 0 && e.x() >= 0xA8)
                     f.lifecycle().disableEntityWithoutPersistence(s);

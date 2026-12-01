@@ -75,6 +75,10 @@ public final class EntityEnemyInspection {
         return this.physicsTables.readEnemyPhysicsFlags(slot);
     }
 
+    public int slimeEelArenaStage() {
+        return motions.get(SlimeEelArena.class, SlimeEelArena::new).stage();
+    }
+
     public int transitionCountdown(int slot) {
         if (slot < 0 || slot >= this.slots.size()) {
             throw new IllegalArgumentException("Entity slot out of range: " + slot);

@@ -410,6 +410,7 @@ final class RoomEntitySimulation {
 
     private void applyObjects(
             RoomRuntime loaded, List<BombExplosionEvent> bombExplosionEvents, int linkEntityX, int linkEntityY) {
+        effects.roomTileRedraw().advanceSlimeEelTerrain(loaded);
         effects.roomTileRedraw()
                 .applyHookshotBridgeUpdates(
                         loaded.contents(), loaded.entities().inspection().hookshotBridgeUpdates());
