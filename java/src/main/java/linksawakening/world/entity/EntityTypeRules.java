@@ -187,6 +187,7 @@ public final class EntityTypeRules {
                     EntityRomConstants.ENTITY_YIP_YIP,
                     EntityRomConstants.ENTITY_PAPAHL,
                     EntityRomConstants.ENTITY_BEAR,
+                    EntityRomConstants.ENTITY_BANANAS_SCHULE_SALE,
                     EntityRomConstants.ENTITY_FISHERMAN_UNDER_BRIDGE,
                     EntityRomConstants.ENTITY_MERMAID,
                     EntityRomConstants.ENTITY_MERMAID_STATUE -> true;

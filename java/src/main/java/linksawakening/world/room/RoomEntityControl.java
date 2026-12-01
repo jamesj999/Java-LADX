@@ -105,6 +105,11 @@ final class RoomEntityControl implements RoomEntityState {
     }
 
     @Override
+    public boolean saleTradeInProgress() {
+        return dependencies.entityBridge().saleTradeInProgress();
+    }
+
+    @Override
     public boolean powerUpPickupSequenceActive() {
         return dependencies.entityBridge().powerUpPickupSequenceActive();
     }

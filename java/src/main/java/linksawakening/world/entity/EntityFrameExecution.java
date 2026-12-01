@@ -390,6 +390,15 @@ public final class EntityFrameExecution {
         return warpMotion;
     }
 
+    /** Updates a range of CGB object palette entries for this room with decoded RGB colors. */
+    public void setObjectPaletteColors(int palette, int firstColor, int... colors) {
+        if (!presentationState.hasSpriteSelection()) return;
+        var selection = presentationState.readSpriteSelection();
+        int[][] palettes = selection.objectPalettes();
+        System.arraycopy(colors, 0, palettes[palette], firstColor, colors.length);
+        presentationState.writeSpriteSelection(selection.withObjectPalettes(palettes));
+    }
+
     public void requestMusic(int track) {
         presentationState.writePendingMusicTrack(track);
     }

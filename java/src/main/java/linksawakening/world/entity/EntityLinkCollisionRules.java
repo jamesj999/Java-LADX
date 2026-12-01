@@ -12,7 +12,8 @@ public final class EntityLinkCollisionRules {
     static final LinkPushPolicy NONE = new LinkPushPolicy(false, false, false, false);
     public static final LinkPushPolicy RESTORE_ONLY = new LinkPushPolicy(true, false, false, false);
     public static final LinkPushPolicy STANDARD_PUSH = new LinkPushPolicy(true, true, true, false);
-    static final LinkPushPolicy STANDARD_PUSH_WITH_SPEED_CLEAR = new LinkPushPolicy(true, true, true, false, true);
+    public static final LinkPushPolicy STANDARD_PUSH_WITH_SPEED_CLEAR =
+            new LinkPushPolicy(true, true, true, false, true);
     public static final LinkPushPolicy PUSHING = new LinkPushPolicy(true, true, true, true);
     public static final LinkPushPolicy URCHIN = new LinkPushPolicy(true, false, false, false);
     public static final LinkPushPolicy ZORA = new LinkPushPolicy(true, true, false, false);

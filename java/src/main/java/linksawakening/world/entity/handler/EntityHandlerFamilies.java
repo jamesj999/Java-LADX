@@ -175,6 +175,7 @@ public final class EntityHandlerFamilies {
         KikiHandler.install(registry, rom);
         MermaidHandler.install(registry, rom);
         YipYipHandler.install(registry, rom);
+        SaleHandler.install(registry, rom);
         BouldersHandler.install(registry, rom);
         MovingBlockHandler.install(registry, rom);
     }

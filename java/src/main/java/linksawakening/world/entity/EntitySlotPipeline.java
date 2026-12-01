@@ -1134,8 +1134,12 @@ final class EntitySlotPipeline {
         var frameInput = state.inputs();
         var timerGates = state.gates();
         var presentationFlags = state.presentation();
+        int type = slotState.updated().type();
         slotState.genericLinkPushPolicy(
-                EntityLinkCollisionRules.genericPolicyFor(slotState.updated().type()));
+                type == EntityRomConstants.ENTITY_BANANAS_SCHULE_SALE
+                                && state.roomInspection().saleBeachHouse()
+                        ? EntityLinkCollisionRules.NONE
+                        : EntityLinkCollisionRules.genericPolicyFor(type));
         if (slotState.status() == EntityStatus.ACTIVE
                 && !slotState.wasInitializing()
                 && timerGates.handlerLinkCollisionEnabled()

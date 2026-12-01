@@ -85,6 +85,10 @@ final class RoomEntityBridge implements RoomEntities, RoomEntityOutputSource {
         return rooms.test(room -> room.entities().inspection().powerUpPickupSequenceActive());
     }
 
+    boolean saleTradeInProgress() {
+        return rooms.test(room -> room.entities().inspection().saleTradeInProgress());
+    }
+
     boolean gotItemPresentationActive() {
         return rooms.test(room -> room.entities().inspection().witchGotItemPresentationActive());
     }

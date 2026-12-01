@@ -75,7 +75,8 @@ public final class LinkEquipmentPhase {
                 && !this.inventoryController.shouldBlockOverworldInput()
                 && !dialogBlocksGameplay
                 && !this.playerLink.animation().dialogGotItemActive()
-                && !this.rooms.entityState().gotItemPresentationActive();
+                && !this.rooms.entityState().gotItemPresentationActive()
+                && !this.rooms.entityState().saleTradeInProgress();
         boolean swordPickupSequenceActive = this.rooms.entityState().swordPickupSequenceActive();
         linkActive = linkActive && !swordPickupSequenceActive;
         if (linkActive) {

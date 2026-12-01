@@ -273,6 +273,18 @@ public final class RoomEntityCombatRules {
             // Body contact uses HitboxPositions._14 after restoring the cached center.
             hitboxWidth = hitboxHeight = 0x13;
         }
+        return overlapsLink(entity, linkPixelX, linkPixelY, hitboxX, hitboxWidth, hitboxY, hitboxHeight);
+    }
+
+    /** Checks Link against the custom hitbox written by an entity handler. */
+    public static boolean overlapsLink(
+            RoomEntity entity,
+            int linkPixelX,
+            int linkPixelY,
+            int hitboxX,
+            int hitboxWidth,
+            int hitboxY,
+            int hitboxHeight) {
         return overlapsBox(
                 entity,
                 linkPixelX + LINK_CENTER_OFFSET,

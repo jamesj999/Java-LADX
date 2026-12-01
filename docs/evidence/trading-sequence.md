@@ -326,3 +326,66 @@ The first 25 coastal segments then take both games to indoor room $10:$FE at
 A read-only inventory inspection in Java confirmed trade item 3 on entry.
 The updated route including all 30 coastal segments has SHA-256
 `a868b044c7c3322a464e7dcdd3400327164886ec847fcf351d001c3919b943bd`.
+
+## Sale’s beach-house exchange
+
+The English DX v1.0 ROM matched MD5 `07c211479386825042efb4ad31bb525f`.
+Hold Up from ROM coordinates (72, 48) in overworld $E3 to use the beach
+door. Both Java and PyBoy follow the $10:$FE warp and load Sale at (120, 64).
+The Java test stages Link at (120, 78) facing Up and gives him Dog Food.
+It drives the conversation, choice, reward and inventory through ordinary
+button input. [Beach-house room](../../LADX-Disassembly/src/data/rooms/indoors_b.asm) ·
+[Production-room tests](../../java/src/test/java/linksawakening/app/SaleTradeRomTest.java)
+
+| Checkpoint | Dialog and trade state observed in Java and PyBoy |
+|---|---|
+| No Dog Food | $1C6. The original trade item stays in inventory. |
+| Refuse the offer | $1C7 → $1C9. Dog Food remains and Sale can offer again. |
+| Accept the offer | $1C7 → $1C8, then the can launches at (118, 64). Dog Food remains through $1CA. |
+| Receive the reward | Bananas replace Dog Food after $1CA closes. Entity $AF presents the item with $1CB. |
+| Finish the reward | The saved room byte gains $20 after $1CB closes. An immediate conversation opens $1CC. With the completion bit loaded into live room status, Sale opens $1CD. |
+
+The [bank $19 handler](../../LADX-Disassembly/src/code/entities/19_bananas_schule_sale.asm)
+starts a $C0 countdown when the accepted reply closes. At $08, it opens
+$1CA and decrements the counter to $07. The counter pauses for the dialog
+and finishes before the trade byte changes from 3 to 4. The
+[bank $07 reward handler](../../LADX-Disassembly/src/code/entities/07_tradingitem.asm)
+writes only the saved room byte after the item presentation. The Java
+test checks the saved bit during and after the reward, movement and inventory
+lockout during the handoff, the changed dialog after a room reload, and
+inventory access when the sequence has finished. The first inventory
+reopen check sampled at frame 48 during the fade. It now uses the existing
+session check’s 60-frame allowance. All 65 focused regressions passed.
+
+The PyBoy 2.8.1 probe used fresh in-memory SRAM and redirected the starting
+house exit to $E3 at (72, 48). It entered $FE with Up and staged the same
+talk position and facing. The accepted run advanced open dialogs with
+A pulses every 14 frames. From the initial talk input, frame 471 launched
+the can, 655 opened $1CA, 953 wrote Bananas and spawned $AF, 1042 opened
+$1CB, and 1226 set the saved flag. A further talk input opened $1CC
+without a room reload. A staged live room flag selected $1CD in the
+separate follow-up probe. These absolute frame numbers reflect the probe's
+dialog inputs.
+
+The RGB555 comparison used matching presentation phases and excluded the
+HUD. The idle seller and shelf crop matched at all 2,170 pixels, and the
+held Bananas and seller crop matched at all 2,220 pixels. PyBoy staged
+the current trade tiles from the ROM at OBJ tile $9A, matching the upload
+that follows the preceding trade. The best sampled can-toss crop still
+differed at 31 of 1,408 pixels. Exact animation cadence and audio timing
+remain unverified. The independent $CD branches for the outdoor
+decorations and the alternate indoor actor are outside this exchange.
+
+The opening house replay completed all 22 checkpoints in both runtimes,
+ending outside in $A2 at (88, 82) with the shield. At checkpoint 21,
+Java had X=75 and PyBoy had X=76. The unmasked opening framebuffer
+comparison matched 8 of 22 checkpoints, with a maximum difference of
+356 pixels. The accepted exchange comparisons above use the staged room
+checkpoints.
+
+| Recording | SHA-256 |
+|---|---|
+| [Opening route](../../tools/opening/house-route.tsv) | `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142` |
+| Java opening frame trace | `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b` |
+| PyBoy opening frame trace | `56e6cb7f4c7958349df7df8a69d39739dcee7c1e3b6a5103c5a363c52da0e77f` |
+| PyBoy staged exchange log | `354ecc83b419455b4834cf834f622731af3055f19921827a5acace11ad7a34e5` |

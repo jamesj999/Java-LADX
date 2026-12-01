@@ -44,6 +44,8 @@ public interface RoomEntityState {
 
     boolean gotItemPresentationActive();
 
+    boolean saleTradeInProgress();
+
     boolean powerUpPickupSequenceActive();
 
     boolean swordPickupSequenceActive();

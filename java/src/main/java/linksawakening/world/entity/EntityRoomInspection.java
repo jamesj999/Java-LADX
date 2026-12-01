@@ -552,6 +552,23 @@ public final class EntityRoomInspection {
         return this.indoorRoom;
     }
 
+    public boolean saleBeachHouse() {
+        return indoorRoom() && entityRoomId() == 0xFE;
+    }
+
+    /** Sale and the spawned reward own wC167 while the handoff is in progress. */
+    public boolean saleTradeInProgress() {
+        if (!saleBeachHouse()) return false;
+        for (int slot = 0; slot < slots.size(); slot++) {
+            RoomEntity entity = slots.get(slot);
+            if (entity.status() != EntityStatus.ACTIVE) continue;
+            if (entity.type() == EntityRomConstants.ENTITY_TRADING_ITEM
+                    || (entity.type() == EntityRomConstants.ENTITY_BANANAS_SCHULE_SALE
+                            && physicsTables.readEnemyTransitionCountdown(slot) != 0)) return true;
+        }
+        return false;
+    }
+
     public boolean roomTransitionActive() {
         return this.roomVariables.readRoomTransitionActive();
     }

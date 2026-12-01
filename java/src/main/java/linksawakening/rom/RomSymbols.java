@@ -557,4 +557,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress YipYipSpriteVariants = new RomAddress(0x06, 0x59A8);
     public static final RomAddress YipYipWithRibbonSpriteVariants = new RomAddress(0x06, 0x59C8);
     public static final RomAddress Data_006_5ADF = new RomAddress(0x06, 0x5ADF);
+    public static final RomAddress Unknown069SpriteVariants = new RomAddress(0x19, 0x6CE3);
+    public static final RomAddress BananasSchuleState2Handler = new RomAddress(0x19, 0x6D8B);
+    public static final RomAddress Data_019_6DDC = new RomAddress(0x19, 0x6DDC);
+    public static final RomAddress Data_019_6E25 = new RomAddress(0x19, 0x6E25);
+    public static final RomAddress Data_019_6EA5 = new RomAddress(0x19, 0x6EA5);
 }

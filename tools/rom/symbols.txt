@@ -729,3 +729,10 @@ Data_018_4E2B
 YipYipSpriteVariants
 YipYipWithRibbonSpriteVariants
 Data_006_5ADF
+
+# Sale's beach-house exchange
+Unknown069SpriteVariants
+BananasSchuleState2Handler
+Data_019_6DDC
+Data_019_6E25
+Data_019_6EA5
