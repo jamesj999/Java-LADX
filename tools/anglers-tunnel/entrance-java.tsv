@@ -57,12 +57,13 @@ down	21
 right	24
 a	1
 left	18
-none	120
+none	119
 right	70
 down	7
 right	57
 up	6
-a	1	71	1	first-key
+b	1	71	1	first-key
+a	1
 none	110
 left	53
 up	135

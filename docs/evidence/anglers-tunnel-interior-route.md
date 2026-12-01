@@ -65,7 +65,7 @@ python tools/anglers-tunnel/compare.py --rom "$ROM"
 
 Input-file SHA-256 digests, including the checkpoint annotations:
 
-- Java, 56,395 frames: `2a4ff2880bbed9bec697e082bd08672e847e038a2e0a5a24bec378bc1a6d7fa4`
+- Java, 56,395 frames: `8b41f8f362e46a0c4fb42b4ea104ec76eae1f75f24655b6299ba3202af53dc5b`
 - Prior Java recording at integrated develop, 36,035 frames: `fb0d182cbb5967809b2add70807639baff45a99f2a5915067d1c1a531dbde896`
 - Original entrance, 3,403 frames: `553a68b857e79f3a9440d2d5e18c452a9e8223d5385ae01629d3dc146bdf99eb`
 
@@ -77,3 +77,5 @@ The earlier D4 recording passed on integrated develop `560c7a51`. The shared but
 and key changes also preserved all 2,229 checkpoints of the existing fresh
 Java recording to the D3 doorway. Its 185,864-frame state trace SHA-256
 remained `c0a3c03fc61c60d6413072df0bd618eabc3589041ca9512eeff20fbdf834bed0`.
+
+After the Face Shrine chest fix, opening the first key chest with Bombs equipped no longer laid a bomb. The former input stopped in $6B before the third key. The revised 56,395-frame Java route opens the first chest with B on frame 2659 and explicitly presses A for the bomb on frame 2660. The integrated replay again reached the Surf Harp.
