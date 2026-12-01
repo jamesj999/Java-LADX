@@ -189,6 +189,22 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     @Override
+    public boolean tryUnlockFaceShrineKeyhole(
+            int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType, boolean hasFaceKey) {
+        RoomRuntime loaded = rooms.currentOrNull();
+        return loaded != null
+                && tryUnlockOverworldDungeonKeyhole(
+                        loaded.contents(),
+                        linkPixelX,
+                        linkPixelY,
+                        linkDirection,
+                        collisionType,
+                        RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE,
+                        hasFaceKey,
+                        0x34);
+    }
+
+    @Override
     public int tickTailCaveKeyholeSequence() {
         return rooms.intOr(this, 0, (room, doors) -> doors.tickTailCaveKeyholeSequence(room.contents()));
     }
@@ -552,13 +568,19 @@ final class RoomDoorInteractions implements RoomDoors {
         }
 
         dependencies.roomState().overworldRoomStatus()[roomId] |= (byte) ROOM_STATUS_EVENT_1;
-        contents.puzzles().tailCaveKeyholeCountdown(TAIL_CAVE_RUMBLE_INITIAL_COUNTDOWN);
+        if (roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE) {
+            contents.puzzles().faceShrineOpening = new FaceShrineOpening();
+        } else {
+            contents.puzzles().tailCaveKeyholeCountdown(TAIL_CAVE_RUMBLE_INITIAL_COUNTDOWN);
+        }
         dependencies.puzzles().tailCaveResumeMusicTrack(dependencies.followers().entityDefaultMusicTrack());
         dependencies.entityRuntimeState().outbox().pendingRoomMusicTrack(0x00);
         return true;
     }
 
     int tickTailCaveKeyholeSequence(RoomContents contents) {
+        var opening = contents.puzzles().faceShrineOpening;
+        if (opening != null) return opening.tick(contents, dependencies);
         this.tickNextWorldMusicTrackCountdown(contents);
         if (contents.puzzles().tailCaveKeyholeCountdown() == 0) {
             contents.puzzles().tailCaveFinalMotionBlockPending(false);
@@ -602,7 +624,8 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     boolean tailCaveKeyholeSequenceActive(RoomContents contents) {
-        return contents.puzzles().tailCaveKeyholeCountdown() != 0
+        return contents.puzzles().faceShrineOpening != null
+                || contents.puzzles().tailCaveKeyholeCountdown() != 0
                 || contents.puzzles().tailCaveFinalMotionBlockPending();
     }
 
@@ -655,6 +678,7 @@ final class RoomDoorInteractions implements RoomDoors {
             RoomEntitySessionState entityRuntimeState,
             OverworldBushInteraction overworldBushInteraction,
             OverworldCollision overworldCollision,
+            RoomLoader roomLoader,
             Rom romData,
             RoomObjectMutations roomObjectMutations,
             RoomSessionViews roomSessionViews,

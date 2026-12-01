@@ -53,7 +53,11 @@ final class RoomTilemapBuilder {
     }
 
     public RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea) {
-        int[] overlay = loadGbcOverlay(roomId);
+        return buildOverworld(roomId, roomObjectsArea, false);
+    }
+
+    RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea, boolean raisedShrine) {
+        int[] overlay = loadGbcOverlay(roomId, raisedShrine);
         int[] renderValues = buildOverworldRenderValues(overlay, roomObjectsArea);
         return build(roomId, 0, false, roomObjectsArea, overlay, renderValues);
     }
@@ -183,7 +187,7 @@ final class RoomTilemapBuilder {
         return readRomByte(offset) | (readRomByte(offset + 1) << 8);
     }
 
-    private int[] loadGbcOverlay(int roomId) {
+    private int[] loadGbcOverlay(int roomId, boolean raisedShrine) {
         int bank;
         int baseAddr;
         int overlayRoomIndex;
@@ -197,7 +201,9 @@ final class RoomTilemapBuilder {
             overlayRoomIndex = roomId - GBC_OVERLAY_BANK_B_START_ROOM;
         }
 
-        int overlayOffset = RomBank.romOffset(bank, baseAddr + overlayRoomIndex * GBC_OVERLAY_ROOM_SIZE);
+        int overlayOffset = raisedShrine
+                ? RomSymbols.RoomGBCOverlay8CAlt.offset()
+                : RomBank.romOffset(bank, baseAddr + overlayRoomIndex * GBC_OVERLAY_ROOM_SIZE);
         int[] overlay = new int[GBC_OVERLAY_ROOM_SIZE];
         for (int i = 0; i < GBC_OVERLAY_ROOM_SIZE; i++) {
             overlay[i] = readRomByte(overlayOffset + i);

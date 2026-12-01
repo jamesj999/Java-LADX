@@ -137,6 +137,35 @@ position. The route SHA-256 is
 The individual dungeon probes compared state and timing, with no pixel
 comparison for their sprite or background output.
 
+## Face Shrine entrance
+
+Overworld `$AC` (Southern Face Shrine) has a fixed `$E3` doorway to map
+`$16`, room `$8F`. The Face Key opens the level-six entrance in overworld
+`$8C`. Entity `$64` has no static placement. Its handler increments
+`wScrollXOffset` every fourth interactive frame. [Room records](../../LADX-Disassembly/src/data/rooms/overworld_b.asm)
+and [entity $64 handler](../../LADX-Disassembly/src/code/entities/18_south_face_shrine_door.asm).
+
+In `$8C`, upward contact with keyhole physics checks `wHasFaceKey`.
+Zero opens dialog `$234`. A nonzero value starts entity `$28` in door-opening
+mode and ORs `$10` into the room status. Link retains the key.
+The four rising stages use the bank-$19 tile and attribute draw lists,
+then change the collision objects in columns 1–5 of rows 0–3.
+[Collision and flag write at $02:6F9D–703B](../../LADX-Disassembly/src/code/bank2.asm)
+and [opening sequence at $19:6841–6A39](../../LADX-Disassembly/src/code/entities/19_animate_dungeon_door_opening.asm).
+
+The saved bit selects `Overworld8CAlt` and `RoomGBCOverlay8CAlt`.
+The alternate stream supplies the door at `$33` and warp to map `$05`,
+room `$D4`. The last live draw gives tile (6, 5) attribute 1. On reload
+the lower-left quadrant of object `$E7` uses attribute 0 from the room's
+table at `$25:7C00`. [Object loader at $00:31D3](../../LADX-Disassembly/src/code/bank0.asm)
+and [overlay loader at $20:6DC6](../../LADX-Disassembly/src/code/bank20.asm).
+
+The headless test walks Link into the keyhole with and without the key.
+It positions Link on the doorway approach in the same live room, walks
+into level six, saves, and checks the raised entrance in a fresh session.
+The debris sprites spawned during the rumble are outside this implementation.
+[FaceShrineEntranceTest](../../java/src/test/java/linksawakening/app/FaceShrineEntranceTest.java).
+
 ## Gate and remaining work
 
 With `LA_ROM` set to the English DX v1.0 ROM, `spotlessApply` passed and
@@ -154,7 +183,7 @@ sprite timing remain unverified.
 
 The smashable pillars `$A7`, liftable-statue completion `$9D`, hole fillers
 `$B1`, flying tiles `$9A`, divable water `$97`, tile glints `$8A/$8B`,
-South Face Shrine door `$64`, and Angler's Tunnel keyhole cascade through
+and Angler's Tunnel keyhole cascade through
 `$5F` remain open. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
 They were skipped.

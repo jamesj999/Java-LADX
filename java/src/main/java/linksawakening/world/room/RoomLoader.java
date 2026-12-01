@@ -61,11 +61,14 @@ public final class RoomLoader {
         if (roomId == 0x79 && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0) {
             roomDataOffset = RomSymbols.Overworld79Alt.offset();
         }
+        boolean raisedShrine = roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE
+                && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0;
+        if (raisedShrine) roomDataOffset = RomSymbols.Overworld8CAlt.offset();
         int animatedTilesGroup = romData.u8(RomAddress.fromOffset(roomDataOffset));
         int floorObject = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));
         RoomObjectParseResult parsed = parser.parseOverworld(roomDataOffset + 2, floorObject, roomStatusFlags);
         int[] objects = parsed.roomObjectsArea();
-        RoomTilemap tilemap = tilemapBuilder.buildOverworld(roomId, objects);
+        RoomTilemap tilemap = tilemapBuilder.buildOverworld(roomId, objects, raisedShrine);
         RoomEntitySnapshot entities = loadEntities(new RoomEntityLoadInputs(
                 EntityRoomLoader.RoomTable.OVERWORLD,
                 roomId,

@@ -57,6 +57,7 @@ public enum GameplaySoundEvent {
     DOOR_CLOSED,
     REVOLVING_DOOR,
     OPEN_KEY_CAVERN,
+    OPEN_FACE_SHRINE,
     DUNGEON_OPENED,
     CRACKED_FLOOR_COLLAPSE,
     BLOCK_PUSH,

@@ -233,6 +233,7 @@ final class RoomSessionContext {
                 values.entityFrame(),
                 values.overworldBushInteraction(),
                 values.overworldCollision(),
+                roomLoader,
                 values.romData(),
                 values.roomObjectMutations(),
                 values.roomSessionViews(),
