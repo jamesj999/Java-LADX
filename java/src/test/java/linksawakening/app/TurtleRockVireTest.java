@@ -3,20 +3,26 @@ package linksawakening.app;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
+import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
 final class TurtleRockVireTest {
     @Test
-    void walksNorthFromEntranceAndFightsVireUntilTheRoomIsClear() {
+    void clearsVireAndOpensTheEasternTrapChest() throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
             var d = game.diagnostics();
             var player = d.playerState();
             player.inventory().setItemA(1);
+            player.inventory().setItemB(10);
+            player.equipmentLevels().setPowerBraceletLevel(2);
+            player.inventory().setSubscreenItems(new int[] {3, 0, 0, 0, 0, 0, 0, 0, 0, 0});
             player.equipmentLevels().setSwordLevel(1);
             player.vitals().setMaxHearts(14);
             player.vitals().setHealth(112);
@@ -69,6 +75,32 @@ final class TurtleRockVireTest {
             assertEquals(0x57, rooms.requireActiveRoom().roomId());
             assertTrue(rooms.requireActiveRoom().entities().loadedEntities().stream()
                     .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_VIRE));
+            game.headlessButton("up", false);
+            for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/east-java.tsv"))) {
+                if (row.startsWith("#") || row.isBlank()) continue;
+                String[] fields = row.split("\t", -1);
+                game.headlessButton(fields[0], true);
+                int ticks = Integer.parseInt(fields[1]);
+                for (int i = 0; i < ticks; i++) game.headlessFrame();
+                game.headlessButton(fields[0], false);
+                if (fields.length == 2) continue;
+                var room = rooms.requireActiveRoom();
+                switch (fields[2]) {
+                    case "room58" -> assertEquals(0x58, room.roomId());
+                    case "switch" -> {
+                        assertEquals(0xAA, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x12]);
+                        assertEquals(0x0B, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x39]);
+                    }
+                    case "room59" -> assertEquals(0x59, room.roomId());
+                    case "chest" -> {
+                        assertEquals(0xA1, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x44]);
+                        assertTrue(room.entities().loadedEntities().stream()
+                                .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_ZOL));
+                    }
+                    case "room5a" -> assertEquals(0x5A, room.roomId());
+                    default -> throw new AssertionError(fields[2]);
+                }
+            }
         }
     }
 }

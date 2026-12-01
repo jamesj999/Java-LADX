@@ -185,8 +185,9 @@ public final class ZolGelMotion {
         // active, but the ROM skips its background helper for that frame. When
         // it does call the helper, it temporarily exposes ignore-hits value
         // $02 to the rich room probe.
-        RoomEntityBackgroundInteraction physicsInteraction =
-                backgroundCollisionBypassCountdown[entity.slot()] == 0 ? backgroundInteraction : null;
+        RoomEntityBackgroundInteraction physicsInteraction = backgroundCollisionBypassCountdown[entity.slot()] == 0
+                ? backgroundInteraction
+                : RoomEntityBackgroundInteraction.NONE;
         return move(entity, x, y, physicsInteraction, 0x02, frameCounter);
     }
 

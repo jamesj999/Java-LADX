@@ -1,6 +1,7 @@
 """Turtle Rock entrance to Vire, English DX v1.0. Usage: python vire.py ROM"""
 import io
 import sys
+from pathlib import Path
 
 from pyboy import PyBoy
 
@@ -31,6 +32,7 @@ def capture(rom):
             mem[0xC280+i] = 0
         mem[0xFF98], mem[0xFF99], mem[0xC11C] = 80, 112, 0
         mem[0xDB01], mem[0xDB4E] = 1, 1
+        mem[0xDB00], mem[0xDB02], mem[0xDB43] = 10, 3, 2
         mem[0xDB5A], mem[0xDB5B] = 112, 14
         game.button("down", 16)
         game.tick(120, False)
@@ -84,6 +86,31 @@ def capture(rom):
                 break
         assert mem[0xFFF6] == 0x57 and not slots(0xBD)
         print("Re-entered", hex(mem[0xFFF6]), "without Vire")
+        game.button_release("up")
+        for row in Path(__file__).with_name("east-rom.tsv").read_text().splitlines():
+            if not row or row.startswith("#"):
+                continue
+            buttons, ticks, *checkpoint = row.split()
+            keys = [] if buttons == "none" else buttons.split("+")
+            for key in keys:
+                game.button_press(key)
+            game.tick(int(ticks), False)
+            for key in keys:
+                game.button_release(key)
+            if checkpoint == ["room58"]:
+                assert mem[0xFFF6] == 0x58
+            elif checkpoint == ["switch"]:
+                assert mem[0xD723] == 0xAA and mem[0xD74A] == 0x0B
+            elif checkpoint == ["room59"]:
+                assert mem[0xFFF6] == 0x59
+            elif checkpoint == ["chest"]:
+                assert mem[0xD755] == 0xA1 and slots(0x1B)
+            elif checkpoint == ["room5a"]:
+                assert mem[0xFFF6] == 0x5A
+            elif checkpoint:
+                raise ValueError(row)
+            if checkpoint:
+                print(checkpoint[0], hex(mem[0xFFF6]), mem[0xFF98], mem[0xFF99], "HP", mem[0xDB5A])
     finally:
         game.stop(save=False)
 

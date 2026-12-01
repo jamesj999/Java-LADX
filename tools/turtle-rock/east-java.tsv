@@ -1,0 +1,53 @@
+# Buttons and frames after returning from the Vire fight to room $57.
+none	70
+up	48
+right	48
+up	15
+right	90	room58
+none	60
+right	8
+up	12
+up+right+b	18
+up	13
+none	30
+left	30
+down	6
+start	1
+none	55
+a	1
+none	5
+start	1
+none	55
+left	8
+a+left	16
+a+right	35
+none	1
+left	18
+none	45	switch
+down	100
+none	60
+right	22
+down	34
+right	27
+down	15
+right+b	32
+right	30
+up	21
+right	90
+up	26
+right	95	room59
+none	50
+down	30
+right	28
+up	8
+a	1
+none	100	chest
+right	16
+up	26
+right+b	36
+right	100
+none	60
+right	53
+right+b	34
+right	150
+none	60	room5a
