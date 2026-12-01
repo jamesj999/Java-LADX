@@ -266,3 +266,44 @@ The ledge-fall handler at `$02:4960–49C7` handles movement separately. An
 initial implementation also restored coordinates during that handler and
 blocked the cliff descent into the Angler’s Tunnel approach. The final
 implementation preserves the descent, including the saved-game route.
+
+### Fresh rescue through Bottle Grotto’s first key
+
+On the corrected engine the first changed XY in the previous fresh recording
+is a Feather jump at the east edge of overworld `$60`, frame 74899. Java
+holds X155 while the previous build reached X156. The old Moblin King
+inputs then miss the fight and Link dies. The updated rescue rows dodge
+the charge and attack the stunned King on the new phase. The ROM still
+uses its original buttons. At checkpoint 899 both engines stand at
+(104,80) outside the hideout with BowWow. Java has 12 health and PyBoy
+has 32. Rescue route SHA-256
+`3ab2a3b03815d98c895d2dfe4e42f9dcf86b474f72216b152916966a5d0ea7c3`.
+
+The swamp extension records a Java approach through the Moblins in
+`$43` and around the rocks in `$42`. Merely applying the engine fix
+and replaying the old swamp inputs still left Java in `$43` at 979.
+The revised rows use the sword while moving left, walk up to Y50, and
+cross west. In `$42` they descend from X116, then move west across the
+lower path. At checkpoint 922 Java enters `$42` at (149,50) and PyBoy
+at (148,49). The rooms agree at all 80 swamp checkpoints. At 979 both
+are in Bottle Grotto `$01:$36` at (80,124) with 28 health and 18 powder.
+The 979-row route SHA-256 is
+`903c0dc841cc4b7c46637e035ee6f17cd716d38a4118d77d838a436a52a7ba2d`.
+
+The [full dungeon comparison](bottle-grotto-entrance-torches.md#native-replay)
+uses the same three downstream dungeon extensions. Both fresh runs light
+the torches, enter `$32` at (10,74) at 998 with 16 powder, and enter
+`$33` with one small key at 1009. Java reaches `$38` at 1015 with 28
+health. At 1036 Java is at (55,25) with two health while PyBoy is at
+(57,104). Java dies during checkpoint 1037, frame 92844, at (56,25).
+PyBoy completes all 1190 rows and collects the Bracelet. These runs use
+only buttons from a fresh game. The animations, enemy trajectories and
+damage timing can differ even when the checkpoint rooms agree.
+
+| Capture | SHA-256 |
+| --- | --- |
+| 1190-row route | `98d7be10ff379f2d27823e5407a71bf5565354d2098fc4c727c3640d90fd26e0` |
+| Java frame trace through death | `8b9f78686ba8961fa64b01abe8072f3554a25a42fba02df17e2d8def2fd78522` |
+| PyBoy frame trace | `a147806334b499958f6cb4fa66abc04adc9fc425e0cfb36e1c7e862757777569` |
+
+The entire PyBoy frame trace matches the earlier original-ROM recording.

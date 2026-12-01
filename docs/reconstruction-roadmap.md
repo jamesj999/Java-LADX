@@ -8,14 +8,15 @@ Never commit or distribute ROMs or extracted original assets.
 On the recorded November rescue revision, fresh Java and PyBoy games complete
 the BowWow rescue. With the December equipment correction on that revision,
 both enter Bottle Grotto. On current develop, fresh Java and PyBoy runs again collect the Full Moon Cello,
-defeat the Moblin King and rescue BowWow.
+defeat the Moblin King, rescue BowWow, and enter Bottle Grotto with 28 health. Both
+light the entrance torches and earn the first small key.
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
 - The [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
   the opening house through the beach sword, forest, Tail Key, Tail Cave,
   Full Moon Cello and Moblin Hideout. Both engines finish in overworld
-  `$35` at (104,80) with BowWow. Java has 28 health and the ROM has 32. The route records
+  `$35` at (104,80) with BowWow. Java has 12 health and the ROM has 32. The route records
   separate controller inputs where the fights and movement diverge.
 - Focused Tail Cave comparisons cover [chest-room Sparks](evidence/tail-cave-chest-sparks.md),
   [side-view Goombas](evidence/tail-cave-goomba-patrol.md), [Spike Traps](evidence/tail-cave-spike-traps.md),
@@ -102,9 +103,9 @@ defeat the Moblin King and rescue BowWow.
 
 ## Pending
 
-- Reach Bottle Grotto on the current fresh Java route. After the rescue, both
-  engines cross west into `$43` at checkpoint 918. Java misses the next west
-  scroll at 922. [Rescue and swamp checkpoints](evidence/rescue-forest-approach.md#fresh-rescue-after-the-moldorm-landing-correction)
+- Continue the fresh Bottle Grotto route through room `$38`. Java enters with
+  the first small key and 28 health, then dies during checkpoint 1037. PyBoy
+  completes the Bracelet route. [Fresh dungeon checkpoints](evidence/room-44-feather-landing.md#fresh-rescue-through-bottle-grottos-first-key)
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
