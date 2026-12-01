@@ -445,11 +445,18 @@ public final class EntityBossRewards {
         void run() {
 
             slot = source.slot();
-            if (owner.physicsTables.readEnemyTransitionCountdown(slot) != 0) {
+            int timer = owner.physicsTables.readEnemyTransitionCountdown(slot);
+            state = owner.readBossDeathProducerState(slot);
+            boolean cueBall = source.type() == EntityRomConstants.ENTITY_CUE_BALL;
+            if (timer != 0 && !(cueBall && state == 0)) {
+                if (cueBall && state == 2 && (timer & 7) == 0) {
+                    int x = source.x() + (randomByteSupplier.getAsInt() & 31) - 16;
+                    int y = source.y() - source.z() + (randomByteSupplier.getAsInt() & 31) - 20;
+                    owner.createMoldormPoof(source, x & 255, y & 255);
+                }
                 return;
             }
 
-            state = owner.readBossDeathProducerState(slot);
             if (source.type() == EntityRomConstants.ENTITY_DESERT_LANMOLA) {
                 switch (state) {
                     case 0 -> {
@@ -466,7 +473,8 @@ public final class EntityBossRewards {
             }
 
             if (source.type() == EntityRomConstants.ENTITY_ARMOS_KNIGHT
-                    || source.type() == EntityRomConstants.ENTITY_HINOX) {
+                    || source.type() == EntityRomConstants.ENTITY_HINOX
+                    || source.type() == EntityRomConstants.ENTITY_CUE_BALL) {
                 switch (state) {
                     case 0 -> {
                         if (!advanceState02()) return;

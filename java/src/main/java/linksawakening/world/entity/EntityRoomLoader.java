@@ -256,7 +256,7 @@ public final class EntityRoomLoader {
         if (type == 0x39) {
             x += 8;
         }
-        if (type == 0x43 || type == 0x7C) {
+        if (type == 0x43 || type == 0x7C || type == EntityRomConstants.ENTITY_CUE_BALL) {
             x += 8;
             y += 8;
         }

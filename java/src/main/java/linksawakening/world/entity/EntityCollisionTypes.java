@@ -147,6 +147,7 @@ final class EntityCollisionTypes {
                     ENTITY_WIZROBE,
                     ENTITY_ARMOS_STATUE,
                     ENTITY_ARMOS_KNIGHT,
+                    EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX,
                     ENTITY_ROLLING_BONES,
                     ENTITY_ROLLING_BONES_BAR,
@@ -215,6 +216,7 @@ final class EntityCollisionTypes {
                     ENTITY_ARMOS_KNIGHT,
                     ENTITY_URCHIN,
                     ENTITY_MOLDORM,
+                    EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX -> BIG_ENEMY_HITBOX_WIDTH;
             default -> HITBOX_WIDTH;
         };
@@ -246,6 +248,7 @@ final class EntityCollisionTypes {
                     ENTITY_ARMOS_KNIGHT,
                     ENTITY_URCHIN,
                     ENTITY_MOLDORM,
+                    EntityRomConstants.ENTITY_CUE_BALL,
                     ENTITY_HINOX -> BIG_ENEMY_HITBOX_HEIGHT;
             default -> HITBOX_HEIGHT;
         };

@@ -1,8 +1,13 @@
 package linksawakening.world.entity.handler;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_CUE_BALL;
+
 import java.util.List;
 import java.util.function.Consumer;
+import linksawakening.rom.Rom;
+import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
+import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.SlimeEyeController;
 
@@ -113,6 +118,16 @@ public final class EntityHandlerFamilies {
             AntiFairyHandler::install,
             GibdoHandler::install,
             ButterflyHandler::install);
+
+    public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        registry.registerTick(
+                ENTITY_CUE_BALL,
+                EntityTickStage.PHASE_1_BOSS_DOORWAY,
+                f -> f.slotFrame().entity().sourceLoadOrder() < 0 || MoldormHandler.moveLinkInsideArena(f));
+        registry.registerTick(ENTITY_CUE_BALL, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                        CueBallController.class, () -> new CueBallController(rom))
+                .advance(f));
+    }
 
     public static void install(
             EntityHandlerRegistry registry, GenieEntityController genie, SlimeEyeController slimeEye) {

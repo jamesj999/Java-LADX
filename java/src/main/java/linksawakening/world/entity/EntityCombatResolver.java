@@ -249,6 +249,12 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL) {
+            if (slot.entity.sourceLoadOrder() < 0) return false;
+            var guard = runtime.motions.get(CueBallController.Guard.class, CueBallController.Guard::new);
+            runtime.physicsTables.writeEntityOptions1Override(
+                    slot.entity.slot(), guard.options(slot.entity, frame.linkEntityX(), frame.linkEntityY()));
+        }
         var hinoxMotion = runtime.motions.get(HinoxMotion.class, HinoxMotion::new);
         if (slot.entity.type() == EntityRomConstants.ENTITY_HINOX
                 && hinoxMotion.state(slot.entity.slot()) == HinoxMotion.STATE_GRAB) {
@@ -455,6 +461,7 @@ public final class EntityCombatResolver {
         }
         var likeLikeMotion = runtime.motions.get(LikeLikeMotion.class, LikeLikeMotion::new);
         slot.swordHit = frame.swordCollisionActive()
+                && !(slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL && frame.linkAirborne())
                 && runtime.swordHitTarget != slot.entity.slot() + 1
                 && slot.booBuddyAllowsSwordCollision
                 && !runtime.slotProperties.readWingedSwordAttackThisFrame(slot.entity.slot())
@@ -767,7 +774,9 @@ public final class EntityCombatResolver {
                                 || slot.spikedBeetleSwordClink
                                 || slot.maskedMimicSwordClink
                                 || slot.rollingBonesBarSwordClink
-                                || slot.moblinKingSwordClink)
+                                || slot.moblinKingSwordClink
+                                || (slot.entity.type() == EntityRomConstants.ENTITY_CUE_BALL
+                                        && (runtime.slotProperties.options1(slot.entity.slot()) & 0x40) != 0))
                 && !slot.moldormTailSwordHit) {
             entitySwordImpactApplySwordClink(slot);
         } else if (slot.swordHit && slot.entity.type() == EntityRomConstants.ENTITY_BOUNCING_BOMBITE) {

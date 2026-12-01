@@ -550,6 +550,10 @@ final class EntitySpriteRegistrationData {
             return EntitySpriteRecipe.rectangle(
                     entityType, BOSS_DATA_006_5523.bank(), BOSS_DATA_006_5523.address(), 4, 8, 0);
         }
+        if (entityType == 0x8E) {
+            var table = RomSymbols.Data_006_4D64;
+            return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 8, 8, 0);
+        }
         if (entityType == ENTITY_HINOX) {
             int address = mapId == BOSS_MAP_TURTLE_ROCK
                     ? BOSS_TURTLE_ROCK_HINOX.address()

@@ -302,4 +302,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_002_68B1 = new RomAddress(0x02, 0x68B1);
     public static final RomAddress Data_002_44E7 = new RomAddress(0x02, 0x44E7);
     public static final RomAddress LinkRevolvingDoorAnimation = new RomAddress(0x02, 0x4E66);
+    public static final RomAddress Data_006_4B76 = new RomAddress(0x06, 0x4B76);
+    public static final RomAddress Data_006_4BE8 = new RomAddress(0x06, 0x4BE8);
+    public static final RomAddress Data_006_4BEC = new RomAddress(0x06, 0x4BEC);
+    public static final RomAddress Data_006_4BF0 = new RomAddress(0x06, 0x4BF0);
+    public static final RomAddress Data_006_4BF8 = new RomAddress(0x06, 0x4BF8);
+    public static final RomAddress Data_006_4C00 = new RomAddress(0x06, 0x4C00);
+    public static final RomAddress Data_006_4C08 = new RomAddress(0x06, 0x4C08);
+    public static final RomAddress Data_006_4C10 = new RomAddress(0x06, 0x4C10);
+    public static final RomAddress Data_006_4C18 = new RomAddress(0x06, 0x4C18);
+    public static final RomAddress Data_006_4D64 = new RomAddress(0x06, 0x4D64);
+    public static final RomAddress CueBallSpriteVariants = new RomAddress(0x06, 0x4E78);
 }

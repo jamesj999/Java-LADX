@@ -1,0 +1,74 @@
+package linksawakening.world.entity;
+
+import linksawakening.entity.EntitySpriteDefinition;
+import linksawakening.world.entity.event.DialogRequest;
+import linksawakening.world.entity.motion.BossIntroMotion;
+
+/** Shared ROM calls used by dungeon boss handlers. */
+final class DungeonBossFrame {
+    private DungeonBossFrame() {}
+
+    static void intro(EntityFrameExecution frame, RoomEntity entity) {
+        var intro = frame.motion(BossIntroMotion.class, BossIntroMotion::new)
+                .advance(
+                        frame.slotProperties().options1(entity.slot()),
+                        entity.type(),
+                        frame.roomInspection().entityMapId(),
+                        frame.lifecycle().transitionSequenceCounter());
+        if (intro.musicTrack() >= 0) frame.requestMusic(intro.musicTrack());
+        if (intro.dialogLowId() >= 0) frame.emit(new DialogRequest(intro.dialogTableId(), intro.dialogLowId()));
+    }
+
+    static int spawn(
+            EntityFrameExecution frame,
+            int highestSlot,
+            int type,
+            int x,
+            int y,
+            EntitySpriteDefinition sprites,
+            int variant,
+            int physics,
+            int options) {
+        int slot = frame.slots().findFree(highestSlot);
+        if (slot < 0) return -1;
+        frame.lifecycle().disableEntityWithoutPersistence(slot);
+        frame.slots()
+                .replace(
+                        slot,
+                        new RoomEntity(
+                                slot,
+                                -1,
+                                type,
+                                x & 255,
+                                y & 255,
+                                EntityStatus.ACTIVE,
+                                sprites,
+                                variant,
+                                0,
+                                0,
+                                0,
+                                -1,
+                                false));
+        frame.lifecycle().initializeHealthGroup(slot);
+        frame.slot().setHealth(slot, frame.slotProperties().initialHealth(type));
+        frame.slot().setPhysicsFlags(slot, physics);
+        frame.slot().setOptions1Override(slot, options);
+        frame.slot().setIgnoreHits(slot, 1);
+        return slot;
+    }
+
+    static final class Motion {
+        int speedX;
+        int speedY;
+        private int fractionX;
+        private int fractionY;
+
+        RoomEntity move(RoomEntity entity) {
+            int x = fractionX + (byte) speedX;
+            int y = fractionY + (byte) speedY;
+            fractionX = x & 15;
+            fractionY = y & 15;
+            return entity.withPosition((entity.x() + (x >> 4)) & 255, (entity.y() + (y >> 4)) & 255);
+        }
+    }
+}

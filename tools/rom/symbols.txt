@@ -435,3 +435,15 @@ Data_002_68B1
 Data_002_44E7
 LinkRevolvingDoorAnimation
 
+
+Data_006_4B76
+Data_006_4BE8
+Data_006_4BEC
+Data_006_4BF0
+Data_006_4BF8
+Data_006_4C00
+Data_006_4C08
+Data_006_4C10
+Data_006_4C18
+Data_006_4D64
+CueBallSpriteVariants
