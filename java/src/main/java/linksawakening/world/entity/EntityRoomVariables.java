@@ -37,6 +37,8 @@ final class EntityRoomVariables {
     private int entityMapId = -1;
     private int entityRoomId = -1;
     private boolean dungeonMinibossReady;
+    // ROM wRoomEventEffectExecuted, published by the room puzzle controller.
+    private boolean roomEventEffectExecuted;
     private int entityRoomStatus;
 
     boolean readSwitchBlockAnimationActive() {
@@ -178,6 +180,14 @@ final class EntityRoomVariables {
     boolean writeDungeonMinibossReady(boolean value) {
         dungeonMinibossReady = value;
         return dungeonMinibossReady;
+    }
+
+    boolean readRoomEventEffectExecuted() {
+        return roomEventEffectExecuted;
+    }
+
+    void writeRoomEventEffectExecuted(boolean value) {
+        roomEventEffectExecuted = value;
     }
 
     int readEntityRoomStatus() {

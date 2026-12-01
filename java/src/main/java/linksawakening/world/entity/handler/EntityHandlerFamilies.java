@@ -115,7 +115,9 @@ public final class EntityHandlerFamilies {
             TektiteHandler::install,
             AntiFairyHandler::install,
             GibdoHandler::install,
-            ButterflyHandler::install);
+            ButterflyHandler::install,
+            FireballShooterHandler::install,
+            ThwimpHandler::install);
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         BouldersHandler.install(registry, rom);

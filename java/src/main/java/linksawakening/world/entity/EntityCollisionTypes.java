@@ -192,6 +192,7 @@ final class EntityCollisionTypes {
                     ENTITY_MASKED_MIMIC_GORIYA,
                     ENTITY_THREE_OF_A_KIND,
                     ENTITY_WITCH_RAT,
+                    EntityRomConstants.ENTITY_THWIMP,
                     0xE4 -> true;
             default -> false;
         };

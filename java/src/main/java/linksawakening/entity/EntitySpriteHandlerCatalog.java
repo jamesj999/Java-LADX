@@ -67,6 +67,7 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_LASER = 0x2A;
     static final int ENTITY_LASER_BEAM = 0x2B;
     static final int ENTITY_SPIKE_TRAP = 0x27;
+    static final int ENTITY_THWIMP = 0xD7;
     static final int ENTITY_PAIRODD = 0x57;
     static final int ENTITY_PAIRODD_PROJECTILE = 0x58;
     static final int ENTITY_WATER_TEKTITE = 0x99;

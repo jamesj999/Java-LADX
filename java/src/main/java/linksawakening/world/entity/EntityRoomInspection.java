@@ -540,6 +540,10 @@ public final class EntityRoomInspection {
         return this.roomVariables.readDungeonMinibossReady();
     }
 
+    public boolean roomEventEffectExecuted() {
+        return this.roomVariables.readRoomEventEffectExecuted();
+    }
+
     public int defaultMusicTrack() {
         return this.presentationState.readDefaultMusicTrack();
     }

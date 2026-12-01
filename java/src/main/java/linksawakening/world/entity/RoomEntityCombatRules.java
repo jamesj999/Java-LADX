@@ -240,11 +240,13 @@ public final class RoomEntityCombatRules {
     }
 
     /**
-     * Mirrors Options1ForEntity._27 in data/entities/options1.asm: the spike
-     * trap takes the EnemyCollidedWithSword sword-clink path.
+     * Mirrors Options1ForEntity._27 and ._D7 in data/entities/options1.asm:
+     * the spike trap and Thwimp take the EnemyCollidedWithSword sword-clink path.
      */
     static boolean swordPokeForSwordCollision(int type) {
-        return (type & 0xFF) == ENTITY_SPIKE_TRAP || (type & 0xFF) == ENTITY_MOLDORM;
+        return (type & 0xFF) == ENTITY_SPIKE_TRAP
+                || (type & 0xFF) == ENTITY_MOLDORM
+                || (type & 0xFF) == EntityRomConstants.ENTITY_THWIMP;
     }
 
     /** Adds a handler-owned dynamic sword-clink flag to the static exceptions. */
