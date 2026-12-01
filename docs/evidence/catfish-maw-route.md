@@ -2,7 +2,7 @@
 
 The Java replay starts at map `$04`, room `$A1` with a post-D4 inventory, eight hearts, flippers, medicine and Manbo's Mambo. All movement, equipment swaps, attacks and interactions after setup use controller input.
 
-The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains commands 1–388 from `7a153009` and continues to the second Master Stalfos encounter. It contains 427 commands and 13,972 frames. Its SHA-256 is `adb45c53b5f55e6a76e3a23713526dd016f47f923a8dd3b3b82103b2127de40a`.
+The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 427 commands from `0c7ec8c4`, defeats the second Master Stalfos and reaches room `$89` by controller input. It contains 523 commands and 17,385 frames. Its SHA-256 is `00a7ac64996b7ba56997bf019289fa463c3d7335c8a1bf3a3130e316c2d2950f`.
 
 | Command | Observed Java milestone |
 | --- | --- |
@@ -15,6 +15,11 @@ The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains c
 | 415–418 | Pushed the block east from the west approach and held on the floor switch until the east shutter opened. |
 | 420–424 | Exited north to `$8E` and returned to `$91`. The shutter stayed open. Pushing the reset block south cleared the eastward passage. |
 | 425–427 | Entered `$92` from the west with 12 health units and reached Master Stalfos's second-encounter intro (dialog `$112`). |
+| 445, 461, 466 | Bomb hits brought the boss to 190 HP, then 125 HP after a second sword collapse. The third bomb triggered the defeat dialog (`$113`) at the end of the collapse. |
+| 470–474 | Master Stalfos fled. Link still had 12 health units and returned west to `$91`. |
+| 479–482 | Pushed the center block west from the east approach, went around it to the south and entered `$96` with 4 health units. |
+| 488–498 | Killed two jumping enemies with downward sword slashes and took the stairs from `$96` into `$A7`. |
+| 505–523 | Swam west into `$A6`, equipped the Feather, climbed the short ladder on the right, jumped twice across the upper platforms and climbed the left ladder to `$89`. The replay ends at (24,32) with 4 health units. |
 
 The map layout places `$8F` immediately above `$92`, but the room object streams give `$92` only a west shutter and `$8F` no south door. The open north door in `$96` leads to `$91`, whose event `$23` opens its east shutter when Link steps on the floor switch at `$25`. In Java, pushing the center block north left the shutter closed and blocked access to the switch from the south. Leaving for `$90` let Link approach the reset block from the west.
 
@@ -22,6 +27,19 @@ A staged PyBoy check on English DX v1.0 reproduced `$96 → $91` with Up, and a 
 
 PyBoy with the English DX v1.0 ROM confirmed the entrance and the `$9E → $A9 → $A8 → $81` passage using the [original-ROM controls](../../tools/catfish-maw/entrance-rom-controls.txt) from a staged `$04:$A1` entry. The two weights in `$A9` and four in `$A8` occupy corresponding columns. This comparison covers room transitions and placements. Position, timing and combat parity were outside the comparison.
 
-The earlier replay at `7a153009` took the stairs to `$A7` at command 408 and reached `$A6` at command 414 with 16 health units. Its SHA-256 was `cb30369e9068bcbc475e0a80952a8ae6dcb4eca8e4a7b672625633a7056625a9`. A separate PyBoy probe staged a side-view entrance at `$A7` (136,16). Both engines reached approximately (50,88) using left 85, down 36 and left 95. During the following 30 idle frames, the original fish moved and Link took damage. Java's `$AC` jumping Cheep Cheeps remained at their spawn coordinates. A separate `$A6` probe reproduced the stationary Java fish while the ROM fish jumped. The disassembly dispatches this type to `CheepCheepJumpingEntityHandler` at `$19:6BC7`. The [Java continuation probe](../../tools/catfish-maw/western-passage-probe.txt) appends to that earlier replay and ends at the western wall of `$A6`, near (24,85), after walking west and trying the Feather. The ROM probe also remained in `$A6`. Whether the fish discrepancy prevents onward traversal is unresolved.
+The earlier replay at `7a153009` reached `$A6` by command 414. A probe that swam straight to the western wall stayed in `$A6` in both engines. The room object stream defines a short ladder (`$64` at `$48`) on the east side, two gaps in the upper platform and a ladder up to the warp to `$89` on the west side. The platform route uses those features. Java's `$AC` jumping Cheep Cheeps stay at their spawn coordinates while the ROM fish move. The disassembly dispatches this type to `CheepCheepJumpingEntityHandler` at `$19:6BC7`. Both replays crossed the passage despite that difference.
 
-The ROM-backed `CatfishMawRouteTest` passed. The replay stops at the second fight's intro. Combat in that encounter, the Hookshot and Slime Eel are beyond this replay.
+## ROM comparisons for the continuation
+
+Both checks used English DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`) in PyBoy and disassembly revision `b68a5de1`.
+
+- **Switch to second-fight bomb hit.** Staged an indoor entry at `$04:$91` (88,47) from the house warp, with the first fight's room status bit `$20` set, sword and bombs equipped, and 64 health units. The switch changed the shutter object at `$D75A` to `$0B` and cleared event `$23`. From that point the [ROM controls](../../tools/catfish-maw/second-stalfos-rom-controls.txt) connected the downward block push, east exit, second intro `$112`, sword collapse and first bomb hit without further state edits. The boss HP checkpoints were 255, 254 and 190, as in Java. A separately staged direct entry in `$92` also opened `$112`. Feeding the Java fight controls to that staging diverged in positions and contact damage before the first sword hit. The ROM comparison ends after the first successful bomb hit.
+- **Western passage.** Staged a side-view entry at `$04:$A7` (136,16) with flippers, the Feather and 64 health units. The [ROM controls](../../tools/catfish-maw/western-passage-rom-controls.txt) connected `$A7 → $A6 → $89` without further state edits. The short ladder climb ended at ROM (140,64) and Java (138,64). The two jumps and the left-ladder exit ended at (24,32) in both engines. The two ROM comparisons started from independent staging and leave the ROM return from `$92` through `$96` unverified.
+
+## Remaining route blocker
+
+The connected Java run reaches `$89` with half a heart after the `$91` return crossing. A southern attempt collected the rupee under the pot at (40,112), then a `$7D` fireball killed Link near (38,112). The northern attempts targeted the heart under the pot at (136,32). They lifted the first pot, then lost the remaining 4 health units to a fireball before reaching the heart. In one repeatable attempt, the northern path reached (109,32) with 4 health units and a fireball at (115,42). Up for 8 frames reached (109,26) with full remaining health, then Right for 16 ended at (108,26) with zero health. Controller Continue recovered at the dungeon entrance with 40 health units. That recovery attempt reached `$9D` with 8 health units and did not return to `$89`. The committed replay stops at the last live checkpoint before these attempts. The observed blocker is health and routing through `$89`. The probes did not establish a Java defect that prevents traversal.
+
+The disassembly checks the earlier encounter flags before initializing the third and fourth fights in `$84` and `$80` (`03:48C7`), and the final drop's pickup path awards the Hookshot (`03:648F`). The connected replay reached neither encounter and did not earn the Hookshot. The ROM-backed `CatfishMawRouteTest`, `CatfishMawStalfosTest` and `MainOpeningRouteTest` passed. The staged Java fight test exercises the final reward independently of the connected route.
+
+The opening house replay passed all 22 checkpoints, collected the shield and exited to overworld room `$A2` with 24 health units. Its input SHA-256 is `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. The separate sword replay died in overworld room `$E0` at frame 5,852. The runtime, opening capture driver and opening inputs match `0c7ec8c4`.

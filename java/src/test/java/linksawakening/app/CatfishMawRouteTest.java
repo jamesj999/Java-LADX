@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class CatfishMawRouteTest {
     @Test
-    void reachesSecondMasterStalfosEncounter() throws Exception {
+    void defeatsSecondMasterStalfosAndCrossesWesternPassage() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -62,13 +62,31 @@ final class CatfishMawRouteTest {
                         case 408 -> assertEquals(0x90, room);
                         case 420 -> assertEquals(0x8E, room);
                         case 425 -> assertEquals(0x92, room);
+                        case 427 -> assertTrue(h.showsDialog(0x112), () -> h.lastComparison);
+                        case 445, 461, 466 -> {
+                            assertEquals(0x92, room);
+                            var boss = h.entity(0x5F);
+                            assertNotNull(boss);
+                            assertEquals(
+                                    command == 445 ? 190 : 125,
+                                    h.d().roomSession().entityState().entityHealth(boss.slot()));
+                        }
+                        case 470 -> {
+                            assertEquals(0x92, room);
+                            assertNull(h.entity(0x5F));
+                            assertEquals(12, player.vitals().health());
+                        }
+                        case 474 -> assertEquals(0x91, room);
+                        case 482 -> assertEquals(0x96, room);
+                        case 498 -> assertEquals(0xA7, room);
+                        case 506 -> assertEquals(0xA6, room);
+                        case 522 -> assertEquals(0x89, room);
                         default -> {}
                     }
                 }
             }
-            assertEquals(0x92, h.d().roomSession().rooms().currentRoomId());
-            assertNotNull(h.entity(0x5F));
-            assertTrue(h.showsDialog(0x112), () -> h.lastComparison);
+            assertEquals(0x89, h.d().roomSession().rooms().currentRoomId());
+            assertEquals(4, player.vitals().health());
         }
     }
 }

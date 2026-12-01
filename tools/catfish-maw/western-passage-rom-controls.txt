@@ -1,0 +1,16 @@
+left 85
+down 36
+left 95
+- 30
+left 54
+- 35
+left 100
+- 45
+up 44
+left+b 10
+- 12
+left 27
+left+b 32
+left 29
+up 75
+- 55
