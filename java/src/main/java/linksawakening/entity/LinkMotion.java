@@ -140,6 +140,14 @@ final class LinkMotion {
             int pointY = spriteY + ys[i];
             int physicsFlag = linkServices.get().collision.objectPhysicsFlagAtPoint(pointX, pointY);
             int objectId = linkServices.get().collision.objectIdAtPoint(pointX, pointY);
+            // Dungeon entrance macro $FC ends in $BB/$BC. The collision
+            // probe requests a fade on the last four pixels ($02:749B-74A9).
+            if (linkServices.get().collision.usesIndoorPhysicsTable()
+                    && (physicsFlag == 0x7C || physicsFlag == 0x7D)
+                    && (objectId == 0xBB || objectId == 0xBC)
+                    && (pointY & 15) >= 12) {
+                collisionState.doorWarpPending(true);
+            }
             // $02:716B/$7468: the top six pixels of the revolving doorway.
             if (linkServices.get().collision.usesIndoorPhysicsTable()
                     && (physicsFlag == 0x7C || physicsFlag == 0x7D)
