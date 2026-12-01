@@ -18,6 +18,7 @@ import linksawakening.app.host.Host;
 import linksawakening.app.input.GameplayScreenAdapter;
 import linksawakening.app.input.SessionInput;
 import linksawakening.app.presentation.FramePresentation;
+import linksawakening.app.screen.EndingScreen;
 import linksawakening.app.screen.LetterPictureScreen;
 import linksawakening.app.screen.ScreenSet;
 import linksawakening.app.screen.WorldMapScreen;
@@ -33,6 +34,7 @@ import linksawakening.app.state.ScreenState;
 import linksawakening.app.state.SessionOptions;
 import linksawakening.app.state.SessionState;
 import linksawakening.app.wiring.ScreenWiring.ScreenDependencies;
+import linksawakening.cutscene.EggEnding;
 import linksawakening.dialog.DialogController;
 import linksawakening.gameplay.PcmSoundOutput;
 import linksawakening.gpu.GPU;
@@ -129,10 +131,10 @@ public final class SessionWiring {
                         new SessionDialogSounds(worldMapDialog, s.audio().dialogSoundSink()),
                         new WorldMapScreen.Navigation(
                                 navigator, prepared.completion(), state.screens(), wired.saves())),
-                new linksawakening.app.screen.EndingScreen(
+                new EndingScreen(
                         () -> {
                             int slot = state.screens().currentSaveSlot();
-                            return new linksawakening.cutscene.EggEnding(
+                            return new EggEnding(
                                     s.rom().romData(),
                                     state.clock().value(),
                                     s.player().playerState().equipmentLevels().tunicType(),

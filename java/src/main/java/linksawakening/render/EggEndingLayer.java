@@ -17,7 +17,7 @@ public final class EggEndingLayer implements HardwareRenderLayer {
         for (int i = 0; i < 64; i++) palettes[i / 4][i % 4] = scene.color(i);
         var tiles = scene.tiles(0);
         var attributes = scene.tiles(1);
-        int base = (scene.read8(0xD6FD) & 8) == 0 ? 0x1800 : 0x1C00;
+        int base = scene.mapOffset();
         for (int y = 0; y < 144; y++) {
             int sy = (y + scene.scrollY(y)) & 255;
             int sx = scene.scrollX(y);

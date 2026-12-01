@@ -6,7 +6,9 @@ import linksawakening.app.state.GameplaySounds;
 import linksawakening.app.story.MusicRequests;
 import linksawakening.audio.sfx.SoundEffectNamespace;
 import linksawakening.cutscene.EggEnding;
-import linksawakening.render.*;
+import linksawakening.render.EggEndingLayer;
+import linksawakening.render.GameFrameState;
+import linksawakening.render.RenderScreen;
 
 /** The Egg stairs transfer input ownership here until the standalone sea sequence. */
 public final class EndingScreen implements Screen {
@@ -68,6 +70,9 @@ public final class EndingScreen implements Screen {
 
     @Override
     public GameFrameState renderState(GameFrameState state) {
+        // CreditsFadeoutHandler animates the stairs after HideAllSprites clears Link.
+        if (scene.subtype() == 1)
+            state.withLink(null).withTransientVfx(null, null, null).withDroppableRupees(null);
         return state.withEnding(layer);
     }
 
@@ -76,11 +81,11 @@ public final class EndingScreen implements Screen {
         return scene.subtype() < 2 ? RenderScreen.OVERWORLD : RenderScreen.ENDING;
     }
 
-    /** $17:7F57 saturates RGB555 channels in increments of 6, 12 and 24. */
+    /** $17:7F57 adds six to each RGB555 component (green and blue are shifted in the packed bytes). */
     public int fadeRoomColor(int rgb) {
         int step = scene.roomFadeStep();
         if (step == 0) return rgb;
-        return channel(rgb >> 16, step * 6) << 16 | channel(rgb >> 8, step * 12) << 8 | channel(rgb, step * 24);
+        return channel(rgb >> 16, step * 6) << 16 | channel(rgb >> 8, step * 6) << 8 | channel(rgb, step * 6);
     }
 
     private static int channel(int value, int increment) {

@@ -73,12 +73,7 @@ final class FlowWiring {
         var simulation = GameplayWiring.simulation(
                 s,
                 state,
-                () -> {
-                    var ending = (linksawakening.app.screen.EndingScreen)
-                            navigator.screen(linksawakening.app.screen.ScreenKind.ENDING);
-                    ending.enter();
-                    navigator.show(linksawakening.app.screen.ScreenKind.ENDING);
-                },
+                navigator::startEnding,
                 new GameplayControl(s.audio(), music, interactions, passOut, gameOver, blockers, input, dialogSounds));
         return new Flows(saves, router, input, renderer, simulation, interactions, music, passOut);
     }

@@ -4,9 +4,8 @@ Map $08, indoor B room $73 contains the pit warp to $74. The destination's
 entity stream creates Final Nightmare ($E6) in slot 0. After Link lands,
 the shadow opens dialog $0F5 and sets bit 6 in the arena's room status.
 Defeating Dethl opens $0F6, then the stairs give $0D7. The climb ends when
-the ROM writes credits mode $01, subtype $00. Java exposes that boundary
-through `RoomSession.endingReached()` and stops advancing gameplay there.
-The cinematic is a separate task.
+the ROM writes credits mode $01, subtype $00. The room entity runtime latches that write and transfers control to the
+[Egg ending sequence](egg-ending.md).
 
 The entity adapter runs the user's ROM routines for initialization, timers,
 combat, movement, OAM, transformations and stairs. The corresponding

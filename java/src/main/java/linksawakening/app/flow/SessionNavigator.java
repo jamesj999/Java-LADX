@@ -45,6 +45,12 @@ public final class SessionNavigator implements ScreenNavigator, RoomLoadListener
         state.selectScreen(screen(kind));
     }
 
+    public void startEnding() {
+        var ending = targets().screens().ending();
+        ending.enter();
+        state.selectScreen(ending);
+    }
+
     @Override
     public void startFileSelection() {
         targets().router().startFileSelection();

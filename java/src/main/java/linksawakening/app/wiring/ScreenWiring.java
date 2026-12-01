@@ -3,6 +3,7 @@ package linksawakening.app.wiring;
 import java.util.Objects;
 import linksawakening.app.gameplay.interaction.DialogSoundRouting;
 import linksawakening.app.screen.CutsceneScreen;
+import linksawakening.app.screen.EndingScreen;
 import linksawakening.app.screen.FileMenuScreen;
 import linksawakening.app.screen.FileSaveScreen;
 import linksawakening.app.screen.GameplayScreen;
@@ -34,7 +35,7 @@ final class ScreenWiring {
             InputCompletion completion,
             LetterPictureScreen letterPicture,
             WorldMapScreen worldMap,
-            linksawakening.app.screen.EndingScreen ending,
+            EndingScreen ending,
             GameplayScreenDriver driver) {
         return new ScreenSet(
                 new TitleScreen(new TitleScreen.Dependencies(

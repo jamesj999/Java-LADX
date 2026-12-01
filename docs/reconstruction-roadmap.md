@@ -111,6 +111,8 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
 - The [Final Nightmare encounter](evidence/final-nightmare.md) runs in the Egg arena.
   Controlled Java attacks clear all six shadows and reach the ending stairs.
   PyBoy checkpoints cover the pit warp, transformations, stairs and credits handoff.
+  The [playable Egg ending](evidence/egg-ending.md) runs from the stairs through the
+  Owl, Wind Fish, instrument performance and water fade to credits subtype 3.
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
   trades from prepared inventories. Kiki accepts bananas and leaves a stick on the
   [persistent Kanalet Castle bridge](evidence/trading-sequence.md#bananas-to-stick-at-kanalet-castle).

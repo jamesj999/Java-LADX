@@ -2,11 +2,36 @@ package linksawakening.cutscene;
 
 import java.util.Arrays;
 import linksawakening.gpu.GPU;
-import linksawakening.rom.*;
+import linksawakening.rom.Rom;
+import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomBank;
+import linksawakening.rom.RomRoutineCpu;
+import linksawakening.rom.RomSlice;
+import linksawakening.rom.RomSymbols;
 
 /** Bank $17 owns the scene, actors, dialog and loader requests. The session supplies
  * one frame at a time, buttons and sound output. Scene memory is discarded on a new entry. */
 public final class EggEnding implements RomRoutineCpu.Bus {
+    private static final int FIRST_SEA_SUBTYPE = 3;
+    private static final int BASE_SCROLL_X = 0xFF96;
+    private static final int BASE_SCROLL_Y = 0xFF97;
+    private static final int SHAKE_X = 0xC155;
+    private static final int SHAKE_Y = 0xC156;
+    private static final int TRANSITION_GFX = 0xC17F;
+    private static final int GFX_FRAME = 0xC180;
+    private static final int WAVE_PAGE = 0xD005;
+    private static final int LCD_CONTROL = 0xD6FD;
+    private static final int TILESET_TO_LOAD = 0xD6FE;
+    private static final int MAP_TO_LOAD = 0xD6FF;
+    private static final int OAM_DMA = 0xFFC0;
+    private static final int CURRENT_BANK = 0xDBAF;
+    private static final int WRAM_BANK = 0xFF70;
+    private static final int VRAM_BANK = 0xFF4F;
+    private static final int DIALOG_STATE = 0xC19F;
+    private static final int DIALOG_INDEX = 0xC173;
+    private static final int HELD_BUTTONS = 0xFFCB;
+    private static final int PRESSED_BUTTONS = 0xFFCC;
+
     private final RomSlice program;
     private final RomRoutineCpu cpu = new RomRoutineCpu(this, 160_000);
     private final byte[] ram = new byte[65536];
@@ -24,7 +49,7 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         bob = rom.u8Table(RomSymbols.Data_017_48CD, 16);
         write8(0xDB95, 1);
         write8(0xFFFE, 1);
-        write8(0xD6FD, 0x87);
+        write8(LCD_CONTROL, 0x87);
         write8(0xC16B, 4);
         write8(0xDC0F, tunic);
         for (int i = 0; i < name.length; i++) write8(0xDB4F + i, name[i]);
@@ -42,11 +67,15 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     }
 
     public int dialogId() {
-        return read8(0xC19F) == 0 ? -1 : read8(0xC173);
+        return read8(DIALOG_STATE) == 0 ? -1 : read8(DIALOG_INDEX);
     }
 
     public int roomFadeStep() {
         return (read8(0xD001) + 1) / 2;
+    }
+
+    public int mapOffset() {
+        return (read8(LCD_CONTROL) & 8) == 0 ? 0x1800 : 0x1C00;
     }
 
     public GPU tiles(int index) {
@@ -66,13 +95,13 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     }
 
     public void tick(int held, int pressed) {
-        if (subtype() >= 3) return;
-        if (read8(0xD6FE) != 0 || read8(0xD6FF) != 0) {
+        if (subtype() >= FIRST_SEA_SUBTYPE) return;
+        if (read8(TILESET_TO_LOAD) != 0 || read8(MAP_TO_LOAD) != 0) {
             run(RomSymbols.LoadRequestedGfx);
         } else {
             write8(FRAME, read8(FRAME) + 1);
-            write8(0xFFCB, held);
-            write8(0xFFCC, pressed);
+            write8(HELD_BUTTONS, held);
+            write8(PRESSED_BUTTONS, pressed);
             scroll();
             run(RomSymbols.HideAllSprites);
             run(RomSymbols.EndCreditsHandler);
@@ -82,31 +111,40 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         // VBlank's dialog, animated tiles, draw commands, OAM DMA and palette transfers.
         // Registers are local to this call. Stop before the interrupt stack epilogue.
         bank = 0x2C;
-        write8(0xFF70, 0);
+        write8(WRAM_BANK, 0);
         cpu.runFrom(0x0493, 0x0569);
     }
 
+    /** ApplyWindFishVfx writes SCX/SCY on lines 1..95. After the last write it
+     * clears SCX and leaves SCY latched. Floating uses LYC to restore base SCY. */
     private void scroll() {
-        int x = read8(0xFF96) + read8(0xC155), y = read8(0xFF97) + read8(0xC156);
+        int x = read8(BASE_SCROLL_X) + read8(SHAKE_X);
+        int y = read8(BASE_SCROLL_Y) + read8(SHAKE_Y);
         Arrays.fill(lineX, x);
         Arrays.fill(lineY, y);
-        int fx = read8(0xC17F);
-        if (fx != 0xFE && fx != 0xFF) return;
+        int effect = read8(TRANSITION_GFX);
+        if (effect != 0xFE && effect != 0xFF) return;
         int base = bob[(read8(FRAME) >> 3) & 15] - 5;
-        int phase = read8(0xC180);
-        if (fx == 0xff) write8(0xC180, ++phase);
-        for (int row = 0; row < 144; row++) {
-            if (fx == 0xFE && row >= read8(0xFF45)) break;
-            int delta = (fx == 0xff && row < 96) ? wave[read8(0xD005) | ((row + phase) & 31)] : 0;
+        if (effect == 0xFE) {
+            Arrays.fill(lineY, 0, read8(0xFF45), base);
+            return;
+        }
+        int phase = read8(GFX_FRAME) + 1;
+        write8(GFX_FRAME, phase);
+        lineY[0] = base;
+        int wavePage = read8(WAVE_PAGE);
+        for (int row = 1; row < 96; row++) {
+            int delta = wave[wavePage | ((row + phase) & 31)];
             lineX[row] = x + delta;
             lineY[row] = base + (delta >> 1);
         }
+        Arrays.fill(lineY, 96, lineY.length, lineY[95]);
     }
 
     private void run(RomAddress routine) {
         if (routine.bank() != 0) {
             bank = routine.bank();
-            write8(0xDBAF, bank);
+            write8(CURRENT_BANK, bank);
         }
         cpu.runFrom(routine.address());
     }
@@ -159,8 +197,8 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         }
         ram[address] = (byte) value;
         switch (address) {
-            case 0xFF4F -> videoBank = value & 1;
-            case 0xFF70 -> workBank = Math.max(1, value & 7);
+            case VRAM_BANK -> videoBank = value & 1;
+            case WRAM_BANK -> workBank = Math.max(1, value & 7);
             case 0xFF69, 0xFF6B -> {
                 int port = read8(address - 1);
                 colors[(address == 0xFF69 ? 0 : 64) + (port & 63)] = (byte) value;
@@ -173,9 +211,8 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     @Override
     public boolean hostCall(int address, RomRoutineCpu registers) {
         switch (address) {
-                // With a frame-based display there is no LCD scanline to wait for.
-            case 0x28CF -> write8(0xFF40, read8(0xFF40) & 127);
-            case 0xFFC0 -> System.arraycopy(ram, 0xC000, ram, 0xFE00, 160);
+            case 0x28CF -> /* LCDOff completes synchronously between frames. */ write8(0xFF40, read8(0xFF40) & 127);
+            case OAM_DMA -> System.arraycopy(ram, 0xC000, ram, 0xFE00, 160);
             case 0x27F2 -> write8(0xD368, 0xFF);
             default -> {
                 return false;

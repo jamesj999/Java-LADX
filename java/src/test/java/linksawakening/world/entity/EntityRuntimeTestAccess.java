@@ -4,6 +4,17 @@ package linksawakening.world.entity;
 public final class EntityRuntimeTestAccess {
     private EntityRuntimeTestAccess() {}
 
+    /** Stage the already spawned Egg stair at the trigger check ($15:463D). */
+    public static void stageFinalStairs(RoomEntityRuntime runtime) {
+        var boss = runtime.execution().motion(FinalNightmare.class, () -> {
+            throw new AssertionError("Arena not initialized");
+        });
+        boss.write8(0xC390, 2);
+        boss.write8(0xC290, 3);
+        boss.write8(0xC200, 0x50);
+        boss.write8(0xC210, 0x30);
+    }
+
     public static int killCount(RoomEntityRuntime runtime) {
         return new EntityRoomInspectionQueries(runtime.inspection()).killCount();
     }
