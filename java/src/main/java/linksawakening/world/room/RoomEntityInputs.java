@@ -104,6 +104,10 @@ final class RoomEntityInputs {
                 (room, value) -> room.entities().configuration().setPressedButtonsMask(value));
     }
 
+    void updateBraceletPressed(boolean pressed) {
+        rooms.update(pressed, (room, value) -> room.entities().configuration().setBraceletPressed(value));
+    }
+
     void updateEntityJoypadHeld(boolean joypadHeld) {
         setEntityJoypadHeld(joypadHeld);
         rooms.update(

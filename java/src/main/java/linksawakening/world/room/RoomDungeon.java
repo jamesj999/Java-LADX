@@ -1,5 +1,7 @@
 package linksawakening.world.room;
 
+import linksawakening.state.EaglesTowerState;
+
 public interface RoomDungeon {
     /** Same-thread read-only inventory data, valid until the next tick or world mutation. */
     interface View {
@@ -50,6 +52,10 @@ public interface RoomDungeon {
     void restoreDungeonItemFlags(byte[] dungeonFlags, byte[] colorFlags);
 
     byte[] dungeonProgressFlagsSnapshot();
+
+    EaglesTowerState eaglesTower();
+
+    void restoreEaglesTower(EaglesTowerState state);
 
     void restoreDungeonProgressFlags(byte[] flags);
 }

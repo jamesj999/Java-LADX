@@ -118,6 +118,8 @@ public final class SaveRamLayout {
     // wHasInstrument1 ($DB65), relative to wOverworldRoomStatus ($D800).
     public static final int MAIN_DUNGEON_PROGRESS_FLAGS_OFFSET = 0x365;
     public static final int MAIN_DUNGEON_PROGRESS_FLAGS_SIZE = 0x08;
+    // Ball room, X, Y and destroyed pillar count ($DB6F-$DB72).
+    public static final int MAIN_EAGLES_TOWER_OFFSET = 0x36F;
     // wIsBowWowFollowingLink ($DB56), relative to wOverworldRoomStatus ($D800).
     public static final int MAIN_MARIN_FOLLOWING_OFFSET = 0x373;
     public static final int MAIN_GHOST_FOLLOWING_OFFSET = 0x379;

@@ -75,6 +75,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_PAIRODD;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PEAHAT;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PHYSICS_GRABBABLE;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PHYSICS_HARMLESS;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_PHYSICS_PROJECTILE_NOCLIP;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PHYSICS_SHADOW;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PIECE_OF_POWER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PINCER;
@@ -343,9 +344,12 @@ public final class EntityTypeRules {
                     | ENTITY_PHYSICS_GRABBABLE;
             case ENTITY_MAD_BOMBER -> MAD_BOMBER_INITIAL_PHYSICS_FLAGS;
             case ENTITY_BOMBER -> BOMBER_INITIAL_PHYSICS_FLAGS;
+            case ENTITY_WRECKING_BALL -> 2
+                    | ENTITY_PHYSICS_HARMLESS
+                    | ENTITY_PHYSICS_PROJECTILE_NOCLIP
+                    | ENTITY_PHYSICS_SHADOW;
             case ENTITY_LIFTABLE_ROCK,
                     ENTITY_LIFTABLE_STATUE,
-                    ENTITY_WRECKING_BALL,
                     ENTITY_SIDE_VIEW_POT,
                     ENTITY_HORSE_PIECE -> ENTITY_PHYSICS_GRABBABLE;
             default -> romDefaults.applyAsInt(type);
@@ -356,6 +360,8 @@ public final class EntityTypeRules {
         // HitboxFlagsForEntity: Gel's small contact box and the side-view pot's
         // HITFLAGS_COLLISION_BOX_SMALL | HITFLAGS_HITBOX_SIDE_VIEW_POT | HITFLAGS_IGNORE_HITS.
         return switch (type) {
+            case ENTITY_WRECKING_BALL -> 0x80;
+            case 0xA7 -> 0xA4;
             case ENTITY_GEL -> 0x10;
             case ENTITY_GENIE -> GenieMotion.INITIAL_HITBOX_FLAGS;
             case ENTITY_SIDE_VIEW_POT -> 0xBD;

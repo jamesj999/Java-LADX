@@ -191,6 +191,19 @@ public final class EntityPlayerSpawns {
         return freeSlot;
     }
 
+    public int spawnWreckingBall(int x, int y, int z) {
+        int slot = slots.findFree(slots.size() - 1);
+        if (slot < 0) return -1;
+        int type = EntityRomConstants.ENTITY_WRECKING_BALL;
+        var definition = slotProperties.spriteDefinitionFor(type);
+        slots.replace(
+                slot, new RoomEntity(slot, -1, type, x, y, EntityStatus.ACTIVE, definition, 0, 0, 0, z, -1, false));
+        lifecycle.initializeHealthGroup(slot);
+        physicsTables.initializeEnemyPhysicsFlags(slot, type);
+        combatTables.writeEnemyHitboxFlags(slot, EntityTypeRules.initialHitboxFlags(type));
+        return slot;
+    }
+
     public int spawnPushedBlock(int x, int y) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
         if (freeSlot < 0) {

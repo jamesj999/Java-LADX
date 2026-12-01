@@ -102,6 +102,15 @@ public final class EntityPlayerCommands {
         return true;
     }
 
+    /** Preserve the ROM lifted phase across an adjacent indoor scroll. */
+    public void resumeWreckingBallCarry(int slot, LiftedEntityState carried) {
+        beginLift(slot, carried.sourceRomDirection());
+        liftThrow.writeLiftedPhase(slot, carried.phase());
+        liftThrow.writeLiftedCarryState(carried.carryState());
+        liftThrow.writeLiftedEffectiveDirection(carried.effectiveRomDirection());
+        physicsTables.writeEnemyTransitionCountdown(slot, carried.transitionCountdown());
+    }
+
     public boolean throwLiftedEntity(int romDirection) {
         var resolvedThrownEntityMotion = this.motions.get(ThrownEntityMotion.class, ThrownEntityMotion::new);
 
@@ -139,9 +148,14 @@ public final class EntityPlayerCommands {
         }
         this.liftThrow.writeThrownDirection(slot, romDirection);
 
-        resolvedThrownEntityMotion.start(
-                slot, romDirection, entity.type(), this.physicsTables.readGroundInteractionSideScrolling());
-        this.liftThrow.writeThrownMotionInitialized(slot, true);
+        boolean ball = entity.type() == EntityRomConstants.ENTITY_WRECKING_BALL;
+        if (ball) {
+            motions.get(WreckingBallMotion.class, WreckingBallMotion::new).launch(romDirection);
+        } else {
+            resolvedThrownEntityMotion.start(
+                    slot, romDirection, entity.type(), this.physicsTables.readGroundInteractionSideScrolling());
+        }
+        this.liftThrow.writeThrownMotionInitialized(slot, !ball);
         this.liftThrow.writeLiftedStateInitialized(slot, false);
         this.liftThrow.writeLiftedPhase(slot, 0);
         this.liftThrow.writeLiftedCarryState(0);
@@ -149,7 +163,7 @@ public final class EntityPlayerCommands {
         this.liftThrow.writeLiftedEntitySlot(-1);
         this.physicsTables.writeEnemyTransitionCountdown(
                 slot, entity.type() == EntityRomConstants.ENTITY_BOMB ? BombMotion.INITIAL_COUNTDOWN : 0);
-        this.slots.replace(slot, withStatus(entity, EntityStatus.THROWN));
+        this.slots.replace(slot, withStatus(entity, ball ? EntityStatus.ACTIVE : EntityStatus.THROWN));
         return true;
     }
 
@@ -265,6 +279,10 @@ public final class EntityPlayerCommands {
         int x = finalPose ? (linkEntityX - 4) & 0xFF : linkEntityX;
         RoomEntity held = withPositionAndVariant(entity, x, (linkEntityY - 0x0C) & 0xFF, entity.spriteVariant());
         this.slots.replace(slot, withZ(held, linkZ & 0xFF));
+    }
+
+    void clearThrownDirection(int slot) {
+        liftThrow.writeThrownDirection(slot, 0xFF);
     }
 
     public int thrownDirection(int slot) {

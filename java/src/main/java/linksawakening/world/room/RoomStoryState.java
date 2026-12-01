@@ -13,6 +13,7 @@ import linksawakening.gameplay.SignpostDialogRef;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomTables;
 import linksawakening.state.Direction;
+import linksawakening.state.EaglesTowerState;
 import linksawakening.state.PlayerState;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EntityRomConstants;
@@ -160,6 +161,7 @@ final class RoomStoryState implements RoomStory {
         dependencies.location().shouldGetLostInMysteriousWoods(false);
         dependencies.entityFrame().recentRoomEntityClears().reset();
         Arrays.fill(dependencies.roomState().dungeonProgressFlags(), (byte) 0);
+        dependencies.roomState().restoreEaglesTower(EaglesTowerState.INITIAL);
         dependencies.roomState().dungeonItemState().reset();
         dependencies.followers().followingNpcState(FollowingNpcState.none());
         dependencies.followers().followingNpcRoomNeedsSync(true);

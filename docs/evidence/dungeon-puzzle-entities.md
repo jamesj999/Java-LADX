@@ -181,9 +181,58 @@ The full-room tests cover the Angler's Tunnel mover and Color Dungeon
 rotoswitch solutions remain unverified. Boulder contact damage and exact
 sprite timing remain unverified.
 
-The smashable pillars `$A7`, liftable-statue completion `$9D`, hole fillers
+The liftable-statue completion `$9D`, hole fillers
 `$B1`, flying tiles `$9A`, divable water `$97`, tile glints `$8A/$8B`,
 and Angler's Tunnel keyhole cascade through
 `$5F` remain open. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
 They were skipped.
+
+## Eagle's Tower ball and pillars
+
+On English DX v1.0, the loader spawns the unique ball from the saved room
+and coordinates at `$DB6F–71`. Fresh progress gives room `$16`, slot 15,
+at `($50,$27)`. The authored room stream also loads the mover, owl statue
+and two moving blocks. [Room entity streams](../../LADX-Disassembly/src/data/entities/indoors_b.asm)
+and [dynamic spawn at $00:3820](../../LADX-Disassembly/src/code/bank0.asm#L7371).
+
+PyBoy loaded each room through a redirected opening-house exit. For the
+pillar checks, the saved ball position, Link's approach and the equipped
+bracelet were seeded before pressing B to lift and pressing B again to
+throw. These are separate controlled encounters. All positions and state
+bytes below are hexadecimal.
+
+| Indoor B room | Pillar slot | Pillar X,Y | Throw direction | Observed room status after impact sequence |
+| --- | --- | --- | --- | --- |
+| `14` | 0 | `58,40` | Right from `40,40` | `A7`, ball fell into the pit and returned to room `16` |
+| `15` | 1 | `48,40` | Left from `60,40` | `AF` |
+| `18` | 0 | `58,50` | Right from `40,50` | `A2` |
+| `19` | 0 | `48,50` | Right from `30,50` | `AC` |
+
+The pillar flag is bit `$20` in each observed status. In room `$19`, seeding
+the previous count to three produced `$DB72=04` and `$DB6B=04` after the
+ROM cutscene. The intact and collapsed layout tables resolve the east exit
+of room `$21` to `$22` and `$2B`, respectively.
+[Ball handler](../../LADX-Disassembly/src/code/entities/07_wreckingball.asm),
+[pillar handler](../../LADX-Disassembly/src/code/entities/07_smashablepillar.asm)
+and [map layouts](../../LADX-Disassembly/src/data/maps/layouts.asm).
+
+The Java room-session test moves Link between throw checkpoints, carries
+the ball through four adjacent-room loads, breaks each pillar once and
+uses the new east exit of `$21`. The game-loop test starts at the west
+door in `$15` with three saved pillars. Bracelet and direction buttons
+carry the ball through the scroll into `$14`. Link is positioned at the
+west-side throw checkpoint before the second bracelet press. Reopening
+the disk save in a fresh session preserves the missing pillar, recovered
+ball, count and tower flag. [Room-session regression](../../java/src/test/java/linksawakening/world/room/EaglesTowerPuzzleTest.java)
+and [game-loop regression](../../java/src/test/java/linksawakening/app/EaglesTowerGameplayTest.java).
+
+Java renders the ROM ball and shrinking pillar sprites, plays impact
+sounds and shakes the room. The falling dust, debris and exterior collapse
+cutscene remain open. The tests do not trace an uninterrupted dungeon
+entrance-to-collapse route through the mover, obstacles and enemies, or
+compare the scroll and impact frames pixel by pixel.
+
+The Java opening-house replay completed 22 checkpoints, ending outdoors in
+room `$A2` at (88,82) with the shield and 24 health. The route SHA-256 was
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.

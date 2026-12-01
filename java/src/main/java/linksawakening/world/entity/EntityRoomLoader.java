@@ -193,6 +193,8 @@ public final class EntityRoomLoader {
             int type, /* Optional saved-room flags; absence bypasses persistence unload rules. */
             byte[] roomStatusTable,
             boolean hasBirdKey) {
+        if (table == RoomTable.INDOORS_B && type == 0xA7 && roomStatusTable != null)
+            return (roomStatusAt(roomStatusTable, roomId) & 0x20) != 0;
         if (type == ENTITY_KEY_DROP_POINT) {
             return shouldUnloadKeyAtInit(table, roomId, roomStatusTable, hasBirdKey);
         }

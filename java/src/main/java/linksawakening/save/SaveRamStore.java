@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import linksawakening.app.debug.DebugLog;
+import linksawakening.state.EaglesTowerState;
 import linksawakening.state.FollowerFlags;
 import linksawakening.state.PlayerState;
 
@@ -125,6 +126,10 @@ public final class SaveRamStore {
 
     public void writeDungeonItemFlags(int slot, byte[] dungeonItemFlags, byte[] colorDungeonItemFlags) {
         image.writeDungeonItemFlags(slot, dungeonItemFlags, colorDungeonItemFlags);
+    }
+
+    public void writeEaglesTower(int slot, EaglesTowerState state) {
+        image.writeEaglesTower(slot, state);
     }
 
     public void writeDungeonProgressFlags(int slot, byte[] dungeonProgressFlags) {

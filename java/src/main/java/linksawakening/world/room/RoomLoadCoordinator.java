@@ -268,6 +268,12 @@ final class RoomLoadCoordinator implements RoomRooms {
 
     RoomRuntime loadIndoor(PreviousPalettes previous, int mapId, int roomId, int mapCategory, int transitionDirection) {
         musicSelectionIsScroll = transitionDirection < 4;
+        LiftedEntityState carried = musicSelectionIsScroll && mapId == 6 && mapCategory == Warp.CATEGORY_INDOOR
+                ? liftedEntityState()
+                : LiftedEntityState.none();
+        var carriedBall = carried.type() == EntityRomConstants.ENTITY_WRECKING_BALL
+                ? rooms.currentOrNull().entities().inspection().view().slots().get(carried.slot())
+                : null;
         int occupiedSlots = outgoingEntitySlots(musicSelectionIsScroll);
         dependencies.location().postIncrementRoomLoadSerial();
         dependencies
@@ -311,6 +317,27 @@ final class RoomLoadCoordinator implements RoomRooms {
                         previous.background(),
                         previous.objects());
         RoomRuntime loaded = this.setActiveRoom(room, palettes.objects(), puzzles, overrides);
+        if (mapCategory == Warp.CATEGORY_INDOOR && mapId == 6) {
+            var tower = dependencies.roomState().eaglesTower();
+            boolean transfer = carriedBall != null;
+            if (transfer || tower.room() == roomId) {
+                // ApplyRoomTransition displaces the carrier by 145 or 116 pixels.
+                int x = transfer
+                        ? (carriedBall.x() + (transitionDirection == 0 ? -145 : transitionDirection == 1 ? 145 : 0))
+                                & 255
+                        : tower.x();
+                int y = transfer
+                        ? (carriedBall.y() + (transitionDirection == 2 ? 116 : transitionDirection == 3 ? -116 : 0))
+                                & 255
+                        : tower.y();
+                int slot = loaded.entities().spawns().spawnWreckingBall(x, y, transfer ? carriedBall.z() : 0);
+                if (slot >= 0 && transfer) {
+                    loaded.entities().commands().resumeWreckingBallCarry(slot, carried);
+                    dependencies.roomState().restoreEaglesTower(tower.withBall(roomId, x, y));
+                }
+                loaded.room().replaceEntities(loaded.entities().inspection().view());
+            }
+        }
         for (int row = 0; row < 8; row++)
             System.arraycopy(palettes.background()[row], 0, loaded.room().palettes()[row], 0, 4);
         this.initializeSwitchBlockTiles(loaded);

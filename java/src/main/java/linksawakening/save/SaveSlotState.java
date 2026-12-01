@@ -7,6 +7,7 @@ import linksawakening.save.SaveSlotComponents.Inventory;
 import linksawakening.save.SaveSlotComponents.Progression;
 import linksawakening.save.SaveSlotComponents.Resources;
 import linksawakening.save.SaveSlotComponents.Spawn;
+import linksawakening.state.EaglesTowerState;
 import linksawakening.state.FollowerFlags;
 
 /**
@@ -51,6 +52,14 @@ public record SaveSlotState(
     public int photoCount() {
         int offset = SaveRamLayout.dx3Offset();
         return Integer.bitCount(rawSlot[offset + 1] & 0xFF) + Integer.bitCount(rawSlot[offset + 2] & 0x0F);
+    }
+
+    public EaglesTowerState eaglesTower() {
+        int offset = SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_EAGLES_TOWER_OFFSET;
+        var tower = new EaglesTowerState(
+                rawSlot[offset] & 255, rawSlot[offset + 1] & 255, rawSlot[offset + 2] & 255, rawSlot[offset + 3] & 255);
+        // $01:533E initializes the ball on load for a fresh or older slot.
+        return tower.room() == 0 ? tower.resetBall() : tower;
     }
 
     public int worldMapRoom() {

@@ -278,6 +278,11 @@ public final class EntityLiftThrowController {
     }
 
     void collideThrownEntityWithEntities(RoomEntity thrown, int frame) {
+        var motion = motions.get(ThrownEntityMotion.class, ThrownEntityMotion::new);
+        collideThrownEntityWithEntities(thrown, frame, motion.speedX(thrown.slot()), motion.speedY(thrown.slot()));
+    }
+
+    void collideThrownEntityWithEntities(RoomEntity thrown, int frame, int vx, int vy) {
         int sourceSlot = thrown.slot();
         int sourceVisualY = (thrown.y() - thrown.z()) & 0xFF;
         for (int targetSlot = this.slots.size() - 1; targetSlot >= 0; targetSlot--) {
@@ -298,12 +303,7 @@ public final class EntityLiftThrowController {
                     || this.combatTables.readEnemyIgnoreHitsCountdown(targetSlot) != 0) {
                 continue;
             }
-            var thrownEntityMotion = this.motions.get(ThrownEntityMotion.class, ThrownEntityMotion::new);
-            this.projectiles.applyPlayerProjectileDamage(
-                    target,
-                    EntityRomConstants.DAMAGE_TYPE_THROW_AT,
-                    thrownEntityMotion.speedX(sourceSlot),
-                    thrownEntityMotion.speedY(sourceSlot));
+            this.projectiles.applyPlayerProjectileDamage(target, EntityRomConstants.DAMAGE_TYPE_THROW_AT, vx, vy);
         }
     }
 

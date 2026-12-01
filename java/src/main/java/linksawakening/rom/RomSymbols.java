@@ -379,4 +379,6 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_005_76F2 = new RomAddress(0x05, 0x76F2);
     public static final RomAddress Data_005_7782 = new RomAddress(0x05, 0x7782);
     public static final RomAddress Data_005_79A5 = new RomAddress(0x05, 0x79A5);
+    public static final RomAddress SmashablePillarSpriteVariants = new RomAddress(0x07, 0x5CF8);
+    public static final RomAddress WreckingBallSprite = new RomAddress(0x07, 0x6003);
 }

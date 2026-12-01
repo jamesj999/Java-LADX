@@ -205,7 +205,8 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
                         || i.isDown(k.menuOpenKey())),
                 l.controls().romPressedButtonsMask(),
                 lift.isPowerBraceletButtonHeld(),
-                lift.isBombButtonHeld());
+                lift.isBombButtonHeld(),
+                lift.isPowerBraceletButtonHeld() && lift.isThrowButtonPressed(false));
     }
 
     private SwordBox buildSwordBox(Sword.CollisionBox b) {
