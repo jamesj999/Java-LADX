@@ -94,6 +94,7 @@ final class EntityRoomInitialization {
 
     EntityHandlerRegistry createEntityHandlers(SlimeEyeController slimeEye) {
         EntityHandlerRegistry registry = new EntityHandlerRegistry(this.motions);
+        LaserHandler.install(registry);
         EntityHandlerFamilies.install(registry, genie, slimeEye);
         return registry;
     }
