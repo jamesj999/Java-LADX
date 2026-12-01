@@ -189,6 +189,10 @@ public final class EntityFrameExecution {
         slots.replace(this.slotFrame().index(), replacement);
     }
 
+    public void replaceEntityInSlot(RoomEntity replacement) {
+        slots.replace(replacement.slot(), replacement);
+    }
+
     public List<RoomEntity> entities() {
         return slotEntities;
     }

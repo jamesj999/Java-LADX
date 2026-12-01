@@ -325,7 +325,11 @@ final class RoomDoorInteractions implements RoomDoors {
         }
         // EntityInitPushedBlock $03:5198-519A, after collision/allocation succeed.
         dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.BLOCK_PUSH);
-        loaded.room().roomObjectsArea()[sourceIndex] = OBJECT_FLOOR_OD;
+        if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS) {
+            loaded.room().roomObjectsArea()[sourceIndex] = RoomSessionRules.OBJECT_STAIRS_DOWN;
+        } else {
+            loaded.room().roomObjectsArea()[sourceIndex] = OBJECT_FLOOR_OD;
+        }
         loaded.contents().puzzles().pushedBlockSourceLocation(touchedLocation);
         loaded.contents().puzzles().pushedBlockDestinationLocation(destination);
         loaded.contents().puzzles().pushedBlockDirection(direction);

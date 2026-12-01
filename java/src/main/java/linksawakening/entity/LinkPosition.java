@@ -269,6 +269,11 @@ final class LinkPosition {
         subX = subX + ((byte) speedX);
     }
 
+    void offsetRomPosition(int deltaX, int deltaY) {
+        subX += deltaX << Link.SUB_PIXEL_SHIFT;
+        subY += deltaY << Link.SUB_PIXEL_SHIFT;
+    }
+
     /** Captures hLinkPositionX/Y into the ROM's per-frame final-position shadow. */
     void captureRomFinalPosition() {
         romFinalSubX = subX;

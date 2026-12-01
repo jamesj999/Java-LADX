@@ -46,6 +46,7 @@ final class RoomSessionRules {
     static final int[] SHOVEL_TARGET_Y = {0x0A, 0x0A, 0xFC, 0x14};
     static final int OW_ROOM_STATUS_OPENED = 0x04;
     static final int OW_ROOM_STATUS_FLAG_CHANGED = 0x04;
+    static final int OW_ROOM_STATUS_LAYOUT_CHANGED = 0x10;
     static final int ROOM_STATUS_CHEST_OPEN = 0x10;
     static final int ROOM_STATUS_EVENT_1 = 0x10;
     static final int ROOM_STATUS_EVENT_2 = 0x20;
@@ -93,6 +94,7 @@ final class RoomSessionRules {
     static final int EVENT_STAIRWAY_LOCATION = 0x18;
     static final int PUSH_BLOCK_CONTACT_TICKS = 0x40;
     static final int KEYHOLE_BLOCK_CONTACT_TICKS = 0x20;
+    static final int ROOM_PUSH_BLOCK_REVEALS_STAIRS = 0xC7;
     static final int PUSHED_BLOCK_MOTION_FRAMES = 0x21;
     static final int SWITCH_BUTTON_PRESS_FRAMES = 0x18;
     static final int SWITCH_BUTTON_PRESSED = 0x60;

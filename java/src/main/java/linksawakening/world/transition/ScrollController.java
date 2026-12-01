@@ -27,6 +27,7 @@ public final class ScrollController {
     private int switchBlockFramesRemaining;
     private boolean tileTransferOnlyFrame;
     private final ScreenShake screenShakeMotion = ScreenShake.create();
+    private int entityShakeHorizontal;
     private boolean scriptedScreenShakeActive;
     private int scriptedScreenShakeHorizontal;
 
@@ -167,11 +168,17 @@ public final class ScrollController {
 
     /** Advances the ROM screen-shake timer once before the gameplay frame renders. */
     public void tickScreenShake() {
+        entityShakeHorizontal = 0;
         screenShakeMotion.tick();
     }
 
+    public void setEntityShakeHorizontal(int horizontal) {
+        entityShakeHorizontal = horizontal;
+    }
+
     public int screenShakeHorizontal() {
-        return scriptedScreenShakeActive ? scriptedScreenShakeHorizontal : screenShakeMotion.horizontal();
+        if (scriptedScreenShakeActive) return scriptedScreenShakeHorizontal;
+        return entityShakeHorizontal != 0 ? entityShakeHorizontal : screenShakeMotion.horizontal();
     }
 
     public int screenShakeVertical() {

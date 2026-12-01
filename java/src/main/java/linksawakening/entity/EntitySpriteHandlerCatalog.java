@@ -19,6 +19,15 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_BUTTERFLY = 0x6E;
     static final int ENTITY_HOOKSHOT_CHAIN = 0x03;
     static final int ENTITY_CRYSTAL_SWITCH = 0x66;
+    public static final int ENTITY_BOULDERS = 0x45;
+    public static final int ENTITY_MOVING_BLOCK_LEFT_TOP = 0x46;
+    public static final int ENTITY_MOVING_BLOCK_LEFT_BOTTOM = 0x47;
+    public static final int ENTITY_MOVING_BLOCK_BOTTOM_LEFT = 0x48;
+    public static final int ENTITY_MOVING_BLOCK_BOTTOM_RIGHT = 0x49;
+    public static final int ENTITY_MOVING_BLOCK_MOVER = 0x69;
+    public static final int ENTITY_ROTOSWITCH_RED = 0xEF;
+    public static final int ENTITY_ROTOSWITCH_YELLOW = 0xF0;
+    public static final int ENTITY_ROTOSWITCH_BLUE = 0xF1;
     static final int ENTITY_OCTOROK = 0x09;
     static final int ENTITY_OCTOROK_ROCK = 0x0A;
     static final int ENTITY_MOBLIN = 0x0B;

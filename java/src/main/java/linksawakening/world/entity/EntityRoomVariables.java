@@ -2,7 +2,27 @@ package linksawakening.world.entity;
 
 /** Owned RoomVariables storage; preserves ROM slot indexing. */
 final class EntityRoomVariables {
+    private boolean floorSwitchPressed;
+    private boolean roomEventResolved;
+
+    boolean floorSwitchPressed() {
+        return floorSwitchPressed;
+    }
+
+    void setFloorSwitchPressed(boolean pressed) {
+        floorSwitchPressed = pressed;
+    }
+
     private boolean switchBlockAnimationActive;
+
+    boolean roomEventResolved() {
+        return roomEventResolved;
+    }
+
+    void setRoomEventResolved(boolean value) {
+        roomEventResolved = value;
+    }
+
     private boolean pendingSwitchBlockAnimationRequest;
     private int pendingClearedEntityMask;
     private int pendingRoomStatusMask;

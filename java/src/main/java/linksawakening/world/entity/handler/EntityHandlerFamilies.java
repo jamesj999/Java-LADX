@@ -2,6 +2,7 @@ package linksawakening.world.entity.handler;
 
 import java.util.List;
 import java.util.function.Consumer;
+import linksawakening.rom.Rom;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.SlimeEyeController;
@@ -51,6 +52,8 @@ public final class EntityHandlerFamilies {
             MimicHandler::install,
             MaskedMimicGoriyaHandler::install,
             CrystalSwitchHandler::install,
+            RotoswitchHandler::install,
+            KanaletCastleGateSwitchHandler::install,
             LeeverHandler::install,
             BomberHandler::install,
             MadBomberHandler::install,
@@ -113,6 +116,11 @@ public final class EntityHandlerFamilies {
             AntiFairyHandler::install,
             GibdoHandler::install,
             ButterflyHandler::install);
+
+    public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
+        BouldersHandler.install(registry, rom);
+        MovingBlockHandler.install(registry, rom);
+    }
 
     public static void install(
             EntityHandlerRegistry registry, GenieEntityController genie, SlimeEyeController slimeEye) {

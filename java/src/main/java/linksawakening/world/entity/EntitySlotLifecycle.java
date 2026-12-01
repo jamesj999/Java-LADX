@@ -398,6 +398,10 @@ public final class EntitySlotLifecycle {
         wingedOctorokMotion.decrementPrivateCountdown2(slot);
     }
 
+    public void requestRoomStatusMask(int mask) {
+        roomVariables.writePendingRoomStatusMask(roomVariables.readPendingRoomStatusMask() | mask);
+    }
+
     public void requestPersistentClearMask(int mask) {
         this.roomVariables.writePendingClearedEntityMask(this.roomVariables.readPendingClearedEntityMask() | mask);
     }

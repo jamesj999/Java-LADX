@@ -171,7 +171,11 @@ public final class EntityPhase {
         var screenShakeRequests = results.presentation().consumeScreenShakeRequests();
         for (int requestIndex = 0; requestIndex < screenShakeRequests.size(); requestIndex++) {
             ScreenShakeRequest request = screenShakeRequests.get(requestIndex);
-            scrollController.startScreenShake(request.countdown(), request.phase());
+            if (request.frameHorizontal() != 0) {
+                scrollController.setEntityShakeHorizontal(request.frameHorizontal());
+            } else {
+                scrollController.startScreenShake(request.countdown(), request.phase());
+            }
         }
         EnemyProjectileEventConsumer.consume(projectileEvents, playerState, playerLink, sounds.sink(), combatEvents);
         results.presentation().drainEntityEvents(combatEvents);

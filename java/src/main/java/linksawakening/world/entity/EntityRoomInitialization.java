@@ -168,6 +168,9 @@ final class EntityRoomInitialization {
             this.physicsTables.writeEnemyPhysicsFlags(entity.slot(), 0);
         }
         this.combatTables.writeEnemyHitboxFlags(entity.slot(), entity.loaded() ? initialHitboxFlags(entity.type()) : 0);
+        if (entity.loaded() && entity.type() == EntityRomConstants.ENTITY_BOULDERS && entity.sourceLoadOrder() >= 0) {
+            slots.replace(entity.slot(), entity.withSpriteVariant(-1));
+        }
         // Room-loaded indoor warps start at state 1 ($03:4F75).
         // State 0 is reserved for dynamically spawned warps.
         if (entity.loaded() && this.indoorRoom && entity.type() == WarpMotion.ENTITY_TYPE) {

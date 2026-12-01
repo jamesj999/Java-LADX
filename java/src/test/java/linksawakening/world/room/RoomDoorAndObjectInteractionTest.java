@@ -387,6 +387,7 @@ final class RoomDoorAndObjectInteractionTest {
         session.entities().tickEntities(32, 0x15, 0x28);
 
         assertEquals(0xA6, session.rooms().activeRoomOrNull().roomObjectsArea()[destinationIndex]);
+        assertFalse(room.entities().slots().get(movingBlock.slot()).loaded());
         assertEquals(0, RoomDebugFixture.of(session).activeRoomEventForTest());
         session.entities().tickEntities(33, 0x15, 0x28);
         session.entities().tickEntities(34, 0x15, 0x28);

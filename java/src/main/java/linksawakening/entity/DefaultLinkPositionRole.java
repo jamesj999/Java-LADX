@@ -106,6 +106,11 @@ final class DefaultLinkPositionRole implements LinkPositionRole {
     }
 
     @Override
+    public void offsetRomPosition(int deltaX, int deltaY) {
+        linkMotion.position().offsetRomPosition(deltaX, deltaY);
+    }
+
+    @Override
     public void captureRomFinalPosition() {
         linkMotion.position().captureRomFinalPosition();
     }

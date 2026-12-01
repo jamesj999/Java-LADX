@@ -1,0 +1,160 @@
+# Dungeon puzzle entity inventory
+
+The audit followed all 800 room entity pointers in the English DX v1.0 ROM
+(MD5 `07c211479386825042efb4ad31bb525f`). The four pointer tables start
+at `$16:4000`, `$16:4200`, `$16:4400`, and `$16:4600`.
+For each room, the scan read the type byte of each two-byte definition up to
+the `$FF` terminator. All 59 definitions for the requested types matched the
+[disassembly entity lists](../../LADX-Disassembly/src/data/entities) by type
+and room.
+Room IDs below refer to the entity pointer tables. A multiplier gives the
+number of definitions in that list.
+
+| Type | Handler source | Static room entries |
+| --- | --- | --- |
+| `$06` Pushed block | `03_pushed_block.asm` | Runtime spawn |
+| `$45` Boulders | `15_boulders.asm` | Overworld `$14`, `$15` |
+| `$46` Moving block, left top | `15_moving_block.asm` | Indoors A `$61`, Indoors B `$16` |
+| `$47` Moving block, left bottom | `15_moving_block.asm` | Indoors A `$61`, Indoors B `$16` |
+| `$48` Moving block, bottom left | `15_moving_block.asm` | Indoors A `$61` |
+| `$49` Moving block, bottom right | `15_moving_block.asm` | Indoors A `$61` |
+| `$64` South Face Shrine door | `18_south_face_shrine_door.asm` | None |
+| `$69` Moving block mover | `18_moving_block_mover.asm` | Indoors A `$61`, Indoors B `$16` |
+| `$8A` Tile glint shown | `bank36.asm`, shared entry at `$36:6E1F` | Indoors A `$63` |
+| `$8B` Tile glint hidden | `bank36.asm`, shared entry at `$36:6E1F` | Indoors A `$67` |
+| `$8C`, `$8D` Raisable blocks | `06_raisable_block_unused.asm` | None |
+| `$97` Divable water | `19_divable_water.asm` | Overworld `$D9` ×2, `$EA` |
+| `$9A` Flying tiles | `07_flying_tiles_spawner.asm` | Indoors A `$C3`, `$D6`, Indoors B `$13` |
+| `$9D` Liftable statue | `19_liftable_statue.asm` | Indoors A `$B2` ×2, `$BB`, `$BD` ×2, `$C2`, `$C8`, `$C9`, `$CE` ×2, `$CF`, `$D0` ×2, `$D5` ×2 |
+| `$A7` Smashable pillar | `07_smashablepillar.asm` | Indoors B `$14`, `$15`, `$18`, `$19` |
+| `$B1` Hole filler | `07_holefiller.asm` | Indoors B `$32`, `$4D`, `$50`, `$5A` |
+| `$E7` Kanalet Castle gate switch | `15_kanalet_castle_gate_switch.asm` | Indoors B `$C3` |
+| `$EF` Red rotoswitch | `36_rotoswitch.asm` | Color Dungeon `$08`, `$0A` ×4, `$0F` ×2 |
+| `$F0` Yellow rotoswitch | `36_rotoswitch.asm` | Color Dungeon `$08` |
+| `$F1` Blue rotoswitch | `36_rotoswitch.asm` | Color Dungeon `$08` ×2, `$0A` ×5, `$0F` ×2 |
+
+The [dispatch table](../../LADX-Disassembly/src/code/entities/_handlers.asm)
+marks both raisable block entries unused. It maps the two glint types to
+consecutive labels at the same address. The Angler’s Tunnel cascade routine
+at `$1A:7111` is called from the Master Stalfos handler. Using the keyhole
+in Overworld `$2B` spawns type `$5F` and sets the private state that selects
+the cascade path in that handler.
+
+## Pushed block runtime path
+
+In the disassembly, the object collision route in bank `$02` reaches the
+`$06` spawn at `$02:53FB`. `EntityInitPushedBlock` at `$03:516E`
+checks background collision after the initial movement dispatch and queues
+the rumble on success. `PushedBlockEntityHandler` at `$03:5249`
+handles moving contact and settlement. The native source also has branches
+for overworld tombstones, including room `$77`, and for indoor room `$C7`.
+
+The room object streams contain explicit pushable-block entries in the
+following indoor rooms. These are candidates for runtime spawns based on
+object data. They do not establish that every block can move from its
+initial location.
+
+- Indoors A `$04`, `$07`, `$27`, `$2F`, `$46`, `$49`, `$4C`, `$50`, `$68`, `$6A`, `$6C`, `$6E`, `$71`, `$81`, `$87`, `$8C`, `$91`, `$94`, `$B7`, `$CB`, `$EA`, `$F0`.
+- Indoors B `$14`, `$15`, `$18`, `$1C`, `$24`, `$29`, `$2E`, `$40`, `$47`, `$48`, `$49`, `$4D`, `$4F`, `$50`, `$7D`, `$95`, `$AB`, `$B7`, `$BD`, `$C7`, `$C8`, `$CD`, `$DF`, `$EB`, `$F2`, `$F4`, `$F7`.
+- Color Dungeon `$02`.
+
+Java's existing indoor push enters through `RoomDoorInteractions`, which
+allocates a transient entity and replaces the source object after a successful
+push. `RoomPuzzleController` advances the entity, uses
+`EntityBackgroundMechanics.resolvePushedBlockLinkContact` to request Link
+position restoration on collision, and releases the slot after settlement.
+The Tail Cave `$04` test now checks release of the same slot that held the
+moving block, alongside its existing assertions for settlement, shutter
+changes, and sound order. The test supplies position, direction and collision
+bits directly to the room interaction API. Bottle Grotto `$2F` already has
+production room tests for the two-block staircase trigger.
+
+With `LA_ROM` set to the English DX v1.0 ROM, `./gradlew spotlessApply`
+completed and the focused room test class passed all 48 tests.
+The full `./gradlew test` gate reported 3,118 passed and one skipped.
+
+This change adds test coverage and source evidence. Gameplay for the other
+entities, native tombstone and `$C7` paths, and emulator comparisons remain
+outstanding.
+
+## Implementation
+
+| Entity | Production path and verification |
+| --- | --- |
+| `$06` pushed block | Extended the existing indoor push path for Richard's Villa (map `$10`, room `$C7`). Pushing replaces the source with `$BE`, blocks Link during motion, and uses signed half-pixel movement. The test checks the first leftward step, the rumble, the `$A6` destination, slot release, and Richard's existing warp to `$11:$D8`. |
+| `$45` boulders | The room spawner and bouncing child use the descending slot allocator. The three bounce speed tables and sprite pairs come from bank `$15`. The Tal Tal Heights `$14` test checks the highest available slot, spawn position constraints, bounce jingle, altitude, and release. |
+| `$46–$49`, `$69` moving blocks and mover | The shared mover state and each block's inertia run in descending slot order. Sprite pairs and mover handle and rod OAM entries come from bank `$15` and bank `$18`. The Angler's Tunnel `$61` test closes both pairs, grabs the handle using the B-slot bracelet, checks the first pixel of motion on the eleventh pull frame and the rumble, then tests retraction and closure. |
+| `$EF–$F1` rotoswitches | The combat hit starts the timed rotation. The Color Dungeon room event counts blue switches and routes to the key, shutter, or chest effect for `$08`, `$0A`, or `$0F` respectively. The `$0F` test hits both red switches and checks the solved sound and the chest at `$28`. Two ROM-free tests cover the `$0A` distance rule and the room-specific rotation sequence. |
+| `$E7` Kanalet Castle gate switch | The floor switch sets the layout-change flag for Overworld `$79`. The indoor entity locks motion, rumbles, shakes the screen, requests dialog `$039`, persists its indoor completion bit, and releases its slot. The `$14:$C3` test checks the timing and effects, loads the alternate exterior object stream, and confirms that the entity clears on re-entry. |
+
+The five room tests use the production room/session APIs and the ROM opened
+through `TestRom.open()`. They supply Link coordinates and input or collision
+registers at the room boundary. The rotoswitch test uses the production sword
+collision resolver.
+
+## Emulator observations
+
+PyBoy 2.8.1 ran the English DX v1.0 ROM. Each isolated probe used the boot and
+house-exit procedure from [the Key Cavern tool](../../tools/key-cavern/live.py).
+The house warp records and exit pose were redirected in WRAM, and the house
+entity statuses were cleared before departure. Each destination loaded through
+the original room loader.
+
+- Richard's Villa `$C7` used six leaves, a Link pose of `($83,$18)`, and
+  ordinary left input. The source changed from `$A7` to `$BE` on the spawn
+  frame. The first motion frame changed X from `$78` to `$77` and wrote
+  motion block `$02`. On motion frame 33 the destination changed from `$0D`
+  to `$A6` and slot `$0F` cleared. The next frame released the motion block.
+- Angler's Tunnel `$61` used a B-slot bracelet and a settled grab pose of
+  `($78,$22)` before ordinary B and Down input. The handle started at
+  Y `$1A`, reached `$1B` on pull frame 4, and all four blocks moved inward
+  on pull frame 11 in both the native probe and the Java room test. The
+  native blocks and handle returned to their resting positions after release.
+- Color Dungeon `$0F` used a B-slot sword and two injected Link poses facing up
+  before ordinary B presses. The native targeted red switch followed variants
+  `1, 6, 7, 8`, its row and column turned, and the diagonal switch waited.
+  Two red-switch hits left all four switches blue and resolved the native
+  room event. Java checks the same room solution through combat and verifies
+  the chest object.
+- Kanalet Castle `$C3` fixed Link at `($88,$70)` over the switch. The
+  overworld status bit set on switch press frame 24. The native timer went
+  from `$20` to `$30` after 32 frames, shake began the following frame at
+  `-1`, and 48 frames after the `$30` write the entity cleared and the
+  dialog opened. The Java test checks these relative timings and both
+  persistence bits.
+- Overworld `$14` spawned the first observed child in slot `$0F` at
+  `($88,$10)`, then bounced and released the slot. Java reproduces the
+  allocation and bounce lifecycle. The probes did not align RNG seeds or
+  the emulator's scanline register, so the exact trajectories remain unverified.
+
+The shared [house route](../../tools/opening/house-route.tsv) also completed
+in Java and PyBoy through checkpoint 22. Both finished in overworld `$A2` at
+`($58,$52)` with the shield and full health. The RGB555 comparison found
+8 identical checkpoints and 14 with differences, with a maximum of 358
+pixels at checkpoint 22. The final entity snapshots differ in the butterfly's
+position. The route SHA-256 is
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+The individual dungeon probes compared state and timing, with no pixel
+comparison for their sprite or background output.
+
+## Gate and remaining work
+
+With `LA_ROM` set to the English DX v1.0 ROM, `spotlessApply` passed and
+the focused gate passed all 67 tests. Both rotoswitch unit tests also passed
+through `romFreeTest` without a ROM. Full `./gradlew test` passed with
+3,125 passed, zero failures or errors, and one skipped OpenAL live pacing
+case. The 986 scene comparisons in that suite were identical within their
+tested scope. Generated symbols were checked against the local `azle.sym`.
+
+The overworld tombstone and enemy-recoil branches of `$06` remain open.
+The full-room tests cover the Angler's Tunnel mover and Color Dungeon
+`$0F`; the Eagle's Tower mover and the complete `$08` and `$0A`
+rotoswitch solutions remain unverified. Boulder contact damage and exact
+sprite timing remain unverified.
+
+The smashable pillars `$A7`, liftable-statue completion `$9D`, hole fillers
+`$B1`, flying tiles `$9A`, divable water `$97`, tile glints `$8A/$8B`,
+South Face Shrine door `$64`, and Angler's Tunnel keyhole cascade through
+`$5F` remain open. The audit found no shipped room definitions for the
+raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
+They were skipped.

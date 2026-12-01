@@ -55,11 +55,14 @@ public final class RoomLoader {
                 : RomSymbols.OverworldRoomPointers.bank();
         int roomDataOffset = RomBank.romOffset(roomDataBank, roomAddr);
 
-        int animatedTilesGroup = romData.u8(RomAddress.fromOffset(roomDataOffset));
-        int floorObject = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));
         int roomStatusFlags = overworldRoomStatus == null || roomId < 0 || roomId >= overworldRoomStatus.length
                 ? 0
                 : Byte.toUnsignedInt(overworldRoomStatus[roomId]);
+        if (roomId == 0x79 && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0) {
+            roomDataOffset = RomSymbols.Overworld79Alt.offset();
+        }
+        int animatedTilesGroup = romData.u8(RomAddress.fromOffset(roomDataOffset));
+        int floorObject = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));
         RoomObjectParseResult parsed = parser.parseOverworld(roomDataOffset + 2, floorObject, roomStatusFlags);
         int[] objects = parsed.roomObjectsArea();
         RoomTilemap tilemap = tilemapBuilder.buildOverworld(roomId, objects);
