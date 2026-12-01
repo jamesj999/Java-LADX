@@ -290,6 +290,7 @@ final class RoomLoadCoordinator implements RoomRooms {
 
     RoomRuntime loadIndoor(PreviousPalettes previous, int mapId, int roomId, int mapCategory, int transitionDirection) {
         musicSelectionIsScroll = transitionDirection < 4;
+        if (!musicSelectionIsScroll) dependencies.roomState().resetEggMazeProgress();
         if (!musicSelectionIsScroll) dependencies.entityRandomByteSource().clearWorldSeed();
         LiftedEntityState carried = musicSelectionIsScroll && mapId == 6 && mapCategory == Warp.CATEGORY_INDOOR
                 ? liftedEntityState()

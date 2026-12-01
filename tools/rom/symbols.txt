@@ -778,3 +778,8 @@ Data_018_5170
 Data_004_7AE5
 MadBatterBGPalettes
 DialogDrawNextCharacterHandler
+
+# Wind Fish's Egg room-transition directions
+WindFishEggMazeSequence
+Overworld06Alt
+RoomGBCOverlay06Alt

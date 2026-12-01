@@ -68,3 +68,39 @@ frame-aligned sprite placement and palettes, hardware OAM priority,
 RNG timing, contact damage and audio comparison. Alternate weapon responses
 beyond the demonstrated route have source coverage but lack individual
 emulator comparisons.
+
+## Open Egg to the Nightmare arena
+
+The room loader checks overworld $06 bit $10 at $00:31F1 and selects
+`Overworld06Alt` and `RoomGBCOverlay06Alt` ($20:6DF1). From the open doorway,
+Link enters $08:$70, dismisses the dungeon name and walks into the first pit.
+The fall leads to the four-way room $71. At $02:7A1F–7A49 a wrong exit resets
+$C5AA and reloads $71. Correct exits 1–7 also reload $71, preserving its
+layout position $1B. The eighth plays the puzzle jingle and moves north to
+$73, where the pit leads to the Nightmare arena $74. Going south from $71
+clears progress and uses the ordinary neighbor.
+
+The Java gameplay test starts outside the Egg at (88,88) with the open flag
+set. From that point it uses only buttons. It walks one correct exit, makes
+a wrong turn, walks all eight exits for the default clue, then enters the pit.
+The PyBoy run used the same outside position, staged each of the four saved
+clue offsets, and used only buttons from room $06. For each pattern the
+progress after ten exits was 1,0,1,2,3,4,5,6,7,0. All four reached $74
+with $E6 in slot 0. Movement followed coordinates, so the input frame counts
+can differ. [Java route](../../java/src/test/java/linksawakening/app/EggMazeGameplayTest.java)
+and [PyBoy reproduction](../../tools/final-nightmare/egg-maze.py).
+
+Run `python tools/final-nightmare/egg-maze.py /path/to/azle.gbc` with the
+English DX v1.0 ROM. The opening-house replay also completed its 22 checkpoints
+with the established Java frame trace SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+The route above stages the opened entrance and does not exercise the instrument
+performance, the book that selects the clue, or combat after landing.
+
+A separate PyBoy probe began outside the closed Egg with the Ocarina on B,
+the Ballad selected and eight collected instruments. After pressing B, entity
+$DE entered its first state on frame 218. The instruments appeared at 32-frame
+intervals from frame 267 to 491. Track $47 began at frame 587, the doorway
+object changed to $CB at frame 3003, and the saved open flag was first set at
+3054. With just the first three instruments, track $42 began at frame 587.
+Pressing A at frame 650 ended that performance with the Egg closed.

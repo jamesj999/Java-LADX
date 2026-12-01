@@ -598,4 +598,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_004_7AE5 = new RomAddress(0x04, 0x7AE5);
     public static final RomAddress MadBatterBGPalettes = new RomAddress(0x24, 0x7A77);
     public static final RomAddress DialogDrawNextCharacterHandler = new RomAddress(0x00, 0x2529);
+    public static final RomAddress WindFishEggMazeSequence = new RomAddress(0x02, 0x79DA);
+    public static final RomAddress Overworld06Alt = new RomAddress(0x09, 0x4496);
+    public static final RomAddress RoomGBCOverlay06Alt = new RomAddress(0x27, 0x5040);
 }

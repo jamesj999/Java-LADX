@@ -69,6 +69,10 @@ public final class RoomLoader {
             roomDataOffset = RomSymbols.Overworld0EAlt.offset();
             alternateOverlay = RomSymbols.RoomGBCOverlay0EAlt;
         }
+        if (roomId == 0x06 && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0) {
+            roomDataOffset = RomSymbols.Overworld06Alt.offset();
+            alternateOverlay = RomSymbols.RoomGBCOverlay06Alt;
+        }
         if (raisedShrine) {
             roomDataOffset = RomSymbols.Overworld8CAlt.offset();
             alternateOverlay = RomSymbols.RoomGBCOverlay8CAlt;

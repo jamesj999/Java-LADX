@@ -196,21 +196,38 @@ final class RoomTransitionController implements RoomTransitions, RoomBoundaryOpe
     void startAdjacentIndoorScroll(
             RoomRuntime loaded, ScrollController scrollController, int direction, int linkScreenX, int linkScreenY) {
         RoomRenderSnapshot previousRoom = loaded.renderSnapshot();
-        RoomScrollNavigation.IndoorRoomDestination destination = this.adjacentIndoorRoom(loaded, direction);
+        int romDirection =
+                switch (direction) {
+                    case ScrollController.RIGHT -> 0;
+                    case ScrollController.LEFT -> 1;
+                    case ScrollController.UP -> 2;
+                    case ScrollController.DOWN -> 3;
+                    default -> throw new IllegalArgumentException("Indoor scroll direction " + direction);
+                };
+        var destination = adjacentIndoorRoom(loaded, direction);
+        var room = loaded.room();
+        var world = dependencies.roomState();
+        if (room.mapId() == 8 && room.roomId() == 0x71 && direction != ScrollController.DOWN) {
+            if (world.followEggMazeExit(romDirection)) {
+                dependencies
+                        .entityRuntimeState()
+                        .colorShellSoundSink()
+                        .play(linksawakening.gameplay.GameplaySoundEvent.PUZZLE_SOLVED);
+            } else {
+                destination = new RoomScrollNavigation.IndoorRoomDestination(
+                        room.roomId(), dependencies.location().indoorMapPosition());
+            }
+        } else {
+            world.resetEggMazeProgress();
+        }
         dependencies
                 .roomLoadCoordinator()
                 .loadIndoor(
                         RoomLoadCoordinator.PreviousPalettes.from(loaded),
-                        loaded.room().mapId(),
+                        room.mapId(),
                         destination.roomId(),
-                        loaded.room().mapCategory(),
-                        switch (direction) {
-                            case ScrollController.RIGHT -> 0;
-                            case ScrollController.LEFT -> 1;
-                            case ScrollController.UP -> 2;
-                            case ScrollController.DOWN -> 3;
-                            default -> throw new IllegalArgumentException("Indoor scroll direction " + direction);
-                        });
+                        room.mapCategory(),
+                        romDirection);
         dependencies.location().indoorMapPosition(destination.mapPosition());
         scrollController.startRoomTransition(
                 direction,

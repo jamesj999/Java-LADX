@@ -41,6 +41,26 @@ final class RoomWorldState implements RoomDungeon {
             SavedRoomStatusView.of(overworldRoomStatus, indoorARoomStatus, indoorBRoomStatus);
     private final byte[] colorDungeonRoomStatus = new byte[0x100];
     private final byte[] dungeonProgressFlags = new byte[0x1A];
+    private int eggMazeSequenceOffset;
+    private int eggMazeProgress;
+
+    int eggMazeSequenceOffset() {
+        return eggMazeSequenceOffset;
+    }
+
+    void resetEggMazeProgress() {
+        eggMazeProgress = 0;
+    }
+
+    /** $02:7A1F–7A49 advances once for each completed choice of exit. */
+    boolean followEggMazeExit(int romDirection) {
+        int expected = romData.u8(RomSymbols.WindFishEggMazeSequence.plus(eggMazeSequenceOffset() + eggMazeProgress));
+        eggMazeProgress = romDirection == expected ? eggMazeProgress + 1 : 0;
+        if (eggMazeProgress != 8) return false;
+        resetEggMazeProgress();
+        return true;
+    }
+
     private EaglesTowerState tower = EaglesTowerState.INITIAL;
 
     @Override
