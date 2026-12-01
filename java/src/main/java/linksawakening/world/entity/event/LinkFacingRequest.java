@@ -2,8 +2,12 @@ package linksawakening.world.entity.event;
 
 import linksawakening.world.entity.RoomEntity;
 
-public record LinkFacingRequest(int sourceSlot, int romDirection, boolean preserveWalkingPhase)
+public record LinkFacingRequest(int sourceSlot, int romDirection, boolean preserveWalkingPhase, Integer animationState)
         implements EntityRequest {
+    public LinkFacingRequest(int sourceSlot, int romDirection, boolean preserveWalkingPhase) {
+        this(sourceSlot, romDirection, preserveWalkingPhase, null);
+    }
+
     public LinkFacingRequest(int sourceSlot, int romDirection) {
         this(sourceSlot, romDirection, false);
     }

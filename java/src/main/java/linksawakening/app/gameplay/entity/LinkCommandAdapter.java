@@ -56,7 +56,7 @@ final class LinkCommandAdapter {
     }
 
     static LinkCommand from(LinkFacingRequest r) {
-        return new LinkCommand.Facing(r.romDirection(), r.preserveWalkingPhase());
+        return new LinkCommand.Facing(r.romDirection(), r.preserveWalkingPhase(), r.animationState());
     }
 
     static LinkCommand from(LinkFallenPoseRequest r) {

@@ -105,9 +105,11 @@ final class MarinBalladHandler {
                     TradeNpcSupport.dialog(f, 0x016);
                     phase = Phase.CHOICE;
                 } else {
-                    f.emit(new LinkFacingRequest(slot, facing ^ 1));
                     tick++;
-                    if (tick >= 0x1D0 && tick < 0x7E0 && (frame & 31) == 0) {
+                    boolean playing = tick >= 0x1D0 && tick < 0x7E0;
+                    int pose = playing ? 0x75 + ((frame >>> 6) & 1) : -1;
+                    f.emit(new LinkFacingRequest(slot, facing ^ 1, false, pose));
+                    if (playing && (frame & 31) == 0) {
                         f.playerSpawns().spawnMusicalNote(x, y, frame >>> 5);
                     }
                     singing = tick < 0x1D0 || (tick >= 0x3B0 && tick < 0x7E0);

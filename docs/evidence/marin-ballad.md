@@ -28,3 +28,29 @@ from entering state 2 to the choice dialog was 2,025 ticks. The mask was
 still zero when the reward dialog closed at frame 2,920. Bank 05 in
 `src/code/entities/05_marin.asm` handles both performances. This capture
 covers acceptance in the original game from the stated setups.
+
+## Java gameplay
+
+The production-session test starts in each outdoor room with the sword, an
+Ocarina on B, Tarin flag 2, and Manbo's Mambo already learned. In Animal
+Village it also sets the saved Marin location byte. Link starts south of
+Marin, walks up, and speaks using A. In Mabe the test refuses the first
+performance, reads $015, and hears the lesson again. In both rooms accepting
+leads to $013 while the song mask is still 2. The award then changes it to
+6, selects song 0, and opens the location-specific final dialog. Pressing B
+afterwards starts Ocarina playback. The Mabe test carries that earned song
+to a staged Egg exterior with eight instruments, opens the shell, and walks
+into room $08:$70. Both lessons check Link’s playing pose during the duet.
+The original-ROM run above used an empty
+song mask. Travel to Marin, complete lesson-frame comparisons, and waveform
+comparisons were outside these two checks.
+
+The 22-checkpoint opening replay retained Java state-trace SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+The combined Java route through Kanalet also completed all 2,016 checkpoints
+from a fresh game, reaching Richard at (104,47) after 170,027 frames. Its
+input SHA-256 was `3c47b3560f30f84e3659578152a3518e3f6e76a72bf70516abfcba51cbda5083`
+and state-trace SHA-256 was `1e2a408a6f06f19e442f2ba5363c30a70b203c4bc55124e3a1f2e1d7ce6ab2a1`.
+The route and total duration matched the earlier Kanalet recording. The first
+different trace row was frame 133,584 inside room $10:$A6. All map and room
+transitions occurred on the same frames.

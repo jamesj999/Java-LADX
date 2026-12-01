@@ -32,6 +32,10 @@ Both fresh games take the southern prairie path to Kiki, build the bridge,
 collect the stick and cross to the north bank in $6B at checkpoint 1730.
 [Route inputs and crossing evidence](evidence/trading-sequence.md#fresh-crossing-of-kikis-bridge)
 
+The fresh routes continue through all five Golden Leaves and Richard’s handoff.
+Java finishes at checkpoint 2016 and PyBoy at 1980 with separate castle inputs.
+[Castle route and checkpoints](evidence/kanalet-golden-leaves.md)
+
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
 - The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
@@ -105,6 +109,11 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
   reward and both Blaino outcomes. Defeating Blaino activates the miniboss
   warp. Taking his late uppercut sends Link back to entrance room `$5D`.
   The controls-only dungeon route remains open. [Fight checkpoints](evidence/turtle-rock-encounters.md)
+- Marin teaches the Ballad in Mabe and Animal Village. After the Mabe lesson,
+  a Java gameplay check carries the earned song to a staged Egg exterior with
+  eight instruments, opens the shell and enters the maze’s first room.
+  [Lesson and replay evidence](evidence/marin-ballad.md)
+  [Original Egg performance comparison](evidence/egg-song.md)
 - From a staged opened Egg, normal controls solve the repeating maze and reach the
   Nightmare arena. Java and PyBoy completed all four patterns. Java also followed
   the arrows read in the library after reopening a save.

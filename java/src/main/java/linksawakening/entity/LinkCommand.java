@@ -32,11 +32,17 @@ public interface LinkCommand {
     }
 
     /** Immutable facing values. */
-    public record Facing(int romDirection, boolean preserveWalkingPhase) implements LinkCommand {
+    public record Facing(int romDirection, boolean preserveWalkingPhase, Integer animationState)
+            implements LinkCommand {
+        public Facing(int romDirection, boolean preserveWalkingPhase) {
+            this(romDirection, preserveWalkingPhase, null);
+        }
+
         @Override
         public void applyTo(Link link) {
             if (preserveWalkingPhase) link.animation().faceRomDirectionPreservingWalkPhase(romDirection);
             else link.animation().setRomDirection(romDirection);
+            if (animationState != null) link.linkAnimator.romAnimationStateOverride(animationState);
         }
     }
     /** Immutable final position values. */
