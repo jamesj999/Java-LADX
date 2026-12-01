@@ -1,14 +1,18 @@
-package linksawakening.audio.sfx;
+package linksawakening.rom;
 
-import static linksawakening.audio.sfx.RomSoundEffectEngine.MAX_INSTRUCTIONS_PER_TICK;
-import static linksawakening.audio.sfx.RomSoundEffectEngine.hex16;
-import static linksawakening.audio.sfx.RomSoundEffectEngine.hex8;
-import static linksawakening.audio.sfx.RomSoundEffectEngine.signed8;
-import static linksawakening.audio.sfx.RomSoundEffectEngine.unsigned16;
+/** Bounded LR35902 subroutine execution for ROM-backed handlers; hex case labels are CPU opcodes. */
+public final class RomRoutineCpu {
+    public interface Bus {
+        int read8(int address);
 
-/** LR35902 opcode decoding for the ROM-backed SFX interpreter; hex case labels are CPU opcodes. */
-final class SfxCpu {
-    private final RomSoundEffectEngine bus;
+        void write8(int address, int value);
+        /** Return true when the host has implemented this routine and the CPU should return. */
+        default boolean hostCall(int address, RomRoutineCpu cpu) {
+            return false;
+        }
+    }
+
+    private final Bus bus;
 
     private final int[] stack = new int[512];
     private int pc;
@@ -26,19 +30,40 @@ final class SfxCpu {
     private boolean flagC;
     private boolean stopped;
 
-    SfxCpu(RomSoundEffectEngine bus) {
+    public RomRoutineCpu(Bus bus) {
         this.bus = bus;
     }
 
-    void runFrom(int entryAddress) {
+    public void runFrom(int entryAddress) {
         runFrom(entryAddress, -1);
     }
 
-    void runFrom(int entryAddress, int endAddress) {
+    public void runFrom(int entryAddress, int endAddress) {
+        runFrom(entryAddress, endAddress, 0);
+    }
+
+    public void runFrom(int entryAddress, int endAddress, int slot) {
         pc = entryAddress & 0xFFFF;
         stackSize = a = b = c = d = e = h = l = 0;
+        c = slot;
         flagZ = flagN = flagH = flagC = stopped = false;
         run(endAddress);
+    }
+
+    public int accumulator() {
+        return a;
+    }
+
+    public void setAccumulator(int value) {
+        a = value & 255;
+    }
+
+    private void rotateAccumulator(boolean left, boolean throughCarry) {
+        int outgoing = left ? a >>> 7 : a & 1;
+        int incoming = throughCarry ? (flagC ? 1 : 0) : outgoing;
+        a = left ? ((a << 1) | incoming) & 255 : (a >>> 1) | (incoming << 7);
+        flagC = outgoing != 0;
+        flagZ = flagN = flagH = false;
     }
 
     private void step() {
@@ -76,6 +101,19 @@ final class SfxCpu {
             return;
         }
 
+        if ((opcode & 0xC7) == 0xC7) {
+            push16(pc);
+            pc = opcode & 0x38;
+            return;
+        }
+        if (opcode >= 0x88 && opcode <= 0x8F) {
+            adcA(getReg8(opcode & 7));
+            return;
+        }
+        if (opcode >= 0x98 && opcode <= 0x9F) {
+            sbcA(getReg8(opcode & 7));
+            return;
+        }
         if (opcode < 0x20) executeLowOpcodes(opcode, opcodeAddress);
         else if (opcode < 0x40) executeIncrementLoadOpcodes(opcode, opcodeAddress);
         else if (opcode < 0xE0) executeControlOpcodes(opcode, opcodeAddress);
@@ -91,6 +129,10 @@ final class SfxCpu {
             case 0x04 -> b = inc8(b);
             case 0x05 -> b = dec8(b);
             case 0x06 -> b = next8();
+            case 0x07 -> rotateAccumulator(true, false);
+            case 0x0F -> rotateAccumulator(false, false);
+            case 0x17 -> rotateAccumulator(true, true);
+            case 0x1F -> rotateAccumulator(false, true);
             case 0x09 -> addHL(getBC());
             case 0x0A -> a = bus.read8(getBC());
             case 0x0B -> setBC(getBC() - 1);
@@ -189,6 +231,9 @@ final class SfxCpu {
             case 0xD0 -> ret(!flagC);
             case 0xD1 -> setDE(pop16());
             case 0xD2 -> jp(!flagC);
+            case 0xCE -> adcA(next8());
+            case 0xD4 -> call(!flagC);
+            case 0xDC -> call(flagC);
             case 0xD5 -> push16(getDE());
             case 0xD6 -> subA(next8());
             case 0xD8 -> ret(flagC);
@@ -220,12 +265,13 @@ final class SfxCpu {
     }
 
     private void run(int endAddress) {
-        for (int instructions = 0; !stopped && instructions < MAX_INSTRUCTIONS_PER_TICK; instructions++) {
+        for (int instructions = 0; !stopped && instructions < 20_000; instructions++) {
             if (pc == endAddress) return;
-            step();
+            if (bus.hostCall(pc, this)) ret(true);
+            else step();
         }
         if (!stopped) {
-            throw new IllegalStateException("SFX handler did not return from 0x" + hex16(pc));
+            throw new IllegalStateException("ROM handler did not return from 0x" + Integer.toHexString(pc));
         }
     }
 
@@ -242,7 +288,7 @@ final class SfxCpu {
     }
 
     private void jr(boolean condition) {
-        int offset = signed8(next8());
+        int offset = (byte) next8();
         if (condition) {
             pc = (pc + offset) & 0xFFFF;
         }
@@ -276,14 +322,14 @@ final class SfxCpu {
 
     private void push16(int value) {
         if (stackSize >= stack.length) {
-            throw new IllegalStateException("SFX interpreter stack overflow");
+            throw new IllegalStateException("ROM routine stack overflow");
         }
         stack[stackSize++] = value & 0xFFFF;
     }
 
     private int pop16() {
         if (stackSize == 0) {
-            throw new IllegalStateException("SFX interpreter stack underflow");
+            throw new IllegalStateException("ROM routine stack underflow");
         }
         return stack[--stackSize];
     }
@@ -311,6 +357,16 @@ final class SfxCpu {
         flagH = ((a & 0x0F) + (value & 0x0F)) > 0x0F;
         flagC = result > 0xFF;
         a = result & 0xFF;
+    }
+
+    private void adcA(int value) {
+        int carry = flagC ? 1 : 0;
+        int result = a + value + carry;
+        flagZ = (result & 255) == 0;
+        flagN = false;
+        flagH = (a & 15) + (value & 15) + carry > 15;
+        flagC = result > 255;
+        a = result & 255;
     }
 
     private void subA(int value) {
@@ -483,7 +539,7 @@ final class SfxCpu {
     }
 
     private void setBC(int value) {
-        value = unsigned16(value);
+        value &= 0xFFFF;
         b = value >>> 8;
         c = value & 0xFF;
     }
@@ -493,7 +549,7 @@ final class SfxCpu {
     }
 
     private void setDE(int value) {
-        value = unsigned16(value);
+        value &= 0xFFFF;
         d = value >>> 8;
         e = value & 0xFF;
     }
@@ -503,13 +559,12 @@ final class SfxCpu {
     }
 
     private void setHL(int value) {
-        value = unsigned16(value);
+        value &= 0xFFFF;
         h = value >>> 8;
         l = value & 0xFF;
     }
 
     private IllegalStateException unsupported(int opcode, int opcodeAddress) {
-        String rendered = opcode > 0xFF ? "CB " + hex8(opcode) : hex8(opcode);
-        return new IllegalStateException("Unsupported SFX opcode " + rendered + " at 1F:" + hex16(opcodeAddress));
+        return new IllegalStateException("Unsupported ROM opcode %X at %04X".formatted(opcode, opcodeAddress));
     }
 }

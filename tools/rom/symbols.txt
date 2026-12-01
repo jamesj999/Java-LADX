@@ -610,3 +610,8 @@ Data_018_71BC
 Data_018_71EC
 Data_018_7280
 EvilEagle2SpriteVariants
+ConfigureNewEntity
+UpdateEntityTimers
+FinalNightmareEntityHandler
+EntityInitFinalNightmare
+func_020_4B4A

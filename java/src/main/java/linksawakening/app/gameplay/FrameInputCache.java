@@ -91,6 +91,7 @@ public final class FrameInputCache {
             EnemyAttackContext attackContext,
             boolean bladeClashCoolingDown,
             boolean goombaBounceActive,
+            int swordAnimationState,
             int swordHitTarget,
             boolean linkCanTakeContactDamage) {
         combat.frameCounter = this.clock.value();
@@ -104,6 +105,7 @@ public final class FrameInputCache {
         combat.linkIgnoresContact = this.playerLink.status().ignoringContactCollisions();
         combat.goombaBounceActive = goombaBounceActive;
         combat.linkBladeClashCoolingDown = bladeClashCoolingDown;
+        combat.swordAnimationState = swordAnimationState;
         combat.swordHitTarget = swordHitTarget;
         combat.linkCanTakeContactDamage = linkCanTakeContactDamage;
         combat.sword = sword(b.active(), b.x(), b.width(), b.y(), b.height());
@@ -204,6 +206,13 @@ public final class FrameInputCache {
         private boolean linkAirborne, linkInteractive;
         private boolean linkIgnoresContact, linkBladeClashCoolingDown, goombaBounceActive;
         private int swordHitTarget;
+        private int swordAnimationState;
+
+        @Override
+        public int swordAnimationState() {
+            return swordAnimationState;
+        }
+
         private boolean linkCanTakeContactDamage;
         // Captured values are filled before publication, not optional collaborators.
         private SwordBox sword;

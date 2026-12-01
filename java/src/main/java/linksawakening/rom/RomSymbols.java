@@ -463,4 +463,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_018_71EC = new RomAddress(0x18, 0x71EC);
     public static final RomAddress Data_018_7280 = new RomAddress(0x18, 0x7280);
     public static final RomAddress EvilEagle2SpriteVariants = new RomAddress(0x05, 0x624E);
+    public static final RomAddress ConfigureNewEntity = new RomAddress(0x03, 0x485B);
+    public static final RomAddress UpdateEntityTimers = new RomAddress(0x14, 0x4D73);
+    public static final RomAddress FinalNightmareEntityHandler = new RomAddress(0x15, 0x5080);
+    public static final RomAddress EntityInitFinalNightmare = new RomAddress(0x03, 0x49A6);
+    public static final RomAddress func_020_4B4A = new RomAddress(0x20, 0x4B4A);
 }

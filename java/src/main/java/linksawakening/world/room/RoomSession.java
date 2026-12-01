@@ -32,6 +32,11 @@ public final class RoomSession {
         dungeonView = wiring.dungeonView();
     }
 
+    /** The Egg stairs have selected GAMEPLAY_CREDITS, subtype zero. */
+    public boolean endingReached() {
+        return loadedRooms.test(room -> room.entities().inspection().endingReached());
+    }
+
     public boolean hasRoom() {
         return loadedRooms.hasRoom();
     }

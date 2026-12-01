@@ -292,7 +292,7 @@ public final class EntityProjectileController {
             }
 
             // $7656 forces a collision before reading the ignore-hits timer.
-            if ((this.combatTables.readEnemyHitboxFlags(targetSlot) & EntityRomConstants.HITFLAGS_IGNORE_HITS) != 0) {
+            if (blocksProjectile(target, beam)) {
                 blocked = true;
                 continue;
             }
@@ -339,7 +339,7 @@ public final class EntityProjectileController {
                 continue;
             }
 
-            if ((this.combatTables.readEnemyHitboxFlags(targetSlot) & EntityRomConstants.HITFLAGS_IGNORE_HITS) != 0) {
+            if (blocksProjectile(target, fireball)) {
                 resolvedMagicRodFireballMotion.setCollision(sourceSlot, true);
                 continue;
             }
@@ -400,7 +400,7 @@ public final class EntityProjectileController {
                 continue;
             }
 
-            if ((this.combatTables.readEnemyHitboxFlags(targetSlot) & EntityRomConstants.HITFLAGS_IGNORE_HITS) != 0) {
+            if (blocksProjectile(target, arrow)) {
 
                 resolvedPlayerArrowMotion.markCollision(arrowSlot);
                 continue;
@@ -460,7 +460,7 @@ public final class EntityProjectileController {
                 // field, but the source-side transition is still observable.
                 continue;
             }
-            if ((this.combatTables.readEnemyHitboxFlags(targetSlot) & EntityRomConstants.HITFLAGS_IGNORE_HITS) != 0) {
+            if (blocksProjectile(target, boomerang)) {
                 collided = true;
 
                 resolvedBoomerangMotion.setTransitionCountdown(sourceSlot, 0);
@@ -482,6 +482,14 @@ public final class EntityProjectileController {
                     resolvedBoomerangMotion.speedY(sourceSlot));
         }
         return collided;
+    }
+
+    private boolean blocksProjectile(RoomEntity target, RoomEntity projectile) {
+        // Bank 03:7645-7654 checks the attacking projectile's active variant before the eye hitbox.
+        return (target.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE
+                        && roomVariables.dethlForm
+                        && projectile.spriteVariant() != 2)
+                || (combatTables.readEnemyHitboxFlags(target.slot()) & EntityRomConstants.HITFLAGS_IGNORE_HITS) != 0;
     }
 
     boolean ironMaskBlocksProjectile(RoomEntity target, int direction) {
@@ -551,6 +559,14 @@ public final class EntityProjectileController {
                     || ((target.y() - target.z() - sourceVisualY + 0x0C) & 0xFF) >= 0x18
                     || target.spriteVariant() == -1
                     || this.combatTables.readEnemyIgnoreHitsCountdown(targetSlot) != 0) {
+                continue;
+            }
+
+            if (target.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE) {
+                if (!blocksProjectile(target, hookshot)) {
+                    applyPlayerProjectileDamage(target, 0x06, hookshotState.speedX(), hookshotState.speedY());
+                }
+                unmasked = true; // HookshotChainPokeWall after an entity collision.
                 continue;
             }
 

@@ -20,6 +20,15 @@ public final class EntitySpriteTileSnapshot {
         }
     }
 
+    /** FinalNightmareLoadsheetForForm replaces only slots 2 and 3. */
+    public EntitySpriteTileSnapshot withNightmareSheets(linksawakening.rom.Rom rom, int third, int fourth) {
+        Vram decoded = new Vram();
+        new EntitySheetTileLoader(decoded).loadEntitySpriteSheets(rom, new int[] {255, 255, third, fourth});
+        Tile[] next = tiles.clone();
+        for (int index = 32; index < TILE_COUNT; index++) next[index] = decoded.getTile(BASE_TILE_INDEX + index);
+        return new EntitySpriteTileSnapshot(next);
+    }
+
     public Tile tile(int tileIndex) {
         int offset = tileIndex - BASE_TILE_INDEX;
         if (offset < 0 || offset >= TILE_COUNT) {

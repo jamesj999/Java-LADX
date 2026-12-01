@@ -202,6 +202,7 @@ final class GameplayWiring {
                 .combatEvents(combatEvents)
                 .routing(routing));
         return new GameplaySimulation(new GameplaySimulation.Inputs()
+                .endingReached(s.world().roomSession()::endingReached)
                 .inventoryController(s.ui().inventoryController())
                 .inventoryMenu(s.ui().inventoryMenu())
                 .link(s.player().link())

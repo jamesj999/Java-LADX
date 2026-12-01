@@ -16,7 +16,14 @@ final class DungeonBossRooms {
         try (var input = TestRom.open()) {
             rom = Rom.of(input.readAllBytes());
         }
-        var snapshot = new EntityRoomLoader(rom).load(EntityRoomLoader.RoomTable.INDOORS_A, id, 0, map);
+        var snapshot = new EntityRoomLoader(rom)
+                .load(
+                        map >= 6 && map < 0x1A
+                                ? EntityRoomLoader.RoomTable.INDOORS_B
+                                : EntityRoomLoader.RoomTable.INDOORS_A,
+                        id,
+                        0,
+                        map);
         var runtime = new RoomEntityRuntimeBuilder(snapshot)
                 .indoorRoom(true)
                 .spriteHandlers(new EntitySpriteHandlerCatalog(rom))

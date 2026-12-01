@@ -20,6 +20,10 @@ public interface EnemyCombatInputs {
 
     boolean swordCollisionActive();
 
+    default int swordAnimationState() {
+        return 0;
+    }
+
     int swordX();
 
     int swordWidth();

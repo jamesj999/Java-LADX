@@ -215,6 +215,8 @@ public final class EntityCombatResolver {
         bodyRecoilThisPass = false;
         linkCanTakeContactDamage = inputs.linkCanTakeContactDamage();
         swordHitTarget = inputs.swordHitTarget();
+        this.linkState.swordAnimationState = inputs.swordAnimationState();
+        this.linkState.attackContext = attackContext;
         this.linkState.writeRunningWithPegasusBoots(attackContext.pegasusBoots());
         List<EntityCombatEvent> events = this.events.channel(EntityCombatEvent.class, "resolvedCombat");
         events.clear();
@@ -234,6 +236,8 @@ public final class EntityCombatResolver {
         var runtime = slot.runtime;
         var frame = slot.inputs;
 
+        // Bank 15 invokes bank 3 at each form-specific hitbox, including the moving tail.
+        if (slot.entity.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE) return false;
         if (slot.entity.loaded() && slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EYE) {
             runtime.slimeEye.resolveCombat(new SlimeEyeCombatFrame(
                     slot.entity,

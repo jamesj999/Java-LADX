@@ -63,6 +63,9 @@ and dies on the return through the forest.
   reward and both Blaino outcomes. Defeating Blaino activates the miniboss
   warp. Taking his late uppercut sends Link back to entrance room `$5D`.
   The controls-only dungeon route remains open. [Fight checkpoints](evidence/turtle-rock-encounters.md)
+- The [Final Nightmare encounter](evidence/final-nightmare.md) runs in the Egg arena.
+  Controlled Java attacks clear all six shadows and reach the ending stairs.
+  PyBoy checkpoints cover the pit warp, transformations, stairs and credits handoff.
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
   trades from prepared inventories. Starting with the hook, the bridge
   fisherman awards the necklace and the mermaid awards the statue’s scale.
