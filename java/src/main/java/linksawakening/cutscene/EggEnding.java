@@ -24,9 +24,9 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     private static final int TILESET_TO_LOAD = 0xD6FE;
     private static final int MAP_TO_LOAD = 0xD6FF;
     private static final int OAM_DMA = 0xFFC0;
-    private static final int CURRENT_BANK = 0xDBAF;
-    private static final int WRAM_BANK = 0xFF70;
-    private static final int VRAM_BANK = 0xFF4F;
+    private static final int wCurrentBank = 0xDBAF;
+    private static final int rSVBK = 0xFF70;
+    private static final int rVBK = 0xFF4F;
     private static final int DIALOG_STATE = 0xC19F;
     private static final int DIALOG_INDEX = 0xC173;
     private static final int HELD_BUTTONS = 0xFFCB;
@@ -111,7 +111,7 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         // VBlank's dialog, animated tiles, draw commands, OAM DMA and palette transfers.
         // Registers are local to this call. Stop before the interrupt stack epilogue.
         bank = 0x2C;
-        write8(WRAM_BANK, 0);
+        write8(rSVBK, 0);
         cpu.runFrom(0x0493, 0x0569);
     }
 
@@ -144,7 +144,7 @@ public final class EggEnding implements RomRoutineCpu.Bus {
     private void run(RomAddress routine) {
         if (routine.bank() != 0) {
             bank = routine.bank();
-            write8(CURRENT_BANK, bank);
+            write8(wCurrentBank, bank);
         }
         cpu.runFrom(routine.address());
     }
@@ -197,8 +197,8 @@ public final class EggEnding implements RomRoutineCpu.Bus {
         }
         ram[address] = (byte) value;
         switch (address) {
-            case VRAM_BANK -> videoBank = value & 1;
-            case WRAM_BANK -> workBank = Math.max(1, value & 7);
+            case rVBK -> videoBank = value & 1;
+            case rSVBK -> workBank = Math.max(1, value & 7);
             case 0xFF69, 0xFF6B -> {
                 int port = read8(address - 1);
                 colors[(address == 0xFF69 ? 0 : 64) + (port & 63)] = (byte) value;
