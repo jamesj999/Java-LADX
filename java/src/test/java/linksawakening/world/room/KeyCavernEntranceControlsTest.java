@@ -88,8 +88,16 @@ final class KeyCavernEntranceControlsTest {
                                 "raised-passage",
                                 "side-stairs",
                                 "thwomp-platform",
-                                "pairodd-shutter"),
+                                "pairodd-shutter",
+                                "pairodd-refill",
+                                "pairodd-clear",
+                                "pairodd-heart",
+                                "keese-room",
+                                "boss-door"),
                         checkpoints);
+                checkpoints.clear();
+                replay(game, session, "bell-java.tsv", checkpoints);
+                assertEquals(List.of("slime-eye-split", "slime-eye-heart", "sea-lilys-bell"), checkpoints);
             } else {
                 assertEquals(List.of("wall-open", "pit-bank", "pit-fall"), checkpoints);
                 assertEquals(0, player.ammunition().bombCount());
@@ -171,8 +179,17 @@ final class KeyCavernEntranceControlsTest {
                 if (fields[2].equals("north-edge-heart")) {
                     assertEquals(12, game.diagnostics().playerState().vitals().health());
                 }
-                if (fields[2].equals("bombite-fairy")) {
+                if (fields[2].equals("bombite-fairy") || fields[2].equals("pairodd-refill")) {
                     assertEquals(24, game.diagnostics().playerState().vitals().health());
+                }
+                if (fields[2].equals("pairodd-heart")) {
+                    assertEquals(20, game.diagnostics().playerState().vitals().health());
+                }
+                if (fields[2].equals("slime-eye-heart") || fields[2].equals("sea-lilys-bell")) {
+                    assertEquals(4, game.diagnostics().playerState().vitals().maxHearts());
+                }
+                if (fields[2].equals("sea-lilys-bell")) {
+                    assertEquals(32, game.diagnostics().playerState().vitals().health());
                 }
                 checkpoints.add(fields[2]);
             }
@@ -313,6 +330,32 @@ final class KeyCavernEntranceControlsTest {
             case "pairodd-shutter" -> {
                 assertEquals(0x5C, room.roomId());
                 assertEquals(4, room.shutterDoorMask() & 4);
+            }
+            case "pairodd-refill", "pairodd-heart" -> assertEquals(0x5C, room.roomId());
+            case "pairodd-clear" -> {
+                assertEquals(0x5C, room.roomId());
+                assertEquals(0, room.shutterDoorMask());
+            }
+            case "keese-room" -> assertEquals(0x5B, room.roomId());
+            case "boss-door" -> {
+                assertEquals(0x5A, room.roomId());
+                assertTrue(room.entities().loadedEntities().stream().anyMatch(e -> e.type() == 0x5B));
+            }
+            case "slime-eye-split" -> {
+                assertEquals(0x5A, room.roomId());
+                assertEquals(
+                        2L,
+                        room.entities().loadedEntities().stream()
+                                .filter(e -> e.type() == 0x5B)
+                                .count());
+            }
+            case "slime-eye-heart" -> {
+                assertEquals(0x5A, room.roomId());
+                assertFalse(room.entities().loadedEntities().stream().anyMatch(e -> e.type() == 0x5B));
+            }
+            case "sea-lilys-bell" -> {
+                assertEquals(0x59, room.roomId());
+                assertEquals(0x03, session.dungeon().view().progressFlag(2));
             }
             case "wall-open" -> {
                 assertEquals(0x4A, room.roomId());

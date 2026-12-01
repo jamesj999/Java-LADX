@@ -257,14 +257,14 @@ prevents the recovered Java route from reaching the later boss checkpoints.
 ## Java route recovery
 
 The replay now gets all four keys, spends them, crosses the side-view
-Thwomp, and enters the Pairodd chamber. The old Java replay spent four
+Thwomp, and collects Sea Lily’s Bell. The old Java replay spent four
 health falling in the Tractor room and another four crossing `$47`.
 It then fought the Timer Bombites at close range and was inside the
-first explosion's damage window. The original ROM run entered `$43`
+blast window when the first lit Bombite exploded. The original ROM run entered `$43`
 with 12 health, whereas Java entered with 16. The difference that
 mattered was the position and timing during the fight. Changing the
-sword approach and pauses cleared the shutter without changing damage,
-equipment levels, or starting health.
+sword approach and pauses cleared the shutter with the same three-heart
+start and ROM-based combat rules.
 
 | Java checkpoint | Controller frame | Health units |
 | --- | ---: | ---: |
@@ -278,8 +278,23 @@ equipment levels, or starting health.
 | Thwomp landing | 31743 | 16 |
 | Pairodd chamber reached | 32315 | 16 |
 
-The six Java inputs in replay order hash to
-`da2876a1303d1eb62cab33204a06c1fc255eb27a3465f24207a2047590bb968c`.
+The late route uses the floating refill and a Pairodd heart drop. A
+Pegasus dash along the top of the Keese room preserves 20 health for
+Slime Eye. After the split, the sword approaches leave a wider gap to
+the active half.
+
+| Java checkpoint | Controller frame | Observed state |
+| --- | ---: | --- |
+| Pairodd shutter opened | 35027 | All three Pairodds defeated |
+| Nightmare door crossed | 36134 | 20 health units |
+| Slime Eye split | 36746 | Two halves, 16 health units |
+| Slime Eye heart collected | 37732 | Four max hearts |
+| Sea Lily’s Bell | 38488 | Room `$59`, 32 health units, instrument flags `$03` |
+
+The seven Java inputs in replay order hash to
+`9246ecb7324e8289313199f912e7979b461ce8725fa6ff8e0e29a43d4349d142`.
+Both paths start at the controlled D3 entrance and send controller inputs
+after setup. Combat positions and timings differ across engines.
 The connected Java test, opening regressions, Bombite fuse/collision
 tests, and Slime Eye control test passed together (12 cases).
 PyBoy also reproduced the existing ROM Bell clear at frame 30841.

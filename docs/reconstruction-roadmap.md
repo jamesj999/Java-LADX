@@ -72,14 +72,16 @@ checkpoint 2229 and PyBoy at 2194.
   `$4A`. From there both defeat the Dodongo Snakes, enter the Boots room from the west,
   obtain the Boots and jump both pits with the previously earned Feather to
   collect the Nightmare Key. Both return across the pits and earn the
-  small keys in `$4D` and `$48`.
+  small keys in `$4D` and `$48`. Separate Java and ROM inputs continue
+  through all four key blocks, the Thwomp passage, Slime Eye and Sea
+  Lily’s Bell.
 - [Slime Eye](evidence/slime-eye-controls.md) is connected through the production
   engine. A directly initialized D3 encounter completes with normal buttons
   only after setup, including both halves and heart collection. Live ROM
   checkpoints exposed and verified specific sword/boots/recoil/death corrections.
   Live trajectories, damage and pictures still differ. Earlier
   [fixed-pose and injected-handler comparisons](evidence/slime-eye-half-motion.md)
-  remain scoped; there is no normal-route D3 completion claim.
+  remain scoped to those encounters.
 - The Angler Key opens the waterfall in overworld room `$2B`. The drained
   cliff approach from `$1B` reaches D4 before and after reopening the save.
   [Waterfall and entry evidence](evidence/angler-key-waterfall.md)
