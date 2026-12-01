@@ -88,6 +88,7 @@ final class EntityInputCache {
             boolean birdKey,
             boolean tailKey,
             int tradeItem,
+            int exchangingTradeItem,
             boolean hasToadstool,
             int powder,
             int leaves) {
@@ -96,10 +97,12 @@ final class EntityInputCache {
                 || progressInputs.birdKey() != birdKey
                 || progressInputs.tailKey() != tailKey
                 || progressInputs.tradeItem() != tradeItem
+                || progressInputs.exchangingTradeItem() != exchangingTradeItem
                 || progressInputs.hasToadstool() != hasToadstool
                 || progressInputs.powder() != powder
                 || progressInputs.leaves() != leaves) {
-            progressInputs = new ProgressInputs(heartPieces, birdKey, tailKey, tradeItem, hasToadstool, powder, leaves);
+            progressInputs = new ProgressInputs(
+                    heartPieces, birdKey, tailKey, tradeItem, exchangingTradeItem, hasToadstool, powder, leaves);
         }
         return progressInputs;
     }

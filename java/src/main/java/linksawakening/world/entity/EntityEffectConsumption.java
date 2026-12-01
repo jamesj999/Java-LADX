@@ -37,6 +37,7 @@ import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ThrownBackgroundCollisionEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
@@ -263,6 +264,12 @@ public final class EntityEffectConsumption {
     public List<WitchRewardEvent> consumePendingWitchRewardEvents() {
         List<WitchRewardEvent> events = List.copyOf(this.events.pendingWitchRewardEvents());
         this.events.clearPendingWitchRewardEvents();
+        return events;
+    }
+
+    public List<TradeSequenceEvent> consumePendingTradeSequenceEvents() {
+        List<TradeSequenceEvent> events = List.copyOf(this.events.pendingTradeSequenceEvents());
+        this.events.clearPendingTradeSequenceEvents();
         return events;
     }
 

@@ -44,6 +44,7 @@ final class RoomTransientState {
         dependencies.entityRuntimeState().outbox().pendingToadstoolRewards().clear();
         dependencies.entityRuntimeState().outbox().pendingWitchExchangeEvents().clear();
         dependencies.entityRuntimeState().outbox().pendingWitchRewardEvents().clear();
+        dependencies.entityRuntimeState().outbox().pendingTradeSequenceEvents().clear();
         dependencies.entityRuntimeState().outbox().pendingRoomDialogRequests().clear();
         dependencies.items().pendingManboTransition(false);
         dependencies.items().pendingInstrumentTransition(false);
@@ -95,6 +96,7 @@ final class RoomTransientState {
         dependencies.entityRuntimeState().outbox().pendingToadstoolRewards().clear();
         dependencies.entityRuntimeState().outbox().pendingWitchExchangeEvents().clear();
         dependencies.entityRuntimeState().outbox().pendingWitchRewardEvents().clear();
+        dependencies.entityRuntimeState().outbox().pendingTradeSequenceEvents().clear();
         dependencies.entityRuntimeState().outbox().pendingRoomDialogRequests().clear();
         dependencies.items().pendingManboTransition(false);
         dependencies.items().pendingInstrumentTransition(false);

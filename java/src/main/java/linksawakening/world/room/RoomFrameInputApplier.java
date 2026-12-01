@@ -53,6 +53,7 @@ final class RoomFrameInputApplier {
                 inputs.player().inventory().redTunic(),
                 inputs.player().inventory().pieceOfPower());
         story.setHouseNpcTradeItem(inputs.player().progress().tradeItem());
+        story.setTradeSequenceExchanging(inputs.player().progress().exchangingTradeItem());
         story.setChestPlayerLevels(
                 inputs.player().levels().shield(),
                 inputs.player().levels().sword(),

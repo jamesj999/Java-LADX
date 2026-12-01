@@ -6,6 +6,7 @@ import java.util.function.IntUnaryOperator;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.gpu.EntitySpriteTileSnapshot;
 import linksawakening.rom.Rom;
+import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomTables;
 import linksawakening.world.entity.handler.EntityHandlerFamilies;
 import linksawakening.world.entity.motion.WarpMotion;
@@ -13,6 +14,8 @@ import linksawakening.world.room.ChestContentsTable;
 
 /** Entity composition root: validates named inputs and constructs owners in dependency order. */
 public final class RoomEntityRuntimeBuilder {
+    private static final RomAddress TRADING_ITEM_DIALOGS = new RomAddress(0x07, 0x54C2);
+
     // Builder input; validated or resolved to an explicit source by build().
     private final RoomEntitySnapshot initial;
     private boolean indoorRoom;
@@ -145,6 +148,10 @@ public final class RoomEntityRuntimeBuilder {
         final SlimeEyeController.State slimeEyeState = new SlimeEyeController.State();
         final EntityBombState bombInteractionsState = new EntityBombState();
         final EntityStoryState storyState = new EntityStoryState();
+        if (romData != null) {
+            // TradingItemDialogs ($07:54C2): fourteen dialog low bytes indexed by wTradeSequenceItem - 1.
+            storyState.writeTradingItemDialogs(romData.u8Table(TRADING_ITEM_DIALOGS, 14));
+        }
         final EntityLiftState liftThrowState = new EntityLiftState();
         final EntityRewardState rewardsState = new EntityRewardState();
         final EntityPickupState pickupsState = new EntityPickupState();

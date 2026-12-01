@@ -42,6 +42,7 @@ import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ThrownBackgroundCollisionEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WitchExchangeEvent;
@@ -125,6 +126,8 @@ final class EntityEventChannels {
             outbox.channel(WitchExchangeEvent.class, "pendingWitchExchangeEvents");
     private final List<WitchRewardEvent> pendingWitchRewardEvents =
             outbox.channel(WitchRewardEvent.class, "pendingWitchRewardEvents");
+    private final List<TradeSequenceEvent> pendingTradeSequenceEvents =
+            outbox.channel(TradeSequenceEvent.class, "pendingTradeSequenceEvents");
     private final List<KeyQuicksandEvent> pendingKeyQuicksandEvents =
             outbox.channel(KeyQuicksandEvent.class, "pendingKeyQuicksandEvents");
     private final List<LikeLikeEvent> pendingLikeLikeEvents =
@@ -343,6 +346,22 @@ final class EntityEventChannels {
     /** Read-only live channel; valid for synchronous consumption before the next drain. */
     List<WitchRewardEvent> pendingWitchRewardEvents() {
         return pendingWitchRewardEventsView;
+    }
+
+    void tradeSequence(TradeSequenceEvent event) {
+        pendingTradeSequenceEvents.add(event);
+    }
+
+    void clearPendingTradeSequenceEvents() {
+        pendingTradeSequenceEvents.clear();
+    }
+
+    private final List<TradeSequenceEvent> pendingTradeSequenceEventsView =
+            Collections.unmodifiableList(pendingTradeSequenceEvents);
+
+    /** Read-only live channel; valid for synchronous consumption before the next drain. */
+    List<TradeSequenceEvent> pendingTradeSequenceEvents() {
+        return pendingTradeSequenceEventsView;
     }
 
     void projectileLaunch(RoamingEnemyMotion.LaunchRequest event) {

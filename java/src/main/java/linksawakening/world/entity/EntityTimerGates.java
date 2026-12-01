@@ -15,6 +15,7 @@ public final class EntityTimerGates {
     private boolean freezeHinoxTimers;
     private boolean freezeGenieTimers;
     private boolean freezeWitchTimers;
+    private boolean freezeTradeNpcTimers;
     private boolean freezePowderTimers;
     private boolean freezeBooBuddyTimers;
     private boolean freezeBowWowTimers;
@@ -129,6 +130,16 @@ public final class EntityTimerGates {
         return freezeGenieTimers;
     }
 
+    /** UpdateEntityTimers ($14:4D73) gate for the ported trading-sequence NPC types. */
+    public boolean freezeTradeNpcTimers() {
+        return freezeTradeNpcTimers;
+    }
+
+    public boolean freezeTradeNpcTimers(boolean value) {
+        freezeTradeNpcTimers = value;
+        return freezeTradeNpcTimers;
+    }
+
     public boolean freezeWitchTimers() {
         return freezeWitchTimers;
     }
@@ -197,6 +208,7 @@ public final class EntityTimerGates {
         freezeHinoxTimers = false;
         freezeGenieTimers = false;
         freezeWitchTimers = false;
+        freezeTradeNpcTimers = false;
         freezePowderTimers = false;
         freezeBooBuddyTimers = false;
         freezeBowWowTimers = false;

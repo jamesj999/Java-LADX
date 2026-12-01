@@ -188,6 +188,24 @@ public final class EntityRomConstants {
     public static final int ENTITY_TARIN = TarinRaccoonMotion.ENTITY_TYPE;
     public static final int ENTITY_BOW_WOW = 0x6D;
     public static final int ENTITY_KIKI_THE_MONKEY = 0xAD;
+    // Trading-sequence actors (constants/entities.asm).
+    public static final int ENTITY_TRADING_ITEM = 0xAF;
+    public static final int ENTITY_HONEYCOMB = 0xB3;
+    public static final int ENTITY_TARIN_BEEKEEPER = 0xB4;
+    public static final int ENTITY_BEAR = 0xB5;
+    public static final int ENTITY_PAPAHL = 0xB6;
+    public static final int ENTITY_MERMAID = 0xB7;
+    public static final int ENTITY_FISHERMAN_UNDER_BRIDGE = 0xB8;
+    public static final int ENTITY_WALRUS = 0xC4;
+    public static final int ENTITY_BUNNY_CALLING_MARIN = 0xC8;
+    public static final int ENTITY_MAD_BATTER = 0xCA;
+    public static final int ENTITY_BANANAS_SCHULE_SALE = 0xCD;
+    public static final int ENTITY_MERMAID_STATUE = 0xCE;
+    public static final int ENTITY_ANIMAL_D0 = 0xD0;
+    public static final int ENTITY_ANIMAL_D1 = 0xD1;
+    public static final int ENTITY_ANIMAL_D2 = 0xD2;
+    public static final int ENTITY_BUNNY_D3 = 0xD3;
+    public static final int ENTITY_MONKEY = 0xE0;
     public static final int ENTITY_DROPPABLE_SECRET_SEASHELL = 0x3D;
     public static final int SECRET_SEASHELL_HIDDEN_OPTIONS1 =
             ENTITY_OPT1_NO_GROUND_INTERACTION | ENTITY_OPT1_NO_WALL_COLLISION;

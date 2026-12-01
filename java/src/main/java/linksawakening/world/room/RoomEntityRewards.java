@@ -11,6 +11,7 @@ import linksawakening.world.entity.event.InstrumentCompletionEvent;
 import linksawakening.world.entity.event.RichardProgressEvent;
 import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.transition.Warp;
 
 /** RoomEntityRewards operations for the live room session. */
@@ -113,6 +114,33 @@ final class RoomEntityRewards {
         RoomEntityOutbox.append(
                 dependencies.entityRuntimeState().outbox().pendingWitchRewardEvents(),
                 loaded.entities().outbox().consumePendingWitchRewardEvents());
+    }
+
+    /**
+     * Applies trading-sequence room-status writes in emission order and forwards the player-state writes.
+     * Current-room writes follow SetRoomStatus20 ($18:7FB9) and func_007_560D ($07:560D): they OR into the
+     * saved table selected by the current map and refresh the live hRoomStatus copy.
+     */
+    void harvestTradeSequenceEvents(RoomRuntime loaded) {
+        List<TradeSequenceEvent> events = loaded.entities().outbox().consumePendingTradeSequenceEvents();
+        if (events.isEmpty()) return;
+        for (int eventIndex = 0; eventIndex < events.size(); eventIndex++) {
+            TradeSequenceEvent event = events.get(eventIndex);
+            switch (event.kind()) {
+                case CURRENT_ROOM_STATUS, CURRENT_ROOM_TABLE -> {
+                    byte[] status = loaded.room().mapCategory() == Warp.CATEGORY_OVERWORLD
+                            ? dependencies.roomState().overworldRoomStatus()
+                            : dependencies
+                                    .roomSessionViews()
+                                    .indoorStatusTableForMap(loaded.room().mapId());
+                    status[loaded.room().roomId()] |= (byte) event.value();
+                }
+                case OVERWORLD_ROOM_STATUS -> dependencies.roomState().overworldRoomStatus()[event.roomId()] |=
+                        (byte) event.value();
+                case TRADE_ITEM, TRADE_ITEM_WITH_TILES, EXCHANGING -> {}
+            }
+        }
+        RoomEntityOutbox.append(dependencies.entityRuntimeState().outbox().pendingTradeSequenceEvents(), events);
     }
 
     void harvestOwlEventCompletions(RoomRuntime loaded) {

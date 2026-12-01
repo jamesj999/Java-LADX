@@ -124,6 +124,7 @@ public final class EntityHandlerFamilies {
             AntiFairyHandler::install,
             GibdoHandler::install,
             ButterflyHandler::install,
+            TradingItemHandler::install,
             FireballShooterHandler::install,
             ThwimpHandler::install);
 

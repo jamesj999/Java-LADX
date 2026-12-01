@@ -103,6 +103,10 @@ public final class RewardOutputs {
         dependencies.entityRuntimeState().outbox().drainWitchRewardEvents(target);
     }
 
+    public void drainTradeSequenceEvents(RoomFrameDrain<linksawakening.world.entity.event.EntityRequest> target) {
+        dependencies.entityRuntimeState().outbox().drainTradeSequenceEvents(target);
+    }
+
     record Dependencies(RoomEntitySessionState entityRuntimeState) {
         Dependencies {
             Objects.requireNonNull(entityRuntimeState, "entityRuntimeState");

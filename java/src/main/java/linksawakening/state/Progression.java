@@ -14,6 +14,7 @@ public final class Progression {
     int seashells;
     boolean hasFlippers;
     int tradeSequenceItem;
+    int exchangingTradeSequenceItem;
     int medicineCount;
     int tailKeyCount;
     int anglerKeyCount;
@@ -63,6 +64,15 @@ public final class Progression {
 
     public void setTradeSequenceItem(int value) {
         tradeSequenceItem = clamp(value, 0, 0xFF);
+    }
+
+    /** {@code wExchangingTradeSequenceItem} ($DB7F); nonzero hides the trade slot until the next item is held. */
+    public int exchangingTradeSequenceItem() {
+        return exchangingTradeSequenceItem;
+    }
+
+    public void setExchangingTradeSequenceItem(int value) {
+        exchangingTradeSequenceItem = clamp(value, 0, 0xFF);
     }
 
     public int medicineCount() {

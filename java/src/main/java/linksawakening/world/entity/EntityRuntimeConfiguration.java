@@ -281,6 +281,16 @@ public final class EntityRuntimeConfiguration {
         this.story.writeHouseWalrusStatus(walrusStatus);
     }
 
+    public void setSavedRoomStatus(SavedRoomStatusView view) {
+        this.story.writeSavedRoomStatus(view);
+    }
+
+    /** Mirrors wExchangingTradeSequenceItem ($DB7F) from the player state before the entity tick. */
+    public void setTradeSequenceExchanging(int value) {
+        EntitySlotValidation.validateByte(value, "Exchanging trade item");
+        this.story.writeTradeExchanging(value);
+    }
+
     public void setChestPlayerLevels(int shieldLevel, int swordLevel, int powerBraceletLevel) {
         EntitySlotValidation.validateByte(shieldLevel, "Shield level");
         EntitySlotValidation.validateByte(swordLevel, "Sword level");

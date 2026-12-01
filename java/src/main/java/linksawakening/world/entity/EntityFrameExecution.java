@@ -14,12 +14,14 @@ import linksawakening.world.entity.event.LikeLikeEvent;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
 import linksawakening.world.entity.event.LinkFacingRequest;
 import linksawakening.world.entity.event.LinkFallenPoseRequest;
+import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
 import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
 import linksawakening.world.entity.event.SlimeKeyRewardEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WitchExchangeEvent;
@@ -241,6 +243,10 @@ public final class EntityFrameExecution {
         events.linkFallenPose(event);
     }
 
+    public void emit(LinkHeldItemPoseRequest event) {
+        events.linkHeldItemPose(event);
+    }
+
     public void emit(LinkMotionBlockRequest event) {
         events.linkMotionBlock(event);
     }
@@ -271,6 +277,10 @@ public final class EntityFrameExecution {
 
     public void emit(WitchExchangeEvent event) {
         events.witchExchange(event);
+    }
+
+    public void emit(TradeSequenceEvent event) {
+        events.tradeSequence(event);
     }
 
     public void emit(WitchRewardEvent event) {

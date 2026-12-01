@@ -13,6 +13,7 @@ import linksawakening.world.entity.event.RichardProgressEvent;
 import linksawakening.world.entity.event.SlimeKeyRewardEvent;
 import linksawakening.world.entity.event.SwordPickupRewardEvent;
 import linksawakening.world.entity.event.ToadstoolRewardEvent;
+import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 
@@ -47,6 +48,7 @@ final class RoomEntityOutbox {
     private final List<ToadstoolRewardEvent> pendingToadstoolRewards = new ArrayList<>();
     private final List<WitchExchangeEvent> pendingWitchExchangeEvents = new ArrayList<>();
     private final List<WitchRewardEvent> pendingWitchRewardEvents = new ArrayList<>();
+    private final List<TradeSequenceEvent> pendingTradeSequenceEvents = new ArrayList<>();
     private final List<DialogRequest> pendingRoomDialogRequests = new ArrayList<>();
     private int pendingRoomMusicTrack = -1;
 
@@ -134,6 +136,10 @@ final class RoomEntityOutbox {
         rewardDrain.drain(pendingWitchRewardEvents, target);
     }
 
+    void drainTradeSequenceEvents(RoomFrameDrain<linksawakening.world.entity.event.EntityRequest> target) {
+        rewardDrain.drain(pendingTradeSequenceEvents, target);
+    }
+
     List<DialogRequest> pendingRoomDialogRequests() {
         return this.pendingRoomDialogRequests;
     }
@@ -184,6 +190,10 @@ final class RoomEntityOutbox {
 
     List<WitchRewardEvent> pendingWitchRewardEvents() {
         return this.pendingWitchRewardEvents;
+    }
+
+    List<TradeSequenceEvent> pendingTradeSequenceEvents() {
+        return this.pendingTradeSequenceEvents;
     }
 
     int pendingRoomMusicTrack() {
