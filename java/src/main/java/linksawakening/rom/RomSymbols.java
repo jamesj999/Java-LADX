@@ -437,4 +437,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_018_6679 = new RomAddress(0x18, 0x6679);
     public static final RomAddress Data_018_66A3 = new RomAddress(0x18, 0x66A3);
     public static final RomAddress Data_018_673A = new RomAddress(0x18, 0x673A);
+    public static final RomAddress Overworld1BAlt = new RomAddress(0x09, 0x4C0F);
+    public static final RomAddress Overworld2BAlt = new RomAddress(0x09, 0x509A);
+    public static final RomAddress RoomGBCOverlay1BAlt = new RomAddress(0x27, 0x50E0);
+    public static final RomAddress RoomGBCOverlay2BAlt = new RomAddress(0x27, 0x5130);
+    public static final RomAddress Data_007_6942 = new RomAddress(0x07, 0x6942);
+    public static final RomAddress Data_007_695B = new RomAddress(0x07, 0x695B);
+    public static final RomAddress Data_007_695F = new RomAddress(0x07, 0x695F);
+    public static final RomAddress Data_01A_6FE5 = new RomAddress(0x1A, 0x6FE5);
+    public static final RomAddress Data_01A_6F81 = new RomAddress(0x1A, 0x6F81);
+    public static final RomAddress Data_01A_70AD = new RomAddress(0x1A, 0x70AD);
+    public static final RomAddress Data_01A_7049 = new RomAddress(0x1A, 0x7049);
 }

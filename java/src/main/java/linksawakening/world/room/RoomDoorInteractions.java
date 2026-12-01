@@ -189,6 +189,22 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     @Override
+    public boolean tryUnlockAnglersTunnelKeyhole(
+            int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType, boolean hasAnglerKey) {
+        RoomRuntime loaded = rooms.currentOrNull();
+        return loaded != null
+                && tryUnlockOverworldDungeonKeyhole(
+                        loaded.contents(),
+                        linkPixelX,
+                        linkPixelY,
+                        linkDirection,
+                        collisionType,
+                        RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE,
+                        hasAnglerKey,
+                        0x32);
+    }
+
+    @Override
     public boolean tryUnlockFaceShrineKeyhole(
             int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType, boolean hasFaceKey) {
         RoomRuntime loaded = rooms.currentOrNull();
@@ -205,8 +221,9 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     @Override
-    public int tickTailCaveKeyholeSequence() {
-        return rooms.intOr(this, 0, (room, doors) -> doors.tickTailCaveKeyholeSequence(room.contents()));
+    public int tickTailCaveKeyholeSequence(int frameCounter) {
+        var room = rooms.currentOrNull();
+        return room == null ? 0 : tickTailCaveKeyholeSequence(room.contents(), frameCounter);
     }
 
     @Override
@@ -569,7 +586,9 @@ final class RoomDoorInteractions implements RoomDoors {
 
         dependencies.roomState().overworldRoomStatus()[roomId] |= (byte) ROOM_STATUS_EVENT_1;
         if (roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE) {
-            contents.puzzles().faceShrineOpening(new FaceShrineOpening());
+            contents.puzzles().dungeonOpening(new FaceShrineOpening());
+        } else if (roomId == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE) {
+            contents.puzzles().dungeonOpening(new AnglersTunnelOpening());
         } else {
             contents.puzzles().tailCaveKeyholeCountdown(TAIL_CAVE_RUMBLE_INITIAL_COUNTDOWN);
         }
@@ -578,9 +597,9 @@ final class RoomDoorInteractions implements RoomDoors {
         return true;
     }
 
-    int tickTailCaveKeyholeSequence(RoomContents contents) {
-        var opening = contents.puzzles().faceShrineOpening();
-        if (opening != null) return opening.tick(contents, dependencies);
+    int tickTailCaveKeyholeSequence(RoomContents contents, int frameCounter) {
+        var opening = contents.puzzles().dungeonOpening();
+        if (opening != null) return opening.tick(contents, dependencies, frameCounter);
         this.tickNextWorldMusicTrackCountdown(contents);
         if (contents.puzzles().tailCaveKeyholeCountdown() == 0) {
             contents.puzzles().tailCaveFinalMotionBlockPending(false);
@@ -624,7 +643,7 @@ final class RoomDoorInteractions implements RoomDoors {
     }
 
     boolean tailCaveKeyholeSequenceActive(RoomContents contents) {
-        return contents.puzzles().faceShrineOpening() != null
+        return contents.puzzles().dungeonOpening() != null
                 || contents.puzzles().tailCaveKeyholeCountdown() != 0
                 || contents.puzzles().tailCaveFinalMotionBlockPending();
     }

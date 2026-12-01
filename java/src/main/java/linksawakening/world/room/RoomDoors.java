@@ -40,10 +40,17 @@ public interface RoomDoors {
     boolean tryUnlockKeyCavernKeyhole(
             int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType, int goldenLeavesCount);
 
+    boolean tryUnlockAnglersTunnelKeyhole(
+            int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType, boolean hasAnglerKey);
+
     boolean tryUnlockFaceShrineKeyhole(
             int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType, boolean hasFaceKey);
 
-    int tickTailCaveKeyholeSequence();
+    default int tickTailCaveKeyholeSequence() {
+        return tickTailCaveKeyholeSequence(0);
+    }
+
+    int tickTailCaveKeyholeSequence(int frameCounter);
 
     boolean tailCaveKeyholeSequenceActive();
 }

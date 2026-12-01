@@ -259,6 +259,14 @@ public final class ActiveLinkPhase {
                             this.playerLink.position().romCollisionType(),
                             this.playerState.progression().goldenLeavesCount());
             rooms.doors()
+                    .tryUnlockAnglersTunnelKeyhole(
+                            collisionProbeX,
+                            collisionProbeY,
+                            Direction.fromJavaOrUnknown(
+                                    this.playerLink.animation().direction()),
+                            this.playerLink.position().romCollisionType(),
+                            this.playerState.progression().anglerKeyCount() != 0);
+            rooms.doors()
                     .tryUnlockFaceShrineKeyhole(
                             collisionProbeX,
                             collisionProbeY,

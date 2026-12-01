@@ -98,7 +98,7 @@ public final class LinkEquipmentPhase {
         }
 
         if (!dialogBlocksGameplay) {
-            int rumbleHorizontal = this.rooms.doors().tickTailCaveKeyholeSequence();
+            int rumbleHorizontal = this.rooms.doors().tickTailCaveKeyholeSequence(this.clock.value());
             this.scrollController.setScriptedScreenShakeHorizontal(
                     this.rooms.doors().tailCaveKeyholeSequenceActive(), rumbleHorizontal);
         }

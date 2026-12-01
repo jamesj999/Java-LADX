@@ -47,6 +47,9 @@ and dies on the return through the forest.
   Live trajectories, damage and pictures still differ. Earlier
   [fixed-pose and injected-handler comparisons](evidence/slime-eye-half-motion.md)
   remain scoped; there is no normal-route D3 completion claim.
+- The Angler Key opens the waterfall in overworld room `$2B`. The drained
+  cliff approach from `$1B` reaches D4 before and after reopening the save.
+  [Waterfall and entry evidence](evidence/angler-key-waterfall.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive
