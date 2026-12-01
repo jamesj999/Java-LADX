@@ -26,3 +26,42 @@ The Smasher session observes an enemy throw that can damage Link, then uses the 
 The open pit uses the engine's indoor pit collision and slip timing. Its pull, centering and fall-trigger frame can differ from bank 04. Java removes the ball and active arena hazards immediately on lethal damage. The ROM also gives dying children a destruction presentation. Floor shake, impact debris, shield interactions, frame-by-frame motion, OAM and audio parity remain outside these comparisons. The checks cover the Face Shrine rooms and in-session persistence. They do not cover the later Smasher rematch or a continuous dungeon playthrough.
 
 All ten focused Gradle cases passed. They covered both Face Shrine fights, the D4/D5 boss regressions for Angler Fish, Cue Ball and Slime Eel, and the D4–D6 reward rooms. The separate opening regression completed all 22 checkpoints of `tools/opening/house-route.tsv`, SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. Link arrived in overworld A2 at (88,82) with shield level 1 and 24 health. Capture files stayed outside the repository.
+
+## Southern Face Shrine and the Face Key
+
+From a staged bow-equipped approach in overworld room `$AC`, controller inputs
+took Link through the fixed door into `$16:$8F` and north to the Knight in
+`$16:$7F`. In Java and English DX v1.0, twelve arrow hits took the Knight from
+12 HP to zero, the Knight dropped the Face Key, and Link walked up to collect it.
+Neither run repositioned Link or the Knight during the fight.
+
+The ROM updates Z even at zero velocity and applies two units of gravity at
+`$06:536D`. The previous Java guard kept the Knight from starting its ordinary
+pursuit hops. With the guard removed, the grounded pursuit and landing branches
+run. Two earlier unit expectations for the slam tick and rubble Y changed by
+one to include the initial gravity step.
+
+Bank 03 checks a dropped key's height at `$5CDC` before testing contact.
+A special key starts the item music and the `$68`-tick pickup at `$64A5`.
+During the presentation `HoldEntityAboveLink` selects the item pose and blocks
+movement. The Face Key variant triggers dialog `$0A4` and writes the key byte
+when the countdown reaches `$10`. Java now applies the hold to the dungeon
+keys and the fourth Master Stalfos encounter's hookshot.
+
+Run `python tools/face-shrine/armos-knight.py ROM` with PyBoy. The script
+redirects the house exit, equips Link and sets starting health before the shrine
+approach. From the first Up input it only reads memory and sends buttons.
+The ROM reached zero HP at frame 961 and awarded the key at frame 1467 with
+room status `$9C`. The script SHA-256 was
+`a1defaa576d393123206c6ad0e3805e19409065f37ef723dcfb00cc7c68659a2`.
+
+The Java regression `SouthernFaceShrineTest` carries the earned key into a
+staged approach to the northern keyhole in `$8C`. The shrine rises, the key
+stays in inventory, and walking up from the separate doorway path enters
+`$05:$D4`. Travel between the shrines and between the two northern paths
+was staged. The two fight drivers fire at different intervals. The comparison
+covers damage, defeat and reward, with exact trajectories and frame timing open.
+
+The integrated house replay cleared all 22 checkpoints, reaching overworld A2 at
+(88,82) with the shield and 24 health. Its Java state trace SHA-256 was
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.

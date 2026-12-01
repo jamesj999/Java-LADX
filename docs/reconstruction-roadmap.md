@@ -120,6 +120,9 @@ checkpoint 2229 and PyBoy at 2194.
   eight instruments, opens the shell and enters the maze’s first room.
   [Lesson and replay evidence](evidence/marin-ballad.md)
   [Original Egg performance comparison](evidence/egg-song.md)
+- In the Southern Face Shrine, twelve arrow hits defeat the Armos Knight. Java
+  uses the earned Face Key to raise and enter D6 from staged northern approaches.
+  [Shrine route and original-ROM comparison](evidence/face-shrine-encounters.md#southern-face-shrine-and-the-face-key)
 - In Yarna Desert, eight level-one sword hits defeat Lanmola. Java uses the
   earned Angler Key at the staged waterfall approach.
   [Fight, reward and keyhole evidence](evidence/angler-key-waterfall.md#earning-the-key-in-yarna-desert)

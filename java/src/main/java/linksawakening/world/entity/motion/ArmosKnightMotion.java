@@ -361,15 +361,14 @@ public final class ArmosKnightMotion {
             x = entity.x();
             y = entity.y();
             z = entity.z();
-            landed = false;
-            if (owner.speedZ[slot] != 0) {
-                z = ArmosKnightMotion.addSpeedToPosition(z, owner.speedZ[slot], owner.speedZAccumulator, slot);
-                owner.speedZ[slot] = (owner.speedZ[slot] - 2) & 0xFF;
-                if ((z & 0x80) != 0) {
-                    z = 0;
-                    owner.speedZ[slot] = 0;
-                    landed = true;
-                }
+            // $06:536D applies gravity even at zero speed. The next downward
+            // crossing supplies the landing flag that launches each small hop.
+            z = ArmosKnightMotion.addSpeedToPosition(z, owner.speedZ[slot], owner.speedZAccumulator, slot);
+            owner.speedZ[slot] = (owner.speedZ[slot] - 2) & 0xFF;
+            landed = (z & 0x80) != 0;
+            if (landed) {
+                z = 0;
+                owner.speedZ[slot] = 0;
             }
 
             variant = entity.spriteVariant();

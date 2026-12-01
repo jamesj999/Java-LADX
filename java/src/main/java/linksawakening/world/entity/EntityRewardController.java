@@ -438,19 +438,14 @@ public final class EntityRewardController {
                     : persistentClearMask(entity);
             if (entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT) {
                 if (owner.roomVariables.readEntityRoomId() == 0x80 || entity.spriteVariant() != 0) {
-                    owner.physicsTables.writeEnemyTransitionCountdown(
-                            entity.slot(), KeyDropPointMotion.TRANSITION_COUNTDOWN);
+                    startDungeonKeyPickup(entity);
                 } else {
                     owner.events.keyReward(new KeyRewardEvent(entity.slot(), ChestContentsTable.CHEST_SMALL_KEY));
                     owner.lifecycle.clearEntity(entity.slot());
                 }
             } else if (entity.type() == EntityRomConstants.ENTITY_HIDING_SLIME_KEY) {
                 // PickToadstoolOrDungeonKey, $03:63C7. Keep dispatching the active pickup handler.
-                owner.physicsTables.writeEnemyTransitionCountdown(
-                        entity.slot(), KeyDropPointMotion.TRANSITION_COUNTDOWN);
-                owner.events.sound(entity.slot(), entity.type(), EntityCombatEvent.SoundChannel.WAVE, 0x01);
-                owner.roomVariables.writeItemGetLockCountdown(KeyDropPointMotion.TRANSITION_COUNTDOWN);
-                owner.presentationState.writePendingMusicTrack(0x10);
+                startDungeonKeyPickup(entity);
             } else if (entity.type() == 0x35) {
                 owner.pickups.writeHeartPiecePickup(entity.slot(), new HeartPiecePickupMotion());
                 owner.physicsTables.writeEnemyTransitionCountdown(entity.slot(), 5);
@@ -478,11 +473,21 @@ public final class EntityRewardController {
                     entity.slot(), entity.type(), persistentClearMask, floating ? entity.spriteVariant() : -1);
         }
 
+        private void startDungeonKeyPickup(RoomEntity entity) {
+            owner.physicsTables.writeEnemyTransitionCountdown(entity.slot(), KeyDropPointMotion.TRANSITION_COUNTDOWN);
+            owner.events.sound(entity.slot(), entity.type(), EntityCombatEvent.SoundChannel.WAVE, 0x01);
+            owner.roomVariables.writeItemGetLockCountdown(KeyDropPointMotion.TRANSITION_COUNTDOWN);
+            owner.presentationState.writePendingMusicTrack(0x10);
+        }
+
         private boolean canCollect(RoomEntity entity, boolean swordPickup, boolean floatingType, boolean floating) {
             var secretSeashellMotion = owner.motions.get(SecretSeashellMotion.class, SecretSeashellMotion::new);
             return !(!entity.loaded()
                     || entity.status() != EntityStatus.ACTIVE
                     || !RoomEntityPickupRules.isPickable(entity.type())
+                    || (entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT
+                            && owner.roomVariables.readEntityRoomId() != 0x80
+                            && entity.z() != 0)
                     || (floatingType && !floating)
                     || (entity.type() == 0x35
                             && owner.pickups.readHeartPiecePickup(entity.slot()).started())

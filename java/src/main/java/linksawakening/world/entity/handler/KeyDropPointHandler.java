@@ -15,6 +15,8 @@ import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.KeyQuicksandEvent;
 import linksawakening.world.entity.event.KeyRewardEvent;
+import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
+import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.motion.KeyDropPointMotion;
 
 /** ROM handler stages for KeyDropPoint. */
@@ -77,6 +79,8 @@ final class KeyDropPointHandler {
             }
             slotState.keyDropTransitionActive(keyUpdate.holdAboveLink());
             if (slotState.keyDropTransitionActive()) {
+                state.emit(new LinkMotionBlockRequest(slot));
+                state.emit(new LinkHeldItemPoseRequest(slot));
                 slotState.updated(withPositionAndVariant(
                         slotState.updated(),
                         frameInput.linkEntityX(),

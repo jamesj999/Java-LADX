@@ -219,7 +219,7 @@ final class ArmosKnightRuntimeTest {
         assertEquals(5, runtime.bosses().armosKnightState(0));
         assertEquals(0x10, runtime.bosses().armosKnightTransitionCountdown(0));
 
-        for (int frame = 0x11A; frame <= 0x130; frame++) {
+        for (int frame = 0x11A; frame <= 0x131; frame++) {
             runtime.tick(EntityTestFrames.frame(runtime, frame, 0x50, 0x60, () -> 0));
         }
         assertEquals(7, runtime.bosses().armosKnightState(0));
@@ -231,7 +231,7 @@ final class ArmosKnightRuntimeTest {
         assertEquals(
                 List.of(new ScreenShakeRequest(0, 0x30, 0x04)), runtime.outbox().consumePendingScreenShakeRequests());
 
-        for (int frame = 0x131; frame <= 0x160; frame++) {
+        for (int frame = 0x132; frame <= 0x161; frame++) {
             runtime.tick(EntityTestFrames.frame(runtime, frame, 0x50, 0x60, () -> 0));
         }
         assertEquals(2, runtime.bosses().armosKnightState(0));
