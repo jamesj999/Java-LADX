@@ -126,7 +126,8 @@ public final class EntityHandlerFamilies {
             ButterflyHandler::install,
             TradingItemHandler::install,
             FireballShooterHandler::install,
-            ThwimpHandler::install);
+            ThwimpHandler::install,
+            BeetleSpawnerHandler::install);
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         BouldersHandler.install(registry, rom);

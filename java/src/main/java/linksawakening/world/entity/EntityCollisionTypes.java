@@ -197,6 +197,7 @@ final class EntityCollisionTypes {
                     ENTITY_THREE_OF_A_KIND,
                     ENTITY_WITCH_RAT,
                     EntityRomConstants.ENTITY_THWIMP,
+                    EntityRomConstants.ENTITY_BEETLE_SPAWNER,
                     0xE4 -> true;
             default -> false;
         };

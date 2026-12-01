@@ -13,6 +13,7 @@ import java.util.Objects;
 import linksawakening.world.entity.SlimeEyeController.SlimeEyeCombatFrame;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.motion.ArmosMotion;
+import linksawakening.world.entity.motion.BeetleSpawnerMotion;
 import linksawakening.world.entity.motion.BombiteMotion;
 import linksawakening.world.entity.motion.BooBuddyMotion;
 import linksawakening.world.entity.motion.CrowMotion;
@@ -273,6 +274,13 @@ public final class EntityCombatResolver {
             var guard = runtime.motions.get(CueBallController.Guard.class, CueBallController.Guard::new);
             runtime.physicsTables.writeEntityOptions1Override(
                     slot.entity.slot(), guard.options(slot.entity, frame.linkEntityX(), frame.linkEntityY()));
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_BEETLE_SPAWNER
+                && !runtime.motions
+                        .get(BeetleSpawnerMotion.class, BeetleSpawnerMotion::new)
+                        .isBeetle(slot.entity.slot())) {
+            // Only the $15:757F beetle branch calls DefaultEnemyDamageCollisionHandler.
+            return false;
         }
         var hinoxMotion = runtime.motions.get(HinoxMotion.class, HinoxMotion::new);
         if (slot.entity.type() == EntityRomConstants.ENTITY_HINOX

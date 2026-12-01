@@ -344,4 +344,5 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_007_6F8D = new RomAddress(0x07, 0x6F8D);
     public static final RomAddress Data_007_6FA1 = new RomAddress(0x07, 0x6FA1);
     public static final RomAddress HookshotSpriteData = new RomAddress(0x03, 0x5C47);
+    public static final RomAddress BeetleSpriteVariants = new RomAddress(0x15, 0x7577);
 }

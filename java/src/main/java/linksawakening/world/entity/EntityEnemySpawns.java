@@ -233,6 +233,49 @@ public final class EntityEnemySpawns {
         this.physicsTables.writeDynamicEntitySpawnedThisFrame(freeSlot, true);
     }
 
+    /**
+     * SpawnNewEntityInRange followed by the caller's physics and transition
+     * writes. The new entity starts ACTIVE at the source position with
+     * ConfigureNewEntity's tables and an ignore-hits countdown of one.
+     *
+     * @return the new slot, or -1 when slots {@code highestSlot..0} are full
+     */
+    public int spawnInRange(RoomEntity source, int type, int highestSlot, int physicsFlags, int transitionCountdown) {
+        int freeSlot = this.slots.findFree(highestSlot);
+        if (freeSlot < 0) return -1;
+        EntitySpriteDefinition definition = this.slotProperties.spriteDefinitionFor(type);
+        RoomEntity spawned = new RoomEntity(
+                freeSlot,
+                -1,
+                type,
+                source.x(),
+                source.y(),
+                EntityStatus.ACTIVE,
+                definition,
+                definition.supported() ? 0 : -1,
+                0,
+                0,
+                source.z(),
+                -1,
+                false);
+        this.slots.replace(freeSlot, spawned);
+        this.lifecycle.initializeHealthGroup(freeSlot);
+        this.physicsTables.writeBaseEntityFlipAttribute(freeSlot, 0);
+        this.physicsTables.writeEntityOptions1Override(freeSlot, -1);
+        this.combatTables.writeEnemyHitboxFlags(freeSlot, initialHitboxFlags(type));
+        this.combatTables.writeEnemyStunnedCountdown(freeSlot, 0);
+        this.combatTables.writeDyingCountdown(freeSlot, 0);
+        this.combatTables.writePowerRecoilDeath(freeSlot, false);
+        this.combatTables.writeEnemyHealth(freeSlot, this.slotProperties.initialHealth(type));
+        this.combatTables.writeEnemyFlashCountdown(freeSlot, 0);
+        this.combatTables.writeEnemyIgnoreHitsCountdown(freeSlot, 1);
+        this.motions.get(EnemyRecoilMotion.class, EnemyRecoilMotion::new).clear(freeSlot);
+        this.physicsTables.writeEnemyPhysicsFlags(freeSlot, physicsFlags & 0xFF);
+        this.physicsTables.writeEnemyTransitionCountdown(freeSlot, transitionCountdown & 0xFF);
+        this.physicsTables.writeDynamicEntitySpawnedThisFrame(freeSlot, true);
+        return freeSlot;
+    }
+
     public void spawnZoraProjectile(ZoraMotion.ProjectileSpawn spawn) {
         spawnFlashingGopongaProjectile(
                 spawn.x(), spawn.y(), spawn.speedX(), spawn.speedY(), GopongaProjectileMotion.HEALTH_OVERRIDE);

@@ -254,6 +254,7 @@ public final class EntityTypeRules {
                 || type == ENTITY_BUZZ_BLOB
                 || type == ENTITY_SAND_CRAB
                 || type == ENTITY_URCHIN
+                || type == EntityRomConstants.ENTITY_BEETLE_SPAWNER
                 || isRoamingEnemyType(type)
                 || usesBank6Recoil(type)
                 || isGhiniType(type);

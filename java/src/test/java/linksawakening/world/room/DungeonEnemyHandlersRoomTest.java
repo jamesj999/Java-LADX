@@ -1,5 +1,6 @@
 package linksawakening.world.room;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_BEETLE_SPAWNER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_FIREBALL_SHOOTER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_GOPONGA_FLOWER_PROJECTILE;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_THWIMP;
@@ -121,6 +122,63 @@ final class DungeonEnemyHandlersRoomTest {
         assertTrue(
                 contact.stream().anyMatch(event -> event.slot() == thwimp.slot() && event.linkDamage() == 4),
                 "EntityDamagesForGroup[0] applies on contact");
+    }
+
+    @Test
+    void overworldBeetleSpawnerReleasesBeetlesWhileLinkIsNear() {
+        RoomSession session = newSession();
+        session.rooms().loadOverworld(0x89);
+        RoomEntity spawner = findEntity(session, ENTITY_BEETLE_SPAWNER);
+        int linkX = spawner.x() - 4;
+        int linkY = spawner.y() - 6;
+
+        RoomEntity beetle = null;
+        int frame = 0;
+        for (; frame < 0x48 && beetle == null; frame++) {
+            tick(session, frame, linkX, linkY);
+            assertEquals(-1, inSlot(session, spawner.slot()).spriteVariant(), "The spawner never renders");
+            beetle = entities(session).stream()
+                    .filter(entity -> entity.type() == ENTITY_BEETLE_SPAWNER && entity.slot() != spawner.slot())
+                    .findFirst()
+                    .orElse(null);
+        }
+        assertNotNull(beetle, "The 64-step inertia counter releases a beetle");
+        assertTrue(beetle.slot() <= 4, "SpawnNewEntityInRange searches slots 4..0");
+        assertEquals(spawner.x(), beetle.x());
+        assertEquals(spawner.y(), beetle.y());
+        assertTrue(beetle.spriteDefinition().supported(), "BeetleSpriteVariants decode from the ROM");
+
+        int beetleSlot = beetle.slot();
+        for (int step = 0; step < 0x10; step++) tick(session, frame++, linkX, linkY);
+        RoomEntity moved = inSlot(session, beetleSlot);
+        assertTrue(distance(moved, linkX, linkY) < distance(beetle, linkX, linkY), "The beetle walks toward Link");
+
+        var combat = RoomSessionInspection.loadedRoom(session).entities().combat();
+        // A sword box spanning the spawner and the nearby beetle.
+        List<EntityCombatEvent> hits = combat.resolveCombat(new EntitySwordContactFrame(
+                beetleSlot ^ 1, 0x10, 0x10, false, true, true, spawner.x() - 2, 0x08, spawner.y() - 4, 0x08));
+        assertTrue(
+                hits.stream().noneMatch(event -> event.slot() == spawner.slot()),
+                "Only the beetle branch calls DefaultEnemyDamageCollisionHandler");
+        assertTrue(
+                hits.stream()
+                        .anyMatch(event -> event.slot() == beetleSlot && event.swordHit() && event.enemyDamage() > 0),
+                "The sword damages the beetle");
+    }
+
+    @Test
+    void beetleSpawnerWaitsWhileLinkIsFarAway() {
+        RoomSession session = newSession();
+        session.rooms().loadOverworld(0x89);
+        RoomEntity spawner = findEntity(session, ENTITY_BEETLE_SPAWNER);
+        for (int frame = 0; frame < 0x90; frame++) {
+            tick(session, frame, (spawner.x() + 0x40) & 0xFF, spawner.y());
+            assertEquals(
+                    1,
+                    entities(session).stream()
+                            .filter(entity -> entity.type() == ENTITY_BEETLE_SPAWNER)
+                            .count());
+        }
     }
 
     private static RoomEntity inSlot(RoomSession session, int slot) {

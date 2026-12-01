@@ -519,6 +519,7 @@ final class EntitySlotPipeline {
                                         && type != EntityRomConstants.ENTITY_MOLDORM
                                         && type != EntityRomConstants.ENTITY_SPIKE_TRAP
                                         && type != EntityRomConstants.ENTITY_THWIMP
+                                        && type != EntityRomConstants.ENTITY_BEETLE_SPAWNER
                                         && type != EntityRomConstants.ENTITY_SLIME_EYE
                                         && type != EntityRomConstants.ENTITY_GHOMA
                                         && type != EntityRomConstants.ENTITY_MASTER_STALFOS

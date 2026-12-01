@@ -4,6 +4,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ANTI_FAIRY
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ARMOS_KNIGHT;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ARMOS_STATUE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ARROW;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BEETLE_SPAWNER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BLOOPER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOMB;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOMBER;
@@ -828,6 +829,14 @@ final class EntitySpriteRegistrationData {
     }
 
     private static EntitySpriteRecipe overworldCreatureLookup(int entityType) {
+        if (entityType == ENTITY_BEETLE_SPAWNER) {
+            return EntitySpriteRecipe.pair(
+                    entityType,
+                    RomSymbols.BeetleSpriteVariants.bank(),
+                    RomSymbols.BeetleSpriteVariants.address(),
+                    2,
+                    0);
+        }
         if (entityType == ENTITY_CROW) {
             return EntitySpriteRecipe.pair(
                     entityType,

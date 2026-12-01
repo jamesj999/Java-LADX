@@ -136,3 +136,17 @@ The detached mask's weapon-grab follow-through remains open. The Flame
 Shooter, Fireball Shooter, both Tractor Devices, Knight, Anti-Kirby, Vire,
 Hopper, Flying Hopper Bombs, Beetle Spawner, Hardhit Beetle, Bouncing Boulder,
 Wrecking Ball, Thwimp and both Thwomp types retain their audit status.
+
+## Beetle spawner follow-up
+
+Overworld room `$89` loads the invisible `$B2` spawner. Bank `$15:750D`
+counts frames with Link in the proximity window on both axes and searches
+slots 4 down to 0 every 64 eligible frames. The spawned beetle starts
+toward Link. Bank `$15:757F` handles its movement, collision and later
+random direction changes. Sprite pairs come from ROM label
+`BeetleSpriteVariants` at `$15:7577`.
+
+The ROM-backed room test holds Link near the loaded spawner, observes a
+moving child, and applies a sword box overlapping both. Only the child
+takes damage. A second case keeps Link outside the window for 144 frames
+and observes no child. These checks use controlled Link coordinates.

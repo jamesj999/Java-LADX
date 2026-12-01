@@ -481,3 +481,4 @@ Data_007_6F79
 Data_007_6F8D
 Data_007_6FA1
 HookshotSpriteData
+BeetleSpriteVariants
