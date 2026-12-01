@@ -39,6 +39,9 @@ checkpoint 2229 and PyBoy at 2194.
 [Pothole Field and D3 entry](evidence/pothole-field-slime-key.md)
 [Castle route and checkpoints](evidence/kanalet-golden-leaves.md)
 
+The [fresh-file Java route](evidence/key-cavern-fresh-handoff.md#fresh-file-pegasus-boots)
+continues through the bomb refill, both Dodongos and the Pegasus Boots chest.
+
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
 - The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
@@ -180,9 +183,8 @@ checkpoint 2229 and PyBoy at 2194.
 
 ## Pending
 
-- Continue the [fresh Key Cavern route](evidence/key-cavern-fresh-handoff.md#fresh-file-continue-and-the-bomb-refill)
-  from the bomb refill in room `$40`. The replay has spent the first two
-  small keys and reaches the refill with half a heart.
+- Continue the [fresh Key Cavern route](evidence/key-cavern-fresh-handoff.md#fresh-file-pegasus-boots)
+  from the Pegasus Boots chest toward the Nightmare Key and Sea Lily’s Bell.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

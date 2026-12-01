@@ -105,15 +105,14 @@ eighth-hearts and frame counts are elapsed ticks.
 | 194444 | `02:40` | 4 | Entered the refill room after taking damage at the `$44` doorway |
 | 195003 | `02:40` | 4 | Jumped with Roc’s Feather and collected the floating refill, bringing the bomb count from 1 to 11 |
 
-The new replay blocker is leaving `$40` alive with the refill. Closing the
+This recording stopped at the live refill pickup in `$40`. Closing the
 inventory with a 55-frame pause let the Sword Moblin reach Link before he
 could jump. Shortening that pause and tapping B during the following frames
 collected the refill at (72,58). Extending that successful pickup with
 `right 16 0` and `down 46 0` led to a fatal contact at (92,61) on elapsed
-frame 195035. The committed route ends at the live pickup checkpoint.
-The known staged route reaches this room with 8 health units and clears
-its enemies before equipping the Feather. The fresh run demonstrates a
-combat and health bottleneck. It has yet to reach the Dodongos or Bell.
+frame 195035. The staged route reaches this room with 8 health units and
+clears its enemies before equipping the Feather. The fresh continuation
+below takes a second Continue after the Moblin hit.
 [Room and enemy records](../../LADX-Disassembly/src/data/rooms/indoors_a.asm) ·
 [Entity placements](../../LADX-Disassembly/src/data/entities/indoors_a.asm) ·
 [Staged D3 route](key-cavern-entrance-controls.md#connected-west-doorway-and-nightmare-key-route)
@@ -144,3 +143,54 @@ provides the comparison through the refill.
 | Continue suffix | `0875842e055f3d021639ac480071fe379567c4c26f5fc02e02f6abe30292b589` |
 | Full controller input | `c80fe271ec695927831391c50b08a3707f71863a82e1eb0015a4ff23db5c09b4` |
 | Full frame trace | `1e8316e3c94f6c5ad2cee8725bb22234dd05859baf1d47f4827be5484deb81b9` |
+
+## Fresh-file Pegasus Boots
+
+The [Boots continuation](../../tools/key-cavern/fresh-boots-java.tsv)
+replays the fatal Moblin hit after the refill, then selects **Continue**
+a second time. Link respawns with three hearts and all 11 earned bombs.
+He reopens the entrance and clears the Zols again, passes through the
+already-unlocked basement doors, and takes the conveyor stairs back to the
+upper floor. The heart and bomb in `$4A` bring him back to three hearts
+with 12 bombs.
+
+Link clears the Gels in `$49` and enters `$45` through the north shutter.
+He takes two hits during the first two feeds and finishes the first
+Dodongo with one heart left. Its fairy restores him to five hearts.
+Six bombs feed the pair. After the east shutter opens, Link enters
+`$46`, pushes the blocks and opens the Pegasus Boots chest.
+
+| Elapsed frames | Room | Health | Checkpoint |
+| ---: | :--- | ---: | :--- |
+| 195035 | `02:40` | 0 | Fatal Moblin hit after the refill |
+| 195637 | `02:52` | 24 | Second Continue with 11 bombs |
+| 199025 | `02:49` | 24 | Entered with 12 bombs after the `$4A` pickups |
+| 199784 | `02:49` | 24 | Final Gels defeated and shutters open |
+| 200052 | `02:45` | 24 | Reached both Dodongos with bombs equipped |
+| 200723 | `02:45` | 8 | First Dodongo defeated and fairy present |
+| 200855 | `02:45` | 40 | Fairy collected and healing complete |
+| 201196 | `02:45` | 40 | Second Dodongo defeated and east shutter open |
+| 201370 | `02:46` | 40 | Entered through the west doorway |
+| 201918 | `02:46` | 40 | At (72,58) with the Boots in inventory, the item dialog open and six bombs left |
+
+Rebuild `$out/java-continue.tsv` as above, then append the Boots input and
+run the stock Java capture from a fresh file.
+
+```sh
+cat "$out/java-continue.tsv" tools/key-cavern/fresh-boots-java.tsv > "$out/java-boots.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-boots.tsv" -PopeningOutput="$out/java-boots")
+```
+
+The single run uses the English DX v1.0 ROM identified above and ordinary
+controller input from startup through the item dialog. The stock capture
+completed all 2,647 checkpoints. Its first 195,003 frames match the
+previous trace through the refill byte for byte. This milestone covers
+the Java route through the Boots chest. The fresh-file ROM and the route
+beyond the Boots remain unverified here.
+
+| SHA-256 | Java |
+| --- | --- |
+| Boots suffix | `335b2611c42870cd7a72f26576f79526015be139d0649fea1b739a1d57fda52f` |
+| Full controller input | `eab5c61c4a91d6cafffb97b08231368b8064f8de844ed5d1947e64849c70d253` |
+| Full frame trace | `8831d884d65b6bbc9d541b7232af296aa8374a2a9eab0543a7f884767d2df721` |
