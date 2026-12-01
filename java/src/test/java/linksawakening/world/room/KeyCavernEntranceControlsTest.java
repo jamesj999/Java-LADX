@@ -71,6 +71,9 @@ final class KeyCavernEntranceControlsTest {
                         List.of("bomb-refill", "dodongo-room", "dodongo-clear", "boots-collected", "nightmare-key"),
                         checkpoints);
                 assertTrue(player.inventory().owns(InventoryItem.PEGASUS_BOOTS.romValue()));
+                checkpoints.clear();
+                replay(game, session, "small-keys-java.tsv", checkpoints);
+                assertEquals(List.of("zol-key", "pairodd-key"), checkpoints);
             } else {
                 assertEquals(List.of("wall-open", "pit-bank", "pit-fall"), checkpoints);
                 assertEquals(0, player.ammunition().bombCount());
@@ -145,6 +148,10 @@ final class KeyCavernEntranceControlsTest {
             if (!buttons.equals("none")) game.headlessButton(buttons, false);
             if (fields.length == 3) {
                 verifyCheckpoint(session, fields[2]);
+                if (fields[2].equals("bomb-refill")) {
+                    assertEquals(
+                            11, game.diagnostics().playerState().ammunition().bombCount());
+                }
                 checkpoints.add(fields[2]);
             }
         }
@@ -250,6 +257,11 @@ final class KeyCavernEntranceControlsTest {
                 assertEquals(0x47, room.roomId());
                 assertEquals(
                         1, session.dungeon().currentDungeonItemFlagsSnapshot()[DungeonItemState.NIGHTMARE_KEY_INDEX]);
+            }
+            case "zol-key", "pairodd-key" -> {
+                boolean zol = checkpoint.equals("zol-key");
+                assertEquals(zol ? 0x4D : 0x48, room.roomId());
+                assertEquals(zol ? 1 : 2, keys);
             }
             case "wall-open" -> {
                 assertEquals(0x4A, room.roomId());

@@ -73,6 +73,7 @@ def snapshot(m):
         "bombs": m[0xDB4D],
         "inventory": list(m[0xDB00:0xDB0C]),
         "small_keys": m[0xDBD0],
+        "nightmare_key": m[0xDBCF],
         "room_status": m[0xD900 + m[0xFFF6]],
         "entities": [
             dict(

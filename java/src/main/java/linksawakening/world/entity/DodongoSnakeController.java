@@ -106,7 +106,9 @@ public final class DodongoSnakeController {
             f.slot().setTransitionCountdown(entity.slot(), 64 + (random.getAsInt() & 31));
             snake.turns++;
             next = (snake.turns & 3) == 0
-                    ? EntityMotionMath.directionFromLinkToEntity(entity, f.inputs().linkEntityX(), f.inputs().linkEntityY()) ^ 1
+                    ? EntityMotionMath.directionFromLinkToEntity(
+                                    entity, f.inputs().linkEntityX(), f.inputs().linkEntityY())
+                            ^ 1
                     : random.getAsInt() & 3;
         }
         // GetRandomByte samples rLY on each retry. Java holds its scanline fixed for

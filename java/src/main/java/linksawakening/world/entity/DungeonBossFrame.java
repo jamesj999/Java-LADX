@@ -28,12 +28,7 @@ final class DungeonBossFrame {
 
     /** Shared bank $05 finish routine at $7E9D used by Ghoma and Dodongo Snake. */
     static void finishBankFivePairedBoss(EntityFrameExecution f, RoomEntity e) {
-        f.events()
-                .sound(
-                        e.slot(),
-                        e.type(),
-                        SoundChannel.NOISE,
-                        0x1A);
+        f.events().sound(e.slot(), e.type(), SoundChannel.NOISE, 0x1A);
         f.bossRewards().handleTerminalEnemyDeath(e, f.inputs().randomByteSupplier());
         for (RoomEntity other : f.entities()) {
             if (other.loaded() && (f.slotProperties().options1(other.slot()) & 0x80) != 0) {
