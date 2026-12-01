@@ -77,6 +77,11 @@ public record EntityProjectileEvent(
         }
     }
 
+    /** FlameShooterEntityHandler caps a newly granted damage cooldown at $1F. */
+    public int invincibilityAfterDamage(int countdown) {
+        return type == 0xE2 ? Math.min(countdown, 0x1F) : countdown;
+    }
+
     public enum Kind {
         SHIELD_BLOCK,
         LINK_DAMAGE,
