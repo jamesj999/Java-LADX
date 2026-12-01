@@ -234,3 +234,25 @@ The focused trading and BowWow regressions cover 15 tests. The opening house
 replay reached all 22 checkpoints and ended in $A2 at (88,82) with the shield.
 Route SHA-256 was `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 Java frame trace SHA-256 was `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## Dog Food to Bananas from a fresh game
+
+Append the [coastal route](../../tools/opening/sale-bananas-extension.tsv) after
+YipYip’s exchange. In English DX v1.0, the 30 input segments take Link from
+Mabe Village through Toronbo Shores into Sale’s house in $E3. He talks to
+Sale across the counter, accepts the exchange and walks back out with 40 health
+at (72,48) on checkpoint 1644. The recording uses buttons throughout.
+
+| Capture frame | Original-ROM observation |
+|---|---|
+| 139482 | Sale opens the Dog Food offer, dialog $1C7. |
+| 139899 | Accepting opens $1C8. Link still has Dog Food. |
+| 140179 | Sale opens $1CA during the meal. |
+| 140529 | The trade item changes from 3 to 4, Bananas. |
+| 140618 | The raised Bananas open $1CB. |
+| 140824 | Saved room $FE changes from $81 to $A1 after the presentation. |
+
+The original [Sale handler](../../LADX-Disassembly/src/code/entities/19_bananas_schule_sale.asm)
+writes the new inventory value before spawning the raised trading item.
+The combined route SHA-256 is `5007d6a9a260ca3deacc5a811cf61757c2856d63e934a5bc1772db6b2b537e7c`.
+The PyBoy frame trace SHA-256 is `db31a884fa2a5458ff0390bbb8dd93cc43eb8f784aab20b6862232ff7109c7ed`.
