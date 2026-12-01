@@ -54,6 +54,7 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_WIZROBE = 0x21;
     static final int ENTITY_WIZROBE_PROJECTILE = 0x22;
     static final int ENTITY_ARMOS_STATUE = 0x0F;
+    static final int ENTITY_KNIGHT = 0x51;
     static final int ENTITY_ARMOS_KNIGHT = 0x88;
     static final int ENTITY_HIDING_GHINI = 0x10;
     static final int ENTITY_GIANT_GHINI = 0x11;

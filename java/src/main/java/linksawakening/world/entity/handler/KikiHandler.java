@@ -31,7 +31,7 @@ final class KikiHandler {
     private boolean finished;
 
     private static final class Monkey {
-        int state, pose, direction, vx, vy, vz, arrivalTimer, index;
+        private int state, pose, direction, vx, vy, vz, arrivalTimer, index;
     }
 
     private KikiHandler(Rom rom, EntityFrameExecution f) {

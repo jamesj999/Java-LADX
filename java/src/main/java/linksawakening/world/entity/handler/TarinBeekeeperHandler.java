@@ -35,9 +35,9 @@ final class TarinBeekeeperHandler {
     private boolean swarm;
 
     private static final class Bee {
-        final int index;
-        int vx, vy, ax = 1, ay = 1;
-        boolean chasing;
+        private final int index;
+        private int vx, vy, ax = 1, ay = 1;
+        private boolean chasing;
 
         Bee(int index) {
             this.index = index;

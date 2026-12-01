@@ -58,6 +58,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_KID_70;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_KID_71;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_KID_72;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_KID_73;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_KNIGHT;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_LASER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_LASER_BEAM;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_LEEVER;
@@ -128,7 +129,6 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_YIP_YIP;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOMBIE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
-import static linksawakening.world.entity.EntityRomConstants.ENTITY_KNIGHT;
 
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
