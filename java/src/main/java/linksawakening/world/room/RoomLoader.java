@@ -63,12 +63,25 @@ public final class RoomLoader {
         }
         boolean raisedShrine = roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE
                 && (roomStatusFlags & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0;
-        if (raisedShrine) roomDataOffset = RomSymbols.Overworld8CAlt.offset();
+        RomAddress alternateOverlay = null;
+        if (raisedShrine) {
+            roomDataOffset = RomSymbols.Overworld8CAlt.offset();
+            alternateOverlay = RomSymbols.RoomGBCOverlay8CAlt;
+        }
+        // Both halves of the cascade read the lower room's status ($00:3201, $20:6DF6).
+        int entrance = RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE;
+        if ((roomId == 0x1B || roomId == entrance)
+                && overworldRoomStatus != null
+                && overworldRoomStatus.length > entrance
+                && (overworldRoomStatus[entrance] & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED) != 0) {
+            roomDataOffset = (roomId == entrance ? RomSymbols.Overworld2BAlt : RomSymbols.Overworld1BAlt).offset();
+            alternateOverlay = roomId == entrance ? RomSymbols.RoomGBCOverlay2BAlt : RomSymbols.RoomGBCOverlay1BAlt;
+        }
         int animatedTilesGroup = romData.u8(RomAddress.fromOffset(roomDataOffset));
         int floorObject = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));
         RoomObjectParseResult parsed = parser.parseOverworld(roomDataOffset + 2, floorObject, roomStatusFlags);
         int[] objects = parsed.roomObjectsArea();
-        RoomTilemap tilemap = tilemapBuilder.buildOverworld(roomId, objects, raisedShrine);
+        RoomTilemap tilemap = tilemapBuilder.buildOverworld(roomId, objects, alternateOverlay);
         RoomEntitySnapshot entities = loadEntities(new RoomEntityLoadInputs(
                 EntityRoomLoader.RoomTable.OVERWORLD,
                 roomId,

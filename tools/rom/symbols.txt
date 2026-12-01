@@ -563,3 +563,16 @@ Data_006_4650
 Data_006_4660
 Data_006_4727
 SmasherSpriteVariants
+
+# Angler's Tunnel cascade and drained overworld rooms
+Overworld1BAlt
+Overworld2BAlt
+RoomGBCOverlay1BAlt
+RoomGBCOverlay2BAlt
+Data_007_6942
+Data_007_695B
+Data_007_695F
+Data_01A_6FE5
+Data_01A_6F81
+Data_01A_70AD
+Data_01A_7049

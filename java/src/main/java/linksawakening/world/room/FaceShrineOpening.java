@@ -7,7 +7,7 @@ import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
 
 /** Room $8C branch of AnimateDungeonDoorOpening ($19:6841). */
-final class FaceShrineOpening {
+final class FaceShrineOpening implements DungeonOpening {
     private enum Phase {
         UNLOCK,
         SHAKE,
@@ -19,7 +19,8 @@ final class FaceShrineOpening {
     private int countdown;
     private int stage;
 
-    int tick(RoomContents contents, RoomDoorInteractions.Dependencies dependencies) {
+    @Override
+    public int tick(RoomContents contents, RoomDoorInteractions.Dependencies dependencies, int frameCounter) {
         var sound = dependencies.entityFrame().colorShellSoundSink();
         switch (phase) {
             case UNLOCK -> {
@@ -50,7 +51,7 @@ final class FaceShrineOpening {
                 if (++stage == 4) {
                     openDoor(contents, dependencies);
                     sound.play(GameplaySoundEvent.PUZZLE_SOLVED);
-                    contents.puzzles().faceShrineOpening(null);
+                    contents.puzzles().dungeonOpening(null);
                     contents.puzzles().tailCaveFinalMotionBlockPending(true);
                     return 0;
                 }

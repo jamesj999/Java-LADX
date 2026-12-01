@@ -53,11 +53,26 @@ final class RoomTilemapBuilder {
     }
 
     public RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea) {
-        return buildOverworld(roomId, roomObjectsArea, false);
+        return buildOverworld(roomId, roomObjectsArea, null);
     }
 
-    RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea, boolean raisedShrine) {
-        int[] overlay = loadGbcOverlay(roomId, raisedShrine);
+    RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea, RomAddress alternateOverlay) {
+        return buildFromOverlay(roomId, roomObjectsArea, loadGbcOverlay(roomId, alternateOverlay));
+    }
+
+    RoomTilemap rebuildOverworld(ActiveRoom room) {
+        // During the cascade, the live overlay contains just the rows drained so far.
+        if (room.roomId() == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE || room.roomId() == 0x1B) {
+            return buildFromOverlay(
+                    room.roomId(), room.roomObjectsArea(), room.gbcOverlay().clone());
+        }
+        var overlay = room.roomId() == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE && room.hasWarps()
+                ? RomSymbols.RoomGBCOverlay8CAlt
+                : null;
+        return buildOverworld(room.roomId(), room.roomObjectsArea(), overlay);
+    }
+
+    private RoomTilemap buildFromOverlay(int roomId, int[] roomObjectsArea, int[] overlay) {
         int[] renderValues = buildOverworldRenderValues(overlay, roomObjectsArea);
         return build(roomId, 0, false, roomObjectsArea, overlay, renderValues);
     }
@@ -202,7 +217,7 @@ final class RoomTilemapBuilder {
         return readRomByte(offset) | (readRomByte(offset + 1) << 8);
     }
 
-    private int[] loadGbcOverlay(int roomId, boolean raisedShrine) {
+    private int[] loadGbcOverlay(int roomId, RomAddress alternateOverlay) {
         int bank;
         int baseAddr;
         int overlayRoomIndex;
@@ -216,8 +231,8 @@ final class RoomTilemapBuilder {
             overlayRoomIndex = roomId - GBC_OVERLAY_BANK_B_START_ROOM;
         }
 
-        int overlayOffset = raisedShrine
-                ? RomSymbols.RoomGBCOverlay8CAlt.offset()
+        int overlayOffset = alternateOverlay != null
+                ? alternateOverlay.offset()
                 : RomBank.romOffset(bank, baseAddr + overlayRoomIndex * GBC_OVERLAY_ROOM_SIZE);
         int[] overlay = new int[GBC_OVERLAY_ROOM_SIZE];
         for (int i = 0; i < GBC_OVERLAY_ROOM_SIZE; i++) {
