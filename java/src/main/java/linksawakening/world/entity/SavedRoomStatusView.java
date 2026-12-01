@@ -32,7 +32,17 @@ public interface SavedRoomStatusView {
 
     /** Live view over caller-owned tables of at least {@code $100} bytes each. */
     static SavedRoomStatusView of(byte[] overworld, byte[] indoorA, byte[] indoorB) {
-        return new SavedRoomStatusView() {
+        class LiveTables implements SavedRoomStatusView {
+            private final byte[] overworld;
+            private final byte[] indoorA;
+            private final byte[] indoorB;
+
+            LiveTables(byte[] overworld, byte[] indoorA, byte[] indoorB) {
+                this.overworld = overworld;
+                this.indoorA = indoorA;
+                this.indoorB = indoorB;
+            }
+
             @Override
             public int overworld(int roomId) {
                 return Byte.toUnsignedInt(overworld[roomId & 0xFF]);
@@ -47,6 +57,7 @@ public interface SavedRoomStatusView {
             public int indoorB(int roomId) {
                 return Byte.toUnsignedInt(indoorB[roomId & 0xFF]);
             }
-        };
+        }
+        return new LiveTables(overworld, indoorA, indoorB);
     }
 }
