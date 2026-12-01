@@ -792,3 +792,7 @@ LoadPaletteForTilemap
 LoadRequestedGfx
 Data_017_48CD
 Data_017_49B7
+# Bank 15 library books
+Data_015_7E5F
+BookSpriteVariants
+Data_015_7EB0

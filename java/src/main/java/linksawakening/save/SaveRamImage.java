@@ -181,6 +181,14 @@ public final class SaveRamImage {
                 SaveRamLayout.DX2_COLOR_DUNGEON_ROOM_STATUS_SIZE);
     }
 
+    public void writeEggMazeSequenceOffset(int slot, int offset) {
+        bytes[
+                        SaveRamLayout.slotOffset(slot)
+                                + SaveRamLayout.mainOffset()
+                                + SaveRamLayout.MAIN_EGG_MAZE_SEQUENCE_OFFSET] =
+                (byte) offset;
+    }
+
     public void writeWorldMapRoom(int slot, int room) {
         SaveRamLayout.checkSlot(slot);
         requireByte(room, "world map room");

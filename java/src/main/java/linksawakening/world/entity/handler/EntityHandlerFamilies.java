@@ -142,6 +142,7 @@ public final class EntityHandlerFamilies {
             ButterflyHandler::install,
             TradingItemHandler::install,
             PapahlHandler::install,
+            BookHandler::install,
             PapahlsWifeHandler::install,
             GrandmaUlriraHandler::install,
             MrWriteHandler::install,

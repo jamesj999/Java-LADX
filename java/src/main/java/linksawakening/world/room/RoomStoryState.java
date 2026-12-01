@@ -161,6 +161,7 @@ final class RoomStoryState implements RoomStory {
         dependencies.location().shouldGetLostInMysteriousWoods(false);
         dependencies.entityFrame().recentRoomEntityClears().reset();
         Arrays.fill(dependencies.roomState().dungeonProgressFlags(), (byte) 0);
+        dependencies.roomState().setEggMazeSequenceOffset(0);
         dependencies.roomState().restoreEaglesTower(EaglesTowerState.INITIAL);
         dependencies.roomState().dungeonItemState().reset();
         dependencies.followers().followingNpcState(FollowingNpcState.none());

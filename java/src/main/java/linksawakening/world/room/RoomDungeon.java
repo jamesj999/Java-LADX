@@ -53,6 +53,10 @@ public interface RoomDungeon {
 
     byte[] dungeonProgressFlagsSnapshot();
 
+    int eggMazeSequenceOffset();
+
+    void setEggMazeSequenceOffset(int offset);
+
     EaglesTowerState eaglesTower();
 
     void restoreEaglesTower(EaglesTowerState state);

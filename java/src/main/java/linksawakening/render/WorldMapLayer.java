@@ -31,6 +31,13 @@ public final class WorldMapLayer implements HardwareRenderLayer {
     }
 
     public void open(int roomId, byte[] overworldStatuses) {
+        open(roomId, overworldStatuses, false);
+    }
+
+    private boolean libraryMap;
+
+    public void open(int roomId, byte[] overworldStatuses, boolean libraryMap) {
+        this.libraryMap = libraryMap;
         statuses = overworldStatuses.clone();
         playerRoom = cursor = iconRoom = roomId;
         icon = iconFor(cursor);
@@ -39,7 +46,7 @@ public final class WorldMapLayer implements HardwareRenderLayer {
         var attrTable = new RomAddress(0x20, 0x578B);
         for (int room = 0; room < 256; room++) {
             int cell = 34 + (room >> 4) * 32 + (room & 15);
-            boolean visited = (statuses[room] & 0x80) != 0;
+            boolean visited = libraryMap || (statuses[room] & 0x80) != 0;
             scene.tilemap()[cell] = visited ? rom.u8(tileTable.plus(room)) : 0x2C;
             scene.attrmap()[cell] = visited ? rom.u8(attrTable.plus(room)) : 1;
         }
@@ -54,7 +61,7 @@ public final class WorldMapLayer implements HardwareRenderLayer {
     public boolean moveCursor(int dx, int dy) {
         if (!isCursorMovementReady()) return false;
         int next = (((cursor >> 4) + dy) & 15) * 16 + ((cursor + dx) & 15);
-        if (statuses[next] == 0 || next == cursor) return false;
+        if ((!libraryMap && statuses[next] == 0) || next == cursor) return false;
         cursor = next;
         int nextIcon = iconFor(cursor);
         if (nextIcon != 0) {
@@ -77,7 +84,7 @@ public final class WorldMapLayer implements HardwareRenderLayer {
 
     private int specialLocation(int room) {
         int value = mapByte(0x5959 + room);
-        return value < 16 && (statuses[room] & 0x20) == 0 ? 0 : value;
+        return value < 16 && (libraryMap || (statuses[room] & 0x20) == 0) ? 0 : value;
     }
 
     private int iconFor(int room) {

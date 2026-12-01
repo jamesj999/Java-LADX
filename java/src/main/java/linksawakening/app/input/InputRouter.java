@@ -280,6 +280,10 @@ public final class InputRouter implements DebugScroll {
         var keys = input.inputConfig();
         var buttons = input.inputState();
         var rooms = world.roomSession();
+        if (rooms.entities().consumeLibraryMapRequest()) {
+            ((WorldMapScreen) actions.navigator().screen(ScreenKind.WORLD_MAP)).open(true);
+            return true;
+        }
         if (!buttons.wasPressed(keys.selectKey())
                 || buttons.isDown(keys.aKey())
                 || buttons.isDown(keys.bKey())

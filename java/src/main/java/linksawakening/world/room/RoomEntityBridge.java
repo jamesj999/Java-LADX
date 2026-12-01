@@ -37,6 +37,14 @@ final class RoomEntityBridge implements RoomEntities, RoomEntityOutputSource {
     private final LoadedRoomHandle rooms;
 
     @Override
+    public boolean consumeLibraryMapRequest() {
+        return rooms.test(room -> {
+            var library = room.entities().inspection().library();
+            return library != null && library.consumeMapRequest();
+        });
+    }
+
+    @Override
     public boolean consumeLetterPictureRequest() {
         return rooms.test(room -> room.entities().inspection().consumeLetterPictureRequest());
     }

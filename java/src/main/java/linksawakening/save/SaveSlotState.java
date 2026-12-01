@@ -74,6 +74,10 @@ public record SaveSlotState(
         return tower.room() == 0 ? tower.resetBall() : tower;
     }
 
+    public int eggMazeSequenceOffset() {
+        return rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_EGG_MAZE_SEQUENCE_OFFSET] & 0x18;
+    }
+
     public int worldMapRoom() {
         return Byte.toUnsignedInt(rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_WORLD_MAP_ROOM_OFFSET]);
     }

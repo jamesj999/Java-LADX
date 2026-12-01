@@ -34,6 +34,16 @@ public final class EntityRoomInspection {
         spriteTiles = tiles;
     }
 
+    private LibraryBooks library;
+
+    public void configureLibrary(LibraryBooks books) {
+        library = Objects.requireNonNull(books);
+    }
+
+    public LibraryBooks library() {
+        return library;
+    }
+
     private boolean letterPictureRequested;
 
     void requestLetterPicture() {

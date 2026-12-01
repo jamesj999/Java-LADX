@@ -52,6 +52,8 @@ public final class SaveRamLayout {
     public static final int MAIN_SHOP_THEFT_PENDING = 0x346;
     public static final int MAIN_THIEF_COUNT = 0x36E;
     public static final int DX3_PHOTOS1 = 1;
+    // wWindFishEggMazeSequenceOffset ($DB7C).
+    public static final int MAIN_EGG_MAZE_SEQUENCE_OFFSET = 0x37C;
     // wBoomerangTradedItem ($DB7D), checked when selecting shop stock.
     public static final int MAIN_BOOMERANG_TRADED_ITEM_OFFSET = 0x37D;
 

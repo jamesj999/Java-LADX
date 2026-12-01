@@ -61,8 +61,12 @@ public final class WorldMapScreen implements Screen {
     }
 
     public void open() {
+        open(false);
+    }
+
+    public void open(boolean libraryMap) {
         if (map == null) map = new WorldMapLayer(rom);
-        map.open(rooms.progress().worldMapRoom(), rooms.dungeon().overworldRoomStatusSnapshot());
+        map.open(rooms.progress().worldMapRoom(), rooms.dungeon().overworldRoomStatusSnapshot(), libraryMap);
         directionHeldFrames = 0;
         screens.menuTransition = new linksawakening.ui.MenuTransition(9);
         navigator.show(ScreenKind.WORLD_MAP);

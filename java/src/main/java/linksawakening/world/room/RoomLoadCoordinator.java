@@ -17,6 +17,7 @@ import linksawakening.rom.RomTables;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityRoomLoader;
+import linksawakening.world.entity.LibraryBooks;
 import linksawakening.world.entity.RomEnemyCombatTables;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.RoomEntityRuntimeBuilder;
@@ -344,6 +345,11 @@ final class RoomLoadCoordinator implements RoomRooms {
                         previous.background(),
                         previous.objects());
         RoomRuntime loaded = this.setActiveRoom(room, palettes.objects(), puzzles, overrides);
+        if (mapCategory == Warp.CATEGORY_INDOOR && mapId == 0x1D && roomId == 0xFA) {
+            loaded.entities().inspection().configureLibrary(new LibraryBooks(dependencies.romData(), () -> dependencies
+                    .roomState()
+                    .readEggMazeClue(dependencies.entityRandomByteSource())));
+        }
         if (mapCategory == Warp.CATEGORY_INDOOR && mapId == 6) {
             var tower = dependencies.roomState().eaglesTower();
             boolean transfer = carriedBall != null;

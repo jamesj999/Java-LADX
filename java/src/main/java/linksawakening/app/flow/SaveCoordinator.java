@@ -143,6 +143,7 @@ public final class SaveCoordinator implements SaveActions {
                         saved.indoorBRoomStatus(),
                         saved.colorDungeonRoomStatus());
         world.roomSession().dungeon().restoreDungeonItemFlags(saved.dungeonItemFlags(), saved.colorDungeonItemFlags());
+        world.roomSession().dungeon().setEggMazeSequenceOffset(saved.eggMazeSequenceOffset());
         world.roomSession().dungeon().restoreEaglesTower(saved.eaglesTower());
         world.roomSession().dungeon().restoreDungeonProgressFlags(saved.dungeonProgressFlags());
         world.roomSession().story().setBowWowState(saved.bowWowState());
@@ -261,6 +262,7 @@ public final class SaveCoordinator implements SaveActions {
                 dungeon.indoorBRoomStatusSnapshot(),
                 dungeon.colorDungeonRoomStatusSnapshot());
         store.writeDungeonItemFlags(slot, dungeon.dungeonItemFlagsSnapshot(), dungeon.colorDungeonItemFlagsSnapshot());
+        store.writeEggMazeSequenceOffset(slot, dungeon.eggMazeSequenceOffset());
         store.writeEaglesTower(slot, dungeon.eaglesTower());
         store.writeDungeonProgressFlags(slot, dungeon.dungeonProgressFlagsSnapshot());
         store.writeFollowers(slot, story.followerFlags());

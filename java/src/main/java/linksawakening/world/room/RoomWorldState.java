@@ -2,6 +2,7 @@ package linksawakening.world.room;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.function.IntSupplier;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
@@ -44,10 +45,6 @@ final class RoomWorldState implements RoomDungeon {
     private int eggMazeSequenceOffset;
     private int eggMazeProgress;
 
-    int eggMazeSequenceOffset() {
-        return eggMazeSequenceOffset;
-    }
-
     void resetEggMazeProgress() {
         eggMazeProgress = 0;
     }
@@ -59,6 +56,24 @@ final class RoomWorldState implements RoomDungeon {
         if (eggMazeProgress != 8) return false;
         resetEggMazeProgress();
         return true;
+    }
+
+    @Override
+    public int eggMazeSequenceOffset() {
+        return eggMazeSequenceOffset;
+    }
+
+    @Override
+    public void setEggMazeSequenceOffset(int offset) {
+        eggMazeSequenceOffset = offset & 0x18;
+    }
+
+    int readEggMazeClue(IntSupplier random) {
+        if ((indoorARoomStatus[0xFA] & RoomSessionRules.ROOM_STATUS_EVENT_2) == 0) {
+            setEggMazeSequenceOffset(random.getAsInt() << 3);
+            indoorARoomStatus[0xFA] |= RoomSessionRules.ROOM_STATUS_EVENT_2;
+        }
+        return 0x217 + (eggMazeSequenceOffset >>> 3);
     }
 
     private EaglesTowerState tower = EaglesTowerState.INITIAL;

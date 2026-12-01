@@ -128,6 +128,10 @@ public final class SaveRamStore {
         image.writeDungeonItemFlags(slot, dungeonItemFlags, colorDungeonItemFlags);
     }
 
+    public void writeEggMazeSequenceOffset(int slot, int offset) {
+        image.writeEggMazeSequenceOffset(slot, offset);
+    }
+
     public void writeEaglesTower(int slot, EaglesTowerState state) {
         image.writeEaglesTower(slot, state);
     }
