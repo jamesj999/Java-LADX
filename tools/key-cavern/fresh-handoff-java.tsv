@@ -1,0 +1,8 @@
+# Continue slime-key-java-extension.tsv and equip the earned Bracelet.
+a* dialog=0 20
+start 8 55
+left 1 12
+b 4 6
+start 8 55
+up y=108 1
+left x=72 1
