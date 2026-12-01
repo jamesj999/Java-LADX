@@ -803,11 +803,14 @@ final class RoomObjectMutations implements RoomTerrain {
     void advanceFacadeTerrain(RoomRuntime loaded) {
         var cells = loaded.room().roomObjectsArea();
         var pits = loaded.contents().overrides().facadePits();
-        for (var entry : pits.entrySet()) cells[entry.getKey()] = entry.getValue();
-        pits.clear();
+        if (!pits.isEmpty()) {
+            for (var entry : pits.entrySet()) cells[entry.getKey()] = entry.getValue();
+            pits.clear();
+        }
         var entities = loaded.entities();
         var floors = entities.outbox().consumeFacadeFloors();
-        for (var floor : floors) {
+        for (int i = 0; i < floors.size(); i++) {
+            var floor = floors.get(i);
             cells[RoomConstants.ROOM_OBJECTS_BASE + floor.location()] = floor.object();
             loaded.contents().overrides().facadeFloors().put(floor.location(), floor);
         }
