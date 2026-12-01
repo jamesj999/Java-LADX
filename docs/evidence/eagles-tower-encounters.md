@@ -1,0 +1,29 @@
+# Eagle’s Tower encounters
+
+Map 06 loads Grim Creeper and the dungeon warp in indoor B room 28. The rooftop encounter in side-view E8 loads the rider, then creates two escort bats and the bird. The bat formations, bat and feather speed selections, and sprite display lists used by the handlers come from the supplied ROM.
+
+## Original-ROM checkpoints
+
+English DX v1.0, SHA-256 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`. Disassembly revision `b68a5de13ac68f68adbd16a585e531a7b00707f5`. Bank 18 supplies the bat encounter, bank 05 the bird, bank 03 the heart award and bank 02 the side-view exit and room event.
+
+PyBoy ran in CGB mode from fresh SRAM. The driver redirected the house exit warp to each encounter, supplied a level-one sword on B, advanced dialogs, set the common boss-intro flag, replenished Link’s health and positioned Link. During the defeat captures a hook at 03:6E2B aimed existing B-button sword rectangles at the active enemy hitbox. The ROM handled attack eligibility, damage, death, room flags and rewards. Frame zero is the destination arrival checkpoint. Coordinates below use ROM entity origins.
+
+| Checkpoint | Original ROM |
+| --- | --- |
+| Bat formation | Parent at (80,24). The six one-HP bats entered from X 120, 104, 88, 72, 56 and 40, Y 0, Z 28. In the first formation they spawned at frames 202–362, 32 frames apart. The first dive started at 521 and the last at 681. |
+| Miniboss defeat | A missed wave in the separate positioning-only capture produced another set of bats. In the aimed capture the warp entered state 2 at frame 725, room 28 had status A6 and dungeon progress bit 0 was set. |
+| Bird | Slot 13 spawned at (208,24) with 12 HP and transition timer 128. The opening passes preceded the horizontal attack. The captures observed hit recovery, a hovering feather attack and the diagonal dive. |
+| Boss defeat and heart | Twelve level-one hits. In the aimed capture the last HP disappeared at frame 5608, the heart spawned at (72,16) at 6294 and the award completed at 6436 with bit 5 set in both E8 and 2E. Link received the falling heart on the platform at X 72. |
+| Instrument access | From the award, Down at the rooftop ladder reached F8 after 55 frames. Up at the doorway reached 2E after 201. Room event 2A resolved and walking north reached 2C after 310. Assisted instrument pickup set dungeon progress to 02 after 515 frames. |
+
+## Java comparison
+
+`EaglesTowerEncounterTest` enters the production ROM rooms using debug teleport. It aims Link, supplies health, advances dialogs and sends B-button edges through the headless game session. Both fights use the normal sword, collision, entity and reward paths. The bat session withholds attacks through the first wave, observes all six spawn sites, then defeats the next wave. The shutters reopened at driver frame 1864 and the cleared room suppressed the miniboss on re-entry.
+
+The rooftop session observed feather slots and every HP value from 12 through 0. The falling heart raised maximum health from three hearts to four at driver frame 6055. The test checks both room flags and sends Down and Up from positioned checkpoints through E8 → F8 → 2E → 2C. It verifies that the shutter opens and the Coral Triangle sets dungeon instrument bit 1. These frame counts describe different input scripts and entry timing.
+
+The opening-house regression completed 22 checkpoints, ending in overworld A2 at (88,82) with shield level 1 and 24 health. Route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+
+## Measured limits
+
+The captures cover positioned encounters and the exit route. Full dungeon traversal, a hands-off comparison of input timing, and save/relaunch after these fights were outside the runs. The Java bird repeats the opening choreography after leaving and re-entering an unfinished fight. The ROM can skip ahead on re-entry. Wind uses grounded displacement throughout, including while airborne. Feather deflection, the rider’s two mid-fight VRAM tile replacements, late death effects, and frame-exact OAM and audio remain fidelity limits. Sword damage and rewards were compared directly. Other weapon paths and all eight bat formations were not individually compared.

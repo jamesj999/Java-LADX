@@ -503,6 +503,8 @@ final class EntitySlotPipeline {
                         || (!EntityTypeRules.isSparkType(type)
                                 && type != EntityRomConstants.ENTITY_MOLDORM
                                 && type != EntityRomConstants.ENTITY_SPIKE_TRAP
+                                && type != EntityRomConstants.ENTITY_GRIM_CREEPER
+                                && type != EntityRomConstants.ENTITY_EVIL_EAGLE
                                 && type != EntityRomConstants.ENTITY_FACADE
                                 && type != EntityRomConstants.ENTITY_SMASHER
                                 && type != EntityRomConstants.ENTITY_SLIME_EEL

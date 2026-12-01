@@ -255,6 +255,9 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        if ((slot.entity.type() == EntityRomConstants.ENTITY_GRIM_CREEPER
+                        || slot.entity.type() == EntityRomConstants.ENTITY_EVIL_EAGLE)
+                && (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_FACADE
                 && (slot.entity.sourceLoadOrder() >= 0
                         || runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) != 0x12)) return false;

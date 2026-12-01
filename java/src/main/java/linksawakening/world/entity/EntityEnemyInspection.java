@@ -25,6 +25,11 @@ public final class EntityEnemyInspection {
     private final EntitySlotPresentation slotProperties;
     private final EntitySlots slots;
 
+    public int options1OverrideOr(int slot, int fallback) {
+        int override = physicsTables.readEntityOptions1Override(slot);
+        return override < 0 ? fallback : override;
+    }
+
     EntityEnemyInspection(
             EntityBossState bossRewards,
             EntityEventChannels events,

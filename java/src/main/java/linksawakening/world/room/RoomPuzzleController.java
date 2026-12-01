@@ -42,7 +42,6 @@ import linksawakening.rom.RomTables;
 import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.EnemyProjectileCollision;
-import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.transition.Warp;
@@ -100,7 +99,9 @@ final class RoomPuzzleController {
                         || loaded.room().roomId() == 0x0A
                         || loaded.room().roomId() == 0x0F);
         if (!loaded.contents().puzzles().roomEventEffectExecuted()
-                && ((trigger == EVENT_TRIGGER_KILL_ALL_ENEMIES && this.killAllEnemiesTriggerResolved(loaded.contents()))
+                && ((trigger == EVENT_TRIGGER_KILL_ALL_ENEMIES && this.killAllEnemiesTriggerResolved(loaded))
+                        || (trigger == 0x0A
+                                && sideScrollingBossCleared(loaded.room().mapId()))
                         || (rotoswitchRoom && rotoswitchTriggerResolved(loaded.contents()))
                         || (trigger == EVENT_TRIGGER_STEP_ON_BUTTON
                                 && dependencies.puzzles().switchButtonPressed() != 0)
@@ -277,14 +278,22 @@ final class RoomPuzzleController {
         return blue == (contents.room().roomId() == 0x0A ? 9 : 4);
     }
 
-    boolean killAllEnemiesTriggerResolved(RoomContents contents) {
-        for (RoomEntity entity : contents.room().entityView().slots()) {
-            if (entity.status() != EntityStatus.DISABLED
-                    && (dependencies.romTables().entityPropertyTables().entityOptions1(entity.type())
-                                    & ENTITY_OPTION_EXCLUDED_FROM_KILL_ALL)
-                            == 0) {
-                return false;
+    private boolean sideScrollingBossCleared(int mapId) {
+        // CheckKillSidescrollBossTrigger ($02:5FC6).
+        int status = mapId == 6
+                ? dependencies.roomState().indoorBRoomStatus()[0xE8]
+                : dependencies.roomState().indoorARoomStatus()[0xFF];
+        return (status & 0x20) != 0;
+    }
+
+    private boolean killAllEnemiesTriggerResolved(RoomRuntime loaded) {
+        for (RoomEntity entity : loaded.room().entityView().slots()) {
+            if (!entity.loaded()) continue;
+            int options = dependencies.romTables().entityPropertyTables().entityOptions1(entity.type());
+            if (entity.type() == linksawakening.world.entity.EntityRomConstants.ENTITY_GRIM_CREEPER) {
+                options = loaded.entities().enemies().options1OverrideOr(entity.slot(), options);
             }
+            if ((options & ENTITY_OPTION_EXCLUDED_FROM_KILL_ALL) == 0) return false;
         }
         return true;
     }

@@ -249,6 +249,13 @@ public final class RoomTransitionCoordinator {
                         link.position().pixelY(),
                         link.airborne().isAirborne(),
                         link.motion().romPhysicsModifier()));
+        if (boundary.type() == RoomBoundaryDecision.Type.CLAMP_LINK
+                && room.mapCategory() == Warp.CATEGORY_SIDESCROLL
+                && room.mapId() == 6
+                && (room.roomId() == 0xE8 || room.roomId() == 0xF8)) {
+            link.position().setPixelPosition(boundary.linkTargetX(), boundary.linkTargetY());
+            return true;
+        }
         if (boundary.type() == RoomBoundaryDecision.Type.INDOOR_FRONT_DOOR_WARP) {
             Warp target = room.firstWarp();
             System.out.println("Indoor front-door exit → cat=" + target.category()

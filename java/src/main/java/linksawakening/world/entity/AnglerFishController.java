@@ -228,7 +228,7 @@ public final class AnglerFishController {
             f.slot().setTransitionCountdown(s, 255);
             f.slot().setFlashCountdown(s, 255);
         } else if (timer == 0) {
-            f.bossRewards().dropAnglerHeart(e);
+            f.bossRewards().dropSideViewHeart(e.x(), e.y());
             f.lifecycle().disableEntityWithoutPersistence(s);
             f.events().sound(s, e.type(), SoundChannel.NOISE, 0x1A);
         } else {

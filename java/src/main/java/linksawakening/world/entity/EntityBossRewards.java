@@ -328,11 +328,11 @@ public final class EntityBossRewards {
         spawnHeartContainer(source.x(), source.y(), 8, false);
     }
 
-    void dropAnglerHeart(RoomEntity source) {
-        spawnHeartContainer(source.x(), source.y(), 0, true);
+    void dropSideViewHeart(int x, int y) {
+        spawnHeartContainer(x, y, 0, true);
     }
 
-    private void spawnHeartContainer(int x, int y, int z, boolean angler) {
+    private void spawnHeartContainer(int x, int y, int z, boolean sideViewBoss) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
         if (freeSlot < 0) return;
         EntitySpriteDefinition definition =
@@ -357,7 +357,7 @@ public final class EntityBossRewards {
         this.lifecycle.initializeHealthGroup(freeSlot);
         this.pickups.resetEnemyDropState(freeSlot);
         var enemyDropMotion = this.motions.get(EnemyDropMotion.class, EnemyDropMotion::new);
-        if (angler) {
+        if (sideViewBoss) {
             // $05:75B2 writes speedY to BC (the dying boss), leaving the new heart at rest.
             enemyDropMotion.initialize(freeSlot, false, 0);
             state.writeDropPrivateCountdown3(freeSlot, 8);

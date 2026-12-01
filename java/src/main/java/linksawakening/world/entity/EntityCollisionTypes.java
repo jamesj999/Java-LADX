@@ -148,6 +148,8 @@ final class EntityCollisionTypes {
                     ENTITY_ARMOS_STATUE,
                     ENTITY_ARMOS_KNIGHT,
                     EntityRomConstants.ENTITY_MASTER_STALFOS,
+                    EntityRomConstants.ENTITY_GRIM_CREEPER,
+                    EntityRomConstants.ENTITY_EVIL_EAGLE,
                     EntityRomConstants.ENTITY_FACADE,
                     EntityRomConstants.ENTITY_SMASHER,
                     EntityRomConstants.ENTITY_SLIME_EEL,

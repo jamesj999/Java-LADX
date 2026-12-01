@@ -85,6 +85,14 @@ public final class RoomBoundaryController {
             RoomBoundaryDecision sideViewDecision = sideViewVerticalDecision(state, state.hasWarps());
             if (sideViewDecision != null) return sideViewDecision;
         }
+        // $02:6D30 restores X on both tower screens. A gust can send Link down
+        // to the lower screen but there is no neighboring room to either side.
+        if (sideScrolling
+                && state.mapId() == 6
+                && (state.roomId() == 0xE8 || state.roomId() == 0xF8)
+                && (x < SCROLL_LEFT || x >= SCROLL_RIGHT)) {
+            return RoomBoundaryDecision.clamp(Math.clamp(x, SCROLL_LEFT, SCROLL_RIGHT - 1), y);
+        }
         if (!sideScrolling && offBottom && state.indoorHasSouthEntrance() && state.hasWarps()) {
             return RoomBoundaryDecision.indoorFrontDoorWarp();
         }
@@ -128,6 +136,9 @@ public final class RoomBoundaryController {
             // room boundary API, so suppress every room fallback.
             return RoomBoundaryDecision.none();
         }
+        if (state.mapId() == 6
+                && ((roomId == 0xE8 && state.linkY() >= SCROLL_BOTTOM)
+                        || (roomId == 0xF8 && state.linkY() < SCROLL_TOP))) return null;
         if (roomId == 0xE8 || roomId == 0xF8 || roomId == 0xFD) {
             return RoomBoundaryDecision.none();
         }
