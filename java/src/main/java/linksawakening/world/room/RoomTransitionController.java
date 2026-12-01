@@ -26,8 +26,14 @@ final class RoomTransitionController implements RoomTransitions, RoomBoundaryOpe
 
     @Override
     public void applyWarp(Warp warp, Link link) {
+        int merchandise = dependencies.roomLoadCoordinator().shopItemInHand();
         var destination =
                 dependencies.roomLoadCoordinator().loadWarpGeneration(warp).room();
+        if (merchandise > 0) {
+            var entities = dependencies.entityRuntimeState();
+            entities.shopPurchases().orElseThrow().steal(merchandise);
+            entities.outbox().pendingRoomDialogRequests().add(new DialogRequest(0, 0x36));
+        }
         link.motion()
                 .setRoomPhysicsForRoom(
                         dependencies.roomSessionViews().roomLoadToken(),

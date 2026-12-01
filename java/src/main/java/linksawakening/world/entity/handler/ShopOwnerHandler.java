@@ -8,6 +8,7 @@ import linksawakening.entity.EntitySpriteDefinition.OamAttribute;
 import linksawakening.entity.EntitySpriteDefinition.RectangleSprite;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomBank;
 import linksawakening.rom.RomSymbols;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.EntityFrameExecution;
@@ -17,8 +18,9 @@ import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.event.BackgroundDrawCommand;
+import linksawakening.world.entity.event.LinkMotionBlockRequest;
 
-/** Town Tool Shop, normal states 0–3 of ShopOwnerEntityHandler. One controller per room visit. */
+/** Town Tool Shop, ShopOwnerEntityHandler. One controller per room visit. */
 final class ShopOwnerHandler {
     private static final int OWNER = 0x4D;
 
@@ -26,13 +28,18 @@ final class ShopOwnerHandler {
         STOCK,
         BROWSE,
         OFFER,
-        REFUSED
+        REFUSED,
+        WARNING,
+        STRIKE
     }
 
     private final Rom rom;
     private final ShopPurchases purchases;
     private final int[] stock = new int[4];
     private State state = State.STOCK;
+    private int beamCountdown;
+    private int[][] normalBeamPalettes;
+    private int[][] invertedBeamPalettes;
     private int selectedSlot;
     private int carried;
     private int direction;
@@ -62,7 +69,18 @@ final class ShopOwnerHandler {
         int pressed = buttons & ~previousButtons;
         previousButtons = buttons;
         // The owner and merchandise are sent to OAM before the state table changes the shelf.
-        EntitySpriteDefinition display = sprites(owner, x, y);
+        if ((state == State.STOCK && purchases.punishmentPending())
+                || state == State.WARNING
+                || state == State.STRIKE) {
+            owner = EntitySnapshots.withPositionAndVariant(owner, 0x50, 0x40, 0);
+            direction = TradeNpcSupport.DIRECTION_DOWN;
+            if (!punishment(frame, owner, y)) return false;
+            frame.setShopItemInHand(0);
+            frame.replaceEntity(EntitySnapshots.withDefinition(
+                    owner, sprites(owner, x, y, frame.inputs().frameCounter()), 0));
+            return false;
+        }
+        EntitySpriteDefinition display = sprites(owner, x, y, frame.inputs().frameCounter());
         TradeNpcSupport.pushLinkOut(frame, owner);
 
         if (state == State.STOCK) {
@@ -85,7 +103,52 @@ final class ShopOwnerHandler {
         return false;
     }
 
+    private boolean punishment(EntityFrameExecution frame, RoomEntity owner, int y) {
+        int slot = owner.slot();
+        frame.story().setScriptedInteractionLocked(true);
+        int dy = 0;
+        if (state == State.STOCK && frame.lifecycle().transitionSequenceCounter() == 4) {
+            dy = y > 0x74 ? -1 : 0;
+            if (y + dy <= 0x74) {
+                TradeNpcSupport.dialog(frame, 0x38);
+                frame.requestMusic(0x19);
+                state = State.WARNING;
+            }
+        } else if (state == State.WARNING && !frame.link().dialogActive()) {
+            TradeNpcSupport.noiseSfx(frame, owner, 0x26);
+            purchases.strike();
+            normalBeamPalettes = RomBank.loadPalettes(rom, RomSymbols.MadBatterBGPalettes, 8);
+            invertedBeamPalettes = RomBank.loadPalettes(rom, RomSymbols.MadBatterBGPalettes.plus(0x80), 8);
+            int[] colors = new int[4];
+            for (int i = 0; i < colors.length; i++)
+                colors[i] = RomBank.decodeRgb555(rom.u16le(RomSymbols.Data_004_7AE5.plus(2 * i)));
+            frame.setObjectPaletteColors(7, 0, colors);
+            beamCountdown = 0xC0;
+            state = State.STRIKE;
+        } else if (state == State.STRIKE) {
+            if (beamCountdown > 0) beamCountdown--;
+            if (beamCountdown == 0 && purchases.finishPunishment()) {
+                frame.story().setScriptedInteractionLocked(false);
+                frame.setShopItemInHand(-1);
+                frame.lifecycle().disableEntityWithoutPersistence(slot);
+                return false;
+            }
+        }
+        if (beamCountdown > 0)
+            frame.requestBackgroundPalettes((beamCountdown & 2) != 0 ? normalBeamPalettes : invertedBeamPalettes);
+        frame.emit(new LinkMotionBlockRequest(slot, 0, dy));
+        return true;
+    }
+
     private void browse(EntityFrameExecution frame, RoomEntity owner, int x, int y, int facingLink, int pressed) {
+        if (carried != 0
+                && (direction & 1) != 0
+                && frame.inputs().projectileLinkState().motionState() == 0
+                && y >= 0x7B) {
+            frame.emit(new LinkMotionBlockRequest(owner.slot(), 0, -2, 0));
+            TradeNpcSupport.dialog(frame, 0x2F);
+            return;
+        }
         int facing = frame.inputs().romLinkDirection();
         if (y < 0x48 && facing == TradeNpcSupport.DIRECTION_UP && pressed != 0) {
             int slot = rom.u8(RomSymbols.Data_004_78A5.plus((x & 0xFF) >>> 4));
@@ -155,11 +218,21 @@ final class ShopOwnerHandler {
         frame.emit(new BackgroundDrawCommand(frame.slotFrame().index(), Arrays.copyOf(data, 12)));
     }
 
-    private EntitySpriteDefinition sprites(RoomEntity owner, int linkX, int linkY) {
+    private EntitySpriteDefinition sprites(RoomEntity owner, int linkX, int linkY, int frameCounter) {
         List<RectangleSprite> pieces = new ArrayList<>();
         int variant = rom.u8(RomSymbols.EntityVariantForDirection_04.plus(direction)) | ((++animation >>> 3) & 1);
         RomAddress table = RomSymbols.ShopOwnerSpriteVariants;
         appendPair(pieces, 0, 0, table.plus(variant * 4));
+        if (beamCountdown > 0) {
+            var beam = (frameCounter & 4) == 0 ? RomSymbols.Data_018_5110 : RomSymbols.Data_018_5140;
+            int count = beamCountdown < 0xB0
+                    ? 12
+                    : rom.u8(RomSymbols.Data_018_5170.plus(((beamCountdown - 0xB0) >>> 2) & 3));
+            for (int i = 0; i < count; i++) {
+                var part = beam.plus(4 * i);
+                append(pieces, (byte) rom.u8(part.plus(1)), (byte) rom.u8(part) - 5, part.plus(2));
+            }
+        }
         for (int slot = stock.length - 1; slot >= 0; slot--) {
             if (stock[slot] == 0) continue;
             int x = rom.u8(RomSymbols.Data_004_7B56.plus(slot));

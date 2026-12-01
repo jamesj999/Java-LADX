@@ -772,3 +772,9 @@ Data_019_4634
 Data_019_472B
 EntityVariantForDirection_19
 IndoorsAF5Alt
+Data_018_5110
+Data_018_5140
+Data_018_5170
+Data_004_7AE5
+MadBatterBGPalettes
+DialogDrawNextCharacterHandler

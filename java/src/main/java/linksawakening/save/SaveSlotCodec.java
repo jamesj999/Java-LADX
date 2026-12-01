@@ -26,6 +26,13 @@ final class SaveSlotCodec {
         int slotOffset = SaveRamLayout.slotOffset(slot);
         int main = slotOffset + SaveRamLayout.mainOffset();
 
+        bytes[main + SaveRamLayout.MAIN_SHOP_THEFT_PENDING] =
+                (byte) playerState.progression().shopTheftPending();
+        bytes[main + SaveRamLayout.MAIN_THIEF_COUNT] =
+                (byte) playerState.progression().thiefCount();
+        // Photos are collected permanently. Preserve photos already recorded in this slot.
+        bytes[slotOffset + SaveRamLayout.dx3Offset() + SaveRamLayout.DX3_PHOTOS1] |=
+                (byte) playerState.progression().photos1();
         int deaths = playerState.progression().deathCountBcd();
         bytes[main + SaveRamLayout.MAIN_DEATH_COUNT_OFFSET] = (byte) deaths;
         bytes[main + SaveRamLayout.MAIN_DEATH_COUNT_OFFSET + 1] = (byte) (deaths >>> 8);

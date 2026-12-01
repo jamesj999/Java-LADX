@@ -81,6 +81,38 @@ public final class ShopPurchases {
                 };
         if (full) return 0x29;
         if (player.wallet().rupees() < price) return 0x34;
+        award(item);
+        player.wallet().queueRupeeDebit(debit);
+        return 0x35;
+    }
+
+    /** Bank 00 calls the award table directly during the outgoing warp. */
+    public void steal(int item) {
+        award(item);
+        var progress = player.progression();
+        progress.shopTheftPending = (progress.shopTheftPending + 1) & 255;
+        progress.thiefCount = (progress.thiefCount + 1) & 255;
+        if ((progress.photos1 & 0x40) == 0) progress.photoCount++;
+        progress.photos1 |= 0x40;
+    }
+
+    public boolean punishmentPending() {
+        return player.progression().shopTheftPending != 0;
+    }
+
+    public void strike() {
+        player.progression().setMedicineCount(0);
+        player.vitals().subtractHealthBuffer = 0xFF;
+    }
+
+    public boolean finishPunishment() {
+        if (player.vitals().health() != 0) return false;
+        player.progression().shopTheftPending = 0;
+        return true;
+    }
+
+    private void award(int item) {
+        var ammo = player.ammunition();
         var inventory = player.inventory();
         switch (item) {
             case SHOVEL -> inventory.giveInventoryItem(InventoryItem.SHOVEL.romValue());
@@ -97,7 +129,5 @@ public final class ShopPurchases {
             case ARROWS -> ammo.addArrowsCappedAt99(10);
             default -> throw new IllegalArgumentException("Unknown merchandise " + item);
         }
-        player.wallet().queueRupeeDebit(debit);
-        return 0x35;
     }
 }

@@ -592,4 +592,10 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_472B = new RomAddress(0x19, 0x472B);
     public static final RomAddress EntityVariantForDirection_19 = new RomAddress(0x19, 0x7CD0);
     public static final RomAddress IndoorsAF5Alt = new RomAddress(0x0A, 0x7855);
+    public static final RomAddress Data_018_5110 = new RomAddress(0x18, 0x5110);
+    public static final RomAddress Data_018_5140 = new RomAddress(0x18, 0x5140);
+    public static final RomAddress Data_018_5170 = new RomAddress(0x18, 0x5170);
+    public static final RomAddress Data_004_7AE5 = new RomAddress(0x04, 0x7AE5);
+    public static final RomAddress MadBatterBGPalettes = new RomAddress(0x24, 0x7A77);
+    public static final RomAddress DialogDrawNextCharacterHandler = new RomAddress(0x00, 0x2529);
 }

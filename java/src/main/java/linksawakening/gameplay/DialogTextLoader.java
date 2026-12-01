@@ -37,6 +37,14 @@ public final class DialogTextLoader {
         return new DialogTextLoader(romData);
     }
 
+    /** DialogDrawNextCharacterHandler.ThiefString ($00:25B8), in the file-name character map. */
+    public String thiefName() {
+        StringBuilder name = new StringBuilder();
+        for (int code : romData.u8Table(RomSymbols.DialogDrawNextCharacterHandler.plus(0x8F), 5))
+            name.append(code == 0 ? ' ' : (char) (code - 1));
+        return name.toString();
+    }
+
     public String load(SignpostDialogRef dialogRef) {
         if (dialogRef == null) {
             throw new IllegalArgumentException("Dialog reference is required");

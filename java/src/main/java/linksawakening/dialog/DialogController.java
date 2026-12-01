@@ -312,6 +312,10 @@ public final class DialogController {
         return cachedVisibleText;
     }
 
+    public void setThiefName(String name, java.util.function.BooleanSupplier isThief) {
+        textPreparation.setThiefName(name, isThief);
+    }
+
     public void setPlayerName(String playerName) {
         textPreparation.setPlayerName(playerName);
     }

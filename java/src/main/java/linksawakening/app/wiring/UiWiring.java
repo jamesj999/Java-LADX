@@ -37,6 +37,8 @@ final class UiWiring {
         InventoryController inventoryController = new InventoryController(inputState, inputConfig, inventoryMenu);
         DialogController dialogController = DialogController.forGameplay();
         DialogTextLoader dialogTextLoader = DialogTextLoader.loadFromRom(romData);
+        dialogController.setThiefName(
+                dialogTextLoader.thiefName(), () -> playerState.progression().thiefCount() != 0);
         OverworldDialogInteraction overworldDialogInteraction =
                 new OverworldDialogInteraction(SignpostDialogTable.loadFromRom(romData), dialogTextLoader);
         CutsceneManager cutsceneManager = new CutsceneManager(dialogController, navigator::setCutsceneScene);

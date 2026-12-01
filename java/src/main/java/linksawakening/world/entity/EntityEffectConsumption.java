@@ -213,6 +213,10 @@ public final class EntityEffectConsumption {
         return events.drainChannel(KeyQuicksandEvent.class, "pendingKeyQuicksandEvents");
     }
 
+    public void applyPendingBackgroundPalettes(int[][] destination) {
+        presentationState.applyPendingBackgroundPalettes(destination);
+    }
+
     public int consumePendingMusicTrack() {
         int pending = presentationState.readPendingMusicTrack();
         presentationState.writePendingMusicTrack(-1);

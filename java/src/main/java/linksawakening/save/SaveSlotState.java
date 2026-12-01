@@ -49,6 +49,18 @@ public record SaveSlotState(
         return rawSlot.clone();
     }
 
+    public int shopTheftPending() {
+        return rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_SHOP_THEFT_PENDING] & 255;
+    }
+
+    public int thiefCount() {
+        return rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_THIEF_COUNT] & 255;
+    }
+
+    public int photos1() {
+        return rawSlot[SaveRamLayout.dx3Offset() + SaveRamLayout.DX3_PHOTOS1] & 255;
+    }
+
     public int photoCount() {
         int offset = SaveRamLayout.dx3Offset();
         return Integer.bitCount(rawSlot[offset + 1] & 0xFF) + Integer.bitCount(rawSlot[offset + 2] & 0x0F);

@@ -32,6 +32,19 @@ final class EntityPresentationState {
     private int paletteDataFlags;
     private int defaultMusicTrack = 0x05;
     private boolean activeMusic;
+    private int[][] pendingBackgroundPalettes;
+
+    void requestBackgroundPalettes(int[][] palettes) {
+        pendingBackgroundPalettes = palettes;
+    }
+
+    void applyPendingBackgroundPalettes(int[][] destination) {
+        if (pendingBackgroundPalettes == null) return;
+        for (int i = 0; i < pendingBackgroundPalettes.length; i++)
+            System.arraycopy(pendingBackgroundPalettes[i], 0, destination[i], 0, 4);
+        pendingBackgroundPalettes = null;
+    }
+
     private int pendingMusicTrack = -1;
     private int pendingMusicFadeOutCountdown;
 

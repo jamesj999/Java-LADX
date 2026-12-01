@@ -403,6 +403,10 @@ public final class EntityFrameExecution {
         roomInspection().requestLetterPicture();
     }
 
+    public void requestBackgroundPalettes(int[][] palettes) {
+        presentationState.requestBackgroundPalettes(palettes);
+    }
+
     public void requestMusic(int track) {
         presentationState.writePendingMusicTrack(track);
     }

@@ -57,6 +57,9 @@ public final class PlayerInitialization {
         ammunition.maxMagicPowder = clamp(maxMagicPowder, 0, 99);
         progression.deathCount = 0;
         progression.heartPieces = 0;
+        progression.shopTheftPending = 0;
+        progression.thiefCount = 0;
+        progression.photos1 = 0;
         progression.photoCount = 0;
         progression.seashells = 0;
         progression.hasFlippers = false;

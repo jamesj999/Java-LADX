@@ -10,6 +10,14 @@ final class DialogText {
     private static final char ASK_MARKER = '\u00FE';
     private String playerName = DEFAULT_PLAYER_NAME;
 
+    private String thiefName;
+    private java.util.function.BooleanSupplier isThief = () -> false;
+
+    void setThiefName(String name, java.util.function.BooleanSupplier flag) {
+        thiefName = Objects.requireNonNull(name);
+        isThief = Objects.requireNonNull(flag);
+    }
+
     private final int lineWidth;
 
     DialogText(int lineWidth) {
@@ -130,7 +138,8 @@ final class DialogText {
     }
 
     private char nameCharacter(int index) {
-        return index < playerName.length() ? playerName.charAt(index) : ' ';
+        String name = isThief.getAsBoolean() ? thiefName : playerName;
+        return index < name.length() ? name.charAt(index) : ' ';
     }
 
     record ParsedText(String text) {}

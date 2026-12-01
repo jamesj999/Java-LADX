@@ -84,7 +84,12 @@ public final class PassOutController {
             return true;
         }
         boolean transition = this.scrollController.isActive() || this.transitionController.isInputBlocked();
-        boolean itemBlocked = link.animation().dialogGotItemActive()
+        // $00:1107 delays pass-out until the punishing owner releases wBlockItemUsage.
+        boolean shopPunishment = playerState.progression().shopTheftPending() != 0
+                && rooms.rooms().shopItemInHand() == 0
+                && rooms.rooms().scriptedInteractionLocked();
+        boolean itemBlocked = shopPunishment
+                || link.animation().dialogGotItemActive()
                 || link.sideView().romItemAnimationFrameBlocked()
                 || (this.rooms.entityState().gotItemPresentationActive()
                         || this.rooms.entityState().swordPickupSequenceActive());

@@ -42,6 +42,9 @@ public final class PlayerSaveLoader {
         vitals.setHealth(saved.health());
         wallet.setRupees(saved.rupees());
         progression.setHeartPieces(saved.heartPieces());
+        progression.shopTheftPending = saved.shopTheftPending();
+        progression.thiefCount = saved.thiefCount();
+        progression.photos1 = saved.photos1();
         progression.photoCount = saved.photoCount();
         progression.setSeashells(saved.seashells());
         progression.setHasFlippers(saved.hasFlippers() != 0);
