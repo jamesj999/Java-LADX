@@ -19,6 +19,8 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_BUTTERFLY = 0x6E;
     static final int ENTITY_HOOKSHOT_CHAIN = 0x03;
     static final int ENTITY_CRYSTAL_SWITCH = 0x66;
+    public static final int ENTITY_THWOMP = 0xD8;
+    public static final int ENTITY_DODONGO_SNAKE = 0x60;
     public static final int ENTITY_BOULDERS = 0x45;
     public static final int ENTITY_MOVING_BLOCK_LEFT_TOP = 0x46;
     public static final int ENTITY_MOVING_BLOCK_LEFT_BOTTOM = 0x47;
@@ -254,7 +256,7 @@ public final class EntitySpriteHandlerCatalog {
 
     public EntitySpriteDefinition forDodongoSegments(int direction, int headX, int headY, int bodyX, int bodyY) {
         var table = linksawakening.rom.RomSymbols.DodongoSnakeSpriteVariants;
-        int type = linksawakening.world.entity.EntityRomConstants.ENTITY_DODONGO_SNAKE;
+        int type = ENTITY_DODONGO_SNAKE;
         var pairs = decoder.decodePair(type, table.bank(), table.address(), 5, 0);
         var parts = new java.util.ArrayList<EntitySpriteDefinition.DynamicSprite>(4);
         if (direction == 2) EntitySpriteGeometry.appendDynamicPairAtOffset(parts, pairs.variant(4), bodyY, bodyX);

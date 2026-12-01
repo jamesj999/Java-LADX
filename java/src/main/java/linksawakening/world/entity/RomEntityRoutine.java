@@ -21,7 +21,7 @@ import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.TransientVfxRequest;
 
 /** Runs one room's ROM entity family against the Java session and entity slots. */
-public abstract class RomEntityRoutine implements RomRoutineCpu.Bus {
+abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits FinalNightmare, Vire {
     private final int type;
     private final RomAddress handler, initializer;
     private static final int ROOM_CLEAR_MASKS = 0xCF00, SPAWN_ROOM = 0xC3E0, LOAD_ORDER = 0xC460;
@@ -97,7 +97,12 @@ public abstract class RomEntityRoutine implements RomRoutineCpu.Bus {
     private static final int hMultiPurpose1 = 0xFFD8;
     private static final int wRoomObjects = 0xD711;
 
-    protected final Rom rom;
+    private final Rom rom;
+
+    final Rom rom() {
+        return rom;
+    }
+
     private final RomSlice program;
     private final byte[] ram = new byte[65536];
     private final RomRoutineCpu cpu = new RomRoutineCpu(this);

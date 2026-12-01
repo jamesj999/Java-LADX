@@ -20,13 +20,13 @@ public final class DodongoSnakeController {
     private final Snake[] snakes = new Snake[RoomEntity.SLOT_COUNT];
 
     private static final class Snake {
-        final DungeonBossFrame.Motion motion = new DungeonBossFrame.Motion();
-        final int[] x = new int[64], y = new int[64];
-        int index, turns, meals, digestion;
-        int direction = 3;
-        int intro = 64;
-        boolean turning;
-        boolean retryDirection;
+        private final DungeonBossFrame.Motion motion = new DungeonBossFrame.Motion();
+        private final int[] x = new int[64], y = new int[64];
+        private int index, turns, meals, digestion;
+        private int direction = 3;
+        private int intro = 64;
+        private boolean turning;
+        private boolean retryDirection;
     }
 
     public DodongoSnakeController(Rom rom) {

@@ -32,35 +32,31 @@ final class ThwompHandler {
         int countdown = frame.slot().transitionCountdown(slot);
         int y = entity.y();
         int variant = entity.spriteVariant();
-        if (motion.phase == ThwompMotion.Phase.WAITING) {
-            motion.homeY = y;
+        if (motion.phase() == ThwompMotion.Phase.WAITING) {
             int dx = input.linkEntityX() - entity.x();
             if (countdown == 0 && dx >= -16 && dx < 32) {
-                motion.speed = 0;
-                motion.phase = ThwompMotion.Phase.FALLING;
+                motion.startFall(y);
                 variant = 0;
                 frame.emit(
                         new EntityCombatEvent(slot, entity.type(), 0, false, EntityCombatEvent.SoundChannel.JINGLE, 8));
             }
-        } else if (motion.phase == ThwompMotion.Phase.FALLING) {
-            y += motion.step();
-            if (motion.speed < 0x70) motion.speed += 3;
+        } else if (motion.phase() == ThwompMotion.Phase.FALLING) {
+            y += motion.fall();
             // $5854 samples the background with both active and stored Y offset by 16.
             if (input.backgroundCollision().blocks(entity, 3, entity.x(), y + 16)) {
                 y = entity.y();
-                motion.phase = ThwompMotion.Phase.RETURNING;
+                motion.land();
                 frame.slot().setTransitionCountdown(slot, 0x30);
                 frame.emit(new ScreenShakeRequest(slot, 0x30, 4));
                 frame.emit(new EntityCombatEvent(
                         slot, entity.type(), 0, false, EntityCombatEvent.SoundChannel.NOISE, 0x0C));
             }
         } else if (countdown == 0) {
-            if (y == motion.homeY) {
-                motion.phase = ThwompMotion.Phase.WAITING;
+            if (motion.atHome(y)) {
+                motion.finishReturn();
                 frame.slot().setTransitionCountdown(slot, 0x20);
             } else {
-                motion.speed = -8;
-                y += motion.step();
+                y += motion.rise();
             }
         }
         // $58A2 tests the pre-movement hitbox.

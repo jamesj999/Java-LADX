@@ -35,7 +35,7 @@ public final class FinalNightmare extends RomEntityRoutine {
             f.roomInspection()
                     .setSpriteTiles(f.roomInspection()
                             .spriteTiles()
-                            .withNightmareSheets(rom, selectors >>> 8, selectors & 255));
+                            .withNightmareSheets(rom(), selectors >>> 8, selectors & 255));
             sheets = selectors;
         }
         if (read8(arenaStatus) != 0) {

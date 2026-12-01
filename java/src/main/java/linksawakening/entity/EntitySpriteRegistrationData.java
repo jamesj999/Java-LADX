@@ -132,7 +132,6 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
 
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
-import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityRoomLoader;
 
 /** Immutable family registration recipes. Lookup preserves contextual priority and all map selector branches. */
@@ -868,7 +867,7 @@ final class EntitySpriteRegistrationData {
             // its visible pixels are transient VFX $06 from bank $02.
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.UNSUPPORTED, entityType);
         }
-        if (entityType == EntityRomConstants.ENTITY_THWOMP) {
+        if (entityType == EntitySpriteHandlerCatalog.ENTITY_THWOMP) {
             return EntitySpriteRecipe.rectangle(entityType, THWOMP_BODY.bank(), THWOMP_BODY.address(), 1, 8, 0);
         }
         if (entityType == ENTITY_THWIMP) {

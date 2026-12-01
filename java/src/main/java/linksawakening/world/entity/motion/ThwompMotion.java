@@ -10,12 +10,45 @@ public final class ThwompMotion {
     }
 
     public static final class Slot {
-        public Phase phase = Phase.WAITING;
-        public int homeY;
-        public int speed;
+        private Phase phase = Phase.WAITING;
+        private int homeY;
+        private int speed;
         private int fraction;
 
-        public int step() {
+        public Phase phase() {
+            return phase;
+        }
+
+        public void startFall(int y) {
+            homeY = y;
+            speed = 0;
+            phase = Phase.FALLING;
+        }
+
+        public int fall() {
+            int delta = step();
+            if (speed < 0x70) speed += 3;
+            return delta;
+        }
+
+        public void land() {
+            phase = Phase.RETURNING;
+        }
+
+        public boolean atHome(int y) {
+            return y == homeY;
+        }
+
+        public void finishReturn() {
+            phase = Phase.WAITING;
+        }
+
+        public int rise() {
+            speed = -8;
+            return step();
+        }
+
+        private int step() {
             int next = fraction + speed;
             fraction = next & 15;
             return next >> 4;
