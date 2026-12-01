@@ -73,3 +73,48 @@ in the order above. The Slime Key was outside this route.
 | `427d4b423bd820c213a9678ea9bf0b2146a24cb196f39b333eb14058ace99ee7` | PyBoy suffix |
 | `ea00f70a470fed97645d81a9329c52d57eebfe831a4f812448e4bf05ff54f2e8` | Full PyBoy input |
 | `10379f225efe178824111caeab5e99377f70e9f13d3ed89348e6d3006bc0e39b` | Full PyBoy frame trace |
+
+## Fresh Java route and Richard handoff
+
+Append the [286 Java controller segments](../../tools/opening/kanalet-leaves-java-extension.tsv)
+to the same 1730-checkpoint prefix. Combat inputs differ between engines. Both
+routes take the leaves in the same order and visit Richard through the opened
+castle gate. The Java route equips the feather for the Mad Bomber and the
+return across the prairie. It uses the bracelet to uncover the bomb in D6 and
+throws a pot at the north shutter to reach the Knight.
+
+| Event | Java checkpoint | PyBoy checkpoint |
+|---|---:|---:|
+| Crow in overworld 58 | 1783 | 1773 |
+| Mad Bomber in overworld 5A | 1835 | 1806 |
+| Guard room 14:D2 | 1856 | 1830 |
+| Ball and Chain Soldier in 14:C6 | 1925 | 1889 |
+| Left bombable wall's Sword Moblin in 14:C5 | 1959 | 1920 |
+| Richard accepts the leaves in 10:C7, count FF | 2015 | 1979 |
+
+Four Java changes affected the path.
+
+- Cutting the bush in 4A now exposes its live staircase and warp. Re-entering restores the staircase from the room status as in the overworld object loader at 00:3361.
+- Climbing the ladders in 1F:EB and EC now takes the room warp at ROM Y below 2C, following 02:6C7D.
+- Warp loads clear the floor-switch latch at C1CB. Previously the Tail Cave switch could start the castle gate cutscene upon entering C3. The ROM clears lower WRAM at 01:442B. Adjacent room scrolls preserve the latch.
+- The lower four pixels of dungeon doorway tiles BB/BC trigger the warp on collision, following 02:749B–74A9. Previously walking south out of D5 scrolled into unrelated room E5. The corrected route exits into overworld 59 and enters D6 through the other balcony door.
+
+The Java pathfinding runs used snapshots to try controller sequences. The final
+Java recording starts a new game and runs the selected inputs continuously.
+Both captures used the opening capture tools with image output suppressed and
+extra read-only observations. Neither final route used staged rooms, inventory
+grants or injected combat hits. After the handoff Link stood at (104,47) in
+Java and (105,47) in PyBoy. Richard ended at (103,32) in Java and (88,32) in
+PyBoy. The handoff completed in both engines. The route ends before the villa
+passage and the Slime Key.
+
+| SHA-256 | Java recording |
+|---|---|
+| `60b5cea6aadfc4834fb15458d1219d907d04b42f18fcebc79a6a0f38afbfb73d` | Java suffix |
+| `3c47b3560f30f84e3659578152a3518e3f6e76a72bf70516abfcba51cbda5083` | Full Java input |
+| `2744b0b0b0a1a0986796dc872a79a352ce5647fdd44467f7f0fe4d602ec78b8c` | Full Java frame trace |
+
+The fresh Java recording finished at checkpoint 2016 after 170027 frames.
+ROM-backed regression checks passed for bush interaction, object parsing,
+room transition boundaries and doors, dungeon puzzle entities and the five
+Kanalet leaf sources.
