@@ -90,11 +90,11 @@ Run `python tools/face-shrine/ancient-mural.py ROM` with PyBoy 2.8.1 and the
 English DX v1.0 ROM identified above. The dark and lit routes each start with
 fresh SRAM. In house $A3 the script redirects all four exit records to indoor
 $16:$7F at (80,40), clears the previous entity slots, places Link at the house
-exit, sets Knight room status $9C and Face Key count 1, and equips ten powder
-uses on B. After taking the house exit, both routes use only controller input.
-`AncientMuralTest` stages the same inventory, Knight flag and room destination
-in a fresh Java session. It uses the room scroll, entity interaction, equipment
-and cinematic input paths from there.
+exit, sets Knight room status $9C and Face Key count 1, sets sword level one, and equips ten powder
+uses on B. After taking the house exit, both ROM routes use only controller input.
+The Java dark-reading check uses the same Knight-room start. The Java lit
+route now begins outside with a bow, sword ownership and powder and earns
+its own key as described below.
 
 | PyBoy frame after staging | Observed checkpoint |
 | --- | --- |
@@ -112,9 +112,32 @@ channels reduced to five bits each was
 `abba6877d6f525a31a71f178308ee1c337e5b5d6678e09d4bac6011a0761843b`.
 Only the settled picture was pixel-compared. Java used a 22-frame Right hold
 to approach the second torch, versus 25 in PyBoy, and paced dialog advances
-independently. Transition timing, audio, saving/reloading and the subsequent
-outdoor owl encounter were outside this comparison.
+independently. Exact transition timing, audio and saving/reloading remain
+unmeasured for the mural.
 
 All nine focused cases passed across the mural, Knight/Face Key, NPC sprites
 and Marin cinematic regressions. The opening house replay again cleared 22
 checkpoints with the Java state trace hash recorded above.
+
+### Leaving the shrine and hearing the owl
+
+In the integrated Java route Link starts outside in `$AC` with the bow on A,
+30 arrows and ten powder uses on B. Buttons take him through the entrance,
+the twelve-hit Knight fight, Face Key collection, both torch lightings, the
+mural and back out through the three indoor rooms. The shrine interior and
+return use one uninterrupted game session. Travel from the owl to the
+northern keyhole remains staged.
+
+At `$06:6813` the owl in room `$AC` checks the mural's room-status bit
+`$10`. The sword ownership check at `$06:68EF` also applies. The owl
+lands, opens the room's dialog through the overworld lookup, sets bit
+`$20` after Link hears it and flies away. Java previously left the owl
+waiting in state zero even when the mural flag was set.
+
+The extended PyBoy mural driver walks down from the mural to the real exit.
+It opened owl dialog `$0C8` at (88,64) on frame 2278 and set `$D8AC` to
+`$B0` by frame 3385. After the owl departed, Down moved Link to (88,72).
+Java verified the same dialog, both story bits, departure and return to
+player control. The ROM fight and mural runs start separately. The
+extended mural driver SHA-256 was
+`bd6dd95ffc8af95de0b4ca6270a0b46a237781e5a025ccfebb56f566a33819b9`.

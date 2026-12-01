@@ -45,6 +45,7 @@ def capture(rom, light_torches):
             mem[0xC280 + i] = 0
         mem[0xFF98], mem[0xFF99], mem[0xC11C] = 80, 112, 0
         mem[0xDA7F], mem[0xDB13] = 0x9C, 1
+        mem[0xDB4E] = 1
         mem[0xDB00], mem[0xDB4C] = 0x0C, 0x10
         game.button("down", 16)
         game.tick(120, False)
@@ -91,6 +92,29 @@ def capture(rom, light_torches):
         move(None, 100)
         assert (mem[0xDB95], mem[0xDB96], mem[0xFFF6], mem[0xD8AC]) == (11, 7, 0x6F, 0x10)
         checkpoint("returned")
+        for _ in range(300):
+            if mem[0xFFF6] == 0xAC:
+                break
+            move("down", 3)
+        assert mem[0xFFF6] == 0xAC, (mem[0xFFF6], mem[0xFF98], mem[0xFF99])
+        for _ in range(360):
+            if dialog() is not None:
+                break
+            move(None, 1)
+        assert dialog() == 0xC8
+        checkpoint("owl dialog C8")
+        for _ in range(240):
+            if mem[0xD8AC] & 0x20:
+                break
+            move("a" if dialog() is not None else None, 8)
+        assert mem[0xD8AC] & 0x30 == 0x30
+        checkpoint("owl heard")
+        move(None, 300)
+        assert not any(mem[0xC280 + i] and mem[0xC3A0 + i] == 0x41 for i in range(16))
+        exit_y = mem[0xFF99]
+        move("down", 8)
+        assert mem[0xFF99] > exit_y
+        checkpoint("owl departed")
     finally:
         game.stop(save=False)
 

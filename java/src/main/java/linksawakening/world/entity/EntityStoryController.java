@@ -211,17 +211,12 @@ public final class EntityStoryController {
 
     public void advanceMural(RoomEntity entity, int linkX, int linkY, boolean airborne) {
         var mural = inspection.mural();
-        slots.replace(entity.slot(), withPositionAndVariant(entity, 0x50, entity.y(), mural.spriteVariant));
-        if (mural.state == 0) {
-            mural.state = 1;
-            return;
-        }
+        slots.replace(entity.slot(), withPositionAndVariant(entity, 0x50, entity.y(), mural.spriteVariant()));
+        if (mural.initializeIfNeeded()) return;
         if (!inspection.gameplayEntityTimersInteractive(false)) return;
-        if (mural.state == 2) {
+        if (mural.startIfReady()) {
             orOverworldRoomStatus(entity.slot(), 0xAC, 0x10);
             physicsTables.writeEnemyTransitionCountdown(entity.slot(), 0x20);
-            mural.startRequested = true;
-            mural.state = 0;
             return;
         }
         int dx = linkX - 0x50;
@@ -229,8 +224,7 @@ public final class EntityStoryController {
         if (physicsTables.readEnemyTransitionCountdown(entity.slot()) == 0
                 && linkState.readActionButtonAPressed()
                 && inspection.sourceNpcInteractionAllowed(dx, dy, airborne, directionToLink(dx, dy))) {
-            if (mural.readable) mural.state = 2;
-            else events.dialog(0, 0xE6);
+            if (!mural.beginReading()) events.dialog(0, 0xE6);
         }
     }
 
@@ -560,7 +554,12 @@ public final class EntityStoryController {
                     owner.lifecycle.disableEntityWithoutPersistence(slot);
                     return false;
                 }
-                if (owner.roomVariables.readEntityRoomId() != 0x80) {
+                int room = owner.roomVariables.readEntityRoomId();
+                if (room == 0xAC && (owner.roomVariables.readEntityRoomStatus() & 0x10) == 0) {
+                    owner.lifecycle.disableEntityWithoutPersistence(slot);
+                    return false;
+                }
+                if (room != 0x80 && room != 0xAC) {
                     return false;
                 }
                 owner.owlState()

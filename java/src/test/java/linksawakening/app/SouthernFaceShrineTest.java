@@ -14,14 +14,16 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class SouthernFaceShrineTest {
     @Test
-    void enterRuinsDefeatArmosKnightAndUseItsKey() {
+    void defeatKnightReadMuralHearOwlAndUseFaceKey() throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
             var d = game.diagnostics();
             var p = d.playerState();
             var rooms = d.roomSession();
             p.equipmentLevels().setSwordLevel(1);
-            p.inventory().setItemB(InventoryItem.BOW.romValue());
+            p.inventory().setItemA(InventoryItem.BOW.romValue());
+            p.inventory().setItemB(InventoryItem.MAGIC_POWDER.romValue());
+            p.ammunition().setMagicPowderCount(10);
             p.ammunition().setArrowCount(30);
             game.debugTeleport(new Warp(0, 0, 0xAC, 88, 80, -1));
             hold(game, "up", 150);
@@ -40,10 +42,10 @@ final class SouthernFaceShrineTest {
                 var actor = boss.get();
                 int hp = rooms.entityState().entityHealth(actor.slot());
                 if (health.isEmpty() || health.getLast() != hp) health.add(hp);
-                game.headlessButton("b", actor.status() == EntityStatus.ACTIVE && f % 15 < 2);
+                game.headlessButton("a", actor.status() == EntityStatus.ACTIVE && f % 15 < 2);
                 game.headlessFrame();
             }
-            game.headlessButton("b", false);
+            game.headlessButton("a", false);
             assertEquals(List.of(12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0), health);
             assertTrue(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
                     .anyMatch(e -> e.type() == 0x30 && e.spriteVariant() == 3));
@@ -59,6 +61,8 @@ final class SouthernFaceShrineTest {
                 game.headlessFrame();
             }
             game.headlessButton("a", false);
+            hold(game, "right", 8);
+            AncientMuralTest.readLitMuralAndHearOwl(game);
             game.debugTeleport(new Warp(0, 0, 0x8C, 0x78, 0x48, -1));
             hold(game, "up", 35);
             assertEquals(0x10, rooms.dungeon().overworldRoomStatusSnapshot()[0x8C] & 0x10);

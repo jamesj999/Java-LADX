@@ -124,8 +124,8 @@ checkpoint 2229 and PyBoy at 2194.
 - In the Southern Face Shrine, twelve arrow hits defeat the Armos Knight. Java
   uses the earned Face Key to raise and enter D6 from staged northern approaches.
   [Shrine route and original-ROM comparison](evidence/face-shrine-encounters.md#southern-face-shrine-and-the-face-key)
-- North of the defeated Knight, Link can light both torches with powder, read
-  the ancient mural and return to the room with the story flag set.
+- One Java controller route connects the Knight fight, Face Key, both torches,
+  mural and the owl outside. PyBoy confirms the mural picture and owl dialog.
   [Mural route and PyBoy checkpoints](evidence/face-shrine-encounters.md#reading-the-ancient-mural)
 - In Yarna Desert, eight level-one sword hits defeat Lanmola. Java uses the
   earned Angler Key at the staged waterfall approach.
