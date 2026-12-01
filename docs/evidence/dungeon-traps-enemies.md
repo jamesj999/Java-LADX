@@ -150,3 +150,12 @@ The ROM-backed room test holds Link near the loaded spawner, observes a
 moving child, and applies a sword box overlapping both. Only the child
 takes damage. A second case keeps Link outside the window for 144 frames
 and observes no child. These checks use controlled Link coordinates.
+
+For the PyBoy comparison the opening-house exit was redirected to room
+`$89` at (40,40) with an empty save. The room loader placed the parent in
+slot 1 at (104,96). Holding Link at (100,90) with zero X/Y speed advanced
+the parent's counter from 0 to 64 and produced a beetle in slot 4 at
+(104,96), with transition and background-collision countdowns of 24 and
+32. Sixteen ticks later the beetle was at (99,88). The Java room test
+checks the slot and both positions. Later random turns and framebuffer
+timing remain unmeasured.

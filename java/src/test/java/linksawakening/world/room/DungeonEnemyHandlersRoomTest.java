@@ -143,7 +143,7 @@ final class DungeonEnemyHandlersRoomTest {
                     .orElse(null);
         }
         assertNotNull(beetle, "The 64-step inertia counter releases a beetle");
-        assertTrue(beetle.slot() <= 4, "SpawnNewEntityInRange searches slots 4..0");
+        assertEquals(4, beetle.slot(), "Highest available slot in the ROM room");
         assertEquals(spawner.x(), beetle.x());
         assertEquals(spawner.y(), beetle.y());
         assertTrue(beetle.spriteDefinition().supported(), "BeetleSpriteVariants decode from the ROM");
@@ -151,7 +151,8 @@ final class DungeonEnemyHandlersRoomTest {
         int beetleSlot = beetle.slot();
         for (int step = 0; step < 0x10; step++) tick(session, frame++, linkX, linkY);
         RoomEntity moved = inSlot(session, beetleSlot);
-        assertTrue(distance(moved, linkX, linkY) < distance(beetle, linkX, linkY), "The beetle walks toward Link");
+        assertEquals(99, moved.x(), "PyBoy X sixteen ticks after spawn");
+        assertEquals(88, moved.y(), "PyBoy Y sixteen ticks after spawn");
 
         var combat = RoomSessionInspection.loadedRoom(session).entities().combat();
         // A sword box spanning the spawner and the nearby beetle.
