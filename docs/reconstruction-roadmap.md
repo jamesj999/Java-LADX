@@ -47,6 +47,16 @@ in the forest.
   Live trajectories, damage and pictures still differ. Earlier
   [fixed-pose and injected-handler comparisons](evidence/slime-eye-half-motion.md)
   remain scoped; there is no normal-route D3 completion claim.
+- Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
+  Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
+  Master Stalfos encounters through the hookshot reward. All three dive
+  entrances from the overworld accept B-button input and reach the
+  destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- The Mabe shop supports buying all six normal items. Chef bear, Papahl,
+  and the mermaid statue advance their trades from prepared inventories.
+  The statue exposes the route to the magnifying lens. [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
+  and [trading checks](../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)
+  cover these interactions.
 - [Scroll landing and grass movement](evidence/overworld-scroll-entry.md) have
   controlled source evidence for preserved entry coordinates/fractions and
   world-frame slowdown timing. The [grass overlay](evidence/link-grass-overlay.md)

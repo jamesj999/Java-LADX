@@ -15,7 +15,8 @@ import linksawakening.world.entity.event.WarpDestination;
 /** DivableWaterEntityHandler ($19:4847), shared by both D5 tunnels and the fisherman. */
 final class DivableWaterHandler {
     static void install(EntityHandlerRegistry registry, Rom rom) {
-        registry.registerTick(ENTITY_DIVABLE_WATER, EntityTickStage.PHASE_4_BEFORE_FOLLOWER, 0, frame -> advance(frame, rom));
+        registry.registerTick(
+                ENTITY_DIVABLE_WATER, EntityTickStage.PHASE_4_BEFORE_FOLLOWER, 0, frame -> advance(frame, rom));
     }
 
     private static boolean advance(EntityFrameExecution frame, Rom rom) {
