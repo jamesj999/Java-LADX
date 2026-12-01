@@ -162,12 +162,12 @@ public final class RoomTransitionCoordinator {
         position.setRoomScrollEntryPixelPosition(previousX + deltaX, previousY + deltaY);
         var transitions = dependencies.roomTransitionController();
         int direction = boundary.direction();
+        // The room loader places followers using Link's destination coordinates.
+        var story = dependencies.roomStoryState();
+        story.rememberFollowingNpcPosition(position.romEntityX(), position.romEntityY());
         if (boundary.type() == RoomBoundaryDecision.Type.INDOOR_SCROLL) {
             transitions.startAdjacentIndoorScroll(loaded, scrollController, direction, previousX, previousY);
         } else {
-            // The source creates the follower after the scroll, from the destination coordinates.
-            var story = dependencies.roomStoryState();
-            story.rememberFollowingNpcPosition(position.romEntityX(), position.romEntityY());
             if (direction == ScrollController.UP && story.shouldGetLostInMysteriousWoods()) {
                 transitions.startMysteriousWoodsLostScroll(loaded, scrollController, previousX, previousY);
             } else {

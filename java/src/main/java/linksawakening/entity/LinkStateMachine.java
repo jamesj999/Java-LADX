@@ -429,10 +429,15 @@ final class LinkStateMachine {
         linkMotion.get().position().lastRomSpeedX(frame.speedX & 0xFF);
         linkMotion.get().position().lastRomSpeedY(frame.speedY & 0xFF);
         linkAnimationState.get().movingThisFrame = (frame.speedX != 0 || frame.speedY != 0);
-        boolean applyGroundMotion = status.gelClinging()
-                ? (status.gelMotionFrame() & 3) == 0
-                : linkAirborne.get().elevation().airborne()
-                        || linkGroundMotion.get().accessShouldApplyGroundMotion();
+        boolean applyGroundMotion;
+        if (status.gelClinging()) {
+            applyGroundMotion = (status.gelMotionFrame() & 3) == 0;
+        } else if (linkEntityEffects.get().roosterCarryActive) {
+            applyGroundMotion = (groundFrame() & 1) == 0;
+        } else {
+            applyGroundMotion = linkAirborne.get().elevation().airborne()
+                    || linkGroundMotion.get().accessShouldApplyGroundMotion();
+        }
 
         if (linkAirborne.get().pit().groundStatus() == GroundStatus.PIT
                 && !linkAirborne.get().elevation().airborne()) {

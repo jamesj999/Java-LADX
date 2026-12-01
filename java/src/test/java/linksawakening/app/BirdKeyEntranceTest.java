@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import linksawakening.save.SaveRamStore;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.FollowingNpcState;
 import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,40 @@ import org.junit.jupiter.api.io.TempDir;
 final class BirdKeyEntranceTest {
     private static final Warp KEY_CAVE = new Warp(1, 10, 0x7A, 0x48, 0x63, -1);
     private static final Warp TOWER = new Warp(0, 0, 0x0E, 0x38, 0x64, -1);
+
+    @Test
+    void roosterCarriesLinkAcrossBothCaveRoomsToTheBirdKey() {
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            game.debugTeleport(new Warp(1, 10, 0x7B, 104, 112, -1));
+            var player = game.diagnostics().playerState();
+            player.inventory().setItemA(InventoryItem.POWER_BRACELET.romValue());
+            player.equipmentLevels().setPowerBraceletLevel(2);
+            game.diagnostics()
+                    .roomSession()
+                    .story()
+                    .setFollowingNpcState(new FollowingNpcState(true, 0, false, false, 0, 0, false), 104, 112, 0, 0, 0);
+            walk(game, "a", 110);
+            assertTrue(game.diagnostics().link().actions().isRoosterCarryActive());
+            walk(game, "up", 76);
+            walk(game, "left", 85);
+            walk(game, "down", 46);
+            walk(game, "left", 95);
+            walk(game, "a", 2);
+            walk(game, "left", 34);
+            frames(game, 64);
+            assertEquals(0x7A, game.diagnostics().roomSession().rooms().currentRoomId());
+            walk(game, "down", 8);
+            walk(game, "a", 60);
+            assertTrue(game.diagnostics().link().actions().isRoosterCarryActive());
+            walk(game, "left", 156);
+            walk(game, "a", 2);
+            walk(game, "up", 100);
+            frames(game, 110);
+            assertEquals(1, player.progression().birdKeyCount());
+            assertEquals(0x10, game.diagnostics().roomSession().dungeon().indoorBRoomStatusSnapshot()[0x7A] & 0x10);
+        }
+    }
 
     @Test
     void noKeyShowsHintAndLeavesTowerClosed() {

@@ -49,5 +49,37 @@ tower entrance room at (80,124).
 The Java game-loop test performs the pickup and rock/keyhole actions
 using buttons, enters dungeon 6 room `$0E`, saves there, then reopens
 the slot and checks the cave pickup and open doorway. It stages the
-two approaches separately. Flying across the preceding cave with the
-rooster and uninterrupted travel from cave to tower remain unverified.
+two approaches separately.
+
+### Rooster flight to the Bird Key
+
+In English DX v1.0, bank `$02:446C–447F` selects a movement mask of one
+when Link carries an airborne rooster. The frame check at `$02:44A2`
+applies motion on alternate frames. The airborne routine at
+`$02:4523–4561` still steers Link, and the rooster handler writes Link's
+height at `$19:5AF2`. In PyBoy, holding Up at speed `$F0` moved Link
+one pixel every two frames.
+
+The Java and PyBoy runs entered cave `$0A:$7B` at (104,112) with the
+rooster following and the level-two bracelet on A. The emulator used
+an opening-house warp redirected to the cave. From entry, both runs
+used the same buttons, with one released frame after each hold.
+
+| Input and duration in frames | Java | Original ROM |
+| --- | --- | --- |
+| A 110, Up 76 | Flying at (104,77) | Flying at (104,77) |
+| Left 85, Down 46, Left 95 | (15,87) | (12,89) |
+| A 2, Left 34, idle 64 | West into `$7A`, Link at (149,88) | West into `$7A`, Link at (148,96) |
+| Down 8, A 60, Left 156 | Lifted rooster again, reached (74,96) | Lifted rooster again, reached (73,96) |
+| A 2, Up 100, idle 110 | Bird Key awarded, collection bit set | Bird Key awarded, collection bit set |
+
+Previously the Java indoor scroll placed the rooster on the far side
+of the room, out of reach for the second flight. The ROM placed it at
+(149,96), beside Link. After the fix both crossings and the pickup work
+without repositioning. Link reached (74,26) after the last Up input in
+Java and (68,58) in the ROM. Exact pickup timing, rooster revival, and
+the uninterrupted mountain route from cave to tower remain unverified.
+
+The opening replay matched the prior Java baseline at all 22 checkpoints,
+including the frame trace (SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).

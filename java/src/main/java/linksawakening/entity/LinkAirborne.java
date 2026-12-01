@@ -130,16 +130,20 @@ final class LinkAirborne {
     }
 
     void tickJump(boolean animate) {
-        if (!elevation.airborne() || linkEntityEffects.get().roosterCarryActive) {
+        if (!elevation.airborne()) {
             return;
         }
 
-        if (animate
-                && !spinningPitWarpArrival
-                && !linkEntityEffects.get().marinBedJumpMotionLocked
-                && !swordSuppressesJumpAnimation()) tickJumpAnimation();
-        elevation.zSubPixels(elevation.zSubPixels() + elevation.zVelocity());
-        elevation.zVelocity(elevation.zVelocity() - 2);
+        // The rooster handler supplies Z after Link moves, but Link still steers in the air.
+        boolean roosterFlight = linkEntityEffects.get().roosterCarryActive;
+        if (!roosterFlight) {
+            if (animate
+                    && !spinningPitWarpArrival
+                    && !linkEntityEffects.get().marinBedJumpMotionLocked
+                    && !swordSuppressesJumpAnimation()) tickJumpAnimation();
+            elevation.zSubPixels(elevation.zSubPixels() + elevation.zVelocity());
+            elevation.zVelocity(elevation.zVelocity() - 2);
+        }
         // $02:4523–4561 changes only axes with held input. With no
         // input, momentum is retained; reversing takes 32 speed steps.
         if (!spinningPitWarpArrival
@@ -163,6 +167,7 @@ final class LinkAirborne {
                         .lastRomSpeedY(steerAirSpeed(linkMotion.get().position().lastRomSpeedY(), target));
             }
         }
+        if (roosterFlight) return;
         // $02:4563 tests hLinkPositionZ, not its fractional byte wC149.
         if ((elevation.zSubPixels() >> Link.SUB_PIXEL_SHIFT) > 0 || elevation.zVelocity() > 0) {
             return;
