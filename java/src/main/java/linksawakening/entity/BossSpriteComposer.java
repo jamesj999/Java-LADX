@@ -109,6 +109,46 @@ final class BossSpriteComposer {
         return EntitySpriteDefinition.dynamic(ENTITY_MOLDORM, 0x04, 0x57F2, 0, List.of(List.copyOf(sprites)));
     }
 
+    EntitySpriteDefinition forGeniePhase(int phase, int animation, int height) {
+        if (phase == 3 || phase == 4) {
+            var shots = RomSymbols.Unknown012SpriteVariants;
+            return decoder.decodePair(0x5C, shots.bank(), shots.address(), 2, 0);
+        }
+        if (phase == 2) {
+            var sequence = (animation & 16) == 0 ? RomSymbols.Data_004_482D : RomSymbols.Data_004_4836;
+            int pose = decoder.readByte(sequence.bank(), sequence.address() + (animation & 15));
+            var table = RomSymbols.Data_004_474D.plus(pose * 32);
+            return decoder.decodeRectangle(0x5C, table.bank(), table.address(), 1, 8, 0);
+        }
+        boolean jar = phase == 0;
+        var table = RomSymbols.Data_004_4655;
+        if (jar) {
+            var sequence = RomSymbols.Data_004_409F;
+            int pose = decoder.readByte(sequence.bank(), sequence.address() + animation);
+            table = RomSymbols.Data_004_4281.plus(pose * 16);
+        }
+        int count = jar ? 1 : 4;
+        var rect = decoder.decodeRectangle(0x5C, table.bank(), table.address(), count, jar ? 4 : 10, 0);
+        if (jar && height == 0) return rect;
+        var extra = jar ? RomSymbols.Data_004_42B1 : RomSymbols.Data_004_46F5;
+        var single = decoder.decodeSingle(0x5C, extra.bank(), extra.address(), jar ? 1 : 2, 0);
+        var variants = new ArrayList<List<EntitySpriteDefinition.DynamicSprite>>(count);
+        for (int index = 0; index < count; index++) {
+            var sprites = new ArrayList<EntitySpriteDefinition.DynamicSprite>();
+            appendRectangleSprites(sprites, rect.rectangleVariant(index));
+            sprites.add(new EntitySpriteDefinition.DynamicSprite(
+                    jar ? signedByte(height + 10) : 16,
+                    4,
+                    single.variant(jar ? 0 : animation).first(),
+                    jar
+                            ? EntitySpriteDefinition.DynamicSprite.TileSource.GPU
+                            : EntitySpriteDefinition.DynamicSprite.TileSource.ENTITY_SHEETS,
+                    true));
+            variants.add(sprites);
+        }
+        return EntitySpriteDefinition.dynamic(0x5C, table.bank(), table.address(), 0, variants);
+    }
+
     /** Slime Eye bank-04 display lists followed by the ground shadow. */
     public EntitySpriteDefinition forSlimeEyeState(boolean half, int variant, int z) {
         var bodyAddress =

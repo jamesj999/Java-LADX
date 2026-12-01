@@ -105,6 +105,25 @@ final class GenieBottlePhaseTest {
     }
 
     @Test
+    void approachingJarHoldsItsLandingPositionUntilGenieAppears() {
+        var jar = new RoomEntityBuilder()
+                .sourceLoadOrder(0)
+                .type(0x5C)
+                .at(80, 48)
+                .spriteDefinition(EntitySpriteDefinition.unsupported(0x5C))
+                .build();
+        var runtime =
+                new RoomEntityRuntimeBuilder(snapshot(jar)).indoorRoom(true).build();
+        for (int frame = 0; frame < 200; frame++) {
+            runtime.tick(EntityTestFrames.frame(runtime, frame, 80, 94, () -> 0));
+        }
+        var resting = runtime.inspection().snapshot().slots().get(0);
+        assertEquals(80, resting.x());
+        assertEquals(70, resting.y());
+        assertEquals(0, resting.z());
+    }
+
+    @Test
     void activeGenieJarFallsAndBouncesWhileMovingTowardTheCenter() {
         RoomEntityRuntime runtime = new RoomEntityRuntimeBuilder(snapshot(new RoomEntityBuilder()
                         .sourceLoadOrder(0)

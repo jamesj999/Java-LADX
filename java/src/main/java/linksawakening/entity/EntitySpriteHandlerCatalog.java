@@ -280,6 +280,10 @@ public final class EntitySpriteHandlerCatalog {
         return bosses.masterStalfos(pose);
     }
 
+    public EntitySpriteDefinition forGeniePhase(int phase, int animation, int height) {
+        return bosses.forGeniePhase(phase, animation, height);
+    }
+
     public EntitySpriteDefinition forSlimeEyeState(boolean half, int variant, int z) {
         return bosses.forSlimeEyeState(half, variant, z);
     }

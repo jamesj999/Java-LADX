@@ -134,6 +134,10 @@ public final class EntitySpriteViews {
         return get(22, 0, 0, 0);
     }
 
+    public EntitySpriteDefinition forGeniePhase(int phase, int animation, int height) {
+        return get(24, phase, animation, height);
+    }
+
     public EntitySpriteDefinition forBombExplosion() {
         return get(23, 0, 0, 0);
     }
@@ -271,6 +275,7 @@ public final class EntitySpriteViews {
                         case 20 -> 4;
                         case 21 -> 0;
                         case 22, 23 -> 2;
+                        case 24 -> 0x5C;
                         default -> throw new AssertionError(kind);
                     };
             return UNSUPPORTED[type & 255];
@@ -378,6 +383,7 @@ public final class EntitySpriteViews {
                 case 21 -> catalog.forBombArrow();
                 case 22 -> catalog.forBombRightBeforeExploding();
                 case 23 -> catalog.forBombExplosion();
+                case 24 -> catalog.forGeniePhase(a, b, c);
                 default -> throw new AssertionError(kind);
             };
         }

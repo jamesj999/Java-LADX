@@ -490,6 +490,7 @@ public final class RoomEntityRuntimeBuilder {
                 projectileState);
         genie = new GenieEntityController(
                 genieState,
+                spriteHandlers,
                 backgroundMechanics,
                 entityState.linkView(),
                 entityState.presentationState(),

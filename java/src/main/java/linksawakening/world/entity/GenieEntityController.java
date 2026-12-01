@@ -25,6 +25,7 @@ import linksawakening.world.entity.motion.ThrownEntityMotion;
  */
 public final class GenieEntityController {
     private final State encounter;
+    private final EntitySpriteViews sprites;
     private final EntityBackgroundMechanics background;
     private final EntityLinkView link;
     private final EntityPresentationState presentation;
@@ -42,6 +43,7 @@ public final class GenieEntityController {
 
     GenieEntityController(
             State encounter,
+            EntitySpriteViews sprites,
             EntityBackgroundMechanics background,
             EntityLinkView link,
             EntityPresentationState presentation,
@@ -56,6 +58,7 @@ public final class GenieEntityController {
             EntitySlots slots) {
         EntityCombatTables combatTables = slots.combat();
         EntityPhysicsTables physicsTables = slots.physics();
+        this.sprites = Objects.requireNonNull(sprites);
         this.encounter = Objects.requireNonNull(encounter, "encounter");
         this.background = Objects.requireNonNull(background, "background");
         this.link = Objects.requireNonNull(link, "link");
@@ -150,6 +153,22 @@ public final class GenieEntityController {
             }
             slotState.updated(slots.get(slot));
         }
+        if (sprites.supportsPresentation()) {
+            RoomEntity current = slots.get(slot);
+            int phase = phase(slot);
+            int animation =
+                    switch (phase) {
+                        case 0 -> genieActiveState(slot) == 1 || genieActiveState(slot) == 3
+                                ? (frameInput.frameCounter() >>> 3) & 3
+                                : 0;
+                        case 1 -> (frameInput.frameCounter() >>> 3) & 1;
+                        case 2 -> physicsTables.readEnemyTransitionCountdown(slot) >>> 3;
+                        default -> 0;
+                    };
+            var definition = sprites.forGeniePhase(phase, animation, phase == 0 ? current.z() : 0);
+            slotState.updated(
+                    sprites.present(current, definition, phase == 0 || phase == 2 ? 0 : current.spriteVariant()));
+        }
         return true;
     }
 
@@ -159,14 +178,13 @@ public final class GenieEntityController {
 
     RoomEntity advanceGenieJarAttract(RoomEntity jar) {
         int slot = jar.slot();
-        if (encounter.romPrivateState3[slot] == 0) {
-            EnemyRecoilMotion.Vector towardCenter =
-                    EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(jar.x(), jar.y(), jar.z(), 0x50, 0x48, 0x08);
-            encounter.genieSpeedX[slot] = towardCenter.x() & 0xFF;
-            encounter.genieSpeedY[slot] = towardCenter.y() & 0xFF;
-            if ((((jar.x() - 0x50 + 0x02) & 0xFF) < 0x04) && (((jar.y() - 0x48 + 0x02) & 0xFF) < 0x04)) {
-                encounter.romPrivateState3[slot] = (encounter.romPrivateState3[slot] + 1) & 0xFF;
-            }
+        if (encounter.romPrivateState3[slot] != 0) return jar;
+        EnemyRecoilMotion.Vector towardCenter =
+                EnemyRecoilMotion.vectorTowardsLinkForLinkCollision(jar.x(), jar.y(), jar.z(), 0x50, 0x48, 0x08);
+        encounter.genieSpeedX[slot] = towardCenter.x() & 0xFF;
+        encounter.genieSpeedY[slot] = towardCenter.y() & 0xFF;
+        if ((((jar.x() - 0x50 + 0x02) & 0xFF) < 0x04) && (((jar.y() - 0x48 + 0x02) & 0xFF) < 0x04)) {
+            encounter.romPrivateState3[slot] = (encounter.romPrivateState3[slot] + 1) & 0xFF;
         }
         int x = addFallingSpeedToPosition(jar.x(), encounter.genieSpeedX[slot], encounter.genieSpeedXAccumulator, slot);
         int y = addFallingSpeedToPosition(jar.y(), encounter.genieSpeedY[slot], encounter.genieSpeedYAccumulator, slot);
@@ -320,7 +338,7 @@ public final class GenieEntityController {
         if (freeSlot < 0) {
             return -1;
         }
-        EntitySpriteDefinition definition = this.slotProperties.spriteDefinitionFor(EntityRomConstants.ENTITY_GENIE);
+        EntitySpriteDefinition definition = sprites.forGeniePhase(privateState1, 0, 0);
         int variant = definition.supported() ? definition.initialVariant() : -1;
         this.slots.replace(
                 freeSlot,

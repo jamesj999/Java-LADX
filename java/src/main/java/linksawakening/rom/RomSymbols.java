@@ -533,4 +533,13 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress TractorDeviceBottleGrottoSpriteVariants = new RomAddress(0x04, 0x681C);
     public static final RomAddress Data_007_6422 = new RomAddress(0x07, 0x6422);
     public static final RomAddress SideViewPotSpriteVariants = new RomAddress(0x19, 0x58D9);
+    public static final RomAddress Data_004_409F = new RomAddress(0x04, 0x409F);
+    public static final RomAddress Data_004_4281 = new RomAddress(0x04, 0x4281);
+    public static final RomAddress Data_004_42B1 = new RomAddress(0x04, 0x42B1);
+    public static final RomAddress Data_004_4655 = new RomAddress(0x04, 0x4655);
+    public static final RomAddress Data_004_46F5 = new RomAddress(0x04, 0x46F5);
+    public static final RomAddress Data_004_474D = new RomAddress(0x04, 0x474D);
+    public static final RomAddress Data_004_482D = new RomAddress(0x04, 0x482D);
+    public static final RomAddress Data_004_4836 = new RomAddress(0x04, 0x4836);
+    public static final RomAddress Unknown012SpriteVariants = new RomAddress(0x04, 0x48D1);
 }

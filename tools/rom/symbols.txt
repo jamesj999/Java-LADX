@@ -699,3 +699,14 @@ TractorDeviceBottleGrottoSpriteVariants
 # Weighted platform and side-view pot
 Data_007_6422
 SideViewPotSpriteVariants
+
+# Genie jar, body, appearance and fireball displays
+Data_004_409F
+Data_004_4281
+Data_004_42B1
+Data_004_4655
+Data_004_46F5
+Data_004_474D
+Data_004_482D
+Data_004_4836
+Unknown012SpriteVariants

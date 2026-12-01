@@ -537,6 +537,10 @@ final class EntitySpriteRegistrationData {
     }
 
     private static EntitySpriteRecipe bossLookup(int entityType, int mapId) {
+        if (entityType == 0x5C) {
+            var table = RomSymbols.Data_004_4281;
+            return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 3, 4, 0);
+        }
         if (entityType == 0x5B) return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.SLIME_EYE, entityType);
         if (entityType == ENTITY_MOLDORM) {
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.MOLDORM, entityType);
