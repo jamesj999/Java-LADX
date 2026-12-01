@@ -55,3 +55,30 @@ and absence of the head after reopening the disk save in a new session. It stage
 the moving head and restores his health during combat. The two runs use
 different attack positions. A controls-only fight and frame-aligned
 comparisons of neck collision, sprites and audio remain open.
+
+## Vire at the first junction
+
+From a staged Turtle Rock entrance at (80,64) with a level-one sword on A and
+14 hearts, walking north loads actor $BD in room $57. In both engines Link
+can fight it by moving north whenever his Y exceeds 79 and swinging for four
+frames every 32 frames after the first 400 room frames. Both runs observed
+the paired shots, all three adult HP, and the split into two one-HP bats.
+When the family had disappeared, Link walked south to $5D and returned
+north. Vire stayed cleared in both engines.
+
+The English DX v1.0 ROM created the bats at room frame 4174 and cleared the
+last family member at 4280, with 56 health and room $57's cleared-entity mask
+at $01. The Java playthrough reached its clear at room frame 3354 in the
+initial capture. A separate no-attack sample compared the first volley.
+At room frame 240 the Java adult was at (154,99,40) and its shots at
+(147,59) and (148,62). PyBoy measured (154,100,40), (146,60) and (147,63).
+Later positions, damage taken and frame timing vary between the runs.
+
+Bank $18:$69FC dispatches all three forms. State 0 initializes three HP.
+The shot spawner sets the subtype in wEntitiesPrivateState1Table to 2 and HP to $4C. Adult death
+runs the split routine at $18:$6A31 twice, copies the load order to each bat,
+and records the room clear through $00:$3F5E. The engine runs those handlers
+from the supplied ROM and transfers the resulting room mask to the Java
+room session. Reproduction uses `TurtleRockVireTest` and
+`python tools/turtle-rock/vire.py ROM` (driver SHA-256
+`f703f142b94682a28daf9a2aef3e611fbdc7f177a93b3bc9f8862cfbdec45981`).

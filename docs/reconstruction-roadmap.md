@@ -126,6 +126,8 @@ checkpoint 2229 and PyBoy at 2194.
   continue west to Turtle Rock and wake the head with the Frog’s Song. A lowered
   shield or raised level-one shield takes 20 damage on first contact.
   [Tal Tal cave comparison](evidence/tal-tal-flame-shooter.md)
+- From the Turtle Rock entrance, controller runs in both engines defeat Vire in room
+  `$57` and verify the clear on re-entry. [Vire replay](evidence/turtle-rock-encounters.md#vire-at-the-first-junction)
 - In Turtle Rock, controlled Java and PyBoy fights reach Hot Head’s heart
   reward and both Blaino outcomes. Defeating Blaino activates the miniboss
   warp. Taking his late uppercut sends Link back to entrance room `$5D`.

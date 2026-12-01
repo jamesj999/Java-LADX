@@ -200,6 +200,10 @@ public final class EntityHandlerFamilies {
         MermaidHandler.install(registry, rom);
         YipYipHandler.install(registry, rom);
         SaleHandler.install(registry, rom);
+        registry.registerTick(
+                EntityRomConstants.ENTITY_VIRE, EntityTickStage.PHASE_1_BEFORE_STATUS_TIMERS, f -> registry.motion(
+                                linksawakening.world.entity.Vire.class, () -> new linksawakening.world.entity.Vire(rom))
+                        .advance(f));
         FlameShooter.install(registry, rom);
         BouldersHandler.install(registry, rom);
         MovingBlockHandler.install(registry, rom);
