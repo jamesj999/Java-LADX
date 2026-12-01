@@ -17,15 +17,18 @@ public final class PlayerResources {
     public void clearResourceBuffersForDebug() {
         vitals.addHealthBuffer = 0;
         vitals.subtractHealthBuffer = 0;
-        wallet.addRupeeBuffer = 0;
-        wallet.rupeeUpdateDelay = 0;
+        wallet.clearPendingRupeeChanges();
         playerSounds.clear();
         vitals.onLowHealth = false;
         vitals.timeToNextLowHealthSound = 0;
     }
 
     public void tickResourceBuffers(int frameCounter) {
-        if ((frameCounter & 0x01) == 0) {
+        tickResourceBuffers(frameCounter, false);
+    }
+
+    public void tickResourceBuffers(int frameCounter, boolean drawCommandsPending) {
+        if ((frameCounter & 0x01) == 0 && !drawCommandsPending) {
             wallet.tickRupeeBuffer();
         }
         vitals.onLowHealth = vitals.health < LOW_HEALTH_THRESHOLDS[vitals.maxHearts];
@@ -36,6 +39,6 @@ public final class PlayerResources {
                 vitals.timeToNextLowHealthSound = 0x30;
             }
         }
-        if ((frameCounter & 1) != 0) vitals.tickHealthBuffer();
+        if ((frameCounter & 1) != 0 && !drawCommandsPending) vitals.tickHealthBuffer();
     }
 }

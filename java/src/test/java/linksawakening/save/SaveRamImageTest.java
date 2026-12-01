@@ -11,6 +11,21 @@ import org.junit.jupiter.api.Test;
 final class SaveRamImageTest {
 
     @Test
+    void savesTheCurrentRupeeCountAndClearsBothPendingBuffersOnLoad() {
+        var player = new PlayerState();
+        player.wallet().setRupees(123);
+        player.wallet().queueRupeeDebit(64);
+        player.playerRewards().applyEntityPickup(0x2E);
+        var image = SaveRamImage.empty();
+        image.writePlayerState(0, player);
+
+        player.playerSaveLoader().applySavedGame(image.readSlot(0));
+        assertEquals(123, player.wallet().rupees());
+        assertEquals(0, player.wallet().addRupeeBuffer());
+        assertEquals(0, player.wallet().subtractRupeeBuffer());
+    }
+
+    @Test
     void deathCountRollsBcdDigitsCapsAndRoundTripsThroughSave() {
         var player = new PlayerState();
         player.progression().setDeathCount(9);
