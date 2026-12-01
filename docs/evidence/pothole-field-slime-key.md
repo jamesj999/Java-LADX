@@ -103,3 +103,9 @@ python tools/opening/capture.py --route "$out/rom.tsv" --output "$out/pyboy"
 ROM-backed checks passed for the Pothole Field resting position, pickup
 handlers, background collision resolution and the existing Key Cavern entrance
 route regression.
+
+The integrated develop build at `d9ba1585` replayed the same Java recording
+through checkpoint 2229, including the Dream Shrine, shore follower and
+desert boss changes. The final state was room 02:52 at (80,124), health 8,
+title dialog open. The complete state trace had SHA-256
+`b98d364ab7a7734460ca8fab25ed317e2e2f3b222ed326fe1d2b30c96cda37db`.
