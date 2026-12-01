@@ -91,6 +91,21 @@ final class DungeonBossFrame {
         private int fractionX;
         private int fractionY;
 
+        RoomEntity moveAgainstWalls(EntityFrameExecution f, RoomEntity entity, boolean bounce) {
+            RoomEntity moved = move(entity);
+            var walls = f.context().backgroundCollision();
+            int x = moved.x(), y = moved.y();
+            if (speedX != 0 && walls.blocks(entity, speedX < 0 ? 1 : 0, x, entity.y())) {
+                x = entity.x();
+                if (bounce) speedX = -speedX;
+            }
+            if (speedY != 0 && walls.blocks(entity, speedY < 0 ? 2 : 3, x, y)) {
+                y = entity.y();
+                if (bounce) speedY = -speedY;
+            }
+            return moved.withPosition(x, y);
+        }
+
         RoomEntity move(RoomEntity entity) {
             int x = fractionX + (byte) speedX;
             int y = fractionY + (byte) speedY;

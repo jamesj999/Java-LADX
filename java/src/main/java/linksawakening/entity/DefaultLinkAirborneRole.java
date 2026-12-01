@@ -9,6 +9,22 @@ final class DefaultLinkAirborneRole implements LinkAirborneRole {
     }
 
     @Override
+    public void startBlainoLaunch(int xStep) {
+        linkAirborne.startBlainoLaunch(xStep);
+    }
+
+    @Override
+    public boolean advanceBlainoLaunch() {
+        return linkAirborne.advanceBlainoLaunch();
+    }
+
+    @Override
+    public void landFromBlainoLaunch() {
+        linkAirborne.accessSetPitWarpArrival(0x70);
+        linkAirborne.spinningPitWarpArrival(false);
+    }
+
+    @Override
     public void setPitWarpArrival(int z) {
         linkAirborne.accessSetPitWarpArrival(z);
     }

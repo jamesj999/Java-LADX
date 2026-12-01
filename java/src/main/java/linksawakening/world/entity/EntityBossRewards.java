@@ -328,6 +328,10 @@ public final class EntityBossRewards {
         spawnHeartContainer(source.x(), source.y(), 8, false);
     }
 
+    void dropHotHeadHeart(int linkX) {
+        spawnHeartContainer(linkX, 0x70, 0x70, false);
+    }
+
     void dropAnglerHeart(RoomEntity source) {
         spawnHeartContainer(source.x(), source.y(), 0, true);
     }
@@ -462,6 +466,7 @@ public final class EntityBossRewards {
             int timer = owner.physicsTables.readEnemyTransitionCountdown(slot);
             state = owner.readBossDeathProducerState(slot);
             boolean timedExplosion = source.type() == EntityRomConstants.ENTITY_SMASHER
+                    || source.type() == EntityRomConstants.ENTITY_BLAINO
                     || source.type() == EntityRomConstants.ENTITY_CUE_BALL
                     || source.type() == EntityRomConstants.ENTITY_MASTER_STALFOS;
             if (timer != 0 && !(timedExplosion && state == 0)) {
@@ -491,6 +496,7 @@ public final class EntityBossRewards {
             if (source.type() == EntityRomConstants.ENTITY_ARMOS_KNIGHT
                     || source.type() == EntityRomConstants.ENTITY_HINOX
                     || source.type() == EntityRomConstants.ENTITY_SMASHER
+                    || source.type() == EntityRomConstants.ENTITY_BLAINO
                     || source.type() == EntityRomConstants.ENTITY_CUE_BALL) {
                 switch (state) {
                     case 0 -> {

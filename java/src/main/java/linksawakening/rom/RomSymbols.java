@@ -420,4 +420,21 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_006_4660 = new RomAddress(0x06, 0x4660);
     public static final RomAddress Data_006_4727 = new RomAddress(0x06, 0x4727);
     public static final RomAddress SmasherSpriteVariants = new RomAddress(0x06, 0x477D);
+    public static final RomAddress Data_005_6388 = new RomAddress(0x05, 0x6388);
+    public static final RomAddress Data_005_6390 = new RomAddress(0x05, 0x6390);
+    public static final RomAddress Data_005_6398 = new RomAddress(0x05, 0x6398);
+    public static final RomAddress Data_005_63A0 = new RomAddress(0x05, 0x63A0);
+    public static final RomAddress Data_005_6665 = new RomAddress(0x05, 0x6665);
+    public static final RomAddress Data_005_66A5 = new RomAddress(0x05, 0x66A5);
+    public static final RomAddress Data_005_6601 = new RomAddress(0x05, 0x6601);
+    public static final RomAddress Data_005_6605 = new RomAddress(0x05, 0x6605);
+    public static final RomAddress Data_005_6609 = new RomAddress(0x05, 0x6609);
+    public static final RomAddress Data_005_660D = new RomAddress(0x05, 0x660D);
+    public static final RomAddress HotHead1SpriteVariants = new RomAddress(0x05, 0x6788);
+    public static final RomAddress Data_018_65DF = new RomAddress(0x18, 0x65DF);
+    public static final RomAddress Data_018_6619 = new RomAddress(0x18, 0x6619);
+    public static final RomAddress Data_018_662E = new RomAddress(0x18, 0x662E);
+    public static final RomAddress Data_018_6679 = new RomAddress(0x18, 0x6679);
+    public static final RomAddress Data_018_66A3 = new RomAddress(0x18, 0x66A3);
+    public static final RomAddress Data_018_673A = new RomAddress(0x18, 0x673A);
 }

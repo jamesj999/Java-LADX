@@ -508,6 +508,8 @@ final class EntitySlotPipeline {
                                 && type != EntityRomConstants.ENTITY_SLIME_EEL
                                 && type != EntityRomConstants.ENTITY_MASTER_STALFOS
                                 && type != EntityRomConstants.ENTITY_CUE_BALL
+                                && type != EntityRomConstants.ENTITY_HOT_HEAD
+                                && type != EntityRomConstants.ENTITY_BLAINO
                                 && type != EntityRomConstants.ENTITY_GHOMA
                                 && type != EntityRomConstants.ENTITY_ANGLER_FISH
                                 && type != EntityRomConstants.ENTITY_DIVABLE_WATER
@@ -527,6 +529,8 @@ final class EntitySlotPipeline {
                                         && type != EntityRomConstants.ENTITY_THWIMP
                                         && type != EntityRomConstants.ENTITY_BEETLE_SPAWNER
                                         && type != EntityRomConstants.ENTITY_SLIME_EYE
+                                        && type != EntityRomConstants.ENTITY_HOT_HEAD
+                                        && type != EntityRomConstants.ENTITY_BLAINO
                                         && type != EntityRomConstants.ENTITY_GHOMA
                                         && type != EntityRomConstants.ENTITY_SLIME_EEL
                                         && type != EntityRomConstants.ENTITY_MASTER_STALFOS

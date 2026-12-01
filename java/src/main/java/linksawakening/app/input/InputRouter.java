@@ -102,7 +102,9 @@ public final class InputRouter implements DebugScroll {
     }
 
     public void gameplayKey(int key, int action) {
-        if (player.link().status().isPassingOut() || player.link().airborne().warpHoleControlsLink()) return;
+        if (player.link().airborne().romMotionState() == 0x0A
+                || player.link().status().isPassingOut()
+                || player.link().airborne().warpHoleControlsLink()) return;
         if (action != PRESS) return;
 
         if (world.roomSession().doors().tailCaveKeyholeSequenceActive()) {
@@ -304,6 +306,7 @@ public final class InputRouter implements DebugScroll {
 
     public boolean canPresentFileSave() {
         return !player.link().status().recoveryBlocksInput()
+                && player.link().airborne().romMotionState() != 0x0A
                 && !player.link().airborne().warpHoleControlsLink()
                 && !world.scrollController().isActive()
                 && !world.transitionController().isInputBlocked()

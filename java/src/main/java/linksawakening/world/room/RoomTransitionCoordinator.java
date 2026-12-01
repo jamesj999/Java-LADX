@@ -44,6 +44,16 @@ public final class RoomTransitionCoordinator {
             return;
         }
         ActiveRoom room = loaded.room();
+        if (link.airborne().romMotionState() == 0x0A) {
+            if (link.airborne().advanceBlainoLaunch()) {
+                Warp target = room.firstWarp();
+                transitionController.startFadeOut(() -> {
+                    applyWarp(target, link);
+                    link.airborne().landFromBlainoLaunch();
+                });
+            }
+            return;
+        }
 
         if (room.mapCategory() == Warp.CATEGORY_OVERWORLD
                 && Warp.isOverworldWarpHoleRoom(room.roomId())

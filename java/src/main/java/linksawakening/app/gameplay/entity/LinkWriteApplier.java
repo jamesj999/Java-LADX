@@ -131,6 +131,10 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
 
     private void applyMotionBlock(LinkMotionBlockRequest request) {
         switch (request.effect()) {
+            case BLAINO_UPPERCUT -> {
+                playerLink.airborne().startBlainoLaunch(request.positionDeltaX());
+                resetSword();
+            }
             case MOTION_BLOCK -> playerLink.apply(LinkCommandAdapter.from(request));
             case MERMAID_SUBMERGED, MERMAID_SURFACED -> {
                 playerLink

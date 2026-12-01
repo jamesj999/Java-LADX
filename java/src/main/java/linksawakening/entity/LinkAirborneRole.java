@@ -2,6 +2,12 @@ package linksawakening.entity;
 
 /** Airborne operations from LinkMotionDefault and its related ROM routines. */
 public interface LinkAirborneRole {
+    void startBlainoLaunch(int xStep);
+
+    boolean advanceBlainoLaunch();
+
+    void landFromBlainoLaunch();
+
     void setPitWarpArrival(int z);
 
     void setOverworldWarpHoleRoom(boolean enabled);

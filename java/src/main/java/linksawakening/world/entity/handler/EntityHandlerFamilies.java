@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import linksawakening.rom.Rom;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.AnglerFishController;
+import linksawakening.world.entity.BlainoController;
 import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityRomConstants;
@@ -14,6 +15,7 @@ import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.FacadeController;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.GhomaController;
+import linksawakening.world.entity.HotHeadController;
 import linksawakening.world.entity.MasterStalfosController;
 import linksawakening.world.entity.SlimeEelController;
 import linksawakening.world.entity.SlimeEyeController;
@@ -163,6 +165,19 @@ public final class EntityHandlerFamilies {
         registry.registerTick(
                 EntityRomConstants.ENTITY_SMASHER, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
                                 SmasherController.class, () -> new SmasherController(rom))
+                        .advance(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_HOT_HEAD,
+                EntityTickStage.PHASE_1_BOSS_DOORWAY,
+                f -> f.slotFrame().entity().sourceLoadOrder() < 0 || MoldormHandler.moveLinkInsideArena(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_HOT_HEAD,
+                EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES,
+                f -> registry.motion(HotHeadController.class, () -> new HotHeadController(rom))
+                        .advance(f));
+        registry.registerTick(
+                EntityRomConstants.ENTITY_BLAINO, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(
+                                BlainoController.class, () -> new BlainoController(rom))
                         .advance(f));
         registry.registerTick(
                 EntityRomConstants.ENTITY_SLIME_EEL,
