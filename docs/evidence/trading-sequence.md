@@ -572,3 +572,38 @@ $A2 at (88,82) with the shield and 24 health. Input SHA-256 was
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 The Java state trace matched the existing opening baseline at
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## Mr. Write’s Letter for the Broom
+
+Both runs staged Link outside the house in overworld $30 at (120,52) with
+the Letter ($09). Java used the debug session with the production room loader.
+PyBoy 2.8.1 used English DX v1.0 and fresh in-memory SRAM, seeded the Letter,
+cleared the opening-room actors and redirected its exit to $30. From the
+exterior onward both used buttons, including the real door, the approach
+to the desk, and the walk out and back. Dialog advancement and choice
+selection were automated. PyBoy restored the staged encounter to exercise
+direct acceptance separately.
+
+| Checkpoint | Java and original ROM |
+|---|---|
+| Enter and talk | Map $10, room $A8 loads entity $76 at (80,64), including its initializer’s eight-pixel X shift. Facing up and pressing A opens $134. |
+| Open the Letter | The full-screen photograph stays visible until dismissed. B and Start each returned to the room and opened offer $135. |
+| Refuse | The second choice opens $137 with the Letter still held. Refusing again repeats $137. |
+| Accept | The first choice at either $135 or $137 awards Broom $0A. The held-item dialog is $136. The saved indoor B room byte gains bit $20 after that dialog closes. |
+| Talk again | In the same visit Mr. Write says $138. Walking out into $30 and back through the door loads his return dialog $139 with the Broom still held. |
+
+The settled 160×144 photograph matched across the entire framebuffer.
+SHA-256 of the row-major RGB channels reduced to five bits each was
+`1a506781c28f7957695aa53a19a5c42b9761f9589440ede55a7ffc78b96f752f`.
+The Java test compares the rendered frame to this PyBoy digest. Graphics,
+map, attributes and palettes come from the supplied ROM. Fade timing,
+room-wide sprite parity and audio were outside the comparison.
+[Java interaction test](../../java/src/test/java/linksawakening/app/MrWriteTradeRomTest.java).
+
+The separate fresh opening replay reached all 22 checkpoints in Java and
+PyBoy, ending in $A2 at (88,82) with the shield and 24 health. Route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`,
+Java trace `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`,
+PyBoy trace `56e6cb7f4c7958349df7df8a69d39739dcee7c1e3b6a5103c5a363c52da0e77f`.
+Fresh travel to Mr. Write and acquisition of the incoming Letter were outside
+the route.
