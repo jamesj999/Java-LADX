@@ -68,6 +68,7 @@ final class RoomSessionRules {
     static final int TAIL_CAVE_RUMBLE_INITIAL_COUNTDOWN = 0xDF;
     static final int TAIL_CAVE_RUMBLE_GATE_FRAME = 0x08;
     static final int INDOOR_ROOM_STATUS_EVENT_3 = 0x40;
+    static final int EVENT_TRIGGER_GLOWING_TILES = 9;
     static final int EVENT_TRIGGER_MASK = 0x1F;
     static final int EVENT_EFFECT_MASK = 0xE0;
     static final int EVENT_TRIGGER_KILL_ALL_ENEMIES = 0x01;

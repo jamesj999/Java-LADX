@@ -649,6 +649,10 @@ final class EntitySpriteRegistrationData {
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.COLOR_SHELL, entityType);
         }
 
+        if (entityType == 0x8A || entityType == 0x8B) {
+            var variants = RomSymbols.TileGlintSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 4, 0);
+        }
         if (entityType == 0xB1) {
             RomAddress variants = RomSymbols.HoleFillerSpriteVariants;
             return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 2, 0);

@@ -525,4 +525,8 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_002_68ED = new RomAddress(0x02, 0x68ED);
     public static final RomAddress Data_002_68FD = new RomAddress(0x02, 0x68FD);
     public static final RomAddress LinkAnimationsList_WalkSideScrolling = new RomAddress(0x02, 0x4958);
+    public static final RomAddress TileGlintSpriteVariants = new RomAddress(0x36, 0x6DA7);
+    public static final RomAddress TileGlintSequenceTable = new RomAddress(0x36, 0x6DB7);
+    public static final RomAddress Data_036_6DCB = new RomAddress(0x36, 0x6DCB);
+    public static final RomAddress Data_036_6DDF = new RomAddress(0x36, 0x6DDF);
 }

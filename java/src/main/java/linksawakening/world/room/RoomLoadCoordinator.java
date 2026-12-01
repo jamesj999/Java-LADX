@@ -22,6 +22,7 @@ import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.RoomEntityRuntimeBuilder;
 import linksawakening.world.entity.RoomEntitySnapshot;
 import linksawakening.world.entity.SavedRoomStatusView;
+import linksawakening.world.entity.TileGlintPuzzle;
 import linksawakening.world.entity.event.LiftedEntityState;
 import linksawakening.world.object.SwitchBlockAnimation;
 import linksawakening.world.transition.ScrollController;
@@ -69,6 +70,7 @@ final class RoomLoadCoordinator implements RoomRooms {
         dependencies.puzzles().dungeonTitleMessageCountdown(0);
         RoomRuntime loaded;
         if (warp.category() == Warp.CATEGORY_OVERWORLD) {
+            selectOverworldGlintSequence();
             if (wasIndoor) {
                 dependencies.gpu().loadBaseOverworldTiles(dependencies.romData());
                 dependencies.location().currentOverworldTilesetId(RoomSessionRules.W_TILESET_NO_UPDATE);
@@ -205,6 +207,14 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     private boolean musicSelectionIsScroll;
+    private int tileGlintSequence;
+
+    private void selectOverworldGlintSequence() {
+        // GameplayWorldLoad0Handler, $01:4419. Neither a scroll nor the Start menu reloads the world.
+        var random = dependencies.entityRandomByteSource();
+        tileGlintSequence = (random.getAsInt() | random.frameCounter()) & 3;
+        random.clearWorldSeed();
+    }
 
     RoomLoadCoordinator(LoadedRoomHandle rooms, Dependencies dependencies) {
         this.rooms = Objects.requireNonNull(rooms);
@@ -212,6 +222,7 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     RoomRuntime loadInitialOverworldGeneration(int roomId) {
+        selectOverworldGlintSequence();
         dependencies.location().currentOverworldTilesetId(RoomSessionRules.W_TILESET_NO_UPDATE);
         dependencies.gpu().loadBaseOverworldTiles(dependencies.romData());
         this.loadRoomSpecificTilesIfNeeded(roomId);
@@ -275,6 +286,7 @@ final class RoomLoadCoordinator implements RoomRooms {
 
     RoomRuntime loadIndoor(PreviousPalettes previous, int mapId, int roomId, int mapCategory, int transitionDirection) {
         musicSelectionIsScroll = transitionDirection < 4;
+        if (!musicSelectionIsScroll) dependencies.entityRandomByteSource().clearWorldSeed();
         LiftedEntityState carried = musicSelectionIsScroll && mapId == 6 && mapCategory == Warp.CATEGORY_INDOOR
                 ? liftedEntityState()
                 : LiftedEntityState.none();
@@ -382,7 +394,13 @@ final class RoomLoadCoordinator implements RoomRooms {
         ActiveRoom active = ActiveRoom.from(room, entities);
         RoomContents contents = new RoomContents(active, puzzles, overrides);
         configureDoorAndEventState(contents);
+        if ((puzzles.activeRoomEvent() & RoomSessionRules.EVENT_TRIGGER_MASK)
+                == RoomSessionRules.EVENT_TRIGGER_GLOWING_TILES) {
+            puzzles.setTileGlints(new TileGlintPuzzle(
+                    dependencies.romData(), tileGlintSequence, dependencies.terrain()::linkGroundObjectUnderEntity));
+        }
         var runtime = new RoomEntityRuntimeBuilder(entities)
+                .tileGlintPuzzle(puzzles.tileGlints())
                 .indoorRoom(active.mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
                 .ocarinaLessons(dependencies.entityFrame().ocarinaLessons())

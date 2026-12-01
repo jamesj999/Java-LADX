@@ -43,6 +43,7 @@ import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.EnemyProjectileCollision;
 import linksawakening.world.entity.RoomEntity;
+import linksawakening.world.entity.TileGlintPuzzle;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.transition.Warp;
 
@@ -102,6 +103,12 @@ final class RoomPuzzleController {
                 && ((trigger == EVENT_TRIGGER_KILL_ALL_ENEMIES && this.killAllEnemiesTriggerResolved(loaded))
                         || (trigger == 0x0A
                                 && sideScrollingBossCleared(loaded.room().mapId()))
+                        || (trigger == RoomSessionRules.EVENT_TRIGGER_GLOWING_TILES
+                                && loaded.contents()
+                                        .puzzles()
+                                        .tileGlints()
+                                        .filter(TileGlintPuzzle::solved)
+                                        .isPresent())
                         || (rotoswitchRoom && rotoswitchTriggerResolved(loaded.contents()))
                         || (trigger == EVENT_TRIGGER_STEP_ON_BUTTON
                                 && dependencies.puzzles().switchButtonPressed() != 0)

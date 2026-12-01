@@ -689,3 +689,7 @@ ManboAndFishes2SpriteVariants
 Data_002_68ED
 Data_002_68FD
 LinkAnimationsList_WalkSideScrolling
+TileGlintSpriteVariants
+TileGlintSequenceTable
+Data_036_6DCB
+Data_036_6DDF

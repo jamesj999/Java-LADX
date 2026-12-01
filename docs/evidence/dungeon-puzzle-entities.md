@@ -182,7 +182,7 @@ rotoswitch solutions remain unverified. Boulder contact damage and exact
 sprite timing remain unverified.
 
 The [Face Shrine statue](#face-shrine-statue-and-south-shutter) opens the
-south shutter with a bracelet throw. The [flying-tile rooms](#flying-tile-rooms-in-the-original-game) now resolve their Java room events. The Java tile glints `$8A/$8B` remain open. The [Angler Key waterfall route](angler-key-waterfall.md)
+south shutter with a bracelet throw. The [flying-tile rooms](#flying-tile-rooms-in-the-original-game) now resolve their Java room events. The [paired glint puzzles](#anglers-tunnel-glint-sequences) now drive both D4 room events. The [Angler Key waterfall route](angler-key-waterfall.md)
 now reaches the dungeon and repeats the crossing after reopening the save. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
 They were skipped. The [hole-filler routes](dungeon-traps-enemies.md#turtle-rock-hole-filler)
@@ -264,7 +264,9 @@ In English DX v1.0, bank `$36:6E1F` handles the visible hint in room
 `$63` and the hidden target in room `$67`. Both index the same five-step
 coordinate tables at `$36:6DB7` and `$36:6DCB`. The overworld inventory
 loader selects the sequence at `$01:4419–4422` from the low two bits of
-the random byte ORed with the frame counter.
+the random byte ORed with the frame counter. A PyBoy hook on `$01:4419`
+fired as the opening-house exit loaded overworld room `$A2`. Opening and
+closing the Start subscreen there produced no further draw.
 
 A controlled PyBoy run entered both rooms through a redirected opening-house
 warp, once for each seeded sequence. The probe placed Link at the target,
@@ -285,6 +287,85 @@ executed in all eight runs. Room `$63` began with event `$29`. Room
 `$67` began with event `$A9` and replaced object `$1B` at room location
 `$18` with staircase `$BE`. These are original-ROM observations. The
 probe supplied Link’s positions and did not traverse the staircase.
+
+The Java room-session regression reproduces all eight orders, the held
+and wrong-tile edges, the visible and hidden target variants, the temporary
+four-sprite glint, and both room effects. A separate game-loop run starts
+in the authored room `$67` with flippers and a level-one sword. Direction
+and sword inputs complete pattern 0 among the Water Tektites. Link walks
+onto the revealed stairs and arrives in side-view map `$03`, room `$1F`.
+The comparison covers puzzle state and effects. Frame-by-frame sprite
+alignment and a continuous dungeon approach remain unverified.
+[Java regression](../../java/src/test/java/linksawakening/world/room/AnglersTunnelGlintTest.java)
+
+The opening-house replay completed all 22 checkpoints (route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`).
+Map, room, Link position, dialogue flag and shield matched the stored
+PyBoy observations at 21 checkpoints. At checkpoint 21 Java had X75
+and PyBoy X76. Both exited into room `$A2` at (88,82) with the shield.
+The Java per-frame trace matched the prior opening-house capture.
+
+On the original puzzle branch, the added overworld draw changed subsequent shared RNG on the longer
+BowWow rescue recording. With the original inputs through checkpoint
+210 (prefix SHA-256
+`6772eb2118f191cd6614554f18529b0f402f76e6a61870b6595e0538a9e3e14a`),
+Java completed checkpoint 155, then died in overworld room `$52` at
+(36,93), frame 20562. The integrated develop comparison had completed
+checkpoint 210. [Prior rescue results](rescue-forest-approach.md)
+
+### World-load seed and fresh rescue comparison
+
+The next world-load handler calls `ClearLowerWRAM` at `$01:442B`.
+The cleared range includes `wRandomSeed` at `$C13D`. The glint
+sequence at `$FFB9` survives. A PyBoy hook on the opening house exit
+observed the seed and sequence at four points. The setup moved Link to
+the house door and removed the opening NPCs before the Down input.
+
+| Bank 01 PC | CPU frame | Seed | Glint selector |
+| --- | ---: | ---: | ---: |
+| `4419` before GetRandomByte | 72 | 0 | 0 |
+| `4422` before the selector write | 72 | 43 | 0 |
+| `442B` before ClearLowerWRAM | 73 | 43 | 3 |
+| `442E` on return | 73 | 0 | 3 |
+
+Java now keeps the chosen pattern across indoor warps and clears the seed
+before the destination entities run. Adjacent-room scrolls preserve the
+seed. In the controlled D4 input route, Link visits the upper lane before
+moving right to the second tile, avoiding a Water Tektite that knocked
+him onto the wrong tile on the earlier route.
+
+With the seed correction alone, the previous fresh rescue controls died
+during checkpoint 42, after Octorok recoil at the beach forced Link out of
+his eastward lane. Holding B during checkpoints 41 and 42 keeps the shield
+raised on the Java approach. The ROM columns retain their original inputs
+and durations. Both games reach the return through room `$43` at
+checkpoint 211 at (104,44) with 20 health. The previous integrated Java
+build died there with the earlier controls. The game still models the
+host scanline as zero. Enemy paths and combat timing differ.
+
+With only those two input changes Java reached the Tail Cave beetles and
+died during checkpoint 464. In the current route Java also raises the
+shield on the rightward approach, lines up at X109 with the flipped second
+beetle, and closes in with the sword. The ROM uses its earlier combat
+recording. Java collects the Feather at checkpoint 489 and enters Moldorm’s
+arena at 613 with 16 health. At 635 Link is at (136,66) in a transition.
+Checkpoint 636 sees him in the basement (`$1A`). Timed inputs there run
+through checkpoint 662 before the upward movement goal stalls at 663.
+PyBoy was still in the arena at (91,111) at checkpoint 636. At 663 the
+boss was gone and Link had 32 health. The uninterrupted Java run has yet
+to earn the Cello on this revision.
+
+The 899-row route SHA-256 is
+`13a35f1731a661e3ef46466be19e22f3b6cfe02bcc9cd4840d6f0b3e6fa5ca5c`.
+The Java trace, including the stalled movement attempt, has SHA-256
+`2998b2c75fe869bee33e82f04946aeac07b0c77554bbb53c1c5ed1b442218e93`.
+The fresh PyBoy run through 663 used prefix SHA-256
+`956f478ab1a6f850858b79cebb000a673319bddc33a9b2acb064f213c9825059`
+and produced trace SHA-256
+`370ebceb633f78239365cb8a749c716b950c352bca82b039046e732fbed414a8`.
+The opening-house trace remained byte-identical to the previous Java run.
+The first 21 checkpoint images matched it exactly. The overworld exit
+image differed by 239 pixels after the world-load seed correction.
 
 ## Eagle's Tower ball and pillars
 

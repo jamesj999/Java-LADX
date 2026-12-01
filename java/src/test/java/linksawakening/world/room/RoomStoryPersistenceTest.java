@@ -444,7 +444,8 @@ final class RoomStoryPersistenceTest {
 
     @Test
     void shovelQueuesTheRomRandomDropAfterTheHoleIsDrawn() {
-        RoomSession session = newSession();
+        var random = new linksawakening.world.entity.RomRandomByteSource(0xA2);
+        RoomSession session = newSession(new TransientVfxSystem(16), room -> {}, random);
         session.rooms().loadInitialOverworld(0x92);
 
         int location = 0x55;
@@ -455,7 +456,9 @@ final class RoomStoryPersistenceTest {
         assertTrue(session.playerItems().startShovel(0x44, 0x56, 0, false).started());
         session.playerItems().advanceShovel(0x44, 0x56, 0, 0x10);
 
-        // With the ROM seed and rLY policy, frame fourteen produces the
+        // Stage a successful two-draw heart roll after the world load cleared the seed.
+        random.reset();
+        // With seed $A2 and rLY zero, frame fourteen produces the
         // source's successful 1/8 gate and selects the heart on its second
         // byte (RRA carry set).
         session.entities().tickEntities(14, 0x44, 0x56);

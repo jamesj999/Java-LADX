@@ -22,6 +22,13 @@ public final class RoomEntityRuntimeBuilder {
     // Builder input; validated or resolved to an explicit source by build().
     private final RoomEntitySnapshot initial;
     private boolean indoorRoom;
+    private Optional<TileGlintPuzzle> tileGlintPuzzle = Optional.empty();
+
+    public RoomEntityRuntimeBuilder tileGlintPuzzle(Optional<TileGlintPuzzle> puzzle) {
+        tileGlintPuzzle = Objects.requireNonNull(puzzle);
+        return this;
+    }
+
     // Builder input; validated or resolved to an explicit source by build().
     private IntSupplier randomByteSupplier;
     // Omitted builder input; build() selects the ROM-free policy.
@@ -529,6 +536,7 @@ public final class RoomEntityRuntimeBuilder {
 
         entityHandlers = roomInitialization.createEntityHandlers(slimeEye);
         if (this.hasRom()) {
+            tileGlintPuzzle.ifPresent(puzzle -> puzzle.install(entityHandlers));
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
             ocarinaLessons.ifPresent(
                     lesson -> EntityHandlerFamilies.installOcarinaTeachers(entityHandlers, romData, lesson));

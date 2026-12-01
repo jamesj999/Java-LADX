@@ -67,6 +67,15 @@ public final class RomRandomByteSource implements IntSupplier {
         randomSeed = initialSeed;
     }
 
+    /** GameplayWorldLoadRoomHandler clears wRandomSeed inside the $C000–D2FF range. */
+    public void clearWorldSeed() {
+        randomSeed = 0;
+    }
+
+    public int frameCounter() {
+        return frameCounter;
+    }
+
     @Override
     public int getAsInt() {
         int previousSeed = randomSeed;

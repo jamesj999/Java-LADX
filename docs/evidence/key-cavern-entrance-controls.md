@@ -8,7 +8,7 @@ with health 12 and no small keys remaining.
 The replay starts from a controlled dungeon setup. PyBoy starts a blank file
 and redirects the house exit through the ROM's normal room loader to `$52`.
 Java initializes a new headless session and loads the same room through
-the room session. Both set Link to (72,108), facing up, with a level-one sword on A
+the room session. The Java setup sets the encounter seed to its historically recorded $A2 before the first input. Both set Link to (72,108), facing up, with a level-one sword on A
 and a level-one Power Bracelet on B. All actions after setup use buttons.
 
 | Frame | Room | Observed progression in both runs |
@@ -51,22 +51,21 @@ accumulators and jump state intact.
 [Axis collision code](../../LADX-Disassembly/src/code/entities/bank3.asm)
 
 Separate combat inputs from the same entry cleared the room and spawned the
-small key at (40,60) in both runs. After collecting it, both rejoined the same
-inputs from (38,62), returned to `$56`, and spent the key on the east door to
+small key at (40,60) in both runs. After collecting it, both returned to the basement from the key area, returned to `$56`, and spent the key on the east door to
 enter `$57` at (28,70). The Java test verifies both directional door bits.
 
 | Checkpoint | PyBoy frame | Java frame |
 | --- | ---: | ---: |
 | Stalfos defeated | 2641 | 2729 |
-| Second key dropped | 2849 | 2937 |
-| Second key collected | 2981 | 3146 |
-| Returned to `$56` | 3167 | 3332 |
-| Spent second key and entered `$57` | 3375 | 3540 |
-| Took the stairs into `$4D` | 3791 | 3942 |
+| Second key dropped | 2849 | 2924 |
+| Second key collected | 2981 | 3049 |
+| Returned to `$56` | 3167 | 3235 |
+| Spent second key and entered `$57` | 3375 | 3443 |
+| Took the stairs into `$4D` | 3791 | 3860 |
 
 PyBoy reached `$57` with health 16 after picking up a dropped heart on the
 return path through `$54`. Java reached it with health 8. Both skirted the conveyors and took the stairs
-to `$4D`, at (72,80) with zero small keys. The continuous route from `$4D`
+to `$4D`, at (72,80) with zero small keys. After correcting the basement warp seed clear, Java attacks the remaining Moblin to the left and uses the sword on the approach to the stairs. The continuous route from `$4D`
 to Slime Eye remains to be verified.
 
 In `$57`, a local native hook at `$02:7C25` and `$02:7C3F` observed
@@ -97,4 +96,4 @@ The ROM used for the native comparison had SHA-256
 The continuations are [room-54-rom.tsv](../../tools/key-cavern/room-54-rom.tsv)
 (SHA-256 `652a6e166466177a2dae93d8ced8c0ac797ce960450a59989c946861f95e07b2`)
 and [room-54-java.tsv](../../tools/key-cavern/room-54-java.tsv)
-(SHA-256 `27bd876198bb139aa00d8b8788ed0a80c6aef11475babedddd9ec9ce6ae91238`).
+(SHA-256 `5cb470afdc73e717504842430a2b482624a21aa9ab9a3ccd9387248647f9e7ec`).

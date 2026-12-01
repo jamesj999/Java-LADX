@@ -41,8 +41,8 @@ right x=88 4
 down y=88 4
 left x=40 4
 down room=0xE0 4
-down y=88 4
-right x=104 4
+down+b y=88 4 down
+right+b x=104 4 right
 down room=0xF0 4
 down y=48 4
 right+b room=0xF1 4
@@ -464,11 +464,11 @@ up+b 1 0
 b 120 0
 up y=54 0
 up+a* y=40 0
-right+a* x=104 0 a* 48 0
+right+b x=104 0 a* 48 0
 down+b y=64 0 down y=64 0
-left+b x=94 0 none 0 0
-down+b 1 0 none 0 0
-b 120 0 none 0 0
+right+b x=109 0 none 0 0
+down+b y=76 0 none 0 0
+b 4 0 none 0 0
 down+a* y=96 0 none 0 0
 a* 48 0 none 0 0
 up+b y=64 0 none 0 0

@@ -12,6 +12,7 @@ import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.RomRandomByteSource;
 import org.junit.jupiter.api.Test;
 
 /** Controlled D3 entrance setup followed by the shared Key Cavern buttons. */
@@ -21,7 +22,8 @@ final class KeyCavernEntranceControlsTest {
 
     @Test
     void normalButtonsReachTheBasementAndCollectTwoKeys() throws Exception {
-        try (var game = new GameSession((pcm, rate) -> {})) {
+        var random = new RomRandomByteSource(0xA2);
+        try (var game = new GameSession(random)) {
             game.initializeHeadlessNewGame();
             game.openingState().wakeUp(null);
             game.openingState().shield(null);
@@ -34,6 +36,8 @@ final class KeyCavernEntranceControlsTest {
 
             var session = diagnostics.roomSession();
             session.rooms().loadIndoor(0x02, 0x52);
+            // Reproduce the original controlled Java encounter seed along with its entry pose.
+            random.reset();
             diagnostics.link().position().setRoomEntryRomPosition(72, 108);
             diagnostics.link().animation().setDirection(Direction.UP.javaIndex());
 

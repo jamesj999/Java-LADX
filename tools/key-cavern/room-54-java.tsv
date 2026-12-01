@@ -9,15 +9,15 @@ right+a         20
 none            25
 up+a            26
 none            40      stalfos-defeated
-right+a         18
-none            15
-right+a         18
-none            50
-right           39
-up+a            18
-none            50      second-key-dropped
-left            80
-up              39
+up              11
+left            4
+left+a          18
+none            12
+left            32
+left+a          18
+none            100     second-key-dropped
+right           6
+up              29
 none            90      second-key
 down            38
 right           42
@@ -28,5 +28,6 @@ right           150     second-door-crossed
 up              17
 right+a         159
 down            83
-left            68
+left            47
+left+a          36
 down            75      upper-stairs

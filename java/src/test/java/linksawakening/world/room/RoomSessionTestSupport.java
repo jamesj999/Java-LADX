@@ -67,6 +67,13 @@ final class RoomSessionTestSupport {
     }
 
     static RoomSession newSession(TransientVfxSystem transientVfxSystem, RoomLoadListener roomLoadListener) {
+        return newSession(transientVfxSystem, roomLoadListener, new linksawakening.world.entity.RomRandomByteSource());
+    }
+
+    static RoomSession newSession(
+            TransientVfxSystem transientVfxSystem,
+            RoomLoadListener roomLoadListener,
+            linksawakening.world.entity.RomRandomByteSource random) {
         byte[] rom = loadRom();
         RomTables romTables = RomTables.load(TestRoms.partial(rom));
         return new RoomSession(new RoomSessionConfig(
@@ -76,7 +83,7 @@ final class RoomSessionTestSupport {
                 new OverworldTilesetTable((rom == null ? (Rom) null : TestRoms.partial(rom))),
                 new OverworldCollision(romTables),
                 new RoomSessionConfig.Presentation(transientVfxSystem, null, roomLoadListener),
-                new linksawakening.world.entity.RomRandomByteSource()));
+                random));
     }
 
     static byte[] loadRom() {

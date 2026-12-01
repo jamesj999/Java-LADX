@@ -1,5 +1,8 @@
 package linksawakening.world.room;
 
+import java.util.Optional;
+import linksawakening.world.entity.TileGlintPuzzle;
+
 /** ROM puzzle/title/music registers that survive room replacement; PerRoom is owned by RoomContents. */
 final class RoomPuzzleState {
     private int nextMazeSign;
@@ -17,6 +20,16 @@ final class RoomPuzzleState {
     private int tailCaveResumeMusicTrack = 5;
 
     static final class PerRoom {
+        private Optional<TileGlintPuzzle> tileGlints = Optional.empty();
+
+        Optional<TileGlintPuzzle> tileGlints() {
+            return tileGlints;
+        }
+
+        void setTileGlints(TileGlintPuzzle puzzle) {
+            tileGlints = Optional.of(puzzle);
+        }
+
         private int telephoneLeafHint;
 
         int nextTelephoneLeafHint() {

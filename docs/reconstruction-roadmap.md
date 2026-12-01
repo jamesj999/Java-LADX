@@ -7,8 +7,8 @@ Never commit or distribute ROMs or extracted original assets.
 
 On the recorded November rescue revision, fresh Java and PyBoy games complete
 the BowWow rescue. With the December equipment correction on that revision,
-both enter Bottle Grotto. Fresh Java on integrated `6e156258` reaches the Witch
-and dies on the return through the forest.
+both enter Bottle Grotto. The current fresh Java route returns from the Witch, earns Roc’s Feather
+and reaches Moldorm in Tail Cave. During the fight Link falls into the basement.
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -55,6 +55,9 @@ and dies on the return through the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- Both Angler’s Tunnel glint rooms accept the four ROM patterns. A
+  controlled Java route solves the hidden sequence and takes the stairs to
+  `$03:$1F`. [Puzzle and world-load evidence](evidence/dungeon-puzzle-entities.md#anglers-tunnel-glint-sequences)
 - From a prepared river approach in `$2A`, Java and PyBoy enter Manbo’s
   cave, learn the Mambo, swim out and play it to reach the pond in `$45`.
   [Lesson and return route](evidence/d4-d5-bosses.md#learning-manbos-mambo-and-returning-to-the-pond)
@@ -99,11 +102,10 @@ and dies on the return through the forest.
 
 ## Pending
 
-- Restore the fresh rescue route beyond checkpoint 210. The integrated
-  replay reaches room `$43` at (109,95) with eight health and dies during
-  checkpoint 211 at (124,58). On the recorded rescue revision
-  with corrected equipment input, the next room mismatch is inside Bottle
-  Grotto at checkpoint 1038. See the [west-exit traces](evidence/room-44-feather-landing.md#fresh-replay-of-the-missed-west-exit-2026-12-01).
+- Complete the fresh Tail Cave boss fight. Java reaches Moldorm at checkpoint
+  613 with 16 health and falls to room `$1A` at checkpoint 636. The recording
+  stalls there at checkpoint 663. The ROM stays in the arena.
+  [Fresh replay and input differences](evidence/dungeon-puzzle-entities.md#world-load-seed-and-fresh-rescue-comparison)
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
