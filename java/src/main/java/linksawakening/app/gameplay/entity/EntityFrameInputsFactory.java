@@ -193,6 +193,7 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
         var l = this.playerLink;
         var lift = this.lift;
         return cache.buttonInputs(
+                i.wasPressed(k.aKey()),
                 i.isDown(k.aKey()),
                 i.isDown(k.bKey()),
                 (i.isDown(k.upKey())

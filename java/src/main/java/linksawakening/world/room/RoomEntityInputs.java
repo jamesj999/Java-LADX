@@ -35,6 +35,10 @@ final class RoomEntityInputs {
         rooms.update(enabled, (room, value) -> room.entities().configuration().setFreeMovementMode(value));
     }
 
+    void updateActionButtonAPressed(boolean pressed) {
+        rooms.update(pressed, (room, value) -> room.entities().configuration().setActionButtonAPressed(value));
+    }
+
     void updateEntityActionButtonsHeld(boolean held) {
         updateEntityActionButtonsHeld(held, held);
     }

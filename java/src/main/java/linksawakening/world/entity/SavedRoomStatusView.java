@@ -32,32 +32,33 @@ public interface SavedRoomStatusView {
 
     /** Live view over caller-owned tables of at least {@code $100} bytes each. */
     static SavedRoomStatusView of(byte[] overworld, byte[] indoorA, byte[] indoorB) {
-        class LiveTables implements SavedRoomStatusView {
-            private final byte[] overworld;
-            private final byte[] indoorA;
-            private final byte[] indoorB;
+        return new LiveRoomStatusView(overworld, indoorA, indoorB);
+    }
+}
 
-            LiveTables(byte[] overworld, byte[] indoorA, byte[] indoorB) {
-                this.overworld = overworld;
-                this.indoorA = indoorA;
-                this.indoorB = indoorB;
-            }
+final class LiveRoomStatusView implements SavedRoomStatusView {
+    private final byte[] overworld;
+    private final byte[] indoorA;
+    private final byte[] indoorB;
 
-            @Override
-            public int overworld(int roomId) {
-                return Byte.toUnsignedInt(overworld[roomId & 0xFF]);
-            }
+    LiveRoomStatusView(byte[] overworld, byte[] indoorA, byte[] indoorB) {
+        this.overworld = overworld;
+        this.indoorA = indoorA;
+        this.indoorB = indoorB;
+    }
 
-            @Override
-            public int indoorA(int roomId) {
-                return Byte.toUnsignedInt(indoorA[roomId & 0xFF]);
-            }
+    @Override
+    public int overworld(int roomId) {
+        return Byte.toUnsignedInt(overworld[roomId & 0xFF]);
+    }
 
-            @Override
-            public int indoorB(int roomId) {
-                return Byte.toUnsignedInt(indoorB[roomId & 0xFF]);
-            }
-        }
-        return new LiveTables(overworld, indoorA, indoorB);
+    @Override
+    public int indoorA(int roomId) {
+        return Byte.toUnsignedInt(indoorA[roomId & 0xFF]);
+    }
+
+    @Override
+    public int indoorB(int roomId) {
+        return Byte.toUnsignedInt(indoorB[roomId & 0xFF]);
     }
 }

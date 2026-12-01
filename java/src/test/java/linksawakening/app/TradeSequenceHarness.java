@@ -76,7 +76,10 @@ final class TradeSequenceHarness {
                 game.headlessButton("right", false);
                 game.headlessButton("a", frame % 24 < 8);
             }
+            int cooldown = d().dialogController().dialogCooldown();
             game.headlessFrame();
+            // The entity may open its reply on the very frame the previous dialog finishes closing.
+            if (d().dialogController().dialogCooldown() > cooldown) break;
         }
         game.headlessButton("a", false);
         game.headlessButton("right", false);

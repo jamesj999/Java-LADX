@@ -61,7 +61,7 @@ final class TradeNpcSupport {
                 && !frame.inputs().linkAirborne()
                 && link.dialogCooldown() == 0
                 && link.windowY() == 0x80
-                && link.actionButtonAHeld();
+                && link.actionButtonAPressed();
     }
 
     static boolean talkRequested(EntityFrameExecution frame, RoomEntity entity) {

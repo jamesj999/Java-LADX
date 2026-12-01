@@ -9,6 +9,7 @@ final class EntityLinkState {
     private int linkAttackStepAnimationCountdown;
     private boolean actionButtonsHeld;
     private boolean actionButtonAHeld;
+    private boolean actionButtonAPressed;
     private boolean actionButtonBHeld;
     private boolean joypadHeld;
     private boolean dialogActive;
@@ -91,6 +92,14 @@ final class EntityLinkState {
     boolean writeActionButtonsHeld(boolean value) {
         actionButtonsHeld = value;
         return actionButtonsHeld;
+    }
+
+    void writeActionButtonAPressed(boolean value) {
+        actionButtonAPressed = value;
+    }
+
+    boolean readActionButtonAPressed() {
+        return actionButtonAPressed;
     }
 
     boolean readActionButtonAHeld() {

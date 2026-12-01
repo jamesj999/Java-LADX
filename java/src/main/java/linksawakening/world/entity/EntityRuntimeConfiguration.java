@@ -101,6 +101,10 @@ public final class EntityRuntimeConfiguration {
         this.physicsTables.writeObjectIntersectionQuery(objectIntersectionQuery);
     }
 
+    public void setActionButtonAPressed(boolean pressed) {
+        linkState.writeActionButtonAPressed(pressed);
+    }
+
     public void setActionButtonsHeld(boolean actionButtonsHeld) {
         setActionButtonsHeld(actionButtonsHeld, actionButtonsHeld);
     }

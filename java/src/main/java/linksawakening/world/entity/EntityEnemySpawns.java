@@ -67,6 +67,16 @@ public final class EntityEnemySpawns {
     }
 
     public int spawnPuzzleActor(int type, int x, int y, int z) {
+        return spawnActor(type, x, y, z);
+    }
+
+    /** CreateTradingItemEntity ($00:0C0C) places the award directly at Link. */
+    public void spawnTradingItem(RoomEntity source, int linkX, int linkY) {
+        int slot = spawnActor(EntityRomConstants.ENTITY_TRADING_ITEM, linkX, linkY, source.z());
+        if (slot >= 0) physicsTables.writeEnemyTransitionCountdown(slot, 0);
+    }
+
+    private int spawnActor(int type, int x, int y, int z) {
         int slot = slots.findFree(slots.size() - 1);
         if (slot < 0) return -1;
 

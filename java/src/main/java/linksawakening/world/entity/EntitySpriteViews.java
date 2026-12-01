@@ -209,6 +209,17 @@ public final class EntitySpriteViews {
         return source.forChestState(mapId, roomId, itemVariant);
     }
 
+    /** A handler's RenderActiveEntitySpritesPair list; unsupported without a ROM. */
+    public EntitySpriteDefinition decodePair(int entityType, int bank, int address, int variantCount) {
+        return this.source.decodePair(entityType, bank, address, variantCount);
+    }
+
+    /** A handler's RenderActiveEntitySpritesRect list; unsupported without a ROM. */
+    public EntitySpriteDefinition decodeRectangle(
+            int entityType, int bank, int address, int variantCount, int spriteCount) {
+        return source.decodeRectangle(entityType, bank, address, variantCount, spriteCount);
+    }
+
     public EntitySpriteDefinition forRollingBonesBar(int privateState1, int entityY, int spriteVariant) {
         return source.forRollingBonesBar(privateState1, entityY, spriteVariant);
     }
@@ -317,6 +328,15 @@ public final class EntitySpriteViews {
             return UNSUPPORTED[7 & 255];
         }
 
+        default EntitySpriteDefinition decodePair(int entityType, int bank, int address, int variantCount) {
+            return UNSUPPORTED[entityType & 255];
+        }
+
+        default EntitySpriteDefinition decodeRectangle(
+                int entityType, int bank, int address, int variantCount, int spriteCount) {
+            return UNSUPPORTED[entityType & 255];
+        }
+
         default EntitySpriteDefinition forRollingBonesBar(int privateState1, int entityY, int spriteVariant) {
             return UNSUPPORTED[130 & 255];
         }
@@ -408,6 +428,17 @@ public final class EntitySpriteViews {
         @Override
         public EntitySpriteDefinition forChestState(int mapId, int roomId, int itemVariant) {
             return catalog.forChestState(mapId, roomId, itemVariant);
+        }
+
+        @Override
+        public EntitySpriteDefinition decodePair(int entityType, int bank, int address, int variantCount) {
+            return catalog.decodePair(entityType, bank, address, variantCount, 0);
+        }
+
+        @Override
+        public EntitySpriteDefinition decodeRectangle(
+                int entityType, int bank, int address, int variantCount, int spriteCount) {
+            return catalog.decodeRectangle(entityType, bank, address, variantCount, spriteCount, 0);
         }
 
         @Override

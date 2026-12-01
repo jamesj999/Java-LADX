@@ -332,6 +332,11 @@ public final class EntityStoryController {
         return RoomEntityPickupRules.overlapsLink(entity, linkX, linkY);
     }
 
+    /** {@code wHasInstrument3} ($DB67), refreshed from the player state each frame. */
+    public int instrument3Flags() {
+        return state.readHouseInstrument3Flags();
+    }
+
     public SavedRoomStatusView savedRoomStatus() {
         return state.readSavedRoomStatus();
     }
