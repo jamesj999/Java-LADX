@@ -74,6 +74,17 @@ final class KeyCavernEntranceControlsTest {
                 checkpoints.clear();
                 replay(game, session, "small-keys-java.tsv", checkpoints);
                 assertEquals(List.of("zol-key", "pairodd-key"), checkpoints);
+                checkpoints.clear();
+                replay(game, session, "boss-passage-java.tsv", checkpoints);
+                assertEquals(
+                        List.of(
+                                "tractor-key",
+                                "bombite-key",
+                                "raised-passage",
+                                "side-stairs",
+                                "thwomp-platform",
+                                "pairodd-shutter"),
+                        checkpoints);
             } else {
                 assertEquals(List.of("wall-open", "pit-bank", "pit-fall"), checkpoints);
                 assertEquals(0, player.ammunition().bombCount());
@@ -262,6 +273,27 @@ final class KeyCavernEntranceControlsTest {
                 boolean zol = checkpoint.equals("zol-key");
                 assertEquals(zol ? 0x4D : 0x48, room.roomId());
                 assertEquals(zol ? 1 : 2, keys);
+            }
+            case "tractor-key", "bombite-key" -> {
+                boolean tractor = checkpoint.equals("tractor-key");
+                assertEquals(tractor ? 0x53 : 0x41, room.roomId());
+                assertEquals(tractor ? 3 : 4, keys);
+            }
+            case "raised-passage" -> {
+                assertEquals(0x45, room.roomId());
+                assertEquals(3, keys);
+            }
+            case "side-stairs", "thwomp-platform" -> {
+                assertEquals(0xAA, room.roomId());
+                assertEquals(0, keys);
+                if (checkpoint.equals("thwomp-platform")) {
+                    assertTrue(
+                            room.entities().loadedEntities().stream().anyMatch(e -> e.type() == 0xD9 && e.y() == 97));
+                }
+            }
+            case "pairodd-shutter" -> {
+                assertEquals(0x5C, room.roomId());
+                assertEquals(4, room.shutterDoorMask() & 4);
             }
             case "wall-open" -> {
                 assertEquals(0x4A, room.roomId());
