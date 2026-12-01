@@ -127,6 +127,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_WIZROBE_PR
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOMBIE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_KNIGHT;
 
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
@@ -477,6 +478,10 @@ final class EntitySpriteRegistrationData {
         if (entityType == ENTITY_BOMBER) {
             return EntitySpriteRecipe.rectangle(
                     entityType, ARMOREDENEMY_DATA_018_77ED.bank(), ARMOREDENEMY_DATA_018_77ED.address(), 4, 3, 0);
+        }
+        if (entityType == ENTITY_KNIGHT) {
+            // KnightSpriteVariants, bank $04.
+            return EntitySpriteRecipe.pair(entityType, 0x04, 0x6AA7, 2, 0);
         }
         if (entityType == ENTITY_MAD_BOMBER) {
             return EntitySpriteRecipe.pair(

@@ -196,6 +196,7 @@ final class EntityCollisionTypes {
                     ENTITY_OCTOROK,
                     ENTITY_BOUNCING_BOMBITE,
                     ENTITY_TIMER_BOMBITE,
+                    EntityRomConstants.ENTITY_KNIGHT,
                     ENTITY_MAD_BOMBER,
                     ENTITY_BOMBER,
                     ENTITY_MIMIC,

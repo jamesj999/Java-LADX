@@ -25,6 +25,7 @@ import linksawakening.world.entity.motion.HidingZolMotion;
 import linksawakening.world.entity.motion.HinoxMotion;
 import linksawakening.world.entity.motion.LeeverMotion;
 import linksawakening.world.entity.motion.LikeLikeMotion;
+import linksawakening.world.entity.motion.MadBomberMotion;
 import linksawakening.world.entity.motion.MoblinKingMotion;
 import linksawakening.world.entity.motion.MoblinSwordMotion;
 import linksawakening.world.entity.motion.MoldormMotion;
@@ -355,6 +356,12 @@ public final class EntityCombatResolver {
         var fishMotion = runtime.motions.get(FishMotion.class, FishMotion::new);
         if (slot.entity.type() == EntityRomConstants.ENTITY_FISH
                 && !fishMotion.allowsEnemyCollision(slot.entity.slot())) {
+            return false;
+        }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_MAD_BOMBER
+                && !runtime.motions
+                        .get(MadBomberMotion.class, MadBomberMotion::new)
+                        .exposed(slot.entity.slot())) {
             return false;
         }
         var crowMotion = runtime.motions.get(CrowMotion.class, CrowMotion::new);

@@ -104,6 +104,11 @@ public final class MadBomberMotion {
         initialized[slot] = false;
     }
 
+    /** Only MadBomberState3Handler calls the default enemy damage collision handler. */
+    public boolean exposed(int slot) {
+        return state[slot] == 3;
+    }
+
     int state(int slot) {
         return state[slot] & 0xFF;
     }

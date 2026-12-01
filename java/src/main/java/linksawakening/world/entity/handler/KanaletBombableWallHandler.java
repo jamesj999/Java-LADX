@@ -3,47 +3,38 @@ package linksawakening.world.entity.handler;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_HIDING_SLIME_KEY;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_KANALET_BOMBABLE_WALL;
 
-import linksawakening.world.entity.EntityEnemySpawns;
+import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
-import linksawakening.world.entity.EntityRoomInspection;
-import linksawakening.world.entity.EntitySlotExecution;
-import linksawakening.world.entity.EntitySlotLifecycle;
-import linksawakening.world.entity.EntitySlotView;
+import linksawakening.world.entity.EntitySnapshots;
 import linksawakening.world.entity.EntityTickStage;
 
-/** ROM handler stages for KanaletBombableWall. */
+/** Bank $07:7198 assigns the leaf to the first wall in room load order. */
 final class KanaletBombableWallHandler {
     static void install(EntityHandlerRegistry registry) {
         registry.registerTick(
                 ENTITY_KANALET_BOMBABLE_WALL,
                 EntityTickStage.PHASE_1_AFTER_SPAWN_GUARD,
                 0,
-                frame -> phase1KanaletBombableWall(
-                        frame.slotFrame(),
-                        frame.roomInspection(),
-                        frame.lifecycle(),
-                        frame.slot(),
-                        frame.enemySpawns()));
+                KanaletBombableWallHandler::tick);
     }
 
-    private static boolean phase1KanaletBombableWall(
-            EntitySlotExecution slotState,
-            EntityRoomInspection roomInspection,
-            EntitySlotLifecycle lifecycle,
-            EntitySlotView slot,
-            EntityEnemySpawns enemySpawns) {
-        if ((roomInspection.entityRoomStatus() & 0x10) != 0) {
-            lifecycle.disableEntityWithoutPersistence(slotState.entity().slot());
-            return false;
-        }
-        lifecycle.setDroppedItemBySlot(slotState.entity().slot(), ENTITY_HIDING_SLIME_KEY);
-        if (slot.ignoreHits(slotState.entity().slot()) != 0) {
-            if (enemySpawns.spawnKanaletWallMoblin(slotState.entity())) {
-                lifecycle.disableEntityWithoutPersistence(slotState.entity().slot());
+    private static boolean tick(EntityFrameExecution frame) {
+        var wall = frame.slotFrame().entity();
+        int slot = wall.slot();
+        if (wall.sourceLoadOrder() == 0) {
+            if ((frame.roomInspection().entityRoomStatus() & 0x10) != 0) {
+                frame.lifecycle().disableEntityWithoutPersistence(slot);
                 return false;
             }
+            wall = EntitySnapshots.withSourceLoadOrder(wall, 0xFF);
+            frame.slotFrame().entity(wall);
+            frame.replaceEntity(wall);
+            frame.lifecycle().setDroppedItemBySlot(slot, ENTITY_HIDING_SLIME_KEY);
         }
-
+        if (frame.slot().ignoreHits(slot) != 0 && frame.enemySpawns().spawnKanaletWallMoblin(wall)) {
+            frame.lifecycle().disableEntityWithoutPersistence(slot);
+            return false;
+        }
         return true;
     }
 }

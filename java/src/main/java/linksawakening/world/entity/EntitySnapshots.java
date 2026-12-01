@@ -207,7 +207,7 @@ public final class EntitySnapshots {
                         false));
     }
 
-    static RoomEntity withSourceLoadOrder(RoomEntity entity, int sourceLoadOrder) {
+    public static RoomEntity withSourceLoadOrder(RoomEntity entity, int sourceLoadOrder) {
         if (entity.sourceLoadOrder() == sourceLoadOrder) return entity;
         return preserveDeathMetadata(
                 entity,

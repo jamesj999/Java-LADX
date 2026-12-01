@@ -240,6 +240,7 @@ public final class EntityTypeRules {
                 || type == ENTITY_MOBLIN_SWORD
                 || type == ENTITY_BOUNCING_BOMBITE
                 || type == ENTITY_TIMER_BOMBITE
+                || type == EntityRomConstants.ENTITY_KNIGHT
                 || type == ENTITY_MAD_BOMBER
                 || type == ENTITY_BOMBER
                 || type == ENTITY_GOOMBA
@@ -380,10 +381,7 @@ public final class EntityTypeRules {
 
     static boolean requiresHeldPickupTransition(int type) {
         return switch (type) {
-            case ENTITY_KEY_DROP_POINT,
-                    ENTITY_SWORD_SHIELD_PICKUP,
-                    ENTITY_HEART_CONTAINER,
-                    ENTITY_HIDING_SLIME_KEY -> true;
+            case ENTITY_KEY_DROP_POINT, ENTITY_SWORD_SHIELD_PICKUP, ENTITY_HEART_CONTAINER -> true;
             default -> false;
         };
     }

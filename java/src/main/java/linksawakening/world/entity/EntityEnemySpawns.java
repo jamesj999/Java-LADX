@@ -150,7 +150,7 @@ public final class EntityEnemySpawns {
                         false));
         this.lifecycle.initializeHealthGroup(freeSlot);
         this.pickups.resetEnemyDropState(freeSlot);
-        this.bossRewards.writeDroppedItemBySlot(freeSlot, EntityRomConstants.ENTITY_HIDING_SLIME_KEY);
+        this.bossRewards.writeDroppedItemBySlot(freeSlot, this.bossRewards.readDroppedItemBySlot(wall.slot()));
         this.physicsTables.initializeEnemyPhysicsFlags(freeSlot, EntityRomConstants.ENTITY_MOBLIN_SWORD);
         this.combatTables.writeEnemyHealth(
                 freeSlot, this.slotProperties.initialHealth(EntityRomConstants.ENTITY_MOBLIN_SWORD));

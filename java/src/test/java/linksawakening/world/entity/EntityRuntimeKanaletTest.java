@@ -94,7 +94,7 @@ final class EntityRuntimeKanaletTest extends EntityRuntimeTestSupport {
     }
 
     @Test
-    void bothKanaletBombableWallsSpawnSwordMoblinsCarryingGoldenLeaves() {
+    void onlyFirstKanaletWallPassesTheLeafToItsSwordMoblin() {
         RoomEntityRuntime runtime = new RoomEntityRuntimeBuilder(snapshot(
                         new RoomEntityBuilder()
                                 .sourceLoadOrder(0)
@@ -127,7 +127,9 @@ final class EntityRuntimeKanaletTest extends EntityRuntimeTestSupport {
         assertTrue(moblins.stream().anyMatch(entity -> entity.x() == 0x78 && entity.y() == 0x48));
         for (RoomEntity moblin : moblins) {
             assertEquals(0xFF, moblin.sourceLoadOrder());
-            assertEquals(0x3C, EntityRuntimeFixture.inspection(runtime).droppedItemForTest(moblin.slot()));
+            assertEquals(
+                    moblin.x() == 0x28 ? 0x3C : 0,
+                    EntityRuntimeFixture.inspection(runtime).droppedItemForTest(moblin.slot()));
         }
         assertEquals(
                 EntityStatus.DISABLED,
