@@ -98,7 +98,8 @@ final class RoomEntitySimulation {
                                 shieldLevel,
                                 invincibilityCounter,
                                 inputs.motion().ignoringContactCollisions(),
-                                inputs.motion().physicsModifier()))
+                                inputs.motion().physicsModifier(),
+                                inputs.motion().animationState()))
                         .swordCollisionActive(swordCollisionActive)
                         .swordX(swordX)
                         .swordWidth(swordWidth)

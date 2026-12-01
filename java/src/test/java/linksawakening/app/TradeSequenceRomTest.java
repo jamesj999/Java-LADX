@@ -6,9 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
+import linksawakening.save.SaveRamStore;
 import linksawakening.state.Direction;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Trading-sequence steps driven through production room loading, dialogs, inventory and saves. */
 @RequiresRom
@@ -74,6 +78,97 @@ final class TradeSequenceRomTest {
         rooms.loadIndoorFromSavedPosition(0x10, 0xA6, 0);
         talkFromBelow(h, 0xB6, 0x10);
         expectDialog(h, 0x176);
+    }
+
+    @Test
+    void bridgeDiveAndBothTradesProduceTheSavedScale(@TempDir Path directory) throws Exception {
+        var h = TradeSequenceHarness.start();
+        try (var game = h.game) {
+            var player = h.d().playerState().progression();
+            var rooms = h.d().roomSession().rooms();
+            var link = h.d().link();
+            player.setTradeSequenceItem(0x0B);
+            player.setHasFlippers(true);
+            game.debugTeleport(new Warp(0, 0, 0xEA, 0x68, 0x30, -1));
+            h.frames(36);
+            assertTrue(link.motion().isSwimming());
+            h.press("b");
+            for (int i = 0; i < 120 && rooms.currentRoomId() == 0xEA; i++) h.frames(1);
+            assertEquals(Warp.CATEGORY_SIDESCROLL, rooms.mapCategory());
+            assertEquals(0xF5, rooms.currentRoomId());
+            h.frames(40);
+
+            // Place Link on the raft facing the fisherman, then use normal action edges.
+            var fisherman = h.entity(0xB8);
+            link.position().setRoomEntryRomPosition(fisherman.x() + 12, fisherman.y());
+            h.frames(6);
+            link.animation().setDirection(Direction.LEFT.javaIndex());
+            h.press("a");
+            expectDialog(h, 0x1E8);
+            h.finishDialog(1);
+            expectDialog(h, 0x1EA);
+            assertEquals(0x0B, player.tradeSequenceItem());
+            h.finishDialog(0);
+            h.frames(24);
+            link.animation().setDirection(Direction.LEFT.javaIndex());
+            h.press("a");
+            expectDialog(h, 0x1E8);
+            h.finishDialog(0);
+            expectDialog(h, 0x1E9);
+            assertEquals(1, player.exchangingTradeSequenceItem());
+            h.finishDialog(0);
+            expectDialog(h, 0x1EB);
+            assertEquals(0x0B, player.tradeSequenceItem());
+            h.finishDialog(0);
+            for (int i = 0; i < 64 && h.entity(0x54) == null; i++) h.frames(1);
+            assertNotNull(h.entity(0x54));
+            assertEquals(0x0C, player.tradeSequenceItem());
+            expectDialog(h, 0x1EC);
+            assertEquals(0x0B, h.entity(ENTITY_TRADING_ITEM).spriteVariant());
+            assertEquals(0x6C, link.animation().romAnimationState());
+            h.finishDialog(0);
+            h.frames(20);
+            assertEquals(0, player.exchangingTradeSequenceItem());
+            assertEquals(0x20, h.d().roomSession().dungeon().indoorBRoomStatusSnapshot()[0xF5] & 0x20);
+
+            game.debugTeleport(new Warp(0, 0, 0xC9, 0x78, 0x70, -1));
+            talkFromBelow(h, 0xB7, 0x10);
+            expectDialog(h, 0x1F2);
+            h.finishDialog(1);
+            expectDialog(h, 0x1F4);
+            assertEquals(0x0C, player.tradeSequenceItem());
+            h.finishDialog(0);
+            talkFromBelow(h, 0xB7, 0x10);
+            expectDialog(h, 0x1F2);
+            h.finishDialog(0);
+            expectDialog(h, 0x1F3);
+            assertEquals(0x0C, player.tradeSequenceItem());
+            h.finishDialog(0);
+            expectDialog(h, 0x1F5);
+            assertEquals(0x0C, h.entity(ENTITY_TRADING_ITEM).spriteVariant());
+            assertEquals(0x6C, link.animation().romAnimationState());
+            assertEquals(
+                    link.position().romEntityY() - 12,
+                    h.entity(ENTITY_TRADING_ITEM).y());
+            h.finishDialog(0);
+            h.frames(450);
+            assertNull(h.entity(0xB7));
+            var path = directory.resolve("trade.sav");
+            var store = SaveRamStore.open(path);
+            store.createNewGame(0, new int[] {1, 0, 0, 0, 0});
+            game.saveState().saveRamStore = store;
+            game.state().screens().selectSaveSlot(0);
+            game.flows().saves().saveCurrentPlayerState();
+            var saved = SaveRamStore.open(path).readSlot(0);
+            assertEquals(0x0D, saved.tradeSequenceItem());
+            assertEquals(0x20, saved.indoorBRoomStatus()[0xF5] & 0x20);
+            assertEquals(0x20, saved.overworldRoomStatus()[0xC9] & 0x20);
+            game.flows().saves().startSavedGame(saved);
+            assertEquals(0x0D, player.tradeSequenceItem());
+            rooms.loadOverworld(0xC9);
+            h.frames(6);
+            assertNull(h.entity(0xB7));
+        }
     }
 
     @Test

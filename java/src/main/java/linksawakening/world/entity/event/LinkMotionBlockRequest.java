@@ -10,7 +10,14 @@ public record LinkMotionBlockRequest(int sourceSlot, int positionDeltaX, int pos
         MOTION_BLOCK,
         MOVING_BLOCK_PUSH,
         MOVER_GRAB,
-        MOVER_PULL
+        MOVER_PULL,
+        MERMAID_SUBMERGED,
+        MERMAID_SURFACED
+    }
+
+    public static LinkMotionBlockRequest mermaidDive(int slot, boolean submerged) {
+        return new LinkMotionBlockRequest(
+                slot, 0, 0, 2, submerged ? Effect.MERMAID_SUBMERGED : Effect.MERMAID_SURFACED);
     }
 
     public static LinkMotionBlockRequest movingBlockPush(int slot, int deltaX, int deltaY) {

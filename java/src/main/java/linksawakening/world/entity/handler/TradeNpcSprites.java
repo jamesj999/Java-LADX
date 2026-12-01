@@ -16,12 +16,16 @@ final class TradeNpcSprites {
 
     /** RenderActiveEntitySpritesPair: two OAM entries eight pixels apart. */
     TradeNpcSprites pair(EntitySpriteDefinition pairs, int variant, int yOffset, int xOffset) {
+        return pair(pairs, variant, yOffset, xOffset, pairs.pairTileSource());
+    }
+
+    TradeNpcSprites pair(
+            EntitySpriteDefinition pairs, int variant, int yOffset, int xOffset, DynamicSprite.TileSource source) {
         if (!pairs.supported()) {
             supported = false;
             return this;
         }
         var pair = pairs.variant(variant);
-        DynamicSprite.TileSource source = pairs.pairTileSource();
         sprites.add(new DynamicSprite(yOffset, xOffset, pair.first(), source, true));
         if (pair.hasSecond()) sprites.add(new DynamicSprite(yOffset, xOffset + 0x08, pair.second(), source, true));
         return this;

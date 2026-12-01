@@ -186,6 +186,8 @@ public final class EntityTypeRules {
             case EntityRomConstants.ENTITY_TRADING_ITEM,
                     EntityRomConstants.ENTITY_PAPAHL,
                     EntityRomConstants.ENTITY_BEAR,
+                    EntityRomConstants.ENTITY_FISHERMAN_UNDER_BRIDGE,
+                    EntityRomConstants.ENTITY_MERMAID,
                     EntityRomConstants.ENTITY_MERMAID_STATUE -> true;
             default -> false;
         };

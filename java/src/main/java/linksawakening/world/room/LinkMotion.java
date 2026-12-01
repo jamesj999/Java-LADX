@@ -12,10 +12,11 @@ public record LinkMotion(
         int speedX,
         int speedY,
         boolean ignoringContactCollisions,
-        int physicsModifier)
+        int physicsModifier,
+        int animationState)
         implements EntityFrameValues.Motion {
     LinkMotion(boolean airborne, int rawState, boolean shield, int invincibility, int speedX, int speedY) {
-        this(airborne, rawState, shield, invincibility, speedX, speedY, false, 0);
+        this(airborne, rawState, shield, invincibility, speedX, speedY, false, 0, 0);
     }
 
     /** Explicit absence for values outside the known ROM dispatch table. */

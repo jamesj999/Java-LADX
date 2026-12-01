@@ -59,6 +59,10 @@ public interface EntityFrameValues extends EntityTickValues {
 
         int rawState();
 
+        default int animationState() {
+            return 0;
+        }
+
         default int physicsModifier() {
             return 0;
         }

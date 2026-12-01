@@ -58,15 +58,7 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
     public EntityFrameInputs create(Sword.CollisionBox b) {
         borrow(b);
         var position = cache.linkPosition(link.x, link.y, link.z, link.rawDirection, link.collisionType);
-        var motion = cache.linkMotion(
-                link.airborne,
-                link.rawState,
-                link.shield,
-                link.invincibility,
-                link.speedX,
-                link.speedY,
-                link.ignoringContactCollisions,
-                link.physicsModifier);
+        var motion = cache.linkMotion(link);
         var linkSnapshot = cache.linkInputs(
                 position, motion, link.attackCountdown, link.finalX, link.freeMovement, link.velocityZ);
         return new EntityFrameInputs(frameCounter, linkSnapshot, player, ui, buttons, sword);
@@ -134,6 +126,7 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
         link.rawDirection = l.animation().direction();
         link.collisionType = l.position().romCollisionType();
         link.airborne = l.airborne().isAirborne();
+        link.animationState = l.animation().romAnimationState();
         link.physicsModifier = l.motion().romPhysicsModifier();
         link.rawState = l.airborne().romMotionState();
         link.shield = l.equipment().isUsingShield();
@@ -219,7 +212,12 @@ public final class EntityFrameInputsFactory implements EntityFrameValues {
     private static final class CapturedLink
             implements EntityFrameValues.Link, EntityFrameValues.Position, EntityFrameValues.Motion {
         private int x, y, z, rawDirection, collisionType, rawState, invincibility, speedX, speedY;
-        private int physicsModifier;
+        private int physicsModifier, animationState;
+
+        @Override
+        public int animationState() {
+            return animationState;
+        }
 
         @Override
         public int physicsModifier() {
