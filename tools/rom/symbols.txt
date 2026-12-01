@@ -828,3 +828,4 @@ Unknown045SpriteVariants
 Unknown046SpriteVariants
 Data_015_4DB1
 Data_015_4DB3
+SideViewWeightsSpriteVariants

@@ -32,6 +32,7 @@ import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
+import linksawakening.world.entity.event.WeightChainCell;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
@@ -297,6 +298,10 @@ public final class EntityFrameExecution {
 
     public void emit(GhostQuestEvent event) {
         events.ghostQuestEvent(event);
+    }
+
+    public void emit(WeightChainCell cell) {
+        events.weightChainCell(cell);
     }
 
     public void emit(HoleFilled event) {

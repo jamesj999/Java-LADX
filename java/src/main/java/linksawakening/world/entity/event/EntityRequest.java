@@ -34,6 +34,7 @@ public sealed interface EntityRequest extends EntityRequestBridge
                 WeatherVaneShift,
                 GhostQuestEvent,
                 HoleFilled,
+                WeightChainCell,
                 FacadeFloor,
                 RoomStatusPersistenceRequest,
                 RoosterLinkStateRequest,

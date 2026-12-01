@@ -53,6 +53,7 @@ import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
+import linksawakening.world.entity.event.WeightChainCell;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
@@ -132,6 +133,12 @@ final class EntityEventChannels {
 
     void ghostQuestEvent(GhostQuestEvent event) {
         ghostQuestEvents.add(event);
+    }
+
+    private final List<WeightChainCell> weightChainCells = outbox.channel(WeightChainCell.class, "weightChainCells");
+
+    void weightChainCell(WeightChainCell cell) {
+        weightChainCells.add(cell);
     }
 
     private final List<HoleFilled> holesFilled = outbox.channel(HoleFilled.class, "holesFilled");

@@ -1198,6 +1198,10 @@ final class EntitySpriteRegistrationData {
     }
 
     private static EntitySpriteRecipe sideViewLookup(int entityType) {
+        if (entityType == 0xA6) {
+            var table = RomSymbols.SideViewWeightsSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, table.bank(), table.address(), 1, 0);
+        }
         if (entityType == 0xA5) {
             var table = RomSymbols.Data_007_6422;
             return EntitySpriteRecipe.rectangle(entityType, table.bank(), table.address(), 1, 4, 0);

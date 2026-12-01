@@ -483,6 +483,15 @@ final class RoomEntitySimulation {
         for (int i = 0; i < shifts.size(); i++) {
             effects.roomObjectMutations().shiftWeatherVane(loaded.contents(), shifts.get(i));
         }
+        var chainCells = loaded.entities().outbox().consumeWeightChainCells();
+        for (int i = 0; i < chainCells.size(); i++) {
+            var cell = chainCells.get(i);
+            int index = RoomConstants.ROOM_OBJECTS_BASE + cell.location();
+            int object = cell.extended() ? 0x4D : 0x04;
+            loaded.room().roomObjectsArea()[index] = object;
+            if (loaded.room().renderValues() != null) loaded.room().renderValues()[index] = object;
+        }
+        if (!chainCells.isEmpty()) effects.roomObjectMutations().refreshActiveRoomTilemap(loaded.contents());
         var filled = loaded.entities().outbox().consumeHolesFilled();
         for (int i = 0; i < filled.size(); i++) {
             effects.roomObjectMutations().fillHole(loaded, filled.get(i));

@@ -46,6 +46,7 @@ import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
+import linksawakening.world.entity.event.WeightChainCell;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 
@@ -176,6 +177,10 @@ public final class EntityEffectConsumption {
 
     public List<GhostQuestEvent> consumeGhostQuestEvents() {
         return events.drainChannel(GhostQuestEvent.class, "ghostQuestEvents");
+    }
+
+    public List<WeightChainCell> consumeWeightChainCells() {
+        return events.drainChannel(WeightChainCell.class, "weightChainCells");
     }
 
     public List<HoleFilled> consumeHolesFilled() {

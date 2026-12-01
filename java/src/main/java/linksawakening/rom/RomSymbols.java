@@ -641,4 +641,5 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Unknown046SpriteVariants = new RomAddress(0x15, 0x4DA9);
     public static final RomAddress Data_015_4DB1 = new RomAddress(0x15, 0x4DB1);
     public static final RomAddress Data_015_4DB3 = new RomAddress(0x15, 0x4DB3);
+    public static final RomAddress SideViewWeightsSpriteVariants = new RomAddress(0x07, 0x61CE);
 }

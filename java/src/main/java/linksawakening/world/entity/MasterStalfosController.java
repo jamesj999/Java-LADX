@@ -312,7 +312,18 @@ public final class MasterStalfosController {
         if (((dy + 12) & 255) >= 24 || ((dx + 26) & 255) >= 52) return;
         var v = EnemyRecoilMotion.vectorTowardsLink(
                 e.x(), e.y(), e.z(), input.linkEntityX(), input.linkEntityY(), 0x28);
-        f.emit(new HinoxLinkEffectRequest(e.slot(), 0, 0, 0, v.x() & 255, v.y() & 255, 0x13, 2, 8, false, false));
+        f.emit(new HinoxLinkEffectRequest(
+                e.slot(),
+                input.linkEntityX(),
+                input.linkEntityY(),
+                input.linkZ(),
+                v.x() & 255,
+                v.y() & 255,
+                0x13,
+                2,
+                8,
+                false,
+                false));
         f.events().sound(e.slot(), e.type(), SoundChannel.WAVE, 3);
     }
 }

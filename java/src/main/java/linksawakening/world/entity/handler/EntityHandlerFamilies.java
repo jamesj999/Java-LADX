@@ -95,6 +95,7 @@ public final class EntityHandlerFamilies {
             BombiteTypeHandler::install,
             FollowingNpcTypeHandler::install,
             SideViewPlatformHandler::install,
+            SideViewWeightHandler::install,
             CommonDroppableTypeHandler::install,
             RollingBonesBarHandler::install,
             IronMaskHandler::install,

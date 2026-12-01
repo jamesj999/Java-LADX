@@ -1,0 +1,69 @@
+package linksawakening.app;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import linksawakening.testing.RequiresRom;
+import linksawakening.world.transition.Warp;
+import org.junit.jupiter.api.Test;
+
+@RequiresRom
+final class CatfishMawRouteTest {
+    @Test
+    void reachesMasterStalfosNoteAndWesternPassage() throws Exception {
+        var h = TradeSequenceHarness.newGame();
+        try (var game = h.game) {
+            var player = h.d().playerState();
+            player.vitals().setMaxHearts(8);
+            player.vitals().setHealth(64);
+            player.inventory().setItemA(1);
+            player.inventory().setItemB(10);
+            player.inventory().setSubscreenItems(new int[] {2, 3, 4, 8, 9, 12, 0, 0, 0, 0});
+            player.equipmentLevels().setSwordLevel(1);
+            player.equipmentLevels().setShieldLevel(1);
+            player.equipmentLevels().setPowerBraceletLevel(1);
+            player.ammunition().setBombCount(30);
+            player.progression().setHasFlippers(true);
+            player.progression().setHasMedicine(true);
+            player.progression().setOcarinaSongFlags(2);
+            player.progression().setSelectedSongIndex(1);
+            var dungeon = h.d().roomSession().dungeon();
+            dungeon.restoreDungeonProgressFlags(new byte[] {2, 2, 2, 2, 0, 0, 0, 0});
+            game.debugTeleport(new Warp(1, 4, 0xA1, 80, 124, -1));
+            var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/route.txt");
+            assertNotNull(route);
+            try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+                int command = 0;
+                for (String line; (line = reader.readLine()) != null; ) {
+                    var fields = line.split(" ", 2);
+                    var keys = fields[0].equals("-") ? new String[0] : fields[0].split("[+]", -1);
+                    for (var key : keys) game.headlessButton(key, true);
+                    h.frames(Integer.parseInt(fields[1]));
+                    for (var key : keys) game.headlessButton(key, false);
+                    int room = h.d().roomSession().rooms().currentRoomId();
+                    switch (++command) {
+                        case 315 -> {
+                            assertEquals(0x95, room);
+                            var boss = h.entity(0x5F);
+                            assertNotNull(boss);
+                            assertEquals(190, h.d().roomSession().entityState().entityHealth(boss.slot()));
+                        }
+                        case 379 -> assertNull(h.entity(0x5F));
+                        case 388 -> {
+                            assertEquals(0x96, room);
+                            assertTrue(h.d().dialogController().visibleText().contains("I've got what"));
+                        }
+                        case 408 -> assertEquals(0xA7, room);
+                        default -> {}
+                    }
+                }
+            }
+            assertEquals(0xA6, h.d().roomSession().rooms().currentRoomId());
+        }
+    }
+}
