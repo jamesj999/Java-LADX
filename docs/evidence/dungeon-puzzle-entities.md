@@ -181,13 +181,48 @@ The full-room tests cover the Angler's Tunnel mover and Color Dungeon
 rotoswitch solutions remain unverified. Boulder contact damage and exact
 sprite timing remain unverified.
 
-The liftable-statue completion `$9D`, flying tiles `$9A`, tile glints `$8A/$8B`,
-and Angler's Tunnel keyhole cascade through
-`$5F` remain open. The audit found no shipped room definitions for the
+The liftable-statue completion `$9D`, flying tiles `$9A`, and tile glints `$8A/$8B`
+remain open. The [Angler Key waterfall route](angler-key-waterfall.md)
+now reaches the dungeon and repeats the crossing after reopening the save. The audit found no shipped room definitions for the
 raisable blocks `$8C/$8D` and their dispatch entries are marked unused.
 They were skipped. The [hole-filler routes](dungeon-traps-enemies.md#turtle-rock-hole-filler)
 and [dive entrances](d4-d5-bosses.md#catfishs-maw-dive-approach-and-fishermans-passage)
 now have separate gameplay evidence.
+
+## Flying-tile rooms in the original game
+
+The spawner at `$07:7410` waits 128 updates. It then reads the placed
+entity’s X to select a row in `Data_007_741F`, spawning a Facade child
+for each of 16 coordinates. The child's initial Y-dependent terrain
+selection comes from the parent. All three authored rooms use 48 frames
+between spawns. Bank `$04:554A` replaces the underlying object when the
+tile begins to rise. The kill-all check at `$02:6008` reads each occupied
+slot's current options, including overrides written by a spawn handler.
+
+Checking live options also exposed a pickup initialization issue. In PyBoy,
+Bottle Grotto room `$34`'s hidden rupee and Key Cavern room `$54`'s hidden
+heart both had options `$1B` and private state 3 equal to 2. The original
+initializer at `$03:4F24` ORs `$11` into their loaded options `$0A`.
+Writing `$11` alone made both items block kill-all events in Java. The
+Bottle Grotto key and Key Cavern chest route regressions reproduced this
+until the initializer preserved the ROM flags.
+
+A PyBoy run on English DX v1.0 redirected the opening-house exit into
+each room, starting with an empty in-memory save. The probe restored
+health and held Link at (80,112) after the first tile appeared. It
+sampled the new child, its terrain selector, the room object and the
+room-event latch after each frame. Frames below start at the redirected
+exit input. Each row includes all 16 successful spawns.
+
+| Map and room | First and last spawn frames | First and last raw XY | Last exposed object | Event resolved at frame |
+| --- | --- | --- | --- | --- |
+| Face Shrine `$C3` | 203–923 | (24,64), (104,64) | `$AE` | 1055, drop-key event `$81` |
+| Face Shrine `$D6` | 199–919 | (56,48), (72,96) | `$0D` | 1030, shutter event `$21` |
+| Eagle’s Tower `$13` | 202–922 | (24,48), (56,112) | `$1D` | 1026, shutter event `$21` |
+
+All three final landing cells held tile object `$DA` on the spawn frame.
+The room events completed after the last tile left play. Player survival
+and key collection under ordinary controls were outside this ROM probe.
 
 ## Angler’s Tunnel glint sequences
 

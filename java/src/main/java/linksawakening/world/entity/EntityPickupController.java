@@ -11,6 +11,7 @@ import static linksawakening.world.entity.EntityTypeRules.isCommonDroppableType;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.function.IntUnaryOperator;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.world.entity.event.ChestRewardEvent;
 import linksawakening.world.entity.event.EntityCombatEvent;
@@ -55,6 +56,7 @@ public final class EntityPickupController {
 
     private final EntityPickupState state;
     private final boolean indoorRoom;
+    private final IntUnaryOperator romOptions;
     private final EntityBossState bossRewards;
     private final EntityCombatTables combatTables;
     private final EntityEventChannels events;
@@ -72,6 +74,7 @@ public final class EntityPickupController {
     EntityPickupController(
             EntityPickupState state,
             boolean indoorRoom,
+            IntUnaryOperator romOptions,
             EntityBossState bossRewards,
             EntityEventChannels events,
             EntityLinkState linkState,
@@ -87,6 +90,7 @@ public final class EntityPickupController {
         EntityPhysicsTables physicsTables = slots.physics();
         this.state = Objects.requireNonNull(state, "state");
         this.indoorRoom = indoorRoom;
+        this.romOptions = romOptions;
         this.bossRewards = Objects.requireNonNull(bossRewards, "bossRewards");
         this.combatTables = Objects.requireNonNull(combatTables, "combatTables");
         this.events = Objects.requireNonNull(events, "events");
@@ -119,9 +123,10 @@ public final class EntityPickupController {
         this.bossRewards.writeDroppablePrivateState4(slot, 0);
         this.physicsTables.writeEntityOptions1Override(
                 slot,
-                entity.type() == EntityRomConstants.ENTITY_HIDING_SLIME_KEY
-                        ? EntityRomConstants.HIDING_SLIME_KEY_HIDDEN_OPTIONS1
-                        : EntityRomConstants.DROPPABLE_HIDDEN_OPTIONS1);
+                romOptions.applyAsInt(entity.type())
+                        | (entity.type() == EntityRomConstants.ENTITY_HIDING_SLIME_KEY
+                                ? EntityRomConstants.HIDING_SLIME_KEY_HIDDEN_OPTIONS1
+                                : EntityRomConstants.DROPPABLE_HIDDEN_OPTIONS1));
     }
 
     public CommonDroppableUpdate advanceCommonDroppable(
@@ -553,11 +558,6 @@ public final class EntityPickupController {
                 }
 
                 if (!reveal) {
-                    owner.physicsTables.writeEntityOptions1Override(
-                            slot,
-                            entity.type() == EntityRomConstants.ENTITY_HIDING_SLIME_KEY
-                                    ? EntityRomConstants.HIDING_SLIME_KEY_HIDDEN_OPTIONS1
-                                    : EntityRomConstants.DROPPABLE_HIDDEN_OPTIONS1);
                     return owner.commonUpdate(withVariant(entity, -1), true);
                 }
                 owner.revealCommonDroppable(entity, linkEntityX, linkEntityY);

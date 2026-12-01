@@ -68,6 +68,12 @@ public final class EntityEnemyInspection {
         return List.copyOf(this.events.magicPowderObjectRequests());
     }
 
+    /** Bank $02:6008 samples the live slot after handlers can change its ROM defaults. */
+    public int options1OrDefault(int slot, int romDefault) {
+        int override = physicsTables.readEntityOptions1Override(slot);
+        return override >= 0 ? override : romDefault;
+    }
+
     public int physicsFlags(int slot) {
         if (slot < 0 || slot >= this.slots.size()) {
             throw new IllegalArgumentException("Entity slot out of range: " + slot);

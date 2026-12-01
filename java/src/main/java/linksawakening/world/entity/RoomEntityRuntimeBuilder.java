@@ -301,6 +301,7 @@ public final class RoomEntityRuntimeBuilder {
         pickups = new EntityPickupController(
                 pickupsState,
                 indoorRoom,
+                entityOptionsLookup(),
                 bossRewardsState,
                 entityState.events(),
                 entityState.linkState(),
