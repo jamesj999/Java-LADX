@@ -230,6 +230,11 @@ public record SaveSlotState(
         return roomStatus(SaveRamLayout.dx2Offset(), SaveRamLayout.DX2_COLOR_DUNGEON_ROOM_STATUS_SIZE);
     }
 
+    public int boomerangTradedItem() {
+        return Byte.toUnsignedInt(
+                rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_BOOMERANG_TRADED_ITEM_OFFSET]);
+    }
+
     public int exchangingTradeSequenceItem() {
         return Byte.toUnsignedInt(
                 rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_EXCHANGING_TRADE_SEQUENCE_ITEM_OFFSET]);

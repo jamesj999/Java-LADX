@@ -179,6 +179,7 @@ public final class ActiveLinkPhase {
 
     private Sword tickEquipment(Sword sword, boolean keyholeSequenceActive, boolean swordPickupSequenceActive) {
         if (keyholeSequenceActive
+                || rooms.rooms().shopItemInHand() >= 0
                 || this.playerLink.status().recoveryBlocksInput()
                 || this.playerLink.actions().isCarryingLiftedObject()
                 || this.playerLink.sideView().romItemAnimationFrameBlocked()) {

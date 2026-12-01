@@ -43,6 +43,8 @@ final class SaveSlotCodec {
                 (byte) playerState.progression().medicineCount();
         bytes[main + SaveRamLayout.MAIN_TRADE_SEQUENCE_ITEM_OFFSET] =
                 (byte) playerState.progression().tradeSequenceItem();
+        bytes[main + SaveRamLayout.MAIN_BOOMERANG_TRADED_ITEM_OFFSET] =
+                (byte) playerState.progression().boomerangTradedItem();
         bytes[main + SaveRamLayout.MAIN_EXCHANGING_TRADE_SEQUENCE_ITEM_OFFSET] =
                 (byte) playerState.progression().exchangingTradeSequenceItem();
         bytes[main + SaveRamLayout.MAIN_SEASHELLS_OFFSET] =

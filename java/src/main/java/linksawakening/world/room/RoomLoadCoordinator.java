@@ -126,6 +126,11 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     @Override
+    public int shopItemInHand() {
+        return rooms.readOr(-1, r -> r.entities().inspection().shopItemInHand());
+    }
+
+    @Override
     public LiftedEntityState liftedEntityState() {
         return rooms.readOrGet(
                 linksawakening.world.entity.event.LiftedEntityState::none,
@@ -351,6 +356,7 @@ final class RoomLoadCoordinator implements RoomRooms {
         var runtime = new RoomEntityRuntimeBuilder(entities)
                 .indoorRoom(active.mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
+                .shopPurchases(dependencies.entityFrame().shopPurchases())
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())
                 .enemyCombatTables(dependencies.enemyCombatTables())
                 .chestContentsTable(dependencies.chestContentsTable())

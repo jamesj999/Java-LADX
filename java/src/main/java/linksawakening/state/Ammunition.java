@@ -25,6 +25,19 @@ public final class Ammunition {
         arrowCount = clamp(value, 0, maxArrows);
     }
 
+    /**
+     * Adds a BCD amount with the shop's {@code add; daa; jr nc} cap ($04:7A7E). The shop
+     * checks capacity before a sale but does not clamp the result to {@code wMaxArrows}.
+     */
+    public void addArrowsCappedAt99(int amount) {
+        arrowCount = Math.min(arrowCount + amount, 99);
+    }
+
+    /** Writes the raw count the shop's bow sale stores ($04:7A78), without a capacity clamp. */
+    public void setArrowCountUnclamped(int value) {
+        arrowCount = clamp(value, 0, 99);
+    }
+
     public int maxArrows() {
         return maxArrows;
     }
@@ -40,6 +53,11 @@ public final class Ammunition {
 
     public void setBombCount(int value) {
         bombCount = clamp(value, 0, maxBombs);
+    }
+
+    /** Bomb counterpart of {@link #addArrowsCappedAt99}, from bought10Bombs ($04:7AAE). */
+    public void addBombsCappedAt99(int amount) {
+        bombCount = Math.min(bombCount + amount, 99);
     }
 
     public int maxBombs() {

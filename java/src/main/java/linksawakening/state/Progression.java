@@ -14,6 +14,12 @@ public final class Progression {
     int seashells;
     boolean hasFlippers;
     int tradeSequenceItem;
+    int boomerangTradedItem;
+
+    public int boomerangTradedItem() {
+        return boomerangTradedItem;
+    }
+
     int exchangingTradeSequenceItem;
     int medicineCount;
     int tailKeyCount;

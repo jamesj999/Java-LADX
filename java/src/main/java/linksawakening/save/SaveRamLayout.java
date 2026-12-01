@@ -49,6 +49,9 @@ public final class SaveRamLayout {
     public static final int MAIN_MEDICINE_OFFSET = 0x30D;
     // wTradeSequenceItem ($DB0E), relative to wOverworldRoomStatus ($D800).
     public static final int MAIN_TRADE_SEQUENCE_ITEM_OFFSET = 0x30E;
+    // wBoomerangTradedItem ($DB7D), checked when selecting shop stock.
+    public static final int MAIN_BOOMERANG_TRADED_ITEM_OFFSET = 0x37D;
+
     // wExchangingTradeSequenceItem ($DB7F), the last byte of the main block.
     public static final int MAIN_EXCHANGING_TRADE_SEQUENCE_ITEM_OFFSET = 0x37F;
     // wSeashellsCount ($DB0F), relative to wOverworldRoomStatus ($D800).

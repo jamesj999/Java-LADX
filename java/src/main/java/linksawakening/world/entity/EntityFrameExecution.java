@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import linksawakening.world.entity.event.BackgroundDrawCommand;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.DungeonWarpRequest;
 import linksawakening.world.entity.event.EntityCombatEvent;
@@ -201,6 +202,22 @@ public final class EntityFrameExecution {
 
     public RoomEntity entityAt(int slotIndex) {
         return slots.get(slotIndex);
+    }
+
+    public void emit(BackgroundDrawCommand command) {
+        events.backgroundDraw(command);
+    }
+
+    public boolean hasSecondInstrument() {
+        return (roomVariables.readInstrument2Flags() & 2) != 0;
+    }
+
+    public void setShopItemInHand(int item) {
+        roomVariables.setShopItemInHand(item);
+    }
+
+    public int dialogSelection() {
+        return linkState.readDialogAskSelectionIndex();
     }
 
     public void emit(DialogRequest event) {
