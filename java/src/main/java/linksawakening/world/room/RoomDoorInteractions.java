@@ -29,6 +29,7 @@ import linksawakening.physics.OverworldCollision;
 import linksawakening.physics.PhysicsFlags;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomBank;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.Direction;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.object.OverworldBushInteraction;
@@ -52,6 +53,27 @@ final class RoomDoorInteractions implements RoomDoors {
         this.roomChestInteractions = Objects.requireNonNull(roomChestInteractions, "roomChestInteractions");
 
         this.roomLiftInteractions = Objects.requireNonNull(roomLiftInteractions, "roomLiftInteractions");
+    }
+
+    @Override
+    public int readMazeSign(int location) {
+        var loaded = rooms.currentOrNull();
+        if (loaded == null) return 0xAF;
+        var puzzles = dependencies.puzzles();
+        var rom = dependencies.romData();
+        int goal = puzzles.nextMazeSign();
+        if (loaded.room().roomId() != rom.u8(RomSymbols.MazeSignpostEntityRoom.plus(goal))
+                || location != rom.u8(RomSymbols.MazeSignpostEntityPosition.plus(goal))) {
+            puzzles.nextMazeSign(0);
+            dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.WRONG_ANSWER);
+            return 0xAD;
+        }
+        if (goal == 13) {
+            puzzles.nextMazeSign(0);
+            dependencies.roomObjectMutations().revealMamuCave(loaded.contents());
+            dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
+        } else puzzles.nextMazeSign(goal + 1);
+        return rom.u8(RomSymbols.MazeSignpostDialogs.plus(goal));
     }
 
     @Override

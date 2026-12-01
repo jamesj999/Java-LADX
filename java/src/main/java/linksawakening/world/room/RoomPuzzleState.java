@@ -2,6 +2,16 @@ package linksawakening.world.room;
 
 /** ROM puzzle/title/music registers that survive room replacement; PerRoom is owned by RoomContents. */
 final class RoomPuzzleState {
+    private int nextMazeSign;
+
+    int nextMazeSign() {
+        return nextMazeSign;
+    }
+
+    void nextMazeSign(int value) {
+        nextMazeSign = value;
+    }
+
     private int switchButtonPressed;
     private int dungeonTitleMessageCountdown;
     private int tailCaveResumeMusicTrack = 5;

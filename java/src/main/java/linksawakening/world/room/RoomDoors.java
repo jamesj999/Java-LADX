@@ -3,6 +3,9 @@ package linksawakening.world.room;
 import linksawakening.state.Direction;
 
 public interface RoomDoors {
+    /** Resolves a maze sign from its packed room cell, returning the low byte of the table-one dialog. */
+    int readMazeSign(int location);
+
     ChestOpenResult tryOpenChest(
             int linkPixelX, int linkPixelY, Direction linkDirection, boolean actionPressed, int swordLevel);
 

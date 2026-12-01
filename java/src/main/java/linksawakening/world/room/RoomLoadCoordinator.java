@@ -228,6 +228,8 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     RoomRuntime loadOverworldGeneration(int roomId, boolean scrolling) {
+        // The controller in the approach room clears wMazeSignpostGoal ($18:6298).
+        if (roomId == 0xB4) dependencies.puzzles().nextMazeSign(0);
         musicSelectionIsScroll = scrolling;
         int occupiedSlots = outgoingEntitySlots(scrolling);
         dependencies.location().postIncrementRoomLoadSerial();

@@ -555,6 +555,18 @@ final class RoomObjectMutations implements RoomTerrain {
         this.refreshOverworldCollisionAfterObjectMutation(contents);
     }
 
+    /** RevealMamuCave ($18:62F5) writes the live object, warp cell and stair coordinates together. */
+    void revealMamuCave(RoomContents contents) {
+        int location = 0x28;
+        writeBombPuzzleObject(contents, location, RoomObjectFormat.OBJECT_GROUND_STAIRS);
+        contents.room().gbcOverlay()[2 * RoomConstants.OBJECTS_PER_ROW + 8] = RoomObjectFormat.OBJECT_GROUND_STAIRS;
+        contents.room().replaceFirstWarpTile(location);
+        contents.puzzles().configureStaircase(location);
+        dependencies.roomState().overworldRoomStatus()[contents.room().roomId()] |= 0x10;
+        dependencies.transientVfxSystem().spawn(TransientVfxType.POOF, 0x88, 0x30);
+        refreshOverworldCollisionAfterObjectMutation(contents);
+    }
+
     void applyMamuStageCue(RoomContents contents, MamuStageCue cue) {
         if (cue == MamuStageCue.END) refreshActiveRoomTilemap(contents);
         else if (cue == MamuStageCue.BEGIN) MamuStage.load(dependencies.romData(), contents.room());

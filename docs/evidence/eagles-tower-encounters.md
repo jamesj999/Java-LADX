@@ -197,3 +197,51 @@ unverified.
 All 22 opening replay checkpoints and the Java trace matched the
 preceding revival build (trace SHA-256
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`).
+
+### Signpost Maze entrance to Mamu
+
+The table-one dialog selector at `$00:2049–207D` sends the cell of
+a maze sign to the controller in bank `$18`. That controller compares
+both the room and the packed cell against `MazeSignpostEntityRoom` and
+`MazeSignpostEntityPosition`, then reads `MazeSignpostDialogs`.
+Repeating the first sign gives `$1AD` and resets the sequence.
+Entering the starting room `$B4` also clears progress. After Link
+learns the Frog’s Song, the signs instead show `$1AF`.
+
+The Java game-loop test carried one sequence through all fourteen
+reads. Each sign was read with A. Most approaches staged Link at the
+sign facing up. PyBoy separately checked each read with its room, Link
+position, facing, and preceding goal index set. These isolated checks
+removed other actors. Both engines produced the following results,
+listed as room/cell → low dialog byte in table one.
+
+| Signs | Room/cell → dialog |
+| --- | --- |
+| 1–4 | C4/65 → AB, C5/64 → A9, D5/54 → AC, D4/52 → AA |
+| 5–8 | C4/22 → AB, C5/22 → A9, D5/32 → AB, D5/37 → AA |
+| 9–11 | C5/37 → AC, C4/37 → A9, C4/57 → AB |
+| 12–14 | C5/56 → A9, D5/26 → AC, D4/21 → AE |
+
+Two connected segments used normal movement after reading the first
+sign of the segment. Between signs five and six, both engines followed
+Right 40, Up 30, Right 113, idle 80, Right 59, Down 33, Left 15 and Up 4,
+with one released frame after each direction. The next A press read the
+sixth sign in `$C5`. From the fourteenth sign, Right 24, Up 29, Right
+99 and Down 30 entered `$11:$FB` via the new stairs, arriving at
+(136,112) in PyBoy. Moving Up 25 and Down 55 took Link back outside in
+both engines.
+
+The completion routine at `$18:62F5–637C` writes stairs `$C6` into cell
+`$28`, sets the first warp to that cell, initializes its trigger and
+sets overworld status bit `$10`. Returning from Mamu’s room restored
+shallow water `$1B` there while retaining the bit. A separate PyBoy load
+with the bit already set confirmed the same terrain. The Java test
+checks the live stairs, warp, status, entry and return.
+
+A further PyBoy run reached the first three signs continuously from
+the first sign's staged position. The full fourteen-sign movement
+route, framebuffer output and sound timing remain unverified.
+
+The 22 opening replay frames and the trace matched the previous Java
+baseline byte for byte. The trace SHA-256 was
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.

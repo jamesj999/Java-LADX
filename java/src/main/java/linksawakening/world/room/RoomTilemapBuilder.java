@@ -58,6 +58,11 @@ final class RoomTilemapBuilder {
 
     RoomTilemap buildOverworld(int roomId, int[] roomObjectsArea, RomAddress alternateOverlay) {
         var overlay = loadGbcOverlay(roomId, alternateOverlay);
+        // The maze staircase is live terrain for this visit, including tilemap rebuilds.
+        if (roomId == 0xD4
+                && roomObjectsArea[RoomConstants.ROOM_OBJECTS_BASE + 0x28] == RoomObjectFormat.OBJECT_GROUND_STAIRS) {
+            overlay[2 * RoomConstants.OBJECTS_PER_ROW + 8] = RoomObjectFormat.OBJECT_GROUND_STAIRS;
+        }
         if (roomId == 0x92 && roomObjectsArea[RoomConstants.ROOM_OBJECTS_BASE + 0x45] == 0xC6) {
             for (int row = 2; row <= 4; row++) {
                 overlay[row * RoomConstants.OBJECTS_PER_ROW + 5] = roomObjectsArea[

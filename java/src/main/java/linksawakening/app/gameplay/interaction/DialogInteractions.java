@@ -11,6 +11,7 @@ import linksawakening.gameplay.LinkDialogPosition;
 import linksawakening.gameplay.OverworldDialogInteraction;
 import linksawakening.gameplay.SignpostDialogRef;
 import linksawakening.state.Direction;
+import linksawakening.state.OcarinaSong;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.room.ActiveRoom;
 import linksawakening.world.room.ChestOpenResult;
@@ -76,7 +77,12 @@ public final class DialogInteractions {
                         player.link().position().pixelY(),
                         player.link().animation().direction(),
                         new OverworldDialogInteraction.Interaction(
-                                true, dialogBlockers.current(), ui.dialogController()));
+                                true,
+                                dialogBlockers.current(),
+                                ui.dialogController(),
+                                OcarinaSong.FROGS_SONG_OF_THE_SOUL.isSet(
+                                        player.playerState().progression().ocarinaSongFlags()),
+                                world.roomSession().doors()::readMazeSign));
     }
 
     public boolean tryOpenChest(int key) {

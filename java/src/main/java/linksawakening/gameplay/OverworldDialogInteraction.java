@@ -6,6 +6,7 @@ import static linksawakening.world.room.RoomConstants.ROOM_OBJECTS_BASE;
 import static linksawakening.world.room.RoomConstants.ROOM_OBJECT_ROW_STRIDE;
 
 import java.util.Objects;
+import java.util.function.IntUnaryOperator;
 import linksawakening.dialog.DialogController;
 import linksawakening.entity.Link;
 import linksawakening.state.Direction;
@@ -59,6 +60,12 @@ public final class OverworldDialogInteraction {
 
         SignpostDialogRef dialogRef =
                 objectId == 0x5E ? new SignpostDialogRef(1, 0x8E) : signpostDialogTable.resolve(roomId);
+        if (dialogRef.globalDialogId() == 0x1A9 && arguments.frogSongLearned()) {
+            dialogRef = new SignpostDialogRef(1, 0xAF);
+        } else if (dialogRef.globalDialogId() == 0x1AF && !arguments.frogSongLearned()) {
+            int location = areaIndex - ROOM_OBJECTS_BASE;
+            dialogRef = new SignpostDialogRef(1, arguments.mazeDialog().applyAsInt(location));
+        }
         dialogController.openPreformattedForLinkY(
                 dialogTextLoader.load(dialogRef), LinkDialogPosition.dialogYFromTopLeft(linkPixelY));
         return true;
@@ -75,5 +82,13 @@ public final class OverworldDialogInteraction {
 
     /** Arguments shared by tryOpenSignpostDialog operations. */
     public record Interaction(
-            boolean actionPressed, OverworldDialogBlockers blockers, DialogController dialogController) {}
+            boolean actionPressed,
+            OverworldDialogBlockers blockers,
+            DialogController dialogController,
+            boolean frogSongLearned,
+            IntUnaryOperator mazeDialog) {
+        public Interaction(boolean actionPressed, OverworldDialogBlockers blockers, DialogController dialogController) {
+            this(actionPressed, blockers, dialogController, false, location -> 0xAF);
+        }
+    }
 }

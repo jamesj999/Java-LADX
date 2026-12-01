@@ -182,12 +182,14 @@ final class RoomStoryState implements RoomStory {
         dependencies.puzzles().dungeonTitleMessageCountdown(0);
         dependencies.terrain().switchBlocksState(0);
         dependencies.terrain().switchableObjectAnimationStage(0);
+        dependencies.puzzles().nextMazeSign(0);
         dependencies.puzzles().switchButtonPressed(0);
         dependencies.location().currentOverworldTilesetId(W_TILESET_NO_UPDATE);
     }
 
     void rememberRoomStatuses(
             byte[] overworldStatus, byte[] indoorAStatus, byte[] indoorBStatus, byte[] colorDungeonStatus) {
+        dependencies.puzzles().nextMazeSign(0);
         dependencies.roomState().restoreRoomStatuses(overworldStatus, indoorAStatus, indoorBStatus, colorDungeonStatus);
     }
 

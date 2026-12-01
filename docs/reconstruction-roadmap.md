@@ -55,6 +55,10 @@ and dies on the return through the forest.
   Master Stalfos encounters through the hookshot reward. All three dive
   entrances from the overworld accept B-button input and reach the
   destination selected by the ROM. [Encounter and dive evidence](evidence/d4-d5-bosses.md)
+- Reading the fourteen Signpost Maze clues opens the staircase to Mamu.
+  The crossing between signs five and six and the walk from the final
+  sign into the cave used matching inputs in Java and PyBoy.
+  [Maze checkpoints](evidence/eagles-tower-encounters.md#signpost-maze-entrance-to-mamu)
 - Mamu teaches the Frog’s Song for 300 rupees in room `$11:$FB`.
   A Java run played the earned song in the grave after a staged warp.
   [Lesson and performance evidence](evidence/eagles-tower-encounters.md#learning-the-frogs-song-from-mamu)

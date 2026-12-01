@@ -669,3 +669,8 @@ func_018_40FC
 func_018_4107
 func_018_4112
 Data_018_474D
+
+# Signpost Maze progression and dialog sequence
+MazeSignpostEntityPosition
+MazeSignpostEntityRoom
+MazeSignpostDialogs

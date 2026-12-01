@@ -511,4 +511,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress func_018_4107 = new RomAddress(0x18, 0x4107);
     public static final RomAddress func_018_4112 = new RomAddress(0x18, 0x4112);
     public static final RomAddress Data_018_474D = new RomAddress(0x18, 0x474D);
+    public static final RomAddress MazeSignpostEntityPosition = new RomAddress(0x18, 0x6268);
+    public static final RomAddress MazeSignpostEntityRoom = new RomAddress(0x18, 0x6276);
+    public static final RomAddress MazeSignpostDialogs = new RomAddress(0x18, 0x6284);
 }
