@@ -324,6 +324,7 @@ final class RoomLoadCoordinator implements RoomRooms {
                         dependencies.entityFrame().recentRoomEntityClears().mask(roomId),
                         dependencies.roomSessionViews().indoorStatusTableForMap(mapId),
                         dependencies.followers().hasBirdKey(),
+                        dependencies.followers().houseNpcTradeItem() == 14,
                         new RoomNpcPaletteInputs(
                                 dependencies.followers().tarinFlag(),
                                 dependencies.followers().playerShieldLevel()),

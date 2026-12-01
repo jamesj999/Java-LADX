@@ -115,7 +115,8 @@ collect the stick and cross to the north bank in $6B at checkpoint 1730.
   [Grandma Ulrira trades the Broom for the Fishing Hook](evidence/trading-sequence.md#grandma-ulriras-broom-for-the-fishing-hook).
   The bridge fisherman accepts that Hook for the necklace, and the mermaid awards the statue’s scale.
   [Bridge and mermaid checkpoints](evidence/trading-sequence.md#fishing-hook-to-mermaid-scale)
-  The statue exposes the route to the magnifying lens. [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
+  The statue exposes the route to the magnifying lens. With the lens, Link can
+  [trade for the boomerang and recover the offered item](evidence/trading-sequence.md#goriyas-boomerang-exchange). [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
   and [trading checks](../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)
   cover these interactions.
 - [Scroll landing and grass movement](evidence/overworld-scroll-entry.md) have

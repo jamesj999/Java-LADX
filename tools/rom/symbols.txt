@@ -765,3 +765,10 @@ ChristineTiles
 PeachTilemap
 PeachAttrmap
 Data_021_7696
+
+# Goriya's cave exchange, actor and raised inventory item
+GoriyaSpriteVariants
+Data_019_4634
+Data_019_472B
+EntityVariantForDirection_19
+IndoorsAF5Alt

@@ -587,4 +587,9 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress PeachTilemap = new RomAddress(0x08, 0x7422);
     public static final RomAddress PeachAttrmap = new RomAddress(0x24, 0x6459);
     public static final RomAddress Data_021_7696 = new RomAddress(0x21, 0x7696);
+    public static final RomAddress GoriyaSpriteVariants = new RomAddress(0x19, 0x45C4);
+    public static final RomAddress Data_019_4634 = new RomAddress(0x19, 0x4634);
+    public static final RomAddress Data_019_472B = new RomAddress(0x19, 0x472B);
+    public static final RomAddress EntityVariantForDirection_19 = new RomAddress(0x19, 0x7CD0);
+    public static final RomAddress IndoorsAF5Alt = new RomAddress(0x0A, 0x7855);
 }

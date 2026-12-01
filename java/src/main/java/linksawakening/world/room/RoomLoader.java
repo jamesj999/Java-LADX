@@ -164,6 +164,7 @@ public final class RoomLoader {
                 clearedEntitiesMask,
                 indoorRoomStatus,
                 hasBirdKey,
+                false,
                 new RoomNpcPaletteInputs(tarinFlag, 0),
                 0));
     }
@@ -184,7 +185,9 @@ public final class RoomLoader {
         int roomLo = romData.u8(RomAddress.fromOffset(roomPointerOffset));
         int roomHi = romData.u8(RomAddress.fromOffset(roomPointerOffset + 1));
         int roomAddr = (roomHi << 8) | roomLo;
-        int roomDataOffset = RomBank.romOffset(pointerTable.bank(), roomAddr);
+        int roomDataOffset = mapId == 0x1F && roomId == 0xF5 && inputs.hasMagnifyingLens()
+                ? RomSymbols.IndoorsAF5Alt.offset()
+                : RomBank.romOffset(pointerTable.bank(), roomAddr);
 
         int animatedTilesGroup = romData.u8(RomAddress.fromOffset(roomDataOffset));
         int floorAndTemplate = romData.u8(RomAddress.fromOffset(roomDataOffset + 1));

@@ -615,3 +615,42 @@ frame trace SHA-256 is `23f1262b7e170deb8556c95905d28df664b2aaac3b413bb1ab1a0129
 The earlier Java trace had SHA-256
 `9bb1309badd91bc04b303ec571766bfbd2ab3f3a995cd1be06a32744b8e2740f`
 and reached the same checkpoint with the same position and health.
+
+## Goriya's boomerang exchange
+
+The beach wall in overworld room $F4 opens under a bomb. Its doorway enters
+$1F:$F5. At $00:318F–31A3 the Magnifying Lens selects `IndoorsAF5Alt`,
+including the counter at cells $24 and $25. The bank 19 masked mimic handler
+branches to the trader on map $1F. At $19:45EC–45FB the trader disappears
+without the Lens or while the previous trade pickup is still in progress.
+
+At $19:4626–4690, facing Goriya and pressing A opens the offer. $19:4690–46E6
+checks the B-button slot. Accepting a shovel writes its ID to the saved byte
+$DB7D and puts the boomerang on B. $19:46E7–472A searches the 12 inventory slots
+when returning the item. $19:4747–4795 presents the reward and opens its dialog
+when the 128-tick countdown reaches 8.
+
+| Staged English DX v1.0 check | Java and PyBoy outcome |
+| --- | --- |
+| Bomb the beach wall and walk through | The wall changed from $BA to $E1. Link entered $F5, found the counter and opened $221 by facing Goriya and pressing A. |
+| Decline the offer | Dialog $223. The equipped item stayed in place. |
+| Offer the sword | Dialog $227. The sword stayed on B. |
+| Offer the shovel | B changed from $0B to $0D and $DB7D became $0B. The reward dialog was $224. |
+| Return a boomerang stored in slot 5 | The return offer was $225. Slot 5 received the shovel, $DB7D became $0D and the reward dialog was $226. |
+
+The PyBoy beach check redirected the opening-house exit to $F4 at (24,52)
+with three bombs and the Lens. Up for 24 frames, B, retreat down, and right
+to X=25 lined Link up with the entrance. Inside, six frames right and 67
+up reached (76,64) facing the counter. The separate PyBoy transaction checks
+placed Link 22 pixels south of Goriya. After Link accepted, the reward dialog
+appeared 120 frames after the inventory writes on both exchanges.
+The Java transaction threw the acquired boomerang with B, moved it to
+slot 5 and reopened the save from disk before trading back.
+[Production gameplay tests](../../java/src/test/java/linksawakening/app/GoriyaTradeRomTest.java)
+
+The 22-checkpoint house route (SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`)
+ended at (88,82) in $A2 with the shield and 24 health. Its Java frame trace
+matched `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+Fresh travel from the mermaid statue to the beach and frame-aligned audiovisual
+comparisons remain unverified.

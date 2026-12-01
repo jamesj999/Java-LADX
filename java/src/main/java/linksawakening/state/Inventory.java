@@ -57,6 +57,20 @@ public final class Inventory {
         subscreen[slotIndex] = tmp;
     }
 
+    boolean replaceFirst(int previous, int replacement) {
+        if (itemB == previous) itemB = replacement;
+        else if (itemA == previous) itemA = replacement;
+        else {
+            for (int i = 0; i < subscreen.length; i++) {
+                if (subscreen[i] != previous) continue;
+                subscreen[i] = replacement;
+                return true;
+            }
+            return false;
+        }
+        return true;
+    }
+
     public boolean owns(int inventoryId) {
         if (itemB == inventoryId || itemA == inventoryId) {
             return true;

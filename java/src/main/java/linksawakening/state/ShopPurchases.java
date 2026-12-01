@@ -2,7 +2,7 @@ package linksawakening.state;
 
 import java.util.Objects;
 
-/** Player WRAM used by the six reachable sale routines in bank 04. */
+/** Player inventory and wallet operations for shopkeepers and prize exchanges. */
 public final class ShopPurchases {
     public static final int SHOVEL = 1, HEARTS = 2, SHIELD = 3, BOMBS = 4, BOW = 5, ARROWS = 6;
     private final PlayerState player;
@@ -16,6 +16,28 @@ public final class ShopPurchases {
         if (traded == InventoryItem.BOW.romValue() || owns(InventoryItem.BOW)) return 3;
         if (traded == InventoryItem.SHOVEL.romValue() || owns(InventoryItem.SHOVEL)) return 2;
         return secondInstrument ? 1 : 0;
+    }
+
+    public int boomerangTradedItem() {
+        return player.progression().boomerangTradedItem();
+    }
+
+    public int offeredBItem() {
+        return player.inventory().itemB();
+    }
+
+    /** Bank 19:46BE/4707. The saved item follows the boomerang back into its current slot. */
+    public boolean exchangeBoomerang(boolean returning) {
+        int boomerang = InventoryItem.BOOMERANG.romValue();
+        var inventory = player.inventory();
+        if (returning) {
+            if (!inventory.replaceFirst(boomerang, boomerangTradedItem())) return false;
+            player.progression().boomerangTradedItem = boomerang;
+        } else {
+            player.progression().boomerangTradedItem = inventory.itemB();
+            inventory.setItemB(boomerang);
+        }
+        return true;
     }
 
     public boolean payTrendyGameFee() {

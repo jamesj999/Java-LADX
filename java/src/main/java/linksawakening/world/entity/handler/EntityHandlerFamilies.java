@@ -159,6 +159,7 @@ public final class EntityHandlerFamilies {
     public static void installShop(EntityHandlerRegistry registry, Rom rom, ShopPurchases purchases) {
         ShopOwnerHandler.install(registry, rom, purchases);
         TrendyGameHandler.install(registry, rom, purchases);
+        GoriyaHandler.install(registry, rom, purchases);
     }
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
