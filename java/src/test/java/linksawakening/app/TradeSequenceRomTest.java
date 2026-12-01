@@ -62,6 +62,85 @@ final class TradeSequenceRomTest {
     }
 
     @Test
+    void kikiBuildsACrossableBridgeAndLeavesTheStick(@TempDir Path directory) throws Exception {
+        var h = TradeSequenceHarness.start();
+        try (var game = h.game) {
+            var player = h.d().playerState().progression();
+            var rooms = h.d().roomSession().rooms();
+            player.setTradeSequenceItem(4);
+            player.setHasFlippers(false);
+            game.debugTeleport(new Warp(0, 0, 0x7B, 88, 96, -1));
+            var room = rooms.requireActiveRoom();
+            for (int row = 1; row <= 3; row++) assertEquals(0xD7 + row, room.roomObjectsArea()[0x11 + row * 16 + 4]);
+            talkFromBelow(h, 0xAD, 16);
+            expectDialog(h, 0x165);
+            h.finishDialog(1);
+            expectDialog(h, 0x161);
+            assertEquals(4, player.tradeSequenceItem());
+            h.finishDialog(0);
+            talkFromBelow(h, 0xAD, 16);
+            expectDialog(h, 0x165);
+            h.finishDialog(0);
+            expectDialog(h, 0x162);
+            h.finishDialog(0);
+            int peak = 0, mask = 0;
+            for (int frame = 0; frame < 600 && !h.d().dialogController().isActive(); frame++) {
+                h.frames(1);
+                peak = Math.max(peak, (int) rooms.activeRoomOrNull().entities().loadedEntities().stream()
+                        .filter(e -> e.type() == 0xAD)
+                        .count());
+                int next = 0;
+                for (int row = 1; row <= 3; row++) if (room.tileIds()[row * 2 * 20 + 8] == 0x0C) next |= 1 << (row - 1);
+                if (next != mask) {
+                    assertEquals(mask == 0 ? 1 : mask == 1 ? 5 : 7, next);
+                    for (int row = 1; row <= 3; row++) assertEquals(0xDB, room.roomObjectsArea()[0x11 + row * 16 + 4]);
+                    mask = next;
+                }
+            }
+            expectDialog(h, 0x163);
+            assertEquals(8, peak);
+            assertEquals(7, mask);
+            assertEquals(5, player.tradeSequenceItem());
+            assertEquals(1, player.exchangingTradeSequenceItem());
+            h.finishDialog(0);
+            var stick = h.entity(ENTITY_TRADING_ITEM);
+            h.d().link().position().setRoomEntryRomPosition(stick.x(), stick.y());
+            expectDialog(h, 0x164);
+            h.finishDialog(0);
+            h.frames(32);
+            assertEquals(0, player.exchangingTradeSequenceItem());
+            h.d().link().position().setRoomEntryRomPosition(72, 82);
+            crossKikiBridge(h);
+            var save = directory.resolve("bridge.sav");
+            var store = SaveRamStore.open(save);
+            store.createNewGame(0, new int[] {1, 0, 0, 0, 0});
+            game.saveState().saveRamStore = store;
+            game.state().screens().selectSaveSlot(0);
+            game.flows().saves().saveCurrentPlayerState();
+            var saved = SaveRamStore.open(save).readSlot(0);
+            assertEquals(0x30, saved.overworldRoomStatus()[0x7B] & 0x30);
+            game.flows().saves().startSavedGame(saved);
+            game.debugTeleport(new Warp(0, 0, 0x7B, 72, 82, -1));
+            h.frames(12);
+            assertNull(h.entity(0xAD));
+            assertNull(h.entity(ENTITY_TRADING_ITEM));
+            for (int row = 1; row <= 3; row++)
+                assertEquals(0xDB, rooms.requireActiveRoom().gbcOverlay()[row * 10 + 4]);
+            crossKikiBridge(h);
+            assertEquals(5, player.tradeSequenceItem());
+        }
+    }
+
+    private static void crossKikiBridge(TradeSequenceHarness h) {
+        var rooms = h.d().roomSession().rooms();
+        h.game.headlessButton("up", true);
+        for (int frame = 0; frame < 160 && rooms.currentRoomId() == 0x7B; frame++) h.frames(1);
+        h.game.headlessButton("up", false);
+        assertEquals(0x6B, rooms.currentRoomId());
+        h.frames(96); // Finish the scroll before saving on the north bank.
+    }
+
+    @Test
     void chefAndMountainPapahlTradeThroughTheirPlacedActorsAndItemPickups() throws Exception {
         var h = TradeSequenceHarness.start();
         var player = h.d().playerState().progression();

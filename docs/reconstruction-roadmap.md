@@ -93,7 +93,9 @@ checkpoint 1591. [Ribbon exchange](evidence/trading-sequence.md#trading-the-yosh
   Controlled Java attacks clear all six shadows and reach the ending stairs.
   PyBoy checkpoints cover the pit warp, transformations, stairs and credits handoff.
 - The Mabe shop supports buying all six normal items. Chef bear and Papahl advance their
-  trades from prepared inventories. Starting with the hook, the bridge
+  trades from prepared inventories. Kiki accepts bananas and leaves a stick on the
+  [persistent Kanalet Castle bridge](evidence/trading-sequence.md#bananas-to-stick-at-kanalet-castle).
+  Starting with the hook, the bridge
   fisherman awards the necklace and the mermaid awards the statue’s scale.
   [Bridge and mermaid checkpoints](evidence/trading-sequence.md#fishing-hook-to-mermaid-scale)
   The statue exposes the route to the magnifying lens. [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)

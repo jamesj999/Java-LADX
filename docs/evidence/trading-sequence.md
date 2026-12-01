@@ -192,3 +192,45 @@ The inventory write and reward sequence follow
 [YipYipState2Handler and YipYipState3Handler](../../LADX-Disassembly/src/code/entities/06_yip_yip.asm).
 The combined route SHA-256 is `1996c8bda5fad13673beda786bafbdd41b7dd4d08a62262a51bdfc0b370c2cf5`.
 The PyBoy frame trace SHA-256 is `95446e7035ad3daddad0ea1a8d67f0dc6c70fac43996173f2300b692fd8848c8`.
+
+## Bananas to stick at Kanalet Castle
+
+Overworld room $7B places Kiki ($AD) and the stick pickup ($AF). Before this
+change, the pickup already checked the bridge flag and handled the held-item
+dialog. Kiki had no exchange handler, and the object loader left $D8/$D9/$DA
+in the moat after loading a completed room. A second runtime created during
+follower synchronization also lost the pickup's view of the saved flag.
+
+The comparison used a user-supplied English DX v1.0 ROM (MD5
+`07c211479386825042efb4ad31bb525f`). Java staged Link and the bananas in
+the production room. PyBoy redirected the opening house exit to $7B, seeded
+bananas and placed Link facing Kiki. Frame numbers below count from the
+PyBoy talk input and include time spent advancing dialogs.
+
+| Checkpoint | PyBoy frame | Java observation |
+|---|---:|---|
+| Offer and acceptance | 0, 305 | $165 offers the bananas. Refusing opens $161 and retains item 4. Accepting reaches $162. |
+| Builders arrive | 519–711 | Seven helpers join Kiki. |
+| Planks appear | 807, 871, 935 | The top-left BG tile becomes $0C in rows 1, 3, 2 of column 4. All three collision cells become $DB with the first draw. |
+| Construction finishes | 1007, 1011 | Trade item 5 precedes the $163 completion dialog. Room bit $10 enables the placed stick, with exchanging set. |
+| Stick collected | 1231, 1422 | Touch opens $164. After dismissal, exchanging clears and room bit $20 records collection. |
+
+The PyBoy run walked north from ROM position (72,82) to $6B and returned
+south. All three collision objects and all three deck tiles survived re-entry.
+Java walked the same crossing without flippers, saved to temporary SRAM,
+reopened the save, and crossed again. Kiki and the collected stick stayed
+absent. The three physical cells are RAM offsets $D725/$D735/$D745. The
+room loader reproduces them from status bit 4 using bank 00 at $3331–3345.
+[Construction script](../../LADX-Disassembly/src/code/entities/07_kiki.asm)
+and [production-room test](../../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java).
+
+The comparison covers dialog order, builder count, tile changes, collision,
+pickup and persistence. Individual monkey trajectories, sprite pixels and
+audio timing were not compared frame by frame. The handler requests the build
+track and both jingles. Kiki's dialog sound override and the ROM's write to
+the default-music latch remain unimplemented.
+
+The focused trading and BowWow regressions cover 15 tests. The opening house
+replay reached all 22 checkpoints and ended in $A2 at (88,82) with the shield.
+Route SHA-256 was `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+Java frame trace SHA-256 was `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
