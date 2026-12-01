@@ -248,6 +248,11 @@ public final class EntityRuntimeConfiguration {
         this.roomVariables.writeDungeonMinibossReady(ready);
     }
 
+    /** Mirrors wRoomEventEffectExecuted for entity handlers that read it. */
+    public void setRoomEventEffectExecuted(boolean executed) {
+        this.roomVariables.writeRoomEventEffectExecuted(executed);
+    }
+
     public void setScreenShakeCountdown(int countdown) {
         this.slimeEye.setScreenShakeCountdown(countdown);
     }

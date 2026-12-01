@@ -104,6 +104,7 @@ final class RoomPuzzleController {
                                 && loaded.entities().inspection().killOrderAt(1) == 1
                                 && loaded.entities().inspection().killOrderAt(2) == 2))) {
             loaded.contents().puzzles().roomEventEffectExecuted(true);
+            loaded.entities().configuration().setRoomEventEffectExecuted(true);
             dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
         }
         if (!loaded.contents().puzzles().roomEventEffectExecuted()) {
@@ -505,10 +506,12 @@ final class RoomPuzzleController {
         dependencies.overworldCollision().setGbcOverlay(null);
         if ((loaded.contents().puzzles().activeRoomEvent() & EVENT_TRIGGER_MASK) == EVENT_TRIGGER_PUSH_SINGLE_BLOCK) {
             loaded.contents().puzzles().roomEventEffectExecuted(true);
+            loaded.entities().configuration().setRoomEventEffectExecuted(true);
             dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
         } else if ((loaded.contents().puzzles().activeRoomEvent() & EVENT_TRIGGER_MASK) == EVENT_TRIGGER_PUSH_BLOCKS
                 && this.pushedBlocksTriggerResolved(loaded.contents())) {
             loaded.contents().puzzles().roomEventEffectExecuted(true);
+            loaded.entities().configuration().setRoomEventEffectExecuted(true);
             loaded.contents().puzzles().pushedBlocksTriggerEffectPending(true);
             dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
         }
