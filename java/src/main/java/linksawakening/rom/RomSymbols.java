@@ -542,4 +542,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_004_482D = new RomAddress(0x04, 0x482D);
     public static final RomAddress Data_004_4836 = new RomAddress(0x04, 0x4836);
     public static final RomAddress Unknown012SpriteVariants = new RomAddress(0x04, 0x48D1);
+    public static final RomAddress Data_004_6F12 = new RomAddress(0x04, 0x6F12);
+    public static final RomAddress Data_004_6F15 = new RomAddress(0x04, 0x6F15);
+    public static final RomAddress Data_004_6F1B = new RomAddress(0x04, 0x6F1B);
+    public static final RomAddress Data_004_6F21 = new RomAddress(0x04, 0x6F21);
+    public static final RomAddress Data_004_74C1 = new RomAddress(0x04, 0x74C1);
+    public static final RomAddress Data_004_76A0 = new RomAddress(0x04, 0x76A0);
+    public static final RomAddress Data_004_76A5 = new RomAddress(0x04, 0x76A5);
+    public static final RomAddress Unknown093SpriteVariants = new RomAddress(0x04, 0x73E2);
+    public static final RomAddress Unknown094SpriteVariants = new RomAddress(0x04, 0x73FA);
+    public static final RomAddress Unknown095SpriteVariants = new RomAddress(0x04, 0x74CD);
+    public static final RomAddress TrendyPrizeDialogs = new RomAddress(0x04, 0x75B6);
 }

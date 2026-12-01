@@ -18,6 +18,30 @@ public final class ShopPurchases {
         return secondInstrument ? 1 : 0;
     }
 
+    public boolean payTrendyGameFee() {
+        if (player.wallet().rupees() < 10) return false;
+        player.wallet().queueRupeeDebit(10);
+        return true;
+    }
+
+    public boolean hasToadstool() {
+        return player.ammunition().hasToadstool();
+    }
+
+    public void collectTrendyPrize(int variant) {
+        switch (variant) {
+            case 2 -> player.wallet().addRupeeBuffer += 30;
+            case 3 -> {
+                var ammo = player.ammunition();
+                ammo.setMagicPowderCount(Math.min(ammo.maxMagicPowder(), ammo.magicPowderCount() + 10));
+                player.inventory().giveInventoryItem(InventoryItem.MAGIC_POWDER.romValue());
+            }
+            case 4 -> player.inventory().giveInventoryItem(InventoryItem.SHIELD.romValue());
+            case 5 -> player.vitals().requestFullHeal();
+            default -> throw new IllegalArgumentException("Unknown Trendy prize " + variant);
+        }
+    }
+
     private boolean owns(InventoryItem item) {
         return player.inventory().owns(item.romValue());
     }

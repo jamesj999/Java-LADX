@@ -710,3 +710,16 @@ Data_004_474D
 Data_004_482D
 Data_004_4836
 Unknown012SpriteVariants
+
+# Trendy Game crane, conveyor and prize display lists
+Data_004_6F12
+Data_004_6F15
+Data_004_6F1B
+Data_004_6F21
+Data_004_74C1
+Data_004_76A0
+Data_004_76A5
+Unknown093SpriteVariants
+Unknown094SpriteVariants
+Unknown095SpriteVariants
+TrendyPrizeDialogs
