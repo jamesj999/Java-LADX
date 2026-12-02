@@ -570,6 +570,31 @@ final class CatfishMawRouteTest {
         assertEquals(InventoryItem.SWORD.romValue(), player.inventory().itemB());
         assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
         assertEquals(0, player.progression().faceKeyCount());
+        assertFalse(player.progression().hasMedicine());
+
+        for (String command : List.of("start 1", "- 75", "left 1", "up 1", "a 1", "start 1", "- 60")) {
+            play(h, command);
+        }
+        assertEquals(InventoryItem.PEGASUS_BOOTS.romValue(), player.inventory().itemA());
+        assertEquals(InventoryItem.SWORD.romValue(), player.inventory().itemB());
+
+        play(h, "up 255");
+        assertRoutePosition(h, 0x16, 0x7F, 80, 78);
+        assertKnightHealth(h, 12);
+
+        play(h, "right 40");
+        play(h, "a+left 32");
+        play(h, "- 1");
+        assertRoutePosition(h, 0x16, 0x7F, 85, 78);
+        assertKnightHealth(h, 10);
+        assertEquals(8, h.d().headlessState().health());
+        assertEquals(0, player.progression().faceKeyCount());
+    }
+
+    private static void assertKnightHealth(TradeSequenceHarness h, int health) {
+        var knight = h.entity(0x88);
+        assertNotNull(knight);
+        assertEquals(health, h.d().roomSession().entityState().entityHealth(knight.slot()));
     }
 
     private static void assertRoutePosition(TradeSequenceHarness h, int map, int room, int x, int y) {

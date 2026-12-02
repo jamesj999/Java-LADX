@@ -1,0 +1,28 @@
+120 up
+16 left
+35 up
+40 up b
+20 right
+55 right
+28 up b
+68 left b
+1
+12 down b
+28 right b
+28 up b
+20 left b
+1
+12 b
+68 up b
+1
+55 down b
+1
+40 up b
+1
+20 right b
+20 left b
+28 b
+12 right b
+12 right b
+55 down b
+1

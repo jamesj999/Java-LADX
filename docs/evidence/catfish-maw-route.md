@@ -711,7 +711,7 @@ $AC. The $E3 doorway at $AC:$35 has the ROM warp record
 The initial D5 entrance setup supplies the pre-D5 gear. The connected suffix
 keeps the earned Hookshot and Wind Marimba and uses the existing Flippers,
 Sword and Bracelet. The inventory contains no Bow at either checkpoint and
-the Face Key count is zero at entry. The connected replay stops in the
+the Face Key count is zero at entry. The overworld input file ends in the
 shrine's entrance room.
 
 | Input segment | Commands played | SHA-256 of inputs played |
@@ -742,3 +742,47 @@ D5 replay's inventory.
 
 All five ROM-backed `CatfishMawRouteTest` cases passed with English DX v1.0
 on develop base `765048da`.
+
+### Bow-free Armos Knight checkpoint
+
+On develop base `aaf4c60f`, the connected Java route equips the Pegasus Boots
+on A through the subscreen in $16:$8F. It retains the level-one sword on B,
+Flippers, the earned Hookshot and Wind Marimba, and two Bombs. Link enters
+$16:$7F at (80,78) with eight health units and the Knight at 12 HP. The first
+dash lands at suffix frame 468 with Link at (85,78), the Knight at 10 HP, and
+Link still at eight health units. The 11 added input commands, serialized one
+per line with a final newline, hash to
+`d43129479e156cac3355bbb36e1f6adee60223b8c843d91e6bd4331700b55156`.
+
+The Knight's health group is $15 in `data/entities/health_groups.asm`.
+The selector row at $03:453C and damage table at $03:473C give zero damage
+for an unboosted level-one sword, Hookshot, Bombs, and thrown objects. A
+level-one spin or Pegasus dash selects sword damage type $01 for two HP.
+An arrow deals one HP, and the Magic Rod deals one HP. The sword boost
+selection is at $03:71A2–$71BD.
+
+The connected Java attempts stopped after fatal counterattacks with the Knight
+still at 10 HP and the Face Key count at zero. From the first hit, the first
+attempt used `up 17`, `right 24`, `a+left 33`, `up 2`, `a+up 26` and
+`right 48`, ending at (36,67). A wider approach used `right 64`,
+`right 25`, `a+left 40` and `right 32`, ending at (69,96). Link had
+already used the staged D5 Medicine by the time he reached the shrine.
+These are reproduced route failures. The first hit establishes that the
+equipped dash can damage the Knight in the connected run.
+
+The separate PyBoy run used English DX v1.0 (MD5
+`07c211479386825042efb4ad31bb525f`) and disassembly
+`b68a5de13ac68f68adbd16a585e531a7b00707f5`. It redirected the new file's house
+exit to $AC at (88,80) and staged Boots on B, level-one sword on A, eight
+health units out of nine hearts, two Bombs, zero arrows and no Medicine.
+Every transition, attack and pickup after the house exit setup used buttons.
+It entered $8F at frame 4,640 and $7F at 4,760. At frames 5,002, 5,095,
+5,191, 5,227, 5,281 and 5,385, the $03:71C0 hook recorded attack type $01
+and pre-hit HP 12, 10, 8, 6, 4 and 2. The run earned the Face Key at frame
+5,916 with dialog $0A4, room status $9C and eight health units. This compares
+damage and reward milestones from a staged shrine approach.
+
+Run `python tools/face-shrine/armos-knight-dash.py ROM` with PyBoy. Script
+SHA-256 is `a4bbbd8ee1a93c24956a906ac81e92fe7dff9276460aca21aa43467ee2085934`.
+The companion input file SHA-256 is
+`a17f1d984cfe3914c382b9d1c97031d05dc275d5043f83426dc9d96b396686da`.
