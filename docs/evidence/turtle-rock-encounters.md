@@ -489,3 +489,71 @@ The complete replay rows after the initial Vire sequence have SHA-256
 when joined with LF after removing blank and comment rows. The sequence is
 `west-rom.tsv` through `room45`, then `bomb-refill-rom.tsv`,
 `bomb-wall-rom.tsv`, `gibdos-rom.tsv` and `third-key-rom.tsv`.
+
+## Fourth key, the stair block, and Blaino
+
+At `a34dcfa4`, both connected entrance replays reached the closed Small
+Key chest at `IndoorsB40` cell $36. The Underworld 2 chest table assigns
+it `CHEST_SMALL_KEY` and the event table lists $00, so it needs no enemy
+clear or chest reveal. Link pushes the two $A7 blocks out of the way and
+opens the chest from the south. The original entrance inventory suffices
+for this key.
+
+| Checkpoint | English DX v1.0 in PyBoy | Java |
+| --- | --- | --- |
+| First entry to $43 | (145,112), 0 keys, $54 locked | (149,112), 0 keys, $54 locked |
+| Approach to $41 | Bomb south from $43, then north from $48 and west from $42 | Clear the snake in $43, cross through its west shutter, then bomb west from $42 |
+| Small Key chest $40 | (106,74), 1 key, chest $A1 | (104,74), 1 key, chest $A1 |
+| Return to $43 with the original equipment | (116,104), 1 key, $54 still $DE after walking and Feather approaches | Connected comparison ends at the chest |
+
+The Underworld 2 event table identifies additional keys in $3D, $41,
+and $46. The direct westward probe from $3E stopped at the wall on the
+upper floor. A separate branch from $54 went through $55 and steered
+the $4D hole filler west and north to reach $46, whose $65 event reveals
+a chest when two torches are lit. The walls prevent lighting both with
+the nearby Powder approach tested. The successful route uses $40 and
+$41 instead.
+
+The `--blaino` recording stages a Bow, twenty arrows and the Hookshot
+alongside the previous inventory at the original house exit. It uses the
+same controls and assertions through the first entry to $43. From that
+point it follows the bomb passages to $41 and fires a normal upward
+arrow at the statue in cell $14. Its event $8F drops a Small Key at
+(40,60). Link then opens the $40 chest, spends one key on $42 cell $18
+and enters $43 from its raised west approach at (11,33). The Hookshot
+catches the stair platform and delivers Link to (55,91). Link spends the
+remaining key on $43 cell $54, steps onto the stairs at cell $64 and
+takes warp `E2 07 64 18 10`. The route crosses the platforms in $64 and
+$65, takes the ladder to $37, and stops after the room $3F Blaino actor
+($BE) loads. It ends at (44,19) with four health units, zero Small Keys
+and no Blaino combat. The continuous recordings load no snapshots and
+make no state changes after entrance staging.
+
+Java's normal arrow previously rebounded below the statue in a focused
+$41 shot from (72,60). The ROM arrow handler at $03:$6A4E checks the
+upward sprite direction, the statue-eye event trigger and the object
+sample from `ApplySwordIntersectionWithObjects` at $03:$7CAB. Java now
+uses that intersection for the upward ordinary arrow in a statue-eye
+room and hands the resolved trigger to the existing key-drop effect.
+The isolated Java regression starts in $41 with a Bow and verifies
+that one arrow is spent and the Small Key actor appears. The connected
+Java recording verifies the $40 chest. The raised $42 approach,
+Hookshot, staircase, platform crossings and Blaino entry were played
+continuously in PyBoy.
+
+The English DX v1.0 ROM MD5 is `07c211479386825042efb4ad31bb525f`
+and the disassembly was `b68a5de1`. Run the PyBoy paths with
+`/tmp/ladx-dungeon-py312/bin/python tools/turtle-rock/vire.py ROM --fourth-key`
+or `--blaino`. Run the Java paths with
+`./gradlew test --tests '*TurtleRockVireTest' --tests '*PlayerArrowMotionTest'`
+in `java/` with the same ROM configured.
+
+| Recording | Suffix SHA-256 | Joined input SHA-256 |
+| --- | --- | --- |
+| [Java chest](../../tools/turtle-rock/fourth-key-java.tsv) | `59770f33cf875327ed8c05e682b76bc6d9a4c420c5e323617cbabe8602e0a2fc` | `5b693e6d3613428267e7d49a45937d8594d0ff36b94be299913110fa8012182e` |
+| [PyBoy with original inventory](../../tools/turtle-rock/fourth-key-rom.tsv) | `c837f83d7e5afe40d59ec9b45e2c42c4ea8c5f7f9a41cc279009da2af0e485df` | `732dac294ba33fde162f9f2821db7ad24e77daad6d3e221b7e3a02fa7596bf67` |
+| [PyBoy to Blaino](../../tools/turtle-rock/blaino-rom.tsv) | `350654f2d1e4307169446212e9306c91f80381b685933cc3a64f66f96def0174` | `1d7546cf0676f895d66678cda35a7969d2fa58397e7ff55a55ea639f40504ea4` |
+
+The joined hashes use LF and omit blank and comment rows. They cover
+the west route through `room45`, the bomb refill, the bomb wall, the
+Gibdos and third key, and the suffix listed in the table.

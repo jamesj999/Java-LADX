@@ -359,6 +359,10 @@ public final class EntityRuntimeConfiguration {
         roomVariables.setFloorSwitchPressed(pressed);
     }
 
+    public void setStatueEyeTriggerActive(boolean active) {
+        roomVariables.setStatueEyeTriggerActive(active);
+    }
+
     public void setRoomEventResolved(boolean resolved) {
         roomVariables.setRoomEventResolved(resolved);
     }

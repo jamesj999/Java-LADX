@@ -1,4 +1,4 @@
-"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key]"""
+"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino]"""
 import io
 import sys
 from pathlib import Path
@@ -6,7 +6,10 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, third_key=False):
+def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, third_key=False,
+            fourth_key=False, blaino=False):
+    fourth_key |= blaino
+    third_key |= fourth_key
     gibdos |= third_key
     bomb_wall |= gibdos
     bomb_refill |= bomb_wall
@@ -38,6 +41,9 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
         mem[0xDB00], mem[0xDB02], mem[0xDB03], mem[0xDB43] = 10, 3, 8, 2
         if bomb_wall:
             mem[0xDB04] = 2
+        if blaino:
+            # Ordinary D8 equipment. This variant stages it before leaving the house.
+            mem[0xDB05], mem[0xDB06], mem[0xDB45] = 6, 5, 0x20
         assert mem[0xDB4D] == 0
         mem[0xDB5A], mem[0xDB5B] = 112, 14
         game.button("down", 16)
@@ -106,6 +112,9 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
             route += Path(__file__).with_name("gibdos-rom.tsv").read_text().splitlines()
         if third_key:
             route += Path(__file__).with_name("third-key-rom.tsv").read_text().splitlines()
+        if fourth_key:
+            name = "blaino-rom.tsv" if blaino else "fourth-key-rom.tsv"
+            route += Path(__file__).with_name(name).read_text().splitlines()
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -181,6 +190,39 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                 assert mem[0xFFF6] == 0x44 and mem[0xD772] == 0x0D and mem[0xDBD0] == 0
             elif checkpoint == ["room43"]:
                 assert mem[0xFFF6] == 0x43 and mem[0xD765] == 0xDE and mem[0xDBD0] == 0
+            elif checkpoint == ["south49"]:
+                assert mem[0xFFF6] == 0x49 and mem[0xD712] == 0x3D and mem[0xDB4D] == 2
+            elif checkpoint == ["south42"]:
+                assert mem[0xFFF6] == 0x42 and mem[0xDB4D] == 1
+            elif checkpoint == ["bombed41"]:
+                assert mem[0xFFF6] == 0x41 and mem[0xD74A] == 0x3E and mem[0xDB4D] == 0
+            elif checkpoint == ["chestroom40"]:
+                assert mem[0xFFF6] == 0x40 and mem[0xD747] == 0xA0
+            elif checkpoint in (["fourthchest"], ["gearchest"]):
+                assert mem[0xFFF6] == 0x40 and mem[0xD747] == 0xA1
+                assert mem[0xDBD0] == (2 if blaino else 1)
+            elif checkpoint in (["back43key"], ["blocked43"], ["upper43key"], ["hooked43"]):
+                assert mem[0xFFF6] == 0x43 and mem[0xD765] == 0xDE and mem[0xDBD0] == 1
+                if checkpoint == ["blocked43"]:
+                    assert (mem[0xFF98], mem[0xFF99]) == (116, 104)
+                    assert 6 not in mem[0xDB00:0xDB0C]
+                if checkpoint == ["hooked43"]:
+                    assert (mem[0xFF98], mem[0xFF99]) == (55, 91)
+            elif checkpoint == ["statuekey"]:
+                assert mem[0xFFF6] == 0x41 and mem[0xDBD0] == 1 and not slots(0x30)
+            elif checkpoint == ["spent42"]:
+                assert mem[0xFFF6] == 0x42 and mem[0xD729] == 0x0D and mem[0xDBD0] == 1
+            elif checkpoint == ["unlock43"]:
+                assert mem[0xFFF6] == 0x43 and mem[0xD765] == 0x0D and mem[0xDBD0] == 0
+            elif checkpoint == ["stairs64"]:
+                assert mem[0xFFF6] == 0x64 and mem[0xFFF9] != 0
+                assert mem[0xDBD0] == 0 and mem[0xDB5A] > 0
+            elif checkpoint == ["side65"]:
+                assert mem[0xFFF6] == 0x65 and mem[0xFFF9] != 0 and mem[0xDB5A] > 0
+            elif checkpoint == ["upper37"]:
+                assert mem[0xFFF6] == 0x37 and mem[0xFFF9] == 0 and mem[0xDB5A] > 0
+            elif checkpoint == ["blaino"]:
+                assert mem[0xFFF6] == 0x3F and slots(0xBE) and mem[0xDB5A] > 0
             elif checkpoint == ["room58"]:
                 assert mem[0xFFF6] == 0x58
             elif checkpoint == ["switch"]:
@@ -229,4 +271,6 @@ if __name__ == "__main__":
     with open(sys.argv[1], "rb") as rom:
         capture(rom, west="--west" in sys.argv[2:], bomb_refill="--bomb-refill" in sys.argv[2:],
                 bomb_wall="--bomb-wall" in sys.argv[2:], gibdos="--gibdos" in sys.argv[2:],
-                third_key="--third-key" in sys.argv[2:])
+                third_key="--third-key" in sys.argv[2:],
+                fourth_key="--fourth-key" in sys.argv[2:],
+                blaino="--blaino" in sys.argv[2:])

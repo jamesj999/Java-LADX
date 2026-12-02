@@ -40,6 +40,12 @@ final class ArrowHandler {
             }
             // ArrowEntityHandler jumps straight to rendering/rebound
             // while its transition countdown is nonzero ($6A3D-$6A40).
+            boolean ordinaryUpArrow = slotState.entity().spriteVariant() == 2
+                    && resolvedPlayerArrowMotion.transitionCountdown(
+                                    slotState.entity().slot())
+                            == 0
+                    && !state.projectiles()
+                            .playerArrowBombArrow(slotState.entity().slot());
             boolean hitEntity = resolvedPlayerArrowMotion.transitionCountdown(
                                     slotState.entity().slot())
                             == 0
@@ -56,13 +62,24 @@ final class ArrowHandler {
             }
             PlayerArrowMotion.Update arrowUpdate = resolvedPlayerArrowMotion.advance(
                     slotState.entity(),
-                    frameInput.backgroundCollision(),
+                    ordinaryUpArrow
+                            ? state.projectiles()
+                                    .upwardArrowBackgroundCollision(
+                                            frameInput.backgroundCollision(), frameInput.frame())
+                            : frameInput.backgroundCollision(),
                     frameInput.frame(),
                     state.background().entityGroundStatus(slotState.entity().slot()),
                     state.background().groundInteractionSideScrolling(),
                     timerGates.handlerInteractive(),
                     timerGates.projectileTimersInteractive());
             if (arrowUpdate.unloaded()) {
+                state.lifecycle()
+                        .disableEntityWithoutPersistence(slotState.entity().slot());
+                return false;
+            }
+            // ArrowEntityHandler checks the object sampled by the ordinary shot at $03:6A4E.
+            if (ordinaryUpArrow
+                    && state.projectiles().resolveStatueEyeArrow(arrowUpdate.entity(), arrowUpdate.intersectionY())) {
                 state.lifecycle()
                         .disableEntityWithoutPersistence(slotState.entity().slot());
                 return false;

@@ -107,10 +107,11 @@ public final class PlayerArrowMotion {
             return new Update(
                     withPositionAndVariant(entity, entity.x(), entity.y(), entity.z(), selectedVariant[slot]),
                     false,
-                    false);
+                    false,
+                    -1);
         }
         if (transitionCountdown[slot] == 1) {
-            return new Update(entity, false, true);
+            return new Update(entity, false, true, -1);
         }
         if (transitionCountdown[slot] != 0) {
             return advanceWallTransition(entity, frameCounter, groundStatus, sideScrolling);
@@ -124,6 +125,7 @@ public final class PlayerArrowMotion {
         }
 
         int y = addSpeedToPosition(entity.y(), speedY[slot], speedYAccumulator, slot);
+        int intersectionY = y;
         if (y != entity.y() && backgroundCollision.blocks(entity, verticalDirection(speedY[slot]), x, y)) {
             y = entity.y();
             collidedWithWall = true;
@@ -138,7 +140,10 @@ public final class PlayerArrowMotion {
         }
 
         return new Update(
-                withPositionAndVariant(entity, x, y, entity.z(), entity.spriteVariant()), collidedWithWall, false);
+                withPositionAndVariant(entity, x, y, entity.z(), entity.spriteVariant()),
+                collidedWithWall,
+                false,
+                intersectionY);
     }
 
     public void markCollision(int slot) {
@@ -211,7 +216,7 @@ public final class PlayerArrowMotion {
         // the next spin frame ($6AD7 precedes $6B6B).
         int variant = selectedVariant[slot];
         selectedVariant[slot] = SPIN_VARIANTS[(transitionCountdown[slot] >>> 3) & 0x03];
-        return new Update(withPositionAndVariant(entity, x, y, z, variant), false, false);
+        return new Update(withPositionAndVariant(entity, x, y, z, variant), false, false, -1);
     }
 
     private static int addSpeedToPosition(int position, int speed, int[] accumulator, int slot) {
@@ -264,7 +269,7 @@ public final class PlayerArrowMotion {
 
     record SpawnData(int offsetX, int offsetY, int speedX, int speedY, int initialVariant) {}
 
-    public record Update(RoomEntity entity, boolean collidedWithWall, boolean unloaded) {}
+    public record Update(RoomEntity entity, boolean collidedWithWall, boolean unloaded, int intersectionY) {}
 
     int[] speedX() {
         return this.speedX;

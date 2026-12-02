@@ -5,6 +5,15 @@ final class EntityRoomVariables {
     private boolean dethlForm;
     private boolean floorSwitchPressed;
     private boolean roomEventResolved;
+    private boolean statueEyeTriggerActive;
+
+    boolean statueEyeTriggerActive() {
+        return statueEyeTriggerActive;
+    }
+
+    void setStatueEyeTriggerActive(boolean active) {
+        statueEyeTriggerActive = active;
+    }
 
     boolean floorSwitchPressed() {
         return floorSwitchPressed;

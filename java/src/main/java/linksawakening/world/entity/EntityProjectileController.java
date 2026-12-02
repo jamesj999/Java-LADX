@@ -235,6 +235,33 @@ public final class EntityProjectileController {
         return collided;
     }
 
+    public RoomEntityBackgroundCollision upwardArrowBackgroundCollision(
+            RoomEntityBackgroundCollision fallback, int frame) {
+        if (!roomVariables.statueEyeTriggerActive()) return fallback;
+        // The statue puzzle uses ApplySwordIntersectionWithObjects ($03:7CAB).
+        return (arrow, direction, x, y) -> {
+            var candidate = withPositionAndVariant(arrow, x, y, arrow.spriteVariant());
+            var object = physicsTables.readObjectIntersectionQuery().sampleOrAbsent(candidate);
+            return object.sampled()
+                    && projectileObjectCollision(candidate, object, frame, arrow.slot())
+                            != ProjectileObjectCollision.NONE;
+        };
+    }
+
+    public boolean resolveStatueEyeArrow(RoomEntity arrow, int intersectionY) {
+        if (!roomVariables.statueEyeTriggerActive() || intersectionY < 0) return false;
+        var intersection = withPositionAndVariant(arrow, arrow.x(), intersectionY, arrow.spriteVariant());
+        if (physicsTables
+                        .readObjectIntersectionQuery()
+                        .sampleOrAbsent(intersection)
+                        .objectId()
+                != 0xC0) {
+            return false;
+        }
+        roomVariables.setRoomEventResolved(true);
+        return true;
+    }
+
     ProjectileObjectCollision projectileObjectCollision(
             RoomEntity entity, RoomEntityObjectSample object, int frame, int slot) {
         int physics = object.physicsFlag() & 0xFF;

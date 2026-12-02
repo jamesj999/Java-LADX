@@ -158,6 +158,11 @@ final class RoomEntitySimulation {
     void configureRuntimeForFrame(RoomRuntime loaded) {
         loaded.entities()
                 .configuration()
+                .setStatueEyeTriggerActive(
+                        (loaded.contents().puzzles().activeRoomEvent() & RoomSessionRules.EVENT_TRIGGER_MASK)
+                                == RoomSessionRules.EVENT_TRIGGER_SHOOT_STATUE_EYE);
+        loaded.entities()
+                .configuration()
                 .setRoomEventResolved(loaded.contents().puzzles().roomEventEffectExecuted());
         loaded.entities()
                 .configuration()

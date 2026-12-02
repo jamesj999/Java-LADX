@@ -37,7 +37,41 @@ final class TurtleRockVireTest {
         replay(true, true, "west-java.tsv");
     }
 
+    @Test
+    void collectsTheFourthKeyFromTheBlockPuzzleChest() throws Exception {
+        replay(true, true, true, "west-java.tsv");
+    }
+
+    @Test
+    void upwardArrowAtTheStatueDropsItsKey() {
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            var diagnostics = game.diagnostics();
+            var player = diagnostics.playerState();
+            player.inventory().setItemA(InventoryItem.BOW.romValue());
+            player.ammunition().setArrowCount(20);
+            game.debugTeleport(new Warp(1, 7, 0x41, 72, 60, -1));
+
+            game.headlessButton("up", true);
+            game.headlessFrame();
+            game.headlessButton("up", false);
+            game.headlessButton("a", true);
+            game.headlessFrame();
+            game.headlessButton("a", false);
+            for (int frame = 0; frame < 32; frame++) game.headlessFrame();
+
+            assertEquals(19, player.ammunition().arrowCount());
+            assertTrue(diagnostics.roomSession().rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT));
+        }
+    }
+
     private static void replay(boolean bombRefill, boolean hasBombs, String... recordings) throws Exception {
+        replay(bombRefill, hasBombs, false, recordings);
+    }
+
+    private static void replay(boolean bombRefill, boolean hasBombs, boolean fourthKey, String... recordings)
+            throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             clearEntranceVire(game, hasBombs);
             var d = game.diagnostics();
@@ -59,6 +93,9 @@ final class TurtleRockVireTest {
                     route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/gibdos-java.tsv")));
                     route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/third-key-java.tsv")));
                 }
+            }
+            if (fourthKey) {
+                route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/fourth-key-java.tsv")));
             }
             for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
@@ -209,6 +246,12 @@ final class TurtleRockVireTest {
                         assertEquals(0x43, room.roomId());
                         assertEquals(0, d.headlessState().smallKeys());
                         assertEquals(0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x54]);
+                        assertTrue(d.playerState().vitals().health() > 0);
+                    }
+                    case "fourthchest" -> {
+                        assertEquals(0x40, room.roomId());
+                        assertEquals(1, d.headlessState().smallKeys());
+                        assertEquals(0xA1, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x36]);
                         assertTrue(d.playerState().vitals().health() > 0);
                     }
                     case "room58" -> assertEquals(0x58, room.roomId());

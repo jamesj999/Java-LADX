@@ -128,6 +128,8 @@ final class RoomPuzzleController {
                                 && dependencies.puzzles().switchButtonPressed() != 0)
                         || (trigger == EVENT_TRIGGER_LIGHT_TORCHES
                                 && loaded.contents().puzzles().roomTriggerCount() == 0x02)
+                        || (trigger == RoomSessionRules.EVENT_TRIGGER_SHOOT_STATUE_EYE
+                                && loaded.entities().inspection().roomEventResolved())
                         || (trigger == RoomSessionRules.EVENT_TRIGGER_HORSE_HEADS
                                 && loaded.entities().inspection().roomEventResolved())
                         || (trigger == EVENT_TRIGGER_THROW_AT_DOOR

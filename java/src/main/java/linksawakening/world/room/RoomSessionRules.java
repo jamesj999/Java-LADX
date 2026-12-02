@@ -71,6 +71,7 @@ final class RoomSessionRules {
     static final int EVENT_TRIGGER_GLOWING_TILES = 9;
     static final int EVENT_TRIGGER_MASK = 0x1F;
     static final int EVENT_EFFECT_MASK = 0xE0;
+    static final int EVENT_TRIGGER_SHOOT_STATUE_EYE = 0x0F;
     static final int EVENT_TRIGGER_KILL_ALL_ENEMIES = 0x01;
     static final int EVENT_TRIGGER_PUSH_SINGLE_BLOCK = 0x02;
     static final int EVENT_TRIGGER_STEP_ON_BUTTON = 0x03;
