@@ -1,0 +1,8 @@
+right room=0x6a 0
+none 30 0
+right+b 45 0
+right 19 0
+down 29 0
+right+b 44 0
+up room=0x7d 0
+left room=0x7c 0
