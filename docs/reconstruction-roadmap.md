@@ -200,8 +200,10 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Fresh Powerful Bracelet pickup](evidence/catfish-maw-route.md#fresh-file-powerful-bracelet-pickup)
   The fresh continuation earns and spends the B4 and C3 Small Keys,
   defeats Smasher, opens the BA shutters and clears the BF Pols Voices.
-  The C7 Dodongos stop the approach to the BE key and the Nightmare Key.
+  After Continue, Link returns through the Smasher warp, clears both C7
+  Dodongos and collects the BE Small Key.
   [Fresh Smasher and C7 replay](evidence/catfish-maw-route.md#fresh-file-smasher-defeat-and-approach-to-the-dodongos)
+  [Fresh BE Small Key replay](evidence/catfish-maw-route.md#fresh-file-c7-clear-and-be-small-key)
 - One Java controller route connects the Knight fight, Face Key, both torches,
   mural and the owl outside. PyBoy confirms the mural picture and owl dialog.
   [Mural route and PyBoy checkpoints](evidence/face-shrine-encounters.md#reading-the-ancient-mural)

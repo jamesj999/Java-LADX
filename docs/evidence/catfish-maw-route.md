@@ -2141,6 +2141,78 @@ timings, bomb use, Continues and C7 attempt are Java evidence.
 | Full stock Java trace | `8e8e0969736308d8614435178201bb4b43b05111520ca7f58139f3cfb07e8d7a` |
 | English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
 
+## Fresh-file C7 clear and BE Small Key
+
+The [controller suffix](../../tools/key-cavern/fresh-face-shrine-be-key-java.tsv)
+appends to the second Continue in D4 at frame 806,976. Link takes the
+active Smasher warp and jumps for the replenished BD bombs. He crosses
+the basement, shields through the C3 tiles, reopens the BB and BA
+shutters, and takes the lower B9 stairs back to BF. Three bomb
+placements clear the returning Pols Voices.
+
+Link takes the B7 north detour for the floating bombs and the heart
+under the east pot. Pushing the refill block south obstructs the middle
+lane, so he exits north, solves the B1 horse pair, and collects its
+floating heart. Re-entering B7 resets the block and lets him return to
+BF along the pot lanes.
+
+In C7, one bomb expires on the north floor. Link feeds the lower
+Dodongo three times from (40,98), retreating up the west lane while it
+digests. He feeds the remaining Dodongo from (78,35) and retreats
+west between placements. The first Dodongo's fairy restores Link to
+full health during the second fight. Both snakes are gone and the
+west shutter opens with 18 bombs left.
+
+Link Hookshots across C6 and swims into BE's east lane. He circles
+the chest via B6's east pocket and returns to BE, then presses A
+facing north at (104,42). The Small Key count changes from zero to
+one on the final frame.
+
+| Frame | Fresh Java checkpoint | Health | Bombs |
+| ---: | --- | ---: | ---: |
+| 806,976 | D4 Continue with active Smasher warp | 40 | 8 |
+| 807,179 | Reached C5 via the warp | 40 | 8 |
+| 807,623 | BD floating bomb refill collected | 40 | 18 |
+| 811,827 | Both BA shutters open | 44 | 18 |
+| 814,995 | BF Pols Voices gone and both shutters open | 16 | 15 |
+| 816,769 | B7 floating bomb refill collected | 4 | 25 |
+| 819,319 | B1 floating heart collected and healing complete | 36 | 25 |
+| 820,676 | C7 entered with both Dodongos active | 32 | 25 |
+| 821,637 | First Dodongo gone and its fairy active | 24 | 21 |
+| 822,297 | Both Dodongos gone and west shutter open | 64 | 18 |
+| 822,470 | Crossed C7's west shutter into C6 | 64 | 18 |
+| 823,023 | Hookshot reached the C6 west platform at (56,47) | 64 | 18 |
+| 823,528 | Reached BE via the east water lane | 64 | 18 |
+| 823,972 | Entered B6's east pocket | 56 | 18 |
+| 824,307 | BE chest awards one Small Key at (104,42) | 48 | 18 |
+
+Set `smasher_route` to the complete input through frame 806,976,
+`ROM` to the local English DX v1.0 ROM, and `out` to a local output
+directory.
+
+```sh
+cat "$smasher_route" tools/key-cavern/fresh-face-shrine-be-key-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/be-key")
+```
+
+The suffix adds 404 fixed controller commands and 17,331 frames.
+Stock `OpeningRouteCapture` completed 10,927 checkpoints and 824,307
+frames. The full input preserves the Smasher input byte for byte, and
+the first 806,976 trace rows match the preceding stock capture. The
+full trace also matches the discovery trace. Stock checkpoints report
+rooms, health, keys and actors. Read-only discovery diagnostics supply
+ammunition and shutter masks. This continuation records Java gameplay.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 806,976 | `94741d635f19876388e898bce8327ea5bf62258a613dbf138cbfdce6ebd995ac` |
+| Stock Java trace prefix through frame 806,976 | `8e8e0969736308d8614435178201bb4b43b05111520ca7f58139f3cfb07e8d7a` |
+| BE Small Key input suffix | `cab27f75402337c967026ef82b8c7221d4cfd232c541708ae27bd4b50b041957` |
+| Full Java input | `e112bd31b3c6c9a4583ee3f8b95a103033e6584225d8d8c7b40a4318c6432f04` |
+| Full stock Java trace | `dea761adc5401f001ff1a6b9812c7036da082f27d420878ab95801bdb698cf09` |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)
