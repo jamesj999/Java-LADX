@@ -882,7 +882,7 @@ The ROM `--rod-switch` replay was rerun with PyBoy under
 with 28 health, switch state $02, chest $A1 and the Rod in inventory.
 The Java test covers the same progression through the award. The
 Java pickup has 52 health after collecting Blaino's dropped fairy.
-The replay is `TurtleRockVireTest.collectsTheMagicRodAfterOperatingTheCrystalAndDefeatingBlaino`
+The replay is `TurtleRockVireTest.collectsTheMagicRodAndReturnsThroughTheWestWing`
 and runs with the English DX v1.0 ROM configured.
 
 | Java recording | SHA-256 |
@@ -897,3 +897,60 @@ wall, Gibdos, third-key and Blaino approach recordings through
 `upper37`, followed by the verified Java fight and the new chest
 suffix. The hash includes checkpoint labels and LF after each input row.
 It excludes comments, blank rows and the existing entrance setup.
+
+## Java return from the Magic Rod chest toward the ice passages
+
+[The return recording](../../tools/turtle-rock/rod-return-java.tsv) continues
+from `magic-rod` using the inventory and room state earned by the joined Java
+replay. Every input after the existing entrance setup is a controller input.
+The route rides both vertical platforms in $65 and the horizontal platform
+in $64. It equips the Rod through the inventory, clears the snake shutter in
+$43, collects the floating bomb refill in $47, and spends a bomb at the
+south wall of $42.
+
+| Checkpoint | Java observation |
+| --- | --- |
+| `side65-return` | $65 at (136,16), 52 health |
+| `side64-return` | $64 at (145,48), 52 health |
+| `room43-return` | $43 at (72,112), 52 health |
+| `rod-equipped` | Rod on A and Feather on B |
+| `west-shutter` | $43 west shutter open, 52 health |
+| `bomb-refill` | $47 at (24,64), 10 bombs, 56 health |
+| `south-passage` | $42 object $74 changes from $40 to $3D |
+| `room50` | $50 at (104,15), 36 health |
+| `room51-pocket` | $51 at (10,46), 24 health, Rod equipped and Nightmare Key flag clear |
+
+The suffix contains 6,649 frames. Its normalized SHA-256 is
+`80e26b6700b3a697d03f8f59f2634940340c9d0cd708e72dacedce11902a4927`.
+The full joined input contains 48,466 frames with normalized SHA-256
+`7ce8f280d57ed8a754ffe2bed73cc005c96020be2bbca2a3dd13ad4c8cd57300`.
+Both hashes include labels and a trailing LF on each input row and omit
+comments, blank rows and entrance setup.
+
+The connected attempt stops at the west pocket of $51. Movement reached
+(28,48), and a northward Hookshot from (24,32) left Link in the pocket.
+The $51 staircase is on the opposite side of the partition at object $18.
+In $50, the lava and ledge also prevented access to the staircase at object
+$67 during the tested Feather and Boots approaches. The alternate Blaino
+warp returned to $5D and reached $57, where a respawned Vire held both
+side shutters through the tested Rod and sword attempts. These are route
+limits observed in Java. No gameplay defect was isolated.
+
+The staged regression starts $60 at (134,44) with the Rod on A and Feather
+on B. A leftward jump and Rod shot clear three consecutive $8A ice objects
+at $54 through $56 to $04, while $53 remains $8A. The fixture stages entry
+and equipment once, then uses the listed controller inputs. The existing
+disassembly identifies the Nightmare Key award in $32 and Hot Head in $34.
+The connected Java recording remains short of the ice, the $32 chest, and
+the $34 entrance. The original-ROM route is outside this Java comparison.
+
+Run the connected and staged checks with the configured English DX v1.0 ROM
+from `java/`:
+
+```sh
+./gradlew test --tests '*TurtleRockVireTest' --tests '*TurtleRockEncounterTest'
+```
+
+Eleven checks passed in the combined run. Its staged check initially
+failed because the test named the wrong object cells. The staged check
+passed on its own after correcting the cells to the ROM room data.

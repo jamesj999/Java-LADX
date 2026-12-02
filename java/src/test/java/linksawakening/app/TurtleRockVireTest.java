@@ -51,7 +51,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void collectsTheMagicRodAfterOperatingTheCrystalAndDefeatingBlaino() throws Exception {
+    void collectsTheMagicRodAndReturnsThroughTheWestWing() throws Exception {
         replay(true, true, false, true, true, "west-java.tsv");
     }
 
@@ -494,12 +494,96 @@ final class TurtleRockVireTest {
                     assertEquals(1, dungeon.dungeonProgressFlagsSnapshot()[7] & 1);
                     assertTrue(inventory.owns(InventoryItem.MAGIC_ROD.romValue()));
                     assertTrue(diagnostics.playerState().vitals().health() > 0);
+                    replayRodReturn(game, previous);
                     return;
                 }
                 default -> throw new AssertionError(fields[2]);
             }
         }
         throw new AssertionError("Missing Magic Rod award checkpoint");
+    }
+
+    private static void replayRodReturn(GameSession game, List<String> held) throws Exception {
+        var diagnostics = game.diagnostics();
+        var player = diagnostics.playerState();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/rod-return-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            int expectedRoom =
+                    switch (fields[2]) {
+                        case "side65-return" -> 0x65;
+                        case "side64-return" -> 0x64;
+                        case "room43-return", "rod-equipped", "west-shutter" -> 0x43;
+                        case "room41-return" -> 0x41;
+                        case "room47-refill", "bomb-refill" -> 0x47;
+                        case "room42-return", "south-passage" -> 0x42;
+                        case "room48" -> 0x48;
+                        case "room49" -> 0x49;
+                        case "room50" -> 0x50;
+                        case "room51-pocket" -> 0x51;
+                        default -> throw new AssertionError(fields[2]);
+                    };
+            assertEquals(expectedRoom, room.roomId(), fields[2]);
+            assertTrue(player.vitals().health() > 0, fields[2]);
+            switch (fields[2]) {
+                case "rod-equipped" -> assertEquals(
+                        InventoryItem.MAGIC_ROD.romValue(), player.inventory().itemA());
+                case "west-shutter" -> assertEquals(0, room.shutterDoorMask() & 4);
+                case "bomb-refill" -> assertEquals(10, player.ammunition().bombCount());
+                case "south-passage" -> assertEquals(
+                        0x3D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x74]);
+                case "room51-pocket" -> {
+                    assertEquals(10, diagnostics.link().position().romEntityX());
+                    assertEquals(46, diagnostics.link().position().romEntityY());
+                    assertEquals(0, diagnostics.headlessState().nightmareKey());
+                    assertEquals(
+                            InventoryItem.MAGIC_ROD.romValue(),
+                            player.inventory().itemA());
+                    return;
+                }
+                default -> {}
+            }
+        }
+        throw new AssertionError("Missing west pocket checkpoint");
+    }
+
+    @Test
+    void meltsThreeIceBlocksWithTheMagicRodButtonInStagedRoom60() {
+        try (var game = new GameSession((pcm, rate) -> {})) {
+            game.initializeHeadlessNewGame();
+            var diagnostics = game.diagnostics();
+            diagnostics.playerState().inventory().setItemA(InventoryItem.MAGIC_ROD.romValue());
+            diagnostics.playerState().inventory().setItemB(InventoryItem.ROCS_FEATHER.romValue());
+            game.debugTeleport(new Warp(Warp.CATEGORY_SIDESCROLL, 7, 0x60, 134, 44, -1));
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            for (int location = 0x54; location <= 0x56; location++) {
+                assertEquals(0x8A, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + location]);
+            }
+            var held = List.<String>of();
+            for (String input : List.of(
+                    "left+a 1",
+                    "none 12",
+                    "left 1",
+                    "a 1",
+                    "none 16",
+                    "left 16",
+                    "none 30",
+                    "b 1",
+                    "none 10",
+                    "a 1",
+                    "none 19")) {
+                held = playHeldRow(game, input.split(" "), held);
+            }
+            var meltedRoom = diagnostics.roomSession().rooms().requireActiveRoom();
+            assertEquals(0x60, meltedRoom.roomId());
+            assertEquals(0x8A, meltedRoom.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x53]);
+            for (int location = 0x54; location <= 0x56; location++) {
+                assertEquals(0x04, meltedRoom.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + location]);
+            }
+        }
     }
 
     private static List<String> playHeldRow(GameSession game, String[] fields, List<String> previous) {
