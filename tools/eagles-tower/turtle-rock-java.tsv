@@ -1,0 +1,39 @@
+# Continue from the shield crossing at (96,39).
+left 100
+none 1
+down 32
+none 1
+left 100
+none 1
+up 24
+none 61 mountain-exit
+down 33
+none 1
+left 120
+none 51 west-ridge
+left 48
+none 1
+down 110 south-ridge
+none 1
+b 60
+none 1
+left 160 west-seam
+none 1
+left 215
+none 80 head-room
+left 61
+up 50 sleeping-gate
+none 1
+# Equip the Ocarina in the third row, then play it at the sleeping gate.
+start 4
+none 65
+down 4
+none 12
+down 4
+none 12
+a 4
+none 12
+start 4
+none 65 ocarina-equipped
+a 2 ocarina-playing
+none 350

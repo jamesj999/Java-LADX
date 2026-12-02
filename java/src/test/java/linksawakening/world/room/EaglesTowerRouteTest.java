@@ -7,6 +7,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_HINOX;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PUSHED_BLOCK;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -647,10 +648,73 @@ final class EaglesTowerRouteTest {
             if (outsideStart) {
                 verifyOpenMountainExit(game);
                 verifyTalTalCrossing(game, directory);
+                verifyTurtleRockApproach(game, directory);
             } else if (shieldAfterCollapse) {
                 verifyMountainExitBlocker(game);
             }
         }
+    }
+
+    private static void verifyTurtleRockApproach(GameSession game, Path directory) throws Exception {
+        var d = game.diagnostics();
+        var session = d.roomSession();
+        var rooms = session.rooms();
+        var player = d.playerState();
+        var progress = player.progression();
+        assertEquals(96, d.headlessState().x());
+        assertEquals(39, d.headlessState().y());
+        assertTrue(player.inventory().owns(InventoryItem.OCARINA.romValue()));
+        assertEquals(0, progress.ocarinaSongFlags());
+        int selectedSong = progress.selectedSongIndex();
+
+        for (String line : Files.readAllLines(directory.resolve("turtle-rock-java.tsv"))) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] fields = FIELDS.split(line, -1);
+            hold(game, fields[0], Integer.parseInt(fields[1]));
+            if (fields.length == 2) continue;
+            switch (fields[2]) {
+                case "mountain-exit" -> {
+                    assertEquals(Warp.CATEGORY_OVERWORLD, rooms.mapCategory());
+                    assertEquals(0x03, rooms.currentRoomId());
+                    assertEquals(72, d.headlessState().x());
+                    assertEquals(80, d.headlessState().y());
+                }
+                case "west-ridge" -> assertEquals(0x02, rooms.currentRoomId());
+                case "south-ridge" -> assertEquals(0x12, rooms.currentRoomId());
+                case "west-seam" -> assertEquals(0x11, rooms.currentRoomId());
+                case "head-room" -> {
+                    assertEquals(0x10, rooms.currentRoomId());
+                    assertFalse(d.scrollController().isActive());
+                }
+                case "sleeping-gate" -> {
+                    assertEquals(0x10, rooms.currentRoomId());
+                    assertEquals(68, d.headlessState().x());
+                    assertEquals(50, d.headlessState().y());
+                }
+                case "ocarina-equipped" ->
+                    assertEquals(InventoryItem.OCARINA.romValue(), player.inventory().itemA());
+                case "ocarina-playing" -> assertTrue(session.transitions().ocarinaPlaying());
+                default -> throw new AssertionError("Unknown route checkpoint: " + line);
+            }
+        }
+
+        assertEquals(Warp.CATEGORY_OVERWORLD, rooms.mapCategory());
+        assertEquals(0x10, rooms.currentRoomId());
+        var head = rooms.requireActiveRoom().entities().loadedEntities().stream()
+                .filter(entity -> entity.type() == ENTITY_TURTLE_ROCK_HEAD && entity.sourceLoadOrder() >= 0)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(1, session.entityState().entityHealth(head.slot()));
+        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
+        assertFalse(session.transitions().ocarinaPlaying());
+        assertTrue(d.dialogController().isActive());
+        assertEquals(0x8E, d.dialogController().romDialogId());
+        assertEquals(0, progress.ocarinaSongFlags());
+        assertEquals(selectedSong, progress.selectedSongIndex());
+        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+        assertEquals(2, player.equipmentLevels().shieldLevel());
+        assertEquals(2, session.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+        assertTrue(player.vitals().health() > 0);
     }
 
     private static void verifyTalTalCrossing(GameSession game, Path directory) throws Exception {

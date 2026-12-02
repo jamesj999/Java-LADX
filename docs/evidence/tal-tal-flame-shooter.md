@@ -189,3 +189,52 @@ cases passed.
 # From the project root with PyBoy
 python tools/flame-shooter/overland-entry.py /path/to/azle.gbc
 ```
+
+## Connected D7 replay to the sleeping Turtle Rock entrance
+
+The exterior-start D7 replay continues by controller from the verified
+`$1F:$EE` crossing at (96,39) with 32 health units. The staircase at
+cell `$31` in `IndoorsAEE` leads to overworld `$03` at (72,80).
+From there the recording goes through `$02 → $12 → $11 → $10`,
+using B at the Like Like in `$12`. In `$10`, Link walks west to
+(88,64) and pushes north toward the doorway. The Java checkpoint after
+the north hold is (68,50) with 22 health.
+
+The route equips the owned Ocarina on A through the inventory and plays it
+at the gate. The song flags are still zero, the selected index is preserved,
+and the earned Organ and level-two Mirror Shield remain in the save state.
+Dialog `$8E` appears after the songless playback. The head remains at 1 HP,
+the room clear bit `$20` stays unset, and Link remains outside in `$10`.
+This is the endpoint of the connected replay.
+
+The original-ROM check stages the west edge of `$11` at (16,64), with
+the Organ bit, Mirror Shield on B, Ocarina on A and zero song flags.
+Controller input crosses into `$10` at (148,64), goes west to (88,64),
+and pushes north to (72,49). The Ocarina starts the playback countdown,
+then opens the same `$8E` dialog. The head stays in state 0 at 1 HP and the
+clear bit remains unset. The two approaches end at different coordinates
+and agree on the entrance outcome. The ROM check covers the final approach
+from staging and the interaction.
+
+`Overworld10` records the entrance warp at cell `$05` to `$07:$5D`.
+`UseOcarina` in bank `$02` branches to tone-deaf playback at `$4241`
+when the learned-song mask is zero. The head handler in bank `$18` at
+`$7344–$7362` checks selected song index 2 and an active Ocarina countdown
+before advancing the dormant head and setting its HP to 16.
+
+With the user ROM configured, run from `java/`:
+
+```sh
+./gradlew test --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent'
+```
+
+From the project root, run the staged check:
+
+```sh
+/tmp/ladx-dungeon-py312/bin/python tools/flame-shooter/turtle-rock-entrance.py /path/to/azle.gbc
+```
+
+| Input | SHA-256 |
+| --- | --- |
+| `tools/eagles-tower/turtle-rock-java.tsv` | `aa9c1058449c92155c977b87bd8dfbedcc0ded808121399e1b17255ed65028d5` |
+| `tools/flame-shooter/turtle-rock-entrance.py` | `769a3bc1403387b72b821f0fe90a5de304e9b249fe438a6e50cb31554e2c390e` |
