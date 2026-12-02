@@ -2,7 +2,7 @@
 
 The Java replay starts at map `$04`, room `$A1` with a post-D4 inventory, eight hearts, flippers, medicine and Manbo's Mambo. All movement, equipment swaps, attacks and interactions after setup use controller input.
 
-The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 427 commands from `0c7ec8c4`, defeats the second Master Stalfos and reaches room `$89` by controller input. It contains 523 commands and 17,385 frames. Its SHA-256 is `00a7ac64996b7ba56997bf019289fa463c3d7335c8a1bf3a3130e316c2d2950f`.
+The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 427 commands from `0c7ec8c4`, defeats the second Master Stalfos and crosses the fireball room into `$8A` by controller input. It contains 534 commands and 17,667 frames. Its SHA-256 is `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`.
 
 | Command | Observed Java milestone |
 | --- | --- |
@@ -17,9 +17,9 @@ The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains a
 | 425–427 | Entered `$92` from the west with 12 health units and reached Master Stalfos's second-encounter intro (dialog `$112`). |
 | 445, 461, 466 | Bomb hits brought the boss to 190 HP, then 125 HP after a second sword collapse. The third bomb triggered the defeat dialog (`$113`) at the end of the collapse. |
 | 470–474 | Master Stalfos fled. Link still had 12 health units and returned west to `$91`. |
-| 479–482 | Pushed the center block west from the east approach, went around it to the south and entered `$96` with 4 health units. |
+| 479–482 | Pushed the center block west from the east approach, went around it to the south and entered `$96` with 8 health units. |
 | 488–498 | Killed two jumping enemies with downward sword slashes and took the stairs from `$96` into `$A7`. |
-| 505–523 | Swam west into `$A6`, equipped the Feather, climbed the short ladder on the right, jumped twice across the upper platforms and climbed the left ladder to `$89`. The replay ends at (24,32) with 4 health units. |
+| 505–523 | Swam west into `$A6`, equipped the Feather, climbed the short ladder on the right, jumped twice across the upper platforms and climbed the left ladder to `$89`. Link reaches (24,32) with 8 health units. |
 
 The map layout places `$8F` immediately above `$92`, but the room object streams give `$92` only a west shutter and `$8F` no south door. The open north door in `$96` leads to `$91`, whose event `$23` opens its east shutter when Link steps on the floor switch at `$25`. In Java, pushing the center block north left the shutter closed and blocked access to the switch from the south. Leaving for `$90` let Link approach the reset block from the west.
 
@@ -36,10 +36,24 @@ Both checks used English DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`) in PyB
 - **Switch to second-fight bomb hit.** Staged an indoor entry at `$04:$91` (88,47) from the house warp, with the first fight's room status bit `$20` set, sword and bombs equipped, and 64 health units. The switch changed the shutter object at `$D75A` to `$0B` and cleared event `$23`. From that point the [ROM controls](../../tools/catfish-maw/second-stalfos-rom-controls.txt) connected the downward block push, east exit, second intro `$112`, sword collapse and first bomb hit without further state edits. The boss HP checkpoints were 255, 254 and 190, as in Java. A separately staged direct entry in `$92` also opened `$112`. Feeding the Java fight controls to that staging diverged in positions and contact damage before the first sword hit. The ROM comparison ends after the first successful bomb hit.
 - **Western passage.** Staged a side-view entry at `$04:$A7` (136,16) with flippers, the Feather and 64 health units. The [ROM controls](../../tools/catfish-maw/western-passage-rom-controls.txt) connected `$A7 → $A6 → $89` without further state edits. The short ladder climb ended at ROM (140,64) and Java (138,64). The two jumps and the left-ladder exit ended at (24,32) in both engines. The two ROM comparisons started from independent staging and leave the ROM return from `$92` through `$96` unverified.
 
-## Remaining route blocker
+## Earlier attempts at the fireball room
 
-The connected Java run reaches `$89` with half a heart after the `$91` return crossing. A southern attempt collected the rupee under the pot at (40,112), then a `$7D` fireball killed Link near (38,112). The northern attempts targeted the heart under the pot at (136,32). They lifted the first pot, then lost the remaining 4 health units to a fireball before reaching the heart. In one repeatable attempt, the northern path reached (109,32) with 4 health units and a fireball at (115,42). Up for 8 frames reached (109,26) with full remaining health, then Right for 16 ended at (108,26) with zero health. Controller Continue recovered at the dungeon entrance with 40 health units. That recovery attempt reached `$9D` with 8 health units and did not return to `$89`. The committed replay stops at the last live checkpoint before these attempts. The observed blocker is health and routing through `$89`. The probes did not establish a Java defect that prevents traversal.
+The earlier 523-command Java run reached `$89` with half a heart after the `$91` return crossing. A southern attempt collected the rupee under the pot at (40,112), then a `$7D` fireball killed Link near (38,112). The northern attempts targeted the heart under the pot at (136,32). They lifted the first pot, then lost the remaining 4 health units to a fireball before reaching the heart. In one repeatable attempt, the northern path reached (109,32) with 4 health units and a fireball at (115,42). Up for 8 frames reached (109,26) with full remaining health, then Right for 16 ended at (108,26) with zero health. Controller Continue recovered at the dungeon entrance with 40 health units. That recovery attempt reached `$9D` with 8 health units and did not return to `$89`. That recording stopped at the last live checkpoint before these attempts. The observed blocker is health and routing through `$89`. The probes did not establish a Java defect that prevents traversal.
 
 The disassembly checks the earlier encounter flags before initializing the third and fourth fights in `$84` and `$80` (`03:48C7`), and the final drop's pickup path awards the Hookshot (`03:648F`). The connected replay reached neither encounter and did not earn the Hookshot. The ROM-backed `CatfishMawRouteTest`, `CatfishMawStalfosTest` and `MainOpeningRouteTest` passed. The staged Java fight test exercises the final reward independently of the connected route.
 
 The opening house replay passed all 22 checkpoints, collected the shield and exited to overworld room `$A2` with 24 health units. Its input SHA-256 is `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. The separate sword replay died in overworld room `$E0` at frame 5,852. The runtime, opening capture driver and opening inputs match `0c7ec8c4`.
+
+
+## Crossing the fireball room
+
+Waiting 60 frames at command 475 in room $91 preserved an extra half-heart
+on the return to the stairs. Eleven additional commands take Link across
+the south side of $89 and through its east doorway. At command 534 Java
+enters $8A at (10,106) with four health units. The original ROM used the
+same eleven commands after its staged western passage from $A7 and also
+crossed into $8A. At the final input the ROM had 60 health units and was
+still scrolling. The inlet to the passage and the two health totals differ.
+The western ROM recording has SHA-256
+`abadbc2d6d5978dfc91dfb06af3e4c208719c4b4b3d05f7a8cef816905c526c6`.
+The shutters in $8A and the route to the third Master Stalfos remain open.

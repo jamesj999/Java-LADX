@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class CatfishMawRouteTest {
     @Test
-    void defeatsSecondMasterStalfosAndCrossesWesternPassage() throws Exception {
+    void defeatsSecondMasterStalfosAndCrossesFireballRoom() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -81,11 +81,12 @@ final class CatfishMawRouteTest {
                         case 498 -> assertEquals(0xA7, room);
                         case 506 -> assertEquals(0xA6, room);
                         case 522 -> assertEquals(0x89, room);
+                        case 523 -> assertEquals(8, player.vitals().health());
                         default -> {}
                     }
                 }
             }
-            assertEquals(0x89, h.d().roomSession().rooms().currentRoomId());
+            assertEquals(0x8A, h.d().roomSession().rooms().currentRoomId());
             assertEquals(4, player.vitals().health());
         }
     }

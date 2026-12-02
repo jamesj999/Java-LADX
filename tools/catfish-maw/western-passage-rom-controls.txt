@@ -14,3 +14,14 @@ left+b 32
 left 29
 up 75
 - 55
+right+down+b 25
+down 5
+down+b 34
+down 15
+right+a 8
+right+b 36
+right 4
+right+b 36
+right 5
+up 9
+right 90
