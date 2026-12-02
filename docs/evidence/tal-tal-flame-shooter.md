@@ -92,3 +92,44 @@ five Up frames followed by repeated attacks left him at Y=96 by frame 1000
 with the head still at full health. The connected fight test now checks
 for displacement before the first damaging hit and uses the ROM approach
 controls to return to sword range. Both engines enter D8 with 24 health.
+
+## Connected attempt from Eagle’s Tower
+
+The joined D7 replay at `a6d172c9` lands in overworld `$0E` at (88,50)
+on frame 62509 with the earned Mirror Shield, Organ of Evening Calm and
+72 health. The inventory has an Ocarina, but its song flags are zero.
+
+This replay stages Link inside D7 and leaves the overworld tower layout
+bit ($10) clear. The Organ exit in `IndoorsB2C` warps to (88,50), which
+puts Link against the closed facade. The room loader selects
+`Overworld0EAlt` when the layout bit is set, matching the original loader
+at bank $00:$31BF–$31CF. The alternate layout exposes the doorway at
+$25 and the ladder at $35 and $45. On the joined save, $35 is still tower wall $74. Held
+inputs in each cardinal direction and both southward diagonals left Link
+at (88,50). Equipping the already owned Roc’s Feather via the inventory
+allowed a jump, but a southward jump also ended at (88,50). The shield
+and Organ were retained through these attempts. After initial staging,
+the replay uses only controller inputs.
+
+The ROM route records give the remaining western landmarks. The exposed
+entrance at cell $05 in overworld $13 warps to map $1F room $FE
+at (112,124). From there the path bends east toward X=135 and then
+north across the seam to the Flame Shooter in $EE. The upper staircase
+at cell $31 leads to overworld $03 at (72,80), followed by the already
+staged route through $02, $12, $11 and $10. The joined save never cleared
+the $0E landing, so it establishes no overland connection from $0E to
+$13 or to the western cave exit.
+
+The independent ROM D7 recording reaches the same instrument landing
+with shield level 1 and ends there. In the separately staged original-ROM
+flame recording, raised level 2 causes recoil and two fragments at
+(135,72), then reaches (96,39) at full health. The separately staged
+Java route reproduces those landmarks. This evidence leaves post-Organ
+movement on the ROM and the connected shield passage unverified.
+
+Run from `java/` with the ROM configured:
+
+```sh
+./gradlew test --tests '*EaglesTowerRouteTest.collapsedTowerRouteKeepsMirrorShieldThroughInstrumentExit' \
+  --tests '*FlameShooterCaveTest.mirrorShieldCrossesTheStream'
+```

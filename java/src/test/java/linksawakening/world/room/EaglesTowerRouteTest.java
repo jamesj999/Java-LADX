@@ -629,7 +629,60 @@ final class EaglesTowerRouteTest {
                     assertEquals(0xDC, RoomNavigationFixture.objectAt(rooms, 0x51));
                 }
             }
+            if (shieldAfterCollapse) {
+                verifyMountainExitBlocker(game);
+            }
         }
+    }
+
+    private static void verifyMountainExitBlocker(GameSession game) {
+        var diagnostics = game.diagnostics();
+        var rooms = diagnostics.roomSession();
+        var player = diagnostics.playerState();
+        assertTrue(player.inventory().owns(InventoryItem.OCARINA.romValue()));
+        assertEquals(0, player.progression().ocarinaSongFlags());
+        assertEquals(
+                0,
+                rooms.dungeon().overworldRoomStatusSnapshot()[0x0E]
+                        & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED);
+        assertEquals(0x74, RoomNavigationFixture.objectAt(rooms, 0x35));
+
+        for (String direction : new String[] {"down", "right", "left", "up", "down+right", "down+left"}) {
+            hold(game, direction, 150);
+            assertAtInstrumentLanding(game);
+        }
+
+        // Equip the already owned Feather through the inventory and retry the southward exit.
+        hold(game, "start", 30);
+        for (String button : new String[] {"down", "down", "right", "b"}) {
+            hold(game, button, 4);
+            hold(game, "none", 12);
+        }
+        hold(game, "start", 4);
+        hold(game, "none", 65);
+        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
+        hold(game, "down+b", 8);
+        assertTrue(diagnostics.headlessState().z() > 0);
+        hold(game, "down", 142);
+        assertAtInstrumentLanding(game);
+    }
+
+    private static void assertAtInstrumentLanding(GameSession game) {
+        var diagnostics = game.diagnostics();
+        var rooms = diagnostics.roomSession();
+        assertEquals(Warp.CATEGORY_OVERWORLD, rooms.rooms().mapCategory());
+        assertEquals(0x0E, rooms.rooms().currentRoomId());
+        assertEquals(88, diagnostics.link().position().romEntityX());
+        assertEquals(50, diagnostics.link().position().romEntityY());
+        assertEquals(2, diagnostics.playerState().equipmentLevels().shieldLevel());
+        assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+    }
+
+    private static void hold(GameSession game, String chord, int frames) {
+        String[] buttons = chord.equals("none") ? new String[0] : CHORD.split(chord, -1);
+        for (String button : buttons) game.headlessButton(button, true);
+        for (int i = 0; i < frames; i++) game.headlessFrame();
+        for (String button : buttons) game.headlessButton(button, false);
     }
 
     private static void assertParkedBall(RoomSession rooms) {
