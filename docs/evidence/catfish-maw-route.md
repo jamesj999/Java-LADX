@@ -1965,6 +1965,82 @@ Key count (1), D3 Wizrobe clear, $CF chest flag and wallet.
 | Full input | `0bd74932b19fb86e4e1453134de9a7dda1e3a76e8fa5b04e14dddd8a08861063` |
 | Full stock Java trace | `15fb8bdfe6d4b32b03a04b761fa70d2f749fcb931f2f61ed8d1d4e693d0f2970` |
 
+## Fresh-file Powerful Bracelet pickup
+
+The [controller suffix](../../tools/key-cavern/fresh-face-shrine-bracelet-java.tsv)
+starts at frame 740,644 in `$05:$CF` at (122,74) with 36 health,
+109 rupees, and no bombs. Link returns through `$D3` and enters `$C8`
+from `$C9`. The level-one Bracelet lifts the `$C1` bomb pot. Link spends
+that bomb on the `$C8` crystal and crosses the west blocks before it
+detonates. Lifting the second `$C1` pot exposes the floor switch and
+heart, and stepping on the switch opens the west shutter. The route
+through `$C0`, `$B8`, `$B9` and `$B2` reaches the `$B3` floating bombs.
+A Feather jump collects ten bombs. Zol contact in `$B8` leads to the
+normal Continue, which returns Link to `$D4` with all ten bombs.
+
+After Continue, one bomb clears `$D3` and another flips the `$C8` crystal.
+Link bombs the `$C1` east wall, then clears all four `$C2` Zols with the
+sword to reveal the stairs. He crosses `$D9` and `$D8`, where he gathers
+a heart. In `$D2` he kills the Mini-Moldorm with the sword and collects
+its health drop. The first bomb between the Wizrobes detonates while
+they are hidden. The second blast catches both and opens the north
+shutter. Link walks up to the `$CE` chest and opens it with Bombs still
+on A. Its tile at cell `$11` changes from `$A0` to `$A1`, its room
+status goes from `$88` to `$98`, and the Bracelet upgrades from level one
+to two. The chest press preserves the five remaining bombs.
+
+| Frame | Fresh Java checkpoint | Health | Bombs |
+| ---: | --- | ---: | ---: |
+| 742,768 | `$C1` bomb pot pickup | 24 | 1 |
+| 743,772 | `$C1` west approach after the `$C8` crystal blast | 24 | 0 |
+| 744,278 | `$C1` floor switch opens the west shutter after the heart pickup | 32 | 0 |
+| 747,543 | `$B3` floating refill collected at (136,58) | 16 | 10 |
+| 751,088 | `$B8` game over | 0 | 10 |
+| 751,204 | `$D4` after Continue | 40 | 10 |
+| 751,897 | `$D3` Wizrobes cleared again | 40 | 9 |
+| 753,929 | `$C2` reached through the bombed wall | 24 | 7 |
+| 756,717 | `$D9` entry after the `$C2` stairs reveal | 8 | 7 |
+| 758,188 | `$D2` Mini-Moldorm gone and health collected | 16 | 7 |
+| 758,890 | `$D2` Wizrobes gone and north shutter open | 16 | 5 |
+| 759,109 | `$CE` entry at (74,74), chest still closed | 16 | 5 |
+| 759,484 | `$CE` award dialog at (24,42), Powerful Bracelet earned | 16 | 5 |
+
+At the award, the wallet holds 110 rupees. Bombs and Roc’s Feather are
+equipped. The subscreen holds the upgraded Bracelet, Magic Powder (16),
+Pegasus Boots, Ocarina, Shovel, Shield, Hookshot and Sword. The Face Key
+and earlier instrument and victory progress are retained. The run ends
+on the award dialog with zero Small Keys and no D6 map, compass, or
+Nightmare Key.
+
+```sh
+cat "$fresh_d6_route" tools/key-cavern/fresh-face-shrine-bracelet-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/fresh-d6-bracelet")
+```
+
+`fresh_d6_route` is the complete recording through the `$CF` chest
+above. Stock `OpeningRouteCapture` completed 9,569 commands and 759,484
+frames. The input prefix and the first 740,644 trace rows match the
+prior stock capture byte for byte. The full per-frame trace also
+matches the discovery replay. Stock checkpoints confirm health and
+the award dialog. Read-only discovery diagnostics provide the
+ammunition, wallet, chest tile, room status, and Bracelet level.
+The trace comparison covers its recorded fields. The inventory animation
+counter is outside that trace and read 45 in stock versus 47 in discovery
+at the award.
+
+The earlier staged English DX v1.0 result in **Connected D6 Powerful
+Bracelet** covers the `$CE` pickup with separate inputs. The fresh refill,
+Continue and fight timings are Java evidence.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Input prefix through `$CF` | `0bd74932b19fb86e4e1453134de9a7dda1e3a76e8fa5b04e14dddd8a08861063` |
+| Stock Java trace prefix through frame 740,644 | `15fb8bdfe6d4b32b03a04b761fa70d2f749fcb931f2f61ed8d1d4e693d0f2970` |
+| Bracelet input suffix, 377 commands | `ffd04345f84143e40e8c766abd49f9c0a864fe93b66cecd6da6ffed4a3bd12de` |
+| Full Java input | `d245c374744f1e4a16ae25b2333f8b3c68c42091121f0e8ea49b70c87ff12848` |
+| Full stock Java trace | `dacc740338c8a7682a7e58b109ea77d28cf65cb49aa72dc2601efc14e5e21c71` |
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)

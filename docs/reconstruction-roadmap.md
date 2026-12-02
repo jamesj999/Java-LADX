@@ -190,9 +190,11 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   The fresh-file Java replay defeats the Knight with Pegasus Boots and
   sword spins, takes the Face Key through the eastern shore and Hookshot
   passage, raises the shrine, and enters D6. It clears the D3 Wizrobes and
-  collects the 50-rupee chest in CF.
+  collects the 50-rupee chest in CF. It refills bombs in B3, uses a normal
+  Continue, and earns the Powerful Bracelet in CE.
   [Fresh Face Key replay](evidence/catfish-maw-route.md#fresh-file-face-key-pickup)
-  [Fresh D6 replay](evidence/catfish-maw-route.md#fresh-file-face-shrine-entrance)
+  [Fresh D6 entrance](evidence/catfish-maw-route.md#fresh-file-face-shrine-entrance)
+  [Fresh Powerful Bracelet pickup](evidence/catfish-maw-route.md#fresh-file-powerful-bracelet-pickup)
 - One Java controller route connects the Knight fight, Face Key, both torches,
   mural and the owl outside. PyBoy confirms the mural picture and owl dialog.
   [Mural route and PyBoy checkpoints](evidence/face-shrine-encounters.md#reading-the-ancient-mural)
