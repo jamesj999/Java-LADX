@@ -383,7 +383,7 @@ original-ROM recording collects that key and retains it through $2A. The
 $1D stair explicitly warps to $2A. The collapsed layout places $2E north
 of $2A toward Grim Creeper in $28. The recorded north approach in $2A
 stopped at the $DB block line with crystal state 2. Entry into the
-relocated rooms and the Mirror Shield pickup remain unverified.
+relocated rooms and the Mirror Shield pickup were beyond this post-collapse replay.
 
 Java's connected recovery replay stops at the verified $0F arrival. Appending
 the ROM inputs after that checkpoint took Java to (90,68) after 19 frames
@@ -405,3 +405,37 @@ TSVs, in that order.
 - Java `d2c4cbbd1a868e0f2983cc9dfb867821b21921dc44647f5b41a6bd6d226683a8`
 - English DX v1.0 `3546e4357d1d55e842f132f9ef8a3be18200f67c7d56ad89c63ba32b60c325a6`
 - English DX v1.0 ROM `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`
+
+## Mirror Shield pickup in $1A
+
+The [Java inputs](../../tools/eagles-tower/mirror-shield-java.tsv) and
+[ROM inputs](../../tools/eagles-tower/mirror-shield-rom.tsv) branch at
+`return-upstairs` in $12. Link has destroyed one pillar and already
+struck the first-floor crystal in $08. From $12 he goes through $15
+and $19, drops through a pit into $0B, then takes the south passage into
+$0F. He crosses the spike-trap hall and returns through $10 and the
+$0C stairs to $1A. The crystal stays in state $02.
+
+Link equips the Hookshot through the inventory and fires west from
+the stair landing. The closed chest anchors the Hookshot across the
+pit. Link walks below the chest, faces up and opens it with A at
+(56,58). Both replays verify that cell $23 changes from $A0 to $A1,
+room $1A gains chest-open bit $10, and shield level rises from 1 to 2.
+Both stop on that input with Link alive.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Branch at $12 | 8161 | 12516 |
+| Land in $0B at (40,64) | 9015 | 13183 |
+| Return to the closed chest room via the $0C stairs | 10141 | 14369 |
+| Hookshot crosses the pit | 10412 | 14651 |
+| Mirror Shield pickup | 10459 | 14699 |
+
+Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
+from `java/` and
+`python tools/eagles-tower/entrance.py --mirror-shield --rom /path/to/azle.gbc`
+from the repository root. Replay hashes cover the bytewise concatenation of
+the entrance TSV through `return-upstairs` and the respective shield TSV.
+
+- Java `4199f545f95dd3322cd1d1f76b69076a2d2288202edc54323fcf5a12ec7d6b82`
+- English DX v1.0 `f1a6b7f358c7710ff9a7a06645df00f425d4fd6c579a0a915d60935a370b41df`

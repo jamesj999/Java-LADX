@@ -35,18 +35,22 @@ def stage_entrance(game):
     assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (6, 0x0E, 80, 124)
 
 
-def route_inputs(cards, post_collapse=False):
+def route_inputs(cards, post_collapse=False, mirror_shield=False):
     entrance = Path(__file__).with_name("entrance-rom.tsv").read_text().splitlines()
+    if mirror_shield:
+        checkpoint = next(i for i, line in enumerate(entrance) if line.endswith(" return-upstairs"))
+        shield = Path(__file__).with_name("mirror-shield-rom.tsv").read_text().splitlines()
+        return chain(entrance[:checkpoint + 1], shield)
     suffix_name = "cards-rom.tsv" if cards else "detour-rom.tsv"
     suffix = Path(__file__).with_name(suffix_name).read_text().splitlines()
     recovery = Path(__file__).with_name("post-collapse-rom.tsv").read_text().splitlines() if post_collapse else ()
     return chain(entrance, suffix, recovery)
 
 
-def replay(game, cards=False, post_collapse=False):
+def replay(game, cards=False, post_collapse=False, mirror_shield=False):
     memory = game.memory
     frame = 0
-    for line in route_inputs(cards, post_collapse):
+    for line in route_inputs(cards, post_collapse, mirror_shield):
         if not line.strip() or line.startswith("#"):
             continue
         chord, duration, *checkpoint = line.split()
@@ -64,6 +68,8 @@ def replay(game, cards=False, post_collapse=False):
         label = checkpoint[0]
         room = memory[0xFFF6]
         assert room == {
+            "mirror-shield-fall": 0x0B, "mirror-shield-closed": 0x1A,
+            "mirror-shield-crossed": 0x1A, "mirror-shield-pickup": 0x1A,
             "east-hall": 0x0F, "like-like-room": 0x10, "small-key": 0x10,
             "unlocked-door": 0x0C, "stairs": 0x1A, "ball-room": 0x16,
             "lift": 0x16, "carry": 0x1A, "return": 0x16, "throw": 0x16,
@@ -223,6 +229,15 @@ def replay(game, cards=False, post_collapse=False):
         if label == "recovery-upper-blocks":
             assert memory[0xD711 + 0x16] == 0xDB
             assert (memory[0xFF98], memory[0xFF99]) == (116, 26)
+        if label.startswith("mirror-shield-"):
+            assert memory[0xD6FB] == 2 and memory[0xDB5A] > 0
+            if label != "mirror-shield-fall":
+                picked_up = label == "mirror-shield-pickup"
+                assert memory[0xDB44] == (2 if picked_up else 1)
+                assert memory[0xDA1A] & 0x10 == (0x10 if picked_up else 0)
+                assert memory[0xD711 + 0x23] == (0xA1 if picked_up else 0xA0)
+                if label == "mirror-shield-crossed":
+                    assert (memory[0xFF98], memory[0xFF99]) == (73, 47)
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 
@@ -232,13 +247,16 @@ if __name__ == "__main__":
     parser.add_argument("--rom", required=True, type=Path)
     parser.add_argument("--cards", action="store_true", help="branch after parking the ball and match the cards")
     parser.add_argument("--post-collapse", action="store_true", help="continue after the cards branch collapses the tower")
+    parser.add_argument("--mirror-shield", action="store_true", help="branch after the first-floor switch to collect the Mirror Shield")
     args = parser.parse_args()
+    if args.mirror_shield and (args.cards or args.post_collapse):
+        parser.error("--mirror-shield selects a separate entrance branch")
     if args.post_collapse and not args.cards:
         parser.error("--post-collapse requires --cards")
     game = PyBoy(str(args.rom), window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     try:
         stage_entrance(game)
-        replay(game, cards=args.cards, post_collapse=args.post_collapse)
+        replay(game, cards=args.cards, post_collapse=args.post_collapse, mirror_shield=args.mirror_shield)
     finally:
         game.stop(save=False)

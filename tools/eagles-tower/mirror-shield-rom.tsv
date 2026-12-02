@@ -1,0 +1,59 @@
+# Branch from return-upstairs after striking the first-floor crystal.
+down 54
+left 46
+down 65
+none 56
+down 46
+right 15
+down 135
+none 55
+down 23
+right 32
+none 140 mirror-shield-fall
+down 110
+none 60
+right 32
+start 4
+none 55
+down 4
+none 12
+down 4
+none 12
+right 4
+none 12
+b 4
+none 12
+start 4
+none 65
+down 25
+none 36
+down 22
+right 48
+down 10
+right 85
+none 55
+right+a 72
+right 26
+up 25
+none 55
+up 128
+none 75
+up 45
+none 85 mirror-shield-closed
+start 4
+none 55
+up 4
+none 12
+left 4
+none 12
+a 4
+none 12
+start 4
+none 65
+left 2
+a 4
+none 100 mirror-shield-crossed
+down 16
+left 17
+up 11
+a 4 mirror-shield-pickup

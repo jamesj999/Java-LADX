@@ -30,20 +30,31 @@ final class EaglesTowerRouteTest {
 
     @Test
     void entranceThroughFourthPillarDetour() throws Exception {
-        replay(false);
+        replay("detour");
     }
 
     @Test
     void cardChestDetourPreservesCollapseThroughContinue() throws Exception {
-        replay(true);
+        replay("cards");
     }
 
-    private static void replay(boolean cards) throws Exception {
+    @Test
+    void connectedRouteCollectsMirrorShield() throws Exception {
+        replay("mirror-shield");
+    }
+
+    private static void replay(String branch) throws Exception {
         var directory = Path.of("../tools/eagles-tower");
         var inputs = new ArrayList<>(Files.readAllLines(directory.resolve("entrance-java.tsv")));
-        String suffix = cards ? "cards-java.tsv" : "detour-java.tsv";
-        inputs.addAll(Files.readAllLines(directory.resolve(suffix)));
-        if (cards) {
+        if (branch.equals("mirror-shield")) {
+            int checkpoint = 0;
+            while (!inputs.get(checkpoint).endsWith(" return-upstairs")) {
+                checkpoint++;
+            }
+            inputs.subList(checkpoint + 1, inputs.size()).clear();
+        }
+        inputs.addAll(Files.readAllLines(directory.resolve(branch + "-java.tsv")));
+        if (branch.equals("cards")) {
             inputs.addAll(Files.readAllLines(directory.resolve("post-collapse-java.tsv")));
         }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
@@ -67,7 +78,9 @@ final class EaglesTowerRouteTest {
                             case "east-hall", "recovery-east-hall" -> 0x0F;
                             case "like-like-room", "small-key" -> 0x10;
                             case "unlocked-door" -> 0x0C;
-                            case "stairs", "carry" -> 0x1A;
+                            case "stairs", "carry", "mirror-shield-closed",
+                                    "mirror-shield-crossed", "mirror-shield-pickup" -> 0x1A;
+                            case "mirror-shield-fall" -> 0x0B;
                             case "west-gate", "first-pillar", "west-exit-blocked", "ball-across" -> 0x15;
                             case "pit-landing" -> 0x07;
                             case "switch-room", "crystal-hit" -> 0x08;
@@ -115,6 +128,19 @@ final class EaglesTowerRouteTest {
                 assertEquals(expectedRoom, rooms.rooms().currentRoomId(), line);
                 var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
                 switch (fields[2]) {
+                    case "mirror-shield-fall" ->
+                        assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                    case "mirror-shield-closed", "mirror-shield-crossed", "mirror-shield-pickup" -> {
+                        boolean pickedUp = fields[2].equals("mirror-shield-pickup");
+                        assertEquals(pickedUp ? 2 : 1, diagnostics.playerState().equipmentLevels().shieldLevel());
+                        assertEquals(pickedUp ? 0xA1 : 0xA0, RoomNavigationFixture.objectAt(rooms, 0x23));
+                        assertEquals(pickedUp ? 0x10 : 0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x1A] & 0x10);
+                        assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        if (fields[2].equals("mirror-shield-crossed")) {
+                            assertEquals(72, diagnostics.link().position().romEntityX());
+                        }
+                    }
                     case "small-key" -> assertEquals(
                             1, diagnostics.headlessState().smallKeys());
                     case "unlocked-door" -> assertEquals(
