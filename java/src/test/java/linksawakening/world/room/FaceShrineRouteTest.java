@@ -20,7 +20,7 @@ final class FaceShrineRouteTest {
     private static final Pattern FIELDS = Pattern.compile("\\s+");
 
     @Test
-    void entranceToFirstRewards() throws Exception {
+    void entranceThroughSmasherToFlyingTiles() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -83,7 +83,7 @@ final class FaceShrineRouteTest {
                         assertEquals(
                                 bombsBeforeBraceletChest, player.ammunition().bombCount());
                     }
-                    case "d0-lifted", "c9-statue-lifted", "c8-statue-lifted", "statue-lifted" -> assertTrue(
+                    case "bd-statue-lifted", "d0-lifted", "c9-statue-lifted", "c8-statue-lifted", "statue-lifted" -> assertTrue(
                             session.rooms().requireActiveRoom().entities().loadedEntities().stream()
                                     .anyMatch(
                                             entity -> entity.type() == 0x9D && entity.status() == EntityStatus.LIFTED));
@@ -109,6 +109,14 @@ final class FaceShrineRouteTest {
                         int hit = fields[2].charAt(fields[2].length() - 1) - '0';
                         assertEquals(0xC5, session.rooms().currentRoomId());
                         assertEquals(8 - 2 * hit, RoomSessionInspection.loadedRoom(session).entities().enemies().enemyHealth(0));
+                    }
+                    case "smasher-exit" -> assertEquals(0xBD, session.rooms().currentRoomId());
+                    case "east-statue-basement" -> assertEquals(0xDB, session.rooms().currentRoomId());
+                    case "west-statue-basement" -> assertEquals(0xDA, session.rooms().currentRoomId());
+                    case "c3-arrival" -> {
+                        assertEquals(0xC3, session.rooms().currentRoomId());
+                        assertEquals(24, diagnostics.link().position().romEntityX());
+                        assertEquals(32, diagnostics.link().position().romEntityY());
                     }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(0xD0, session.rooms().currentRoomId());

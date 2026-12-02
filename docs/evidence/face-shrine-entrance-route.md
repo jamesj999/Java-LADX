@@ -6,27 +6,30 @@ Both current replays lower the C8 crystal with player input, earn the
 Powerful Bracelet in CE, and use it to open the east route. They clear
 the flying tiles, bomb the CC wall and enter Smasher's room in C5.
 
-On English DX v1.0, the ROM replay defeats Smasher with four ball throws,
-then uses the earned bracelet to lift the statue covering the stairs in BD.
+On English DX v1.0, each replay defeats Smasher with four ball throws,
+then uses the earned Bracelet to lift the statue covering the stairs in BD.
 Roc's Feather carries Link through DB and DA to C3, bypassing the earlier
 BB dead end. The replay inputs after entrance staging perform these actions
 without RAM edits.
 
-| ROM checkpoint | Route frame |
-|---|---:|
-| C5 fourth ball hit | 23324 |
-| BD arrival | 23789 |
-| BD statue lifted | 23927 |
-| DB arrival | 24028 |
-| DA arrival | 24281 |
-| C3 arrival at (24,32) | 24616 |
+| Checkpoint | Java route frame | ROM route frame |
+|---|---:|---:|
+| C5 fourth ball hit | 23711 | 23324 |
+| BD arrival check | 24460 | 23789 |
+| BD statue lifted | 24579 | 23927 |
+| DB arrival check | 24682 | 24028 |
+| DA arrival check | 24935 | 24281 |
+| C3 arrival check at (24,32) | 25323 | 24616 |
 
-The focused Java test passed at C5 arrival. A recovered trial sequence for
-the first ball hit left Smasher at 8 HP where the checkpoint expected 6.
-The Java replay ends at C5 arrival pending a reproducible combat sequence.
-The path beyond C3, Facade and the instrument remain open.
+An earlier Java trial reached C5 but missed its first ball throw. The updated
+Java recording follows the ball with normal movement and presses the Bracelet
+at contact. Read-only actor positions guided the choice of inputs. The
+connected test replays fixed buttons and observes Smasher's HP at 8, 6, 4,
+2 and 0. The lift, ladder crossing and C3 arrival use the same session.
+Both engines arrive with 64 health units. The path beyond C3, Facade and the
+instrument remain open on this route.
 
-- Current Java route SHA-256 `28599511c9467252024a18be21e12057c987cd74dc5009e3d4ed27be6c68a3e4`
+- Current Java route SHA-256 `36c64a22e099c99d9471b4d28e0a3d88dcfad570bb590314fc13fbee73ba482f`
 - Current ROM route SHA-256 `ac97a52125114d4267fbe8a882e751f555719adad9b5d5bdd194e9463128d011`
 
 ## Earlier BB approach
