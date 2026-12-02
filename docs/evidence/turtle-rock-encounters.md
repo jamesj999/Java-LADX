@@ -422,3 +422,53 @@ disassembly checkout was `b68a5de1`. Suffix SHA-256 values are
 [Java](../../tools/turtle-rock/gibdos-java.tsv) and
 `47df85362c670e4ea62b8c110928116c3d9003330b2b043271a9de13bf061cd5` for
 [PyBoy](../../tools/turtle-rock/gibdos-rom.tsv).
+
+## Third key and the $44 southwest exit
+
+The English DX v1.0 PyBoy replay continues from the preceding `ledge`
+checkpoint. It uses the same staged house exit and inventory, the same two
+key pickups and expenditures, and the same bomb refill. From the D8
+entrance through $43 the replay uses controller inputs, with no snapshot
+load or state edits after staging.
+
+The disassembly's `Overworld02` puts the stair at cell $43 and gives it
+warp record `E1 07 3D 58 10`. The return record in `IndoorsB3D` is
+`E0 00 02 38 50`. `MapLayout7` puts $3D west of $3E, whose cell $10
+is the upper west exit. Those records identify the exterior approach.
+The connected run uses the existing southern entrance and passes around
+the east end of the ledge instead. In `IndoorsB3E` the $A6 strip covers
+row 5, columns 2 through 6, and the $DF floor continues east of it.
+The Feather and rightward movement carry Link around column 6 before
+turning north. He equips the level-one sword on A from the subscreen
+and keeps the Feather on B.
+
+| Checkpoint | Room | Position | Keys | Observation |
+| --- | --- | --- | --- | --- |
+| Southern ledge | $3E | (80,106) | 0 | Both Gibdos alive |
+| Upper floor | $3E | (136,68) | 0 | Both Gibdos alive |
+| Gibdos cleared | $3E | (53,47) | 0 | Both defeated by sword input |
+| Key drop | $3E | (54,47) | 0 | Small Key actor present |
+| Third key held | $3E | (38,52) | 1 | Small Key actor gone |
+| Return south | $45 | (76,48) | 1 | Bombable west wall still open, cracked blocks reloaded |
+| First return blast | $45 | (88,59) | 1 | Cell $44 cleared, 4 bombs left |
+| Second return blast | $45 | (52,60) | 1 | Cell $43 cleared, 3 bombs left |
+| Return west | $44 | (124,80) | 1 | Cell $61 still $DE |
+| Third key spent | $44 | (29,112) | 0 | Cell $61 becomes $0D |
+| Southwest exit | $43 | (145,112) | 0 | Cell $54 is another $DE key block |
+
+The $44 return uses the upper lava crossing and the southwest walkable
+strip. The run stops in $43. Its stair at cell $64 leads to the side-view
+room $64 via `E2 07 64 18 10`. The key block on the stair approach
+remains in place. The exterior $02/$3D approach, $43 stairs, and Blaino
+are outside the connected recording. The Java replay still ends at the
+earlier southern ledge checkpoint.
+
+Reproduce with `/tmp/ladx-dungeon-py312/bin/python tools/turtle-rock/vire.py ROM --third-key`.
+The ROM MD5 is `07c211479386825042efb4ad31bb525f`. The
+[suffix](../../tools/turtle-rock/third-key-rom.tsv) SHA-256 is
+`477677abd44a344440196bb8f98658343d79874da26847e2f1e1a8ad05608cac`.
+The complete replay rows after the initial Vire sequence have SHA-256
+`7d17a713bbf5223a610ae5a58fe75695bd20b950ff7edcbcecb2713b192bc182`
+when joined with LF after removing blank and comment rows. The sequence is
+`west-rom.tsv` through `room45`, then `bomb-refill-rom.tsv`,
+`bomb-wall-rom.tsv`, `gibdos-rom.tsv` and `third-key-rom.tsv`.

@@ -1,4 +1,4 @@
-"""Turtle Rock entrance through the keyhole block, English DX v1.0. Usage: python vire.py ROM"""
+"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key]"""
 import io
 import sys
 from pathlib import Path
@@ -6,7 +6,8 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False):
+def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, third_key=False):
+    gibdos |= third_key
     bomb_wall |= gibdos
     bomb_refill |= bomb_wall
     game = PyBoy(rom, window="null", sound_emulated=False, cgb=True,
@@ -103,6 +104,8 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False):
             route += Path(__file__).with_name("bomb-wall-rom.tsv").read_text().splitlines()
         if gibdos:
             route += Path(__file__).with_name("gibdos-rom.tsv").read_text().splitlines()
+        if third_key:
+            route += Path(__file__).with_name("third-key-rom.tsv").read_text().splitlines()
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -156,6 +159,28 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False):
                 assert mem[0xFFF6] == 0x3E and len(slots(0x1F)) == 2 and mem[0xDBD0] == 0
                 if checkpoint == ["ledge"]:
                     assert mem[0xFF99] == 106
+            elif checkpoint == ["upper3e"]:
+                assert mem[0xFFF6] == 0x3E and mem[0xFF98] >= 112 and mem[0xFF99] < 80
+                assert len(slots(0x1F)) == 2 and mem[0xDBD0] == 0
+            elif checkpoint == ["gibdoclear"]:
+                assert mem[0xFFF6] == 0x3E and not slots(0x1F) and mem[0xDBD0] == 0
+            elif checkpoint == ["keydrop3e"]:
+                assert mem[0xFFF6] == 0x3E and slots(0x30) and mem[0xDBD0] == 0
+            elif checkpoint == ["thirdkey"]:
+                assert mem[0xFFF6] == 0x3E and mem[0xDBD0] == 1 and not slots(0x30)
+            elif checkpoint == ["reentry45"]:
+                assert mem[0xFFF6] == 0x45 and mem[0xDBD0] == 1 and mem[0xD751] == 0x3E
+                assert mem[0xD754] == 0xA9 and mem[0xDB4D] == 5
+            elif checkpoint == ["returnblast1"]:
+                assert mem[0xFFF6] == 0x45 and mem[0xD755] == 0x0D and mem[0xDB4D] == 4
+            elif checkpoint == ["returnblast2"]:
+                assert mem[0xFFF6] == 0x45 and mem[0xD754] == 0x0D and mem[0xDB4D] == 3
+            elif checkpoint == ["keyed44"]:
+                assert mem[0xFFF6] == 0x44 and mem[0xD772] == 0xDE and mem[0xDBD0] == 1
+            elif checkpoint == ["spent44"]:
+                assert mem[0xFFF6] == 0x44 and mem[0xD772] == 0x0D and mem[0xDBD0] == 0
+            elif checkpoint == ["room43"]:
+                assert mem[0xFFF6] == 0x43 and mem[0xD765] == 0xDE and mem[0xDBD0] == 0
             elif checkpoint == ["room58"]:
                 assert mem[0xFFF6] == 0x58
             elif checkpoint == ["switch"]:
@@ -203,4 +228,5 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False):
 if __name__ == "__main__":
     with open(sys.argv[1], "rb") as rom:
         capture(rom, west="--west" in sys.argv[2:], bomb_refill="--bomb-refill" in sys.argv[2:],
-                bomb_wall="--bomb-wall" in sys.argv[2:], gibdos="--gibdos" in sys.argv[2:])
+                bomb_wall="--bomb-wall" in sys.argv[2:], gibdos="--gibdos" in sys.argv[2:],
+                third_key="--third-key" in sys.argv[2:])
