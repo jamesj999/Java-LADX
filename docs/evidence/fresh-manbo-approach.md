@@ -103,3 +103,6 @@ and `SaveCoordinator.saveCurrentPlayerState()` skips persistence in that
 case. That path could not preserve this recording’s inventory for a
 reload. These are bounds on the attempted routes. A fresh-file connection
 to the Dream Shrine remains open.
+
+The [follow-up replay](fresh-manbo-return.md) passes north of the `$2C` pit
+and tests the rapids and the alternate `$2B` staircase.
