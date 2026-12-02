@@ -136,10 +136,10 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 - From a prepared Mabe Village approach, Link can push the weathervane,
   enter the grave, revive the rooster with the Frog’s Song and lift it.
   A separate two-room flight reaches the Bird Key. [Rooster route evidence](evidence/eagles-tower-encounters.md#rooster-flight-to-the-bird-key)
-- In Eagle’s Tower, defeating one full Grim Creeper bat wave opens the
-  shutters. A controlled Evil Eagle defeat drops the heart and opens
-  the route from the rooftop to the Organ of Evening Calm. Both fights used
-  assisted positioning. [Encounter checkpoints](evidence/eagles-tower-encounters.md)
+- The connected Eagle’s Tower replays defeat Grim Creeper, open the
+  Nightmare door, defeat Evil Eagle and collect the Organ of Evening Calm.
+  Java uses Continue and the miniboss warp before the winning rooftop attempt.
+  [Controller routes and checkpoints](evidence/eagles-tower-entrance-route.md#nightmare-door-rooftop-and-organ-of-evening-calm)
 - On the approach to Turtle Rock, the raised Mirror Shield splits the cave
   flames and lets Link reach the cave exit with full health. Both engines
   continue west to Turtle Rock and wake the head with the Frog’s Song. A lowered

@@ -96,10 +96,18 @@ public final class EvilEagleController {
             f.replaceEntity(e.withSpriteVariant((frame >> 3) & 1));
         } else if (e.spriteDefinition() == feather) {
             if (e.status() != EntityStatus.ACTIVE) return true;
+            var beforeMove = e;
             var m = motions[s];
             e = m.move(e);
             if (!bounced[s]) {
-                if (f.inputs().backgroundCollision().blocks(e, 3, e.x(), e.y())) {
+                // $05:62DB calls the shared projectile check using the cached position.
+                var collision = EnemyProjectileCollision.check(
+                        beforeMove,
+                        beforeMove.spriteVariant(),
+                        f.inputs().projectileLinkState(),
+                        f.slotProperties().contactDamage(s));
+                if (collision.isPresent()) {
+                    f.inputs().projectileEvents().add(collision.orElseThrow());
                     m.setSpeedY(-32);
                     bounced[s] = true;
                     f.slot().setPhysicsFlags(s, 0xC2);
@@ -234,7 +242,11 @@ public final class EvilEagleController {
                         fromLeft = (random(f) & 1) == 0;
                         stage = 13;
                         setTimer(f, 112);
-                        e = e.withPosition(fromLeft ? 248 : 168, (random(f) & 63) + 24);
+                        int passY = (random(f) & 63) + 24;
+                        // $05:5DD9–5DE0 aims at Link's height when he is on the rooftop ladder.
+                        if (f.inputs().projectileLinkState().physicsModifier() != 0)
+                            passY = f.inputs().linkEntityY();
+                        e = e.withPosition(fromLeft ? 248 : 168, passY);
                         m.setSpeed(fromLeft ? 32 : -32, 0);
                     }
                     direction = fromLeft ? 1 : 0;
@@ -265,7 +277,7 @@ public final class EvilEagleController {
                     f.emit(new LinkMotionBlockRequest(bird, wind >> 4, 0, 0));
                     if (timer < 192 && (frame & 15) == 0) {
                         int s = spawn(
-                                f, 3, e.x() + (direction == 0 ? 16 : -16), e.y() + 12, feather, direction ^ 1, 2, 0);
+                                f, 3, e.x() + (direction == 0 ? 16 : -16), e.y() + 12, feather, direction ^ 1, 0x82, 0);
                         if (s >= 0) {
                             int i = direction * 8 + (random(f) & 7);
                             motions[s].setSpeed(

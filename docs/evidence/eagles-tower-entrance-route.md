@@ -487,3 +487,61 @@ SHA-256 of the post-collapse TSVs:
 
 - Java `9fd12686858e7e42066312a89066bbc635ddbc860f9d3f79d960c5150511fcb8`
 - English DX v1.0 `b8dc2b0380e141c726c5e95afeb5067dca994d12b1d5eec60a39ed9d50ac09c0`
+
+## Nightmare door, rooftop, and Organ of Evening Calm
+
+The [Java inputs](../../tools/eagles-tower/rooftop-java.tsv) and
+[English DX v1.0 inputs](../../tools/eagles-tower/rooftop-rom.tsv) continue
+from the Nightmare Key chest in $24 with the Small Key retained. Both
+leave through $28, walk west through $2E, and open the Nightmare door
+in $2D. Link climbs the steps in $2B and uses the Hookshot to cross to
+the eastern ledge. The upper half of $2D leads back to the rooftop
+doorway in $2E and the ladder in $F8.
+
+Java enters the first rooftop attempt with two health units. After
+game over, Continue restores health at $0E and retains both keys and
+the open Nightmare door. The miniboss warp returns Link to $28. On the
+second visit, Link raises the shield during gusts and lands twelve
+level-one sword hits. The ROM run defeats Evil Eagle in one visit with
+six Hookshot hits and a level-one shield. Both use the rooftop ladder
+to draw low passes.
+
+After the fight, Link catches the falling heart at X = 72. Both
+recordings descend to $F8, take the doorway into $2E, and drop east off
+the ledge to reach the opened north passage. They stop in $2C when
+dialog $106 opens and dungeon instrument bit $02 is set.
+
+| Milestone | Room | Java frame | English DX v1.0 frame |
+| --- | --- | ---: | ---: |
+| Leave the key room with both keys | $28 | 37859 | 41852 |
+| Reach the locked Nightmare door | $2D | 38500 | 42669 |
+| Pass through the Nightmare door | $2B | 38672 | 42819 |
+| Hookshot across the ledge | $2B | 39170 | 43189 |
+| Reach the ladder | $F8 | 39714 | 43872 |
+| Rider introduction | $E8 | 39980 | 44306 |
+| Bird active at 12 HP | $E8 | 41096 | 45685 |
+| Continue and rejoin via the miniboss warp | $0E → $28 | 41777 → 41952 | |
+| First successful hit | $E8 | 45595 | 45805 |
+| Bird at 6 HP | $E8 | 49007 | 46407 |
+| Evil Eagle defeated | $E8 | 50733 | 49943 |
+| Heart collected, maximum health rises from eight to nine | $E8 | 51844 | 51207 |
+| Return through the reopened passage | $2E | 52187 | 51567 |
+| Enter the instrument room | $2C | 52678 | 51913 |
+| Organ of Evening Calm awarded | $2C | 52853 | 52098 |
+
+The normal Java route needed two rooftop behaviors from the ROM.
+The horizontal pass uses Link’s Y when the side-view physics modifier
+is active ($05:5DD9–5DE0). The feather handler uses the shared projectile
+collision check, including its directional shield response
+($05:62DB–62F9 and $03:6BDE–6C5A). The route compares progression,
+selected boss HP, room flags and the reward dialog using separately
+timed inputs. Frames are cumulative from the staged dungeon entrance.
+
+Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
+from `java/`. From the repository root, run
+`python tools/eagles-tower/entrance.py --cards --post-collapse --rom /path/to/azle.gbc`.
+
+| SHA-256 scope | Java | English DX v1.0 |
+| --- | --- | --- |
+| Rooftop TSV | `68a774a6ae76ac81ca2a055b5858bc56397a13339565c21bc9e1f7e8e89612d8` | `f723fb96481b83b06feed3ec9f28c6cf096d969689aa901dae7c5cde5f680a3d` |
+| Entrance, cards, post-collapse and rooftop TSVs concatenated in order | `6e8ebad834f80fde64df2c76a63f5189449e4818f1a7ab57f147b2048d62799b` | `d32f6aaf4f2918a89a8c83aaa017c7b0e64148d921f511db948992c7e2186cba` |

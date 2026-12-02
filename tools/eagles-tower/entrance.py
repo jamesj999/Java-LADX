@@ -44,7 +44,8 @@ def route_inputs(cards, post_collapse=False, mirror_shield=False):
     suffix_name = "cards-rom.tsv" if cards else "detour-rom.tsv"
     suffix = Path(__file__).with_name(suffix_name).read_text().splitlines()
     recovery = Path(__file__).with_name("post-collapse-rom.tsv").read_text().splitlines() if post_collapse else ()
-    return chain(entrance, suffix, recovery)
+    rooftop = Path(__file__).with_name("rooftop-rom.tsv").read_text().splitlines() if post_collapse else ()
+    return chain(entrance, suffix, recovery, rooftop)
 
 
 def replay(game, cards=False, post_collapse=False, mirror_shield=False):
@@ -100,6 +101,12 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
             "recovery-upper-passage": 0x2E, "recovery-grim-creeper": 0x28,
             "recovery-grim-creeper-defeated": 0x28, "recovery-key-room": 0x24,
             "recovery-key-chest": 0x24, "recovery-nightmare-key": 0x24,
+            "roof-key-room-exit": 0x28, "roof-nightmare-door": 0x2D,
+            "roof-nightmare-passage": 0x2B, "roof-hookshot-crossed": 0x2B,
+            "roof-ladder": 0xF8, "roof-eagle-intro": 0xE8,
+            "roof-eagle-ready": 0xE8, "roof-first-hit": 0xE8, "roof-eagle-half": 0xE8,
+            "roof-eagle-defeated": 0xE8, "roof-heart": 0xE8, "roof-return-ladder": 0xF8,
+            "roof-return-passage": 0x2E, "roof-instrument-room": 0x2C, "roof-organ": 0x2C,
             "card-chest": 0x1C, "card-room-exit": 0x1D, "card-chest-return": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -245,6 +252,37 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
             }[label]
             if label == "recovery-key-chest":
                 assert list(memory[0xD711 + 0x34:0xD711 + 0x36]) == [0xA6, 0xA6]
+        if label == "roof-key-room-exit":
+            assert memory[0xDBD0] == 1 and memory[0xDBCF] == 1
+        if label == "roof-nightmare-door":
+            assert list(memory[0xD713:0xD715]) == [0xA4, 0xA5]
+            assert not memory[0xDA2D] & 4
+        if label == "roof-nightmare-passage":
+            assert memory[0xDA2D] & 4
+        if label == "roof-hookshot-crossed":
+            assert memory[0xFF98] >= 110
+        if label == "roof-ladder":
+            assert memory[0xFF98] == 72 and memory[0xFFF9]
+        if label == "roof-eagle-intro":
+            assert memory[0xC19F] and memory[0xC173] == 0xBA
+            assert list(memory[0xDB00:0xDB02]) == [4, 6]
+        bird_health = {
+            "roof-eagle-ready": 12, "roof-first-hit": 10, "roof-eagle-half": 6, "roof-eagle-defeated": 0,
+        }
+        if label in bird_health:
+            assert memory[0xC3AD] == 0x63 and memory[0xC28D]
+            assert memory[0xC36D] == bird_health[label]
+            assert memory[0xFF99] == 80 and memory[0xDB5A] > 0
+        if label == "roof-heart":
+            assert memory[0xDB5B] == 9
+            assert memory[0xDAE8] & 0x20 and memory[0xDA2E] & 0x20
+        if label == "roof-return-passage":
+            assert list(memory[0xD715:0xD717]) == [0x43, 0x44]
+        if label == "roof-instrument-room":
+            assert not memory[0xDB6B] & 2
+        if label == "roof-organ":
+            assert memory[0xDB6B] & 2 and memory[0xC19F]
+            assert (memory[0xC112] << 8) | memory[0xC173] == 0x106
         if label.startswith("mirror-shield-"):
             assert memory[0xD6FB] == 2 and memory[0xDB5A] > 0
             if label != "mirror-shield-fall":

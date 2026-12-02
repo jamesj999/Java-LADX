@@ -66,6 +66,7 @@ public final class EnemyProjectileCollision {
                 && type != ENTITY_MOBLIN_ARROW
                 && type != ENTITY_WIZROBE_PROJECTILE
                 && type != ENTITY_PAIRODD_PROJECTILE
+                && type != EntityRomConstants.ENTITY_EVIL_EAGLE
                 && type != ENTITY_LASER_BEAM) {
             return Optional.empty();
         }

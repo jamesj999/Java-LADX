@@ -1,6 +1,7 @@
 package linksawakening.world.room;
 
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_CRYSTAL_SWITCH;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_EVIL_EAGLE;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_GRIM_CREEPER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_HINOX;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
@@ -36,7 +37,7 @@ final class EaglesTowerRouteTest {
     }
 
     @Test
-    void cardChestDetourPreservesCollapseThroughNightmareKey() throws Exception {
+    void cardChestDetourPreservesCollapseThroughOrganOfEveningCalm() throws Exception {
         replay("cards");
     }
 
@@ -58,6 +59,7 @@ final class EaglesTowerRouteTest {
         inputs.addAll(Files.readAllLines(directory.resolve(branch + "-java.tsv")));
         if (branch.equals("cards")) {
             inputs.addAll(Files.readAllLines(directory.resolve("post-collapse-java.tsv")));
+            inputs.addAll(Files.readAllLines(directory.resolve("rooftop-java.tsv")));
         }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
@@ -112,6 +114,21 @@ final class EaglesTowerRouteTest {
                             case "recovery-upper-passage" -> 0x2E;
                             case "recovery-grim-creeper", "recovery-grim-creeper-defeated" -> 0x28;
                             case "recovery-key-room", "recovery-key-chest", "recovery-nightmare-key" -> 0x24;
+                            case "roof-key-room-exit", "roof-warp-rejoin" -> 0x28;
+                            case "roof-nightmare-door" -> 0x2D;
+                            case "roof-nightmare-passage", "roof-hookshot-crossed" -> 0x2B;
+                            case "roof-ladder", "roof-return-ladder" -> 0xF8;
+                            case "roof-eagle-intro",
+                                    "roof-eagle-ready",
+                                    "roof-game-over",
+                                    "roof-sword-ready",
+                                    "roof-first-sword-hit",
+                                    "roof-eagle-half",
+                                    "roof-eagle-defeated",
+                                    "roof-heart" -> 0xE8;
+                            case "roof-continue" -> 0x0E;
+                            case "roof-return-passage" -> 0x2E;
+                            case "roof-instrument-room", "roof-organ" -> 0x2C;
                             case "card-chest",
                                     "card-chest-return",
                                     "north-ball-approach",
@@ -144,6 +161,69 @@ final class EaglesTowerRouteTest {
                 assertEquals(expectedRoom, rooms.rooms().currentRoomId(), line);
                 var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
                 switch (fields[2]) {
+                    case "roof-key-room-exit", "roof-continue", "roof-warp-rejoin" -> {
+                        assertEquals(1, diagnostics.headlessState().smallKeys());
+                        assertEquals(1, diagnostics.headlessState().nightmareKey());
+                        if (!fields[2].equals("roof-key-room-exit")) {
+                            assertTrue(diagnostics.headlessState().health() > 2);
+                            assertEquals(4, rooms.dungeon().indoorBRoomStatusSnapshot()[0x2D] & 4);
+                        }
+                    }
+                    case "roof-nightmare-door" -> {
+                        assertEquals(0xA4, RoomNavigationFixture.objectAt(rooms, 0x02));
+                        assertEquals(0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x2D] & 4);
+                    }
+                    case "roof-nightmare-passage" -> assertEquals(
+                            4, rooms.dungeon().indoorBRoomStatusSnapshot()[0x2D] & 4);
+                    case "roof-hookshot-crossed" -> assertTrue(
+                            diagnostics.headlessState().x() >= 110);
+                    case "roof-ladder" -> assertEquals(
+                            72, diagnostics.headlessState().x());
+                    case "roof-eagle-intro" -> assertTrue(
+                            diagnostics.headlessState().dialog());
+                    case "roof-game-over" -> assertEquals(
+                            0, diagnostics.headlessState().health());
+                    case "roof-sword-ready" -> {
+                        assertEquals(
+                                InventoryItem.SHIELD.romValue(),
+                                diagnostics.playerState().inventory().itemA());
+                        assertEquals(
+                                InventoryItem.SWORD.romValue(),
+                                diagnostics.playerState().inventory().itemB());
+                    }
+                    case "roof-eagle-ready", "roof-first-sword-hit", "roof-eagle-half", "roof-eagle-defeated" -> {
+                        var bird = entities.stream()
+                                .filter(entity -> entity.type() == ENTITY_EVIL_EAGLE
+                                        && entity.slot() > 3
+                                        && entity.spriteDefinition().variantCount() == 4)
+                                .findFirst()
+                                .orElseThrow();
+                        int expectedHealth =
+                                switch (fields[2]) {
+                                    case "roof-eagle-ready" -> 12;
+                                    case "roof-first-sword-hit" -> 11;
+                                    case "roof-eagle-half" -> 6;
+                                    default -> 0;
+                                };
+                        assertEquals(expectedHealth, rooms.entityState().entityHealth(bird.slot()));
+                        assertEquals(80, diagnostics.headlessState().y());
+                        assertTrue(diagnostics.headlessState().health() > 0);
+                    }
+                    case "roof-heart" -> {
+                        assertEquals(9, diagnostics.playerState().vitals().maxHearts());
+                        var status = rooms.dungeon().indoorBRoomStatusSnapshot();
+                        assertEquals(0x20, status[0xE8] & 0x20);
+                        assertEquals(0x20, status[0x2E] & 0x20);
+                    }
+                    case "roof-return-passage" -> assertEquals(
+                            0, rooms.rooms().requireActiveRoom().shutterDoorMask());
+                    case "roof-instrument-room" -> assertEquals(
+                            0, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+                    case "roof-organ" -> {
+                        assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+                        assertTrue(diagnostics.dialogController().isActive());
+                        assertEquals(0x106, diagnostics.dialogController().romDialogId());
+                    }
                     case "mirror-shield-fall" -> assertEquals(
                             2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
                     case "mirror-shield-closed", "mirror-shield-crossed", "mirror-shield-pickup" -> {

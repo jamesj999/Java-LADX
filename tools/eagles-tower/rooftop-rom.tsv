@@ -1,0 +1,278 @@
+# Dismiss the Nightmare Key dialog and leave $24 with both keys.
+none 240
+a 2
+none 45
+a 2
+none 45
+a 2
+none 45
+a 2
+none 45
+a 2
+none 45
+a 2
+none 45
+a 2
+none 45
+a 2
+none 45
+down 56
+left 17
+down 75
+none 60
+right 14
+down 80
+none 50 roof-key-room-exit
+
+# Cross $28 and the lower half of $2E to the locked door in $2D.
+down 23
+left 155
+none 45
+up 18
+left 60
+none 50
+left 12
+down 48
+left 160
+none 50
+left 115
+up 67
+right 14 roof-nightmare-door
+up 95
+none 55 roof-nightmare-passage
+
+# Climb the steps in $2B and Hookshot across to the eastern ledge.
+right 19
+up 58
+left 31
+up 26
+up 75
+right 1
+a 55
+right 60
+none 45 roof-hookshot-crossed
+
+# Return through the upper half of $2D and reach the ladder.
+down 140
+none 55
+down 32
+right 87
+none 55
+right 8
+up 105
+none 55
+right 6
+up 85
+none 55 roof-ladder
+
+# Equip the shield on B. Climb to the rooftop and dismiss the rider dialog.
+start 4
+none 65
+left 4
+none 12
+b 2
+none 12
+start 4
+none 60
+right 16
+up 155
+none 100 roof-eagle-intro
+a 2
+none 55
+a 2
+none 55
+a 2
+none 55
+a 2
+none 55
+a 2
+none 55
+a 2
+none 55
+a 2
+none 55
+a 2
+none 55
+left 32
+up 120
+none 100
+up 600
+none 20
+up 50
+none 1 roof-eagle-ready
+
+# Draw low passes from the ladder, fire the Hookshot and face the wind with the shield up.
+down 9
+none 86
+up 5
+left 2
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1 roof-first-hit
+right 17
+none 132
+down 8
+none 120
+up 4
+none 1
+right 2
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 149
+down 9
+none 119
+up 5
+left 2
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1 roof-eagle-half
+none 149
+down 9
+none 119
+left 32
+left+b 255
+left 36
+none 44
+down 8
+none 120
+left 32
+left+b 255
+left 8
+none 72
+down 9
+none 119
+left 32
+left+b 255
+left 9
+none 71
+down 9
+none 119
+left 32
+left+b 255
+left 36
+none 44
+down 8
+none 120
+up 5
+none 99
+left 2
+a 1
+none 147
+down 9
+none 119
+up 5
+none 99
+left 1
+a 1
+none 1
+right 3
+none 140
+down 10
+none 118
+left 32
+left+b 255
+left 9
+none 71
+down 9
+none 119
+up 6
+right 2
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1
+a 1
+none 1 roof-eagle-defeated
+
+# Dismiss the defeat dialog and catch the falling heart.
+none 100
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+left 18
+none 650 roof-heart
+
+# Climb down, enter $2E, and drop east off the ledge.
+right 16
+down 160
+none 65 roof-return-ladder
+left 16
+up 8
+none 95 roof-return-passage
+down 13
+right 100
+none 40
+left 28
+up 105
+none 60 roof-instrument-room
+
+# Walk into the instrument and wait for the Organ of Evening Calm dialog.
+up 75
+none 110 roof-organ
