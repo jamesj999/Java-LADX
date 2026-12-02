@@ -150,7 +150,8 @@ public final class EntityBackgroundMechanics {
         if (entity.type() != EntityRomConstants.ENTITY_PUSHED_BLOCK || entity.status() != EntityStatus.ACTIVE) {
             return false;
         }
-        var ground = this.physicsTables.readGroundInteraction()
+        var ground = this.physicsTables
+                .readGroundInteraction()
                 .apply(entity, 0, 0, 0, this.physicsTables.readGroundInteractionSideScrolling());
         if (ground.pitTransition() == null) {
             return false;

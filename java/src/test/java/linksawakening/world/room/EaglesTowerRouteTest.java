@@ -185,23 +185,26 @@ final class EaglesTowerRouteTest {
                         }
                     }
                     case "third-route-east-ball" -> {
-                        assertEquals(new EaglesTowerState(0x14, 154, 112, 2), rooms.dungeon().eaglesTower());
+                        assertEquals(
+                                new EaglesTowerState(0x14, 154, 112, 2),
+                                rooms.dungeon().eaglesTower());
                         assertEquals(0x1D, RoomNavigationFixture.objectAt(rooms, 0x67));
                         assertTrue(entities.stream().noneMatch(entity -> entity.type() == ENTITY_PUSHED_BLOCK));
                     }
                     case "third-route-south-ball" -> assertEquals(
-                            new EaglesTowerState(0x19, 38, 111, 2), rooms.dungeon().eaglesTower());
+                            new EaglesTowerState(0x19, 38, 111, 2),
+                            rooms.dungeon().eaglesTower());
                     case "third-pillar" -> {
-                        assertEquals(new EaglesTowerState(0x19, 68, 127, 3), rooms.dungeon().eaglesTower());
+                        assertEquals(
+                                new EaglesTowerState(0x19, 68, 127, 3),
+                                rooms.dungeon().eaglesTower());
                         assertTrue(diagnostics.playerState().vitals().health() > 0);
                         var status = rooms.dungeon().indoorBRoomStatusSnapshot();
                         for (int room : new int[] {0x14, 0x15, 0x19}) {
                             assertEquals(0x20, status[room] & 0x20);
                         }
                         assertTrue(entities.stream()
-                                .noneMatch(entity -> entity.type() == 0xA7
-                                        && entity.x() == 72
-                                        && entity.y() == 80));
+                                .noneMatch(entity -> entity.type() == 0xA7 && entity.x() == 72 && entity.y() == 80));
                     }
                     default -> {}
                 }
