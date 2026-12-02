@@ -1,0 +1,85 @@
+# From the funded D5 entrance, cross the lower $A0 door into $9F.
+- 64
+- 80
+up 20
+left 360
+a 1
+- 45
+a 1
+- 45
+a 1
+- 45
+up 20
+left 77
+- 64
+left 360
+up 20
+left 18 lower-door
+- 64
+left 360
+
+# The $9F hit ends the first attempt. Continue from $A1 with the same wallet.
+- 270
+a 1
+- 140 continue
+up 20
+left 77
+- 64
+left 360
+up 20
+left 18
+- 64
+left 360
+
+# Walk north from the lower lane of $9F and take the upper east seam.
+up 94 walkway
+right 30
+- 64 upper-seam
+start 1
+- 80
+up 1
+- 8
+up 1
+- 8
+up 1
+- 8
+up 1
+- 8
+a 1
+- 20
+start 1
+- 80
+
+# Line up with the chest, use the earned Hookshot, and open it from below.
+right 8
+a 1
+- 105 hookshot
+down 17
+right 18
+up 5
+a 1
+- 140
+a 1
+- 220
+a 1
+- 70 funds
+
+# Equip the Ocarina and play Manbo’s Mambo, then leave through the dungeon exit.
+start 1
+- 75
+down 1
+- 8
+down 1
+- 8
+down 1
+- 8
+down 1
+- 8
+a 1
+- 30
+start 1
+- 90
+a 1
+- 750 mambo-return
+down 100
+- 65 outside

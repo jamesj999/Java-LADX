@@ -14,7 +14,7 @@ def hold(game, button, frames):
         game.button_release(button)
 
 
-def stage(game, *, room=0x95, x=80, y=125, items=(2, 1, 10), bombs=0x30):
+def stage(game, *, room=0x95, x=80, y=125, items=(2, 1, 10), bombs=0x30, settle_frames=250):
     game.set_emulation_speed(0)
     hold(game, None, 3800)
     game.button("start", 8)
@@ -38,7 +38,7 @@ def stage(game, *, room=0x95, x=80, y=125, items=(2, 1, 10), bombs=0x30):
     }.items():
         memory[address] = value
     game.button("down", 20)
-    hold(game, None, 250)
+    hold(game, None, settle_frames)
     assert (memory[0xFFF7], memory[0xFFF6]) == (4, room)
 
 

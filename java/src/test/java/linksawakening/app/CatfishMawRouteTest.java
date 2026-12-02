@@ -128,13 +128,19 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.MAMU_FUNDS);
     }
 
+    @Test
+    void earnsMamuFundsThroughCatfishMawUpperSeam() throws Exception {
+        replayEntrance(RouteEnd.MAMU_FUNDS_EARNED);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
         FIGHT,
         CORAL_TRIANGLE,
         ROOSTER_GRAVE,
-        MAMU_FUNDS
+        MAMU_FUNDS,
+        MAMU_FUNDS_EARNED
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -830,10 +836,10 @@ final class CatfishMawRouteTest {
                     }
                     case "c8" -> {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
-                        if (end == RouteEnd.MAMU_FUNDS) {
+                        if (end == RouteEnd.MAMU_FUNDS || end == RouteEnd.MAMU_FUNDS_EARNED) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
-                            replayMamuFundsD5(h);
+                            replayMamuFundsD5(h, end);
                             return;
                         }
                         if (end == RouteEnd.CORAL_TRIANGLE || end == RouteEnd.ROOSTER_GRAVE) {
@@ -1091,7 +1097,7 @@ final class CatfishMawRouteTest {
         }
     }
 
-    private static void replayMamuFundsD5(TradeSequenceHarness h) throws Exception {
+    private static void replayMamuFundsD5(TradeSequenceHarness h, RouteEnd end) throws Exception {
         var player = h.d().playerState();
         var dungeon = h.d().roomSession().dungeon();
         assertEquals(0, dungeon.indoorARoomStatusSnapshot()[0xA0] & 0x10);
@@ -1114,7 +1120,14 @@ final class CatfishMawRouteTest {
                         assertEquals(0x11, state.map());
                         assertEquals(0xC0, state.room());
                     }
-                    case "entrance" -> assertRoutePosition(h, 4, 0xA1, 80, 124);
+                    case "entrance" -> {
+                        assertRoutePosition(h, 4, 0xA1, 80, 124);
+                        assertEquals(158, player.wallet().rupees());
+                        if (end == RouteEnd.MAMU_FUNDS_EARNED) {
+                            replayMamuUpperChest(h);
+                            return;
+                        }
+                    }
                     case "barrier" -> assertRoutePosition(h, 4, 0xA0, 120, 74);
                     default -> throw new IllegalArgumentException("Unknown funded D5 checkpoint: " + fields[2]);
                 }
@@ -1129,6 +1142,51 @@ final class CatfishMawRouteTest {
         assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
         assertEquals(0, dungeon.indoorARoomStatusSnapshot()[0xA0] & 0x10);
         assertEquals(158, player.wallet().rupees());
+        assertEquals(2, player.progression().ocarinaSongFlags());
+    }
+
+    private static void replayMamuUpperChest(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-funds-upper-chest.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "lower-door" -> assertRoutePosition(h, 4, 0x9F, 149, 83);
+                    case "continue" -> {
+                        assertRoutePosition(h, 4, 0xA1, 80, 124);
+                        assertEquals(40, player.vitals().health());
+                    }
+                    case "walkway" -> assertRoutePosition(h, 4, 0x9F, 126, 26);
+                    case "upper-seam" -> assertRoutePosition(h, 4, 0xA0, 10, 26);
+                    case "hookshot" -> {
+                        assertRoutePosition(h, 4, 0xA0, 102, 25);
+                        assertEquals(
+                                InventoryItem.HOOKSHOT.romValue(),
+                                player.inventory().itemA());
+                    }
+                    case "funds" -> {
+                        assertRoutePosition(h, 4, 0xA0, 120, 42);
+                        var objects = session.rooms().requireActiveRoom().roomObjectsArea();
+                        assertEquals(0xA1, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x17]);
+                        assertEquals(-1, h.d().dialogController().romDialogId());
+                        assertEquals(358, player.wallet().rupees());
+                    }
+                    case "mambo-return" -> assertRoutePosition(h, 4, 0xA1, 80, 124);
+                    case "outside" -> assertRoutePosition(h, 0, 0xD9, 88, 88);
+                    default -> throw new IllegalArgumentException(
+                            "Unknown funded upper chest checkpoint: " + fields[2]);
+                }
+            }
+        }
+        assertRoutePosition(h, 0, 0xD9, 88, 88);
+        assertEquals(0x10, session.dungeon().indoorARoomStatusSnapshot()[0xA0] & 0x10);
+        assertEquals(358, player.wallet().rupees());
         assertEquals(2, player.progression().ocarinaSongFlags());
     }
 

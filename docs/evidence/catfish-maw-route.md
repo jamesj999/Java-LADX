@@ -1908,8 +1908,8 @@ staged start or a Continue.
 | 12,060 | Chest barrier `$04:$A0` | (120,74) | 4 | 158 |
 
 The $A0 room stream places nine consecutive `$A6` blocks at cells
-`$30–$38`, ending at the solid east wall in cell `$39`. Both horizontal
-doorways open onto the south side. The chest at `$17` is north of that row.
+`$30–$38`, ending at the solid east wall in cell `$39`. Both formal
+horizontal doors open onto the south side. The chest at `$17` is north of that row.
 The Java suffix approaches from the east and tries walking, a Feather jump,
 and the Hookshot. Link remains south of the barrier and the chest stays closed.
 The indoor A chest table specifies 200 rupees for this room. The wallet remains
@@ -1930,3 +1930,66 @@ The 233-command suffix has SHA-256
 The English DX v1.0 ROM has SHA-256
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
 The earlier funded chest and pond inputs retain the hashes recorded above.
+
+### The upper seam and the 200-rupee chest
+
+The [D5 layout](../../LADX-Disassembly/src/data/maps/layouts.asm#L47)
+places `$9D` above `$9F` and `$A0` immediately east of `$9F`.
+The [room streams](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L4288)
+pair the `$9D` south key door with the `$9F` north key door.
+That entrance leads to the upper lane of `$9F`. The three `$0F` floor
+cells at `$17–$19` reach its east edge and meet `$A0`'s west floor
+at `$10–$11`. The [indoor physics table](../../LADX-Disassembly/src/data/objects/physics.asm#L279)
+assigns `$0F` no collision. In `$A0`, pit cells `$12–$15` separate the
+entry from the chest at `$17`, which the Hookshot can grab.
+
+The [PyBoy probe](../../tools/catfish-maw/upper-chest.py) redirects the
+opening-house exit once to `$04:$9D` at (80,102). The stage has 64 health,
+Hookshot on A, Feather on B and 158 rupees. It initializes one Small Key in
+both the current and saved D5 buffers. From there, controller input spends
+the key, enters `$9F`, walks south to Y=23 and crosses east through the
+upper seam. After lining up at (18,26), the Hookshot pulls Link across the
+pit. He walks below the chest and opens it facing north.
+
+| PyBoy frame after staging | Room | Position | Rupees |
+| ---: | --- | --- | ---: |
+| 106 | `$04:$9F` | (80,16) | 158 |
+| 241 | `$04:$A0` | (11,23) | 158 |
+| 328 | `$04:$A0` after the pull | (102,25) | 158 |
+| 737 | `$04:$A0` with chest bit `$10` set | (120,42) | 358 |
+
+The [connected Java suffix](../../java/src/test/resources/catfish-maw/mamu-funds-upper-chest.txt)
+branches at the funded D5 entrance checkpoint (frame 10,267 of
+`mamu-funds-d5.txt`). It crosses southern `$A0` on the way to the lower
+door into `$9F`. An enemy hit in `$9F` forces one normal Continue, which
+keeps the 158 rupees and the earned equipment. On the second pass, Link
+walks north inside `$9F`, crosses the upper seam, and uses the earned
+Hookshot to reach the chest. Manbo's Mambo returns Link to the entrance
+with 358 rupees. He then takes the normal exit into the water in `$D9`.
+The route stops there with the lesson price covered.
+
+| Java suffix frame | Checkpoint | Position | Health | Rupees |
+| ---: | --- | --- | ---: | ---: |
+| 1,221 | Lower `$04:$9F` entry | (149,83) | 4 | 158 |
+| 2,056 | Continued at `$04:$A1` | (80,124) | 40 | 158 |
+| 3,133 | Upper `$04:$9F` lane | (126,26) | 28 | 158 |
+| 3,227 | Upper `$04:$A0` entry | (10,26) | 28 | 158 |
+| 3,560 | Hookshot landing | (102,25) | 28 | 158 |
+| 4,033 | Chest open and dialog closed | (120,42) | 28 | 358 |
+| 5,018 | Mambo return to `$04:$A1` | (80,124) | 28 | 358 |
+| 5,183 | Overworld `$00:$D9` | (88,88) | 28 | 358 |
+
+The 76-command Java suffix has SHA-256
+`cef7759ae4876333eb269c1bfd381b7f54834006e6f6f7f9ade56616af983e9e`.
+Its `buttons frames` serialization has SHA-256
+`6eb221df2605681b23ddc6b27d06f2d89886b5c4dd9d895555dbe9bed7f672b4`.
+The PyBoy probe has SHA-256
+`0f02aaef1e5fa111e7694d4182b3044a160e18a9ebafd9b0d99bc887e453c4bd`
+and uses the same English DX v1.0 ROM hash recorded above.
+
+```sh
+python tools/catfish-maw/upper-chest.py "$ROM"
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.earnsMamuFundsThroughCatfishMawUpperSeam' \
+  --tests '*CatfishMawRouteTest.carriesFaceShrineFundsToCatfishMawChestBarrier')
+```
