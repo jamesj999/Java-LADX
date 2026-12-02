@@ -102,7 +102,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void reachesSlimeEelWithTheEarnedDungeonKeys() throws Exception {
+    void landsSixSlimeEelCoreHitsFromTheEntrance() throws Exception {
         replayEntrance(true);
     }
 
@@ -461,6 +461,35 @@ final class CatfishMawRouteTest {
         assertPriorVictories(status);
         assertEquals(0x10, status[0x80] & 0x10);
         assertEquals(0x04, status[0x8B] & 0x04);
+        var fight = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/slime-eel-fight-route.txt");
+        assertNotNull(fight);
+        try (var reader = new BufferedReader(new InputStreamReader(fight, StandardCharsets.UTF_8))) {
+            int command = 0;
+            for (String line; (line = reader.readLine()) != null; ) {
+                play(h, line);
+                switch (++command) {
+                    case 65, 83 -> assertSlimeEelMouth(h, 100, 255);
+                    case 68, 86 -> assertSlimeEelMouth(h, 102, 254);
+                    case 70, 88 -> assertSlimeEelMouth(h, 103, 253);
+                    case 72, 90 -> assertSlimeEelMouth(h, 109, 252);
+                    default -> {}
+                }
+            }
+            assertEquals(90, command);
+        }
+        assertEquals(0x85, h.d().headlessState().room());
+        assertEquals(8, h.d().headlessState().health());
+    }
+
+    private static void assertSlimeEelMouth(TradeSequenceHarness h, int y, int health) {
+        var session = h.d().roomSession();
+        var mouth = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                .filter(e -> e.type() == 0x5D && e.sourceLoadOrder() < 0)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(48, mouth.x());
+        assertEquals(y, mouth.y());
+        assertEquals(health, session.entityState().entityHealth(mouth.slot()));
     }
 
     private static void play(TradeSequenceHarness h, String line) {

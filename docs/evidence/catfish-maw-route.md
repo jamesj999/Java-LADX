@@ -580,3 +580,80 @@ Down changed his facing to south and cleared the sword charge. Pressing A
 then launched the Hookshot with Y velocity +48 in sixteenths of a pixel
 per frame. The Java equipment regression covers putting a charged sword
 away and re-equipping it without an intervening spin.
+
+### Connected fight replay and staged ROM comparison
+
+The fixed [fight suffix](../../java/src/test/resources/catfish-maw/slime-eel-fight-route.txt)
+starts after western branch command 324, with intro dialog $B3 open. It
+takes 90 commands and 2,551 input frames, for 61,059 frames from the
+entrance. SHA-256 is
+`7f2f24b0b0831000d2eb6cd46a97624b51e104e6e0bbd299fdd670da96970714`.
+The western branch hash above still applies. The shared route file
+SHA-256 is
+`db5ef371ab1196795e47865a0ff96c69f70ccb0ab21b48fa663a30ba878cd964`.
+The replay preserves the key spends, prior victories, Nightmare door and
+arena intro checkpoints.
+
+The bank $05 handler uses the head positions (48,16), (112,16),
+(48,128) and (112,128). In state 1, countdowns 16–47 select hookable
+variants $0B and $0E. At $7395–$73D2, Link must face vertically and a
+live type-$03 chain must satisfy both unsigned comparisons
+`(headX-chainX+8)&255 < 16` and
+`(visualHeadY-chainY+12)&255 < 24`. The third southward chain position
+sampled at Y=116 is precisely outside the Y window. The chain reaches
+Y=119 before disappearing, but the head timer is still 48 when the
+head processes that position. The original shot from (43,110) misses
+in both Java and staged English DX v1.0.
+
+Waiting eight extra frames makes the same close shot latch. In the staged
+ROM it enters state 2 at timer 40 with the head still at (48,128), then
+enters state 3 with timer 95 when the chain disappears. The core stays
+outside the playable Y range on that short pull. A farther option fires
+south from (43,91) with the head timer at 32. In the staged ROM this
+latches at timer 21, pulls the head to (48,100), and resets the retract
+timer to 95. The southern core is 14 pixels below the head and must
+fall in the interval [20,124). Walking down for ten frames after chain
+cleanup puts the core within sword range. Two sword presses 25 frames
+apart advance the ROM's hit counter twice, when the flash timer reaches
+$16.
+
+| Fight suffix commands | Connected Java checkpoint |
+| --- | --- |
+| 64–65 and 82–83 | Each chain pulls a real southwest head to (48,100) with 255 HP. |
+| 68, 70, 72 and 86, 88, 90 | Each set of three strikes reduces head HP to 254, 253 and 252. Link retains eight health units. |
+
+The emulator runs stage the room and inventory, wait for the naturally
+spawned southwest head, and set Link's position and invincibility byte
+before the local shot. They compare these fight windows; they do not
+replay the entrance, synchronize the entire RNG stream, or verify award
+timing.
+
+### Reproduced tail knockback discrepancy
+
+From suffix command 90, append `down 9, left 8, idle 336, right 8,
+up 20, down 1, idle 2, A 1, idle 18`. The third shot starts at
+(43,91), again with a head timer of 32. During the pull, Link overlaps
+the tail segment at (36,90), while the parent is at (80,72). Java
+sets Link's knockback to (+24,+3), in sixteenths of a pixel per frame.
+The pull terminates early and the head retracts from (48,121), whose
+core Y=135 is outside the vulnerable span. Link ends at (48,100)
+with five health units.
+
+The original ROM gives (-24,+12) with those same three positions. The
+isolated check held Link at (43,91) until the rotating segment matched
+(36,90), then cleared invincibility at the contact call. The tail uses
+the visible segment for its two unsigned overlap comparisons at
+$05:729B–$72B1. Its recoil call at $05:72BE reads the parent slot's
+position tables via $03:7ED9 and $03:7EE9. Java passes the visible
+segment into the recoil-vector helper. In this case the difference
+reverses horizontal knockback and changes Link's recovery path. The
+emulator check isolates contact geometry and recoil, so it does not
+establish the outcome of the full third pull in the ROM.
+
+The staged shot, sword, and matched-tail probe SHA-256 values are
+`d175f7e9360ba2e4a456e924af976099db38137ee03b9b977b3f2ce9ddae5fac`,
+`0f9f31e0a1b15d350582d7e2971db1c9a3c39dbc10d1097caa5dbaa695cb9ec2`
+and `39fe88b357cb15513475565551dd763c149ae2153fcf7b5dbb3c4c63b682370a`.
+The ROM-backed `CatfishMawRouteTest` and `CatfishMawSlimeEelTest`
+passed all five tests. The connected replay stops at six core hits,
+before the heart container and Wind Marimba.
