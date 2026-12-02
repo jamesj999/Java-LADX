@@ -1,0 +1,42 @@
+# Cross Ukuku Prairie and the three gaps using the Feather on B.
+down y=48 1
+right room=0xb6 4
+start 8 60
+b 4 6
+start 8 60
+right x=54 1
+up y=36 1
+right x=58 1
+right+b 34 12
+right x=107 1
+right+b 34 12
+right room=0xb7 4
+right x=26 1
+right+b 30 12
+up y=22 1
+right x=72 1
+up room=0xa7 4
+up y=40 1
+right room=0xa8 4
+right x=72 1
+up room=0x98 4
+# Take the stairs west to the Witch's Hut and enter Tarin's room from the south.
+up y=109 1
+left x=40 1
+up y=48 1
+left room=0x97 4
+left x=104 1
+up room=0x87 4
+left x=96 1
+up y=104 1
+
+# Lend Tarin the stick and wait for the bees to chase him out.
+a dialog=1 1
+a* dialog=0 2
+none 0 820
+
+# Collect the fallen honeycomb and finish the award dialog.
+up y=78 1
+left dialog=1 1
+none 0 90
+a* dialog=0 32

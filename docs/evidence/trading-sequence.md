@@ -428,6 +428,47 @@ ended in $A2 at (88,82) with the shield. Route SHA-256
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`,
 trace SHA-256 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
 
+### Fresh Java pickup after the Bell
+
+On local develop at `f0884dc8`, the [fresh Bell exit](key-cavern-fresh-handoff.md#fresh-file-return-from-the-bell)
+ends in $B5 with the stick earned at Kiki’s bridge. Append the
+[36 controller segments](../../tools/key-cavern/fresh-honeycomb-java.tsv)
+to that full input. Equip Roc’s Feather on B, jump the gaps in $B6 and
+$B7, and cross $A7, $A8 and $98. Take the stairs west into $97 and
+enter Tarin’s room from the south.
+
+```sh
+cat "$out/java-bell-exit.tsv" tools/key-cavern/fresh-honeycomb-java.tsv > "$out/java-honeycomb.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-honeycomb.tsv" -PopeningOutput="$out/java-honeycomb")
+```
+
+The stock Java capture and a read-only inspection of the same controller
+replay give these checkpoints. The stock run uses the English DX v1.0 ROM
+and starts a new game. It completes 3,757 checkpoints over 234,594 frames.
+The first 231,697 frame rows match the verified Bell exit trace byte for
+byte.
+
+| Checkpoint | Fresh Java observation |
+| ---: | --- |
+| 3748 | Enter $87 with the stick (item 5), exchange byte 0 and room status $80. Tarin and the hanging hive are present. |
+| 3751 | A opens Tarin’s offer from (96,104). |
+| 3752 | Accepting leaves item 5 held, sets exchange byte 2 and changes room status to $C0. |
+| 3753 | Tarin and the bees are gone. The fallen comb is at (80,72). |
+| 3755 | Contact at Link’s position (80,78) starts the held-item sequence. The trade slot becomes item 6 and the exchange byte clears. |
+| 3757 | The honeycomb dialog is dismissed and the award settles with room status $E0. Link has 48 health. |
+
+The staged Java and PyBoy comparison above covers the same offer,
+acceptance, comb drop and pickup transitions. The fresh run stops after
+the award sequence in $87. Refusal, room re-entry and the swarm’s timing
+are covered separately by the staged evidence.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Honeycomb suffix | `29df819268b640fa4a1ed73776a66071c2d8c069466fbfbcf0454614c35f383d` |
+| Full controller input | `9d37488639ab3601d7bdb9dae41d8f3bdce7d04373579775c79bd4d66a80118c` |
+| Full Java frame trace | `fd9749047aa1685441ffde6a048689ba38c32ff6638721f42238fcef9a9a2939` |
+
 ## From Sale’s house to Ukuku Prairie
 
 On integrated develop, the fresh Java route completes Sale’s exchange with the
