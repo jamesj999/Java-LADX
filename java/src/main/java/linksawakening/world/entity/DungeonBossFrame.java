@@ -6,7 +6,7 @@ import linksawakening.world.entity.event.EntityCombatEvent.SoundChannel;
 import linksawakening.world.entity.motion.BossIntroMotion;
 
 /** Shared ROM calls used by dungeon boss handlers. */
-final class DungeonBossFrame {
+public final class DungeonBossFrame {
     private DungeonBossFrame() {}
 
     static void decrementIgnoreHits(EntityFrameExecution frame, int slot) {
@@ -80,11 +80,11 @@ final class DungeonBossFrame {
         return slot;
     }
 
-    static final class Motion {
+    public static final class Motion {
         private int speedX;
         private int speedY;
 
-        int speedX() {
+        public int speedX() {
             return speedX;
         }
 
@@ -100,7 +100,7 @@ final class DungeonBossFrame {
             speedY = y;
         }
 
-        void setSpeed(int x, int y) {
+        public void setSpeed(int x, int y) {
             speedX = x;
             speedY = y;
         }
@@ -108,7 +108,7 @@ final class DungeonBossFrame {
         private int fractionX;
         private int fractionY;
 
-        RoomEntity moveAgainstWalls(EntityFrameExecution f, RoomEntity entity, boolean bounce) {
+        public RoomEntity moveAgainstWalls(EntityFrameExecution f, RoomEntity entity, boolean bounce) {
             RoomEntity moved = move(entity);
             var walls = f.context().backgroundCollision();
             int x = moved.x(), y = moved.y();

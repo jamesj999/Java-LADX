@@ -663,6 +663,13 @@ Unknown064SpriteVariants
 Data_019_4E37
 Data_019_4EAA
 Data_019_4EB0
+Unknown065SpriteVariants
+Unknown066SpriteVariants
+Data_019_500B
+Data_019_50A4
+Data_019_50AC
+Data_019_50B4
+Data_019_50BC
 Data_019_4EB4
 Data_019_4F1C
 Data_019_4F20

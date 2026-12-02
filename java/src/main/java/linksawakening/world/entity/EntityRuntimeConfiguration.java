@@ -282,6 +282,10 @@ public final class EntityRuntimeConfiguration {
         secretSeashellMotion.writeSecretSeashellPegasusCollisionY(collisionY);
     }
 
+    public void setHasEaglesTowerProgress(boolean collected) {
+        story.hasEaglesTowerProgress = collected;
+    }
+
     public void setHasInstrument5(boolean collected) {
         story.setHasInstrument5(collected);
     }

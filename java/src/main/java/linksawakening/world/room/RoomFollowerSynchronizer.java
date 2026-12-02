@@ -194,6 +194,10 @@ final class RoomFollowerSynchronizer {
     }
 
     void configureHouseNpcStoryState(RoomRuntime loaded) {
+        // $19:502D tests the entire D7 progress byte after checking the follower flag.
+        loaded.entities()
+                .configuration()
+                .setHasEaglesTowerProgress(dependencies.roomState().dungeonProgressFlags()[6] != 0);
         loaded.entities()
                 .configuration()
                 .setHasInstrument5((dependencies.roomState().dungeonProgressFlags()[4] & 2) != 0);

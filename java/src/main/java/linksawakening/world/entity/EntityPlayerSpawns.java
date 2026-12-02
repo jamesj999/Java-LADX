@@ -500,6 +500,14 @@ public final class EntityPlayerSpawns {
                 linkEntityX + xOffsets[romDirection], linkEntityY + yOffsets[romDirection], linkEntityZ);
     }
 
+    public void spawnKeeperPowder(int x, int y) {
+        int slot = spawnMagicPowderEffect(x, y, 0);
+        if (slot >= 0) {
+            projectiles.writePowderSpent(slot, 1);
+            physicsTables.writeEnemyTransitionCountdown(slot, 0x17);
+        }
+    }
+
     int spawnMagicPowderEffect(int x, int y, int z) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
         if (freeSlot < 0) {

@@ -186,7 +186,9 @@ public final class EntityHandlerFamilies {
                 f -> registry.motion(DodongoSnakeController.class, () -> new DodongoSnakeController(rom))
                         .advance(f));
         registry.registerTick(0xDC, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> {
-            if (f.roomInspection().entityMapId() != 0x1F || f.roomInspection().entityRoomId() != 0xE4) return true;
+            if (f.roomInspection().entityMapId() != 0x1F || f.roomInspection().entityRoomId() != 0xE4) {
+                return HenhouseKeeperHandler.tick(registry, rom, f);
+            }
             return registry.motion(RoosterRevival.class, () -> new RoosterRevival(rom))
                     .advance(f);
         });

@@ -823,3 +823,30 @@ Input SHA-256s for the sampled routes
 
 - `entrance-java.tsv` `f45dffcfff291757eeab986623feca0e2410138593ea27e855c15adc8cf7ac96`
 - `entrance-rom.tsv` `177cfed81566c8d00520362b7f732d6c1dd18ad0c9b5a5753deb622cd6a62af4`
+
+## Mountain henhouse after the Organ
+
+The staged checkpoint starts in exterior room `$0A` with Link at
+`(72,46)`, the Organ earned and the rooster follower clear. Up enters the
+ordinary door into map `$10`, room `$9F`, at `(80,124)`. The placed
+`$DC` actor supplies both sprite pairs. The follower flag still takes
+precedence over the D7 progress byte in the keeper handler at `$19:5027`.
+
+In English DX v1.0 under PyBoy, hold Up for 22 frames and wait 90 frames
+from the staged exterior. The settled keeper was at `(89,80)` with Z
+`16`. Its OAM had keeper tiles `$6C/$6E` in palette 0 and rooster
+tiles `$74/$76` in palette 3, 16 pixels above the keeper. From the
+threshold, Up 16, Left 12, Up 6 and Up 12 frames brought Link within
+range. The actor opened `$18D` and set its cooldown to `$80`.
+The PyBoy button helper releases each button for one frame after the hold.
+The normalized input list (one `action,frames` line per step, including
+the final newline) has SHA-256
+`41ebeb38ec421b4c433db1ee6f79bee7c9182b4ed02f0c7e7760136601409749`.
+
+`HenhouseEntryTest` uses the same exterior staging and real doorway.
+It checks both ROM sprite pairs, their relative placement and palettes,
+and the automatic `$18D` interaction. It also checks A-button dialogs
+`$18B` and `$18C` before D7. The comparison covers the doorway,
+sprite composition and dialog selection across the local checkpoints.
+The random flight path and exact frame timing differ between the staged
+runs.

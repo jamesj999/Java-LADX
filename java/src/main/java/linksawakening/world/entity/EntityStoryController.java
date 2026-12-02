@@ -373,6 +373,10 @@ public final class EntityStoryController {
         state.setScriptedInteractionLocked(locked);
     }
 
+    public boolean hasEaglesTowerProgress() {
+        return state.hasEaglesTowerProgress;
+    }
+
     public boolean hasInstrument5() {
         return state.hasInstrument5();
     }
