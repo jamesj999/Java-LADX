@@ -334,6 +334,7 @@ public final class EntitySlotProperties {
             case EntityRomConstants.ENTITY_KEY_DROP_POINT -> EntityRomConstants.KEY_DROP_POINT_OPTIONS1;
             case EntityRomConstants.ENTITY_ARMOS_KNIGHT -> EntityRomConstants.ARMOS_KNIGHT_OPTIONS1;
             case EntityRomConstants.ENTITY_HINOX -> EntityRomConstants.HINOX_OPTIONS1;
+            case EntityRomConstants.ENTITY_BLAINO -> 0x84; // ROM boss and miniboss flags.
             case EntityRomConstants.ENTITY_ROLLING_BONES -> 0x84;
             case EntityRomConstants.ENTITY_ROLLING_BONES_BAR -> 0x40;
             case EntityRomConstants.ENTITY_CHEST_WITH_ITEM -> EntityRomConstants.CHEST_OPTIONS1;

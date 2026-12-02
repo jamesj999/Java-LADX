@@ -1,6 +1,7 @@
 package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -43,6 +44,11 @@ final class TurtleRockVireTest {
     }
 
     @Test
+    void replaysWithBowAndHookshotToBlaino() throws Exception {
+        replay(true, true, false, true, "west-java.tsv");
+    }
+
+    @Test
     void upwardArrowAtTheStatueDropsItsKey() {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
@@ -72,8 +78,14 @@ final class TurtleRockVireTest {
 
     private static void replay(boolean bombRefill, boolean hasBombs, boolean fourthKey, String... recordings)
             throws Exception {
+        replay(bombRefill, hasBombs, fourthKey, false, recordings);
+    }
+
+    private static void replay(
+            boolean bombRefill, boolean hasBombs, boolean fourthKey, boolean blaino, String... recordings)
+            throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
-            clearEntranceVire(game, hasBombs);
+            clearEntranceVire(game, hasBombs, blaino);
             var d = game.diagnostics();
             var rooms = d.roomSession().rooms();
             var route = new ArrayList<String>();
@@ -97,6 +109,7 @@ final class TurtleRockVireTest {
             if (fourthKey) {
                 route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/fourth-key-java.tsv")));
             }
+            if (blaino) route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/blaino-java.tsv")));
             for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
                 String[] fields = row.split("\t", -1);
@@ -248,6 +261,39 @@ final class TurtleRockVireTest {
                         assertEquals(0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x54]);
                         assertTrue(d.playerState().vitals().health() > 0);
                     }
+                    case "statuekey" -> {
+                        assertEquals(0x41, room.roomId());
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "gearchest" -> {
+                        assertEquals(0x40, room.roomId());
+                        assertEquals(2, d.headlessState().smallKeys());
+                        assertEquals(0xA1, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x36]);
+                    }
+                    case "spent42", "unlock43" -> {
+                        boolean first = fields[2].equals("spent42");
+                        assertEquals(first ? 0x42 : 0x43, room.roomId());
+                        assertEquals(first ? 1 : 0, d.headlessState().smallKeys());
+                        assertEquals(
+                                0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + (first ? 0x18 : 0x54)]);
+                    }
+                    case "upper43key", "hooked43" -> {
+                        assertEquals(0x43, room.roomId());
+                        assertEquals(1, d.headlessState().smallKeys());
+                        assertEquals(0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x54]);
+                        int y = d.link().position().romEntityY();
+                        assertTrue(fields[2].equals("hooked43") ? y >= 89 && y <= 96 : y < 40);
+                    }
+                    case "stairs64" -> assertEquals(0x64, room.roomId());
+                    case "side65" -> assertEquals(0x65, room.roomId());
+                    case "upper37" -> assertEquals(0x37, room.roomId());
+                    case "blaino" -> {
+                        assertEquals(0x3F, room.roomId());
+                        assertTrue(room.entities().loadedEntities().stream()
+                                .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_BLAINO));
+                        assertTrue(d.playerState().vitals().health() > 0);
+                        assertFalse(d.dialogController().isActive());
+                    }
                     case "fourthchest" -> {
                         assertEquals(0x40, room.roomId());
                         assertEquals(1, d.headlessState().smallKeys());
@@ -322,16 +368,26 @@ final class TurtleRockVireTest {
         }
     }
 
-    private static void clearEntranceVire(GameSession game, boolean hasBombs) {
+    private static void clearEntranceVire(GameSession game, boolean hasBombs, boolean blaino) {
         game.initializeHeadlessNewGame();
         var d = game.diagnostics();
         var player = d.playerState();
         player.inventory().setItemA(1);
         player.inventory().setItemB(10);
         player.equipmentLevels().setPowerBraceletLevel(2);
-        player.inventory()
-                .setSubscreenItems(
-                        new int[] {3, 8, hasBombs ? InventoryItem.BOMBS.romValue() : 0, 0, 0, 0, 0, 0, 0, 0});
+        player.inventory().setSubscreenItems(new int[] {
+            3,
+            8,
+            hasBombs ? InventoryItem.BOMBS.romValue() : 0,
+            blaino ? InventoryItem.HOOKSHOT.romValue() : 0,
+            blaino ? InventoryItem.BOW.romValue() : 0,
+            0,
+            0,
+            0,
+            0,
+            0
+        });
+        if (blaino) player.ammunition().setArrowCount(20);
         player.equipmentLevels().setSwordLevel(1);
         player.vitals().setMaxHearts(14);
         player.vitals().setHealth(112);

@@ -557,3 +557,57 @@ in `java/` with the same ROM configured.
 The joined hashes use LF and omit blank and comment rows. They cover
 the west route through `room45`, the bomb refill, the bomb wall, the
 Gibdos and third key, and the suffix listed in the table.
+
+### Connected Java replay with the ROM entrance gear
+
+The [Java suffix](../../tools/turtle-rock/blaino-java.tsv) starts at
+`room43` in the existing third-key replay. The Java fixture equips Bow,
+twenty arrows and Hookshot at its existing `$5D` entrance stage alongside
+the original equipment. The replay uses ordinary buttons and inventory
+menus from that point, with no snapshot loads or mid-route state writes.
+Earlier Java and ROM recordings remain available.
+
+| Checkpoint | Java position | Small Keys |
+| --- | --- | --- |
+| Statue-eye key in $41 | (40,62) | 1 |
+| Open $40 chest, cell $36 changes to $A1 | (104,74) | 2 |
+| Spend at $42 cell $18 | (134,26) | 1 |
+| Enter the raised west approach of $43 | (10,32) | 1 |
+| Hookshot lands on the $43 stair platform | (55,92) | 1 |
+| Spend at $43 cell $54 | (61,96) | 0 |
+| Enter $64 from the stairs | (24,16) | 0 |
+| Cross into $65 | (11,48) | 0 |
+| Climb to $37 | (40,80) | 0 |
+| Reach Blaino in $3F with four health units | (44,18) | 0 |
+
+The suffix SHA-256 is
+`1bcd0e21b9ff4da79201a834a331709eb10941012a17141e8150d254857828ce`.
+The joined input SHA-256, using the rules above, is
+`5e330bea9a355138a01bb9fdb9ef0bff1fbe5a0632134bd07c9713ac41840735`.
+
+Before the fix, the Java arrival froze for a dungeon boss monologue.
+The connected PyBoy run reported dialog state 0, Blaino HP 8 and
+entity options $84. The ROM options table gives Blaino the boss and
+miniboss flags, and `BossIntro` at $00:3EE8 uses the miniboss bit for
+music and skips the monologue. Java now supplies $84 through the existing
+entity options lookup. The connected replay asserts that no dialog is
+active at the Blaino checkpoint.
+
+The staged comparison used the English DX v1.0 ROM and the room-level
+Java `TurtleRockEncounterTest`. The ROM probe redirects the initial
+house exit to $3F and positions Link and replenishes health during the
+fight to isolate sword damage. It reproduced eight single-point hits
+followed by actor removal and warp activation. The Java test injects
+sword rectangles and checks eight hits, reopened shutters and the
+miniboss warp flag. Its separate uppercut case checks the knockout
+destination. The staged checks cover those outcomes. They do not
+establish shared input timing.
+
+The connected fight attempts stopped at the four-health arrival budget.
+Equipping the sword in $3F and waiting out the menu transition allowed
+glove contact before the approach. Equipping it in $37, then jumping
+in with sword swings and trying a lower flank, preserved health until
+the lower approach at (51,70), where contact depleted the remaining
+health before any sword hit landed. The committed input ends at the
+live $3F checkpoint. The connected defeat and Magic Rod pickup remain
+open.
