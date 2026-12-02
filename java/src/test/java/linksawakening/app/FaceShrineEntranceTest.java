@@ -6,8 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
 import linksawakening.save.SaveRamStore;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.RoomEntity;
+import linksawakening.world.room.ActiveRoom;
 import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
@@ -47,10 +51,28 @@ final class FaceShrineEntranceTest {
             var room = rooms.rooms().requireActiveRoom();
             var progress = game.diagnostics().playerState().progression();
             progress.setFaceKeyCount(1);
-            walkUp(game, 35);
+            game.headlessButton("up", true);
+            for (int i = 0; i < 35 && !rooms.doors().tailCaveKeyholeSequenceActive(); i++) game.headlessFrame();
+            game.headlessButton("up", false);
             assertEquals(0x10, rooms.dungeon().overworldRoomStatusSnapshot()[0x8C] & 0x10);
             assertFalse(room.hasWarps());
-            for (int i = 0; i < 340; i++) game.headlessFrame();
+            advance(game, 160);
+            assertTrue(dust(room).isEmpty());
+            advance(game, 32);
+            var steadyDust = dust(room);
+            assertTrue(steadyDust.size() >= 4 && steadyDust.size() <= 5, steadyDust.toString());
+            assertTrue(steadyDust.stream().anyMatch(entity -> entity.spriteVariant() == 1));
+            assertTrue(steadyDust.stream().allMatch(entity ->
+                    Set.of(0x18, 0x58, 0x28, 0x48, 0x38, 0x20, 0x50, 0x40).contains(entity.x())
+                            && entity.y() >= 0x47 && entity.y() <= 0x4E && entity.z() == 0));
+            assertFalse(room.hasWarps());
+            assertEquals(0x10, rooms.dungeon().overworldRoomStatusSnapshot()[0x8C] & 0x30);
+            advance(game, 132);
+            assertTrue(room.hasWarps());
+            assertFalse(dust(room).isEmpty());
+            advance(game, 26);
+            assertTrue(dust(room).isEmpty());
+            assertEquals(0x30, rooms.dungeon().overworldRoomStatusSnapshot()[0x8C] & 0x30);
             assertEquals(1, progress.faceKeyCount());
             assertEquals(0xE3, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x33]);
             assertEquals(new Warp(1, 5, 0xD4, 0x50, 0x7C, 0x33), room.firstWarp());
@@ -80,9 +102,19 @@ final class FaceShrineEntranceTest {
         }
     }
 
+    private static List<RoomEntity> dust(ActiveRoom room) {
+        return room.entities().slots().stream()
+                .filter(entity -> entity.loaded() && entity.type() == 0xA7)
+                .toList();
+    }
+
+    private static void advance(GameSession game, int frames) {
+        for (int i = 0; i < frames; i++) game.headlessFrame();
+    }
+
     private static void walkUp(GameSession game, int frames) {
         game.headlessButton("up", true);
-        for (int i = 0; i < frames; i++) game.headlessFrame();
+        advance(game, frames);
         game.headlessButton("up", false);
     }
 }

@@ -697,6 +697,10 @@ final class EntitySpriteRegistrationData {
             RomAddress variants = RomSymbols.Unknown043SpriteVariants;
             return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 4, 0);
         }
+        if (entityType == 0xA7 && roomTable == EntityRoomLoader.RoomTable.OVERWORLD) {
+            var variants = RomSymbols.SmashablePillarDustSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 2, 0);
+        }
         if (entityType == 0xA7)
             return EntitySpriteRecipe.rectangle(
                     entityType,

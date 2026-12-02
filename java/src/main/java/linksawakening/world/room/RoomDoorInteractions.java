@@ -629,7 +629,7 @@ final class RoomDoorInteractions implements RoomDoors {
 
         dependencies.roomState().overworldRoomStatus()[roomId] |= (byte) ROOM_STATUS_EVENT_1;
         if (roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE) {
-            contents.puzzles().dungeonOpening(new FaceShrineOpening());
+            contents.puzzles().dungeonOpening(new FaceShrineOpening(rooms.currentOrNull().entities().spawns()));
         } else if (roomId == RoomSessionRules.ROOM_OW_EAGLES_TOWER_ENTRANCE) {
             contents.puzzles().dungeonOpening(new EaglesTowerOpening());
         } else if (roomId == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE) {

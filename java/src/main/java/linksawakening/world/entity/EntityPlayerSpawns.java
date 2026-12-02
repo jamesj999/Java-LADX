@@ -2,6 +2,8 @@ package linksawakening.world.entity;
 
 import java.util.Objects;
 import java.util.function.IntSupplier;
+import linksawakening.rom.Rom;
+import linksawakening.rom.RomSymbols;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.motion.BombMotion;
@@ -192,6 +194,23 @@ public final class EntityPlayerSpawns {
                 EntityRomConstants.ENTITY_OPT1_NO_GROUND_INTERACTION
                         | EntityRomConstants.ENTITY_OPT1_EXCLUDED_FROM_KILL_ALL);
         return freeSlot;
+    }
+
+    public void spawnFaceShrineDust(Rom rom) {
+        int slot = slots.findFree(slots.size() - 1);
+        if (slot < 0) return;
+        int type = 0xA7;
+        int x = rom.u8(RomSymbols.Data_019_6A47.plus(defaultRandomByteSupplier.getAsInt() & 7));
+        int y = 0x47 + (defaultRandomByteSupplier.getAsInt() & 7);
+        var definition = slotProperties.spriteDefinitionFor(type);
+        slots.replace(
+                slot, new RoomEntity(slot, -1, type, x, y, EntityStatus.ACTIVE, definition, 0, 0, 0, 0, -1, false));
+        lifecycle.initializeHealthGroup(slot);
+        physicsTables.writeEnemyPhysicsFlags(
+                slot,
+                2 | EntityRomConstants.ENTITY_PHYSICS_HARMLESS | EntityRomConstants.ENTITY_PHYSICS_PROJECTILE_NOCLIP);
+        // Keep the render at ROM countdown zero visible through the end of the frame.
+        physicsTables.writeEnemyTransitionCountdown(slot, 0x11);
     }
 
     public int spawnWreckingBall(int x, int y, int z) {

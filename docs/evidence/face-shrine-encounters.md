@@ -141,3 +141,38 @@ Java verified the same dialog, both story bits, departure and return to
 player control. The ROM fight and mural runs start separately. The
 extended mural driver SHA-256 was
 `bd6dd95ffc8af95de0b4ca6270a0b46a237781e5a025ccfebb56f566a33819b9`.
+
+## Northern shrine rise debris
+
+The $8C opening at $19:6841 emits the dust branch of entity $A7
+($07:5F4D). Its first private countdown is $AC. Later rise stages reset
+only the transition countdown to $30. During shake updates after that
+private timer expires, the handler attempts one spawn when the frame
+counter is divisible by four. It samples X from $19:6A47 and Y from
+$47–$4E. The pair stays at its spawn position. It uses tile $30 until
+the last four draws, then tile $32, with OBJ palette 1 and an X-flipped
+right half. The final draw writes the entrance object $E3 at $33 and
+adds status bit $20 to the existing keyhole bit $10.
+
+The PyBoy probe used fresh SRAM and the English DX v1.0 ROM. It redirected
+the house exit to $8C at (120, 72), supplied one Face Key, and walked up
+into the keyhole. Frames are measured from the keyhole status write.
+At frame 168 there was no dust. Frame 180 showed three pairs and frame
+192 showed four, including the later tile variant. The pairs were still
+emitting at frames 216 and 274. At 324 the entrance object was $E3,
+status was $B0 and dust was still visible. By 350 it had cleared and the
+Face Key byte still held one. The local probe SHA-256 was
+`1468b88d1e60614f6cc94069888361aac01a605750cb53daf1d23a0a215b6c94`.
+
+Java's staged test observes no dust at 160, both variants at 192, dust
+still present after the entrance becomes traversable at 324, and no dust
+at 350. The decoded pixels for tiles $30–$33 matched across Java's
+gameplay VRAM and PyBoy's bank 0 (SHA-256
+`b2ca92df63789f78b9c5fa71bc60942611cca4fe77d6abf8450ed30e552ebdd8`).
+The two starts use different frame-counter phases and random streams.
+Counts can differ at a sampled frame near emission onset. Java retains
+the final dust draw for the rest of its render frame, while DX clears
+the entity slot after writing OAM. The staged ROM rise left its live warp
+table without the $05:$D4 destination, so the crossing check is from
+Java's live room. The focused test also checks the retained key and
+persistence across save and reload.

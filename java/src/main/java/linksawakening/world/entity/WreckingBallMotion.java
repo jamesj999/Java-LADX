@@ -1,5 +1,6 @@
 package linksawakening.world.entity;
 
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
@@ -14,6 +15,7 @@ public final class WreckingBallMotion {
     public static void install(EntityHandlerRegistry registry) {
         var puzzle = registry.motion(WreckingBallMotion.class, WreckingBallMotion::new);
         registry.registerTick(0xA8, EntityTickStage.PHASE_5_BEFORE_COMMIT, 0, puzzle::advanceBall);
+        registry.registerTick(0xA7, EntityTickStage.PHASE_1_AFTER_STATUS_TIMERS, WreckingBallMotion::advancePillarDust);
         registry.registerTick(0xA7, EntityTickStage.PHASE_5_BEFORE_COMMIT, 0, puzzle::advancePillar);
     }
 
@@ -119,10 +121,24 @@ public final class WreckingBallMotion {
         return true;
     }
 
+    private static boolean advancePillarDust(EntityFrameExecution frame) {
+        RoomEntity dust = frame.slotFrame().entity();
+        if (dust.spriteDefinition().address() != RomSymbols.SmashablePillarDustSpriteVariants.address()) return true;
+
+        int countdown = frame.slot().transitionCountdown(dust.slot());
+        if (countdown == 0) {
+            frame.lifecycle().disableEntityWithoutPersistence(dust.slot());
+        } else if (countdown == 4) {
+            // $07:5F4D renders before changing variants at the ROM's countdown $04.
+            frame.slots().replace(dust.slot(), EntitySnapshots.withVariant(dust, 1));
+        }
+        return false;
+    }
+
     private boolean advancePillar(EntityFrameExecution frame) {
-        if (!pillarCollapsing || !frame.gates().handlerInteractive()) return true;
         RoomEntity pillar = frame.slotFrame().updated();
         int countdown = frame.slot().transitionCountdown(pillar.slot());
+        if (!pillarCollapsing || !frame.gates().handlerInteractive()) return true;
         frame.emit(new LinkMotionBlockRequest(pillar.slot()));
         int clock = countdown == 0 ? frame.inputs().frame() : countdown;
         frame.emit(ScreenShakeRequest.horizontalFrame(pillar.slot(), (clock & 4) == 0 ? -1 : 1));

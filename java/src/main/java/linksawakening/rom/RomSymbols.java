@@ -314,6 +314,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Overworld79Alt = new RomAddress(0x09, 0x6513);
     public static final RomAddress Overworld8CAlt = new RomAddress(0x1A, 0x434E);
     public static final RomAddress RoomGBCOverlay8CAlt = new RomAddress(0x27, 0x51D0);
+    public static final RomAddress Data_019_6A47 = new RomAddress(0x19, 0x6A47);
     public static final RomAddress Data_019_6821 = new RomAddress(0x19, 0x6821);
     public static final RomAddress Data_019_6829 = new RomAddress(0x19, 0x6829);
     public static final RomAddress Data_019_6831 = new RomAddress(0x19, 0x6831);
@@ -402,6 +403,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_004_7B5A = new RomAddress(0x04, 0x7B5A);
     public static final RomAddress HoleFillerSpriteVariants = new RomAddress(0x07, 0x5104);
     public static final RomAddress HorsePieceSpriteVariants = new RomAddress(0x07, 0x75DE);
+    public static final RomAddress SmashablePillarDustSpriteVariants = new RomAddress(0x07, 0x5F45);
     public static final RomAddress SmashablePillarSpriteVariants = new RomAddress(0x07, 0x5CF8);
     public static final RomAddress WreckingBallSprite = new RomAddress(0x07, 0x6003);
     public static final RomAddress Data_004_5138 = new RomAddress(0x04, 0x5138);

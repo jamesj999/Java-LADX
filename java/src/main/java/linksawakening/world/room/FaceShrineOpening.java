@@ -5,6 +5,7 @@ import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
+import linksawakening.world.entity.EntityPlayerSpawns;
 
 /** Room $8C branch of AnimateDungeonDoorOpening ($19:6841). */
 final class FaceShrineOpening implements DungeonOpening {
@@ -15,9 +16,14 @@ final class FaceShrineOpening implements DungeonOpening {
         DRAW_BOTTOM
     }
 
+    private final EntityPlayerSpawns spawns;
     private Phase phase = Phase.UNLOCK;
     private int countdown;
     private int stage;
+
+    FaceShrineOpening(EntityPlayerSpawns spawns) {
+        this.spawns = spawns;
+    }
 
     @Override
     public int tick(RoomContents contents, RoomDoorInteractions.Dependencies dependencies, int frameCounter) {
@@ -27,7 +33,7 @@ final class FaceShrineOpening implements DungeonOpening {
                 sound.play(GameplaySoundEvent.DOOR_UNLOCKED);
                 phase = Phase.SHAKE;
                 countdown = 0xAC;
-                return 0;
+                return -2;
             }
             case SHAKE -> {
                 --countdown;
@@ -35,6 +41,11 @@ final class FaceShrineOpening implements DungeonOpening {
                 if (countdown == 0) {
                     sound.play(GameplaySoundEvent.MAGIC_POWDER_POOF);
                     phase = Phase.DRAW_TOP;
+                }
+                // $19:688D: the initial private timer expires at the first draw.
+                // Later rise stages reset only the transition timer.
+                if ((stage != 0 || countdown == 0) && (frameCounter & 3) == 0) {
+                    spawns.spawnFaceShrineDust(dependencies.romData());
                 }
             }
             case DRAW_TOP -> {
@@ -49,6 +60,8 @@ final class FaceShrineOpening implements DungeonOpening {
             case DRAW_BOTTOM -> {
                 draw(contents.room(), dependencies.romData(), false);
                 if (++stage == 4) {
+                    dependencies.roomState().overworldRoomStatus()[contents.room().roomId()] |=
+                            RoomSessionRules.ROOM_STATUS_EVENT_2;
                     openDoor(contents, dependencies);
                     sound.play(GameplaySoundEvent.PUZZLE_SOLVED);
                     contents.puzzles().dungeonOpening(null);
