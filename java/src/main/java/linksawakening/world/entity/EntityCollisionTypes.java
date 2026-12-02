@@ -143,6 +143,7 @@ final class EntityCollisionTypes {
                     ENTITY_LIKE_LIKE,
                     ENTITY_PEAHAT,
                     ENTITY_GOOMBA,
+                    EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING,
                     ENTITY_SNAKE,
                     ENTITY_WIZROBE,
                     ENTITY_ARMOS_STATUE,

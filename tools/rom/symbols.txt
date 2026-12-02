@@ -831,6 +831,7 @@ Unknown046SpriteVariants
 Data_015_4DB1
 Data_015_4DB3
 SideViewWeightsSpriteVariants
+CheepCheepSpriteVariants
 DodongoSnakeFullbodySpriteVariants
 DodongoSnakeModeratelyExplodedSpriteVariants
 DodongoSnakeVeryExplodedSpriteVariants

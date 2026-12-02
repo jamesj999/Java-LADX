@@ -1173,7 +1173,8 @@ final class EntitySlotPipeline {
                             state.physicsTables().readGroundInteractionSideScrolling(), frameInput.frame())));
         }
         slotState.variant(
-                presentationFlags.preservesHandlerPresentation()
+                (presentationFlags.preservesHandlerPresentation()
+                                || slotState.updated().type() == EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING)
                         ? slotState.updated().spriteVariant()
                         : EntityTypeRules.variantFor(slotState.updated(), frameInput.frame()));
         if (slotState.status() == EntityStatus.ACTIVE && state.lifecycle().shouldDisappear(slotState.entity())) {
@@ -1195,7 +1196,8 @@ final class EntitySlotPipeline {
         var slotState = state.slotFrame();
         var presentationFlags = state.presentation();
         slotState.renderFlipAttribute(
-                presentationFlags.preservesHandlerPresentation()
+                (presentationFlags.preservesHandlerPresentation()
+                                || slotState.updated().type() == EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING)
                         ? slotState.updated().entityFlipAttribute()
                         : state.physicsTables()
                                 .readBaseEntityFlipAttribute(slotState.entity().slot()));

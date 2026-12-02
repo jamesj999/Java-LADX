@@ -251,6 +251,7 @@ public final class EntityTypeRules {
                 || type == ENTITY_MAD_BOMBER
                 || type == ENTITY_BOMBER
                 || type == ENTITY_GOOMBA
+                || type == EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING
                 || type == ENTITY_SNAKE
                 || type == ENTITY_HIDING_ZOL
                 || type == ENTITY_STAR
@@ -315,7 +316,9 @@ public final class EntityTypeRules {
             case ENTITY_BUSH_CRAWLER -> 0x12;
             case ENTITY_PINCER -> 0x02;
             case ENTITY_IRON_MASK -> IRON_MASK_INITIAL_PHYSICS_FLAGS;
-            case ENTITY_GOOMBA, ENTITY_SNAKE -> GOOMBA_INITIAL_PHYSICS_FLAGS;
+            case ENTITY_GOOMBA,
+                    ENTITY_SNAKE,
+                    EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING -> GOOMBA_INITIAL_PHYSICS_FLAGS;
             case ENTITY_WIZROBE -> 0x02;
             case ENTITY_CRYSTAL_SWITCH -> 2 | ENTITY_PHYSICS_HARMLESS;
             case ENTITY_MIMIC -> 0x12;

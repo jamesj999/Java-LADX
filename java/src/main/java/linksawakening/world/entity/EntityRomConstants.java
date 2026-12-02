@@ -305,6 +305,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_GOPONGA_FLOWER_PROJECTILE = GopongaProjectileMotion.ENTITY_TYPE;
     public static final int ENTITY_POKEY = PokeyMotion.ENTITY_TYPE;
     public static final int ENTITY_PIRANHA_PLANT = PiranhaMotion.ENTITY_TYPE;
+    public static final int ENTITY_CHEEP_CHEEP_JUMPING = 0xAC;
     public static final int ENTITY_ZORA = ZoraMotion.ENTITY_TYPE;
     public static final int ENTITY_ZOMBIE = ZombieMotion.ENTITY_TYPE;
     public static final int ENTITY_BUZZ_BLOB = BuzzBlobMotion.ENTITY_TYPE;

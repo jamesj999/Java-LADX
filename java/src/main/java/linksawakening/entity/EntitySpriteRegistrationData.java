@@ -129,6 +129,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_YIP_YIP;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOMBIE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING;
 
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
@@ -429,6 +430,10 @@ final class EntitySpriteRegistrationData {
     }
 
     private static EntitySpriteRecipe aquaticLookup(int entityType) {
+        if (entityType == ENTITY_CHEEP_CHEEP_JUMPING) {
+            var table = RomSymbols.CheepCheepSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, table.bank(), table.address(), 4, 0);
+        }
         if (entityType == ENTITY_ZORA) {
             return EntitySpriteRecipe.pair(
                     entityType, AQUATIC_ZORA_SPRITE_VARIANTS.bank(), AQUATIC_ZORA_SPRITE_VARIANTS.address(), 5, 0);

@@ -133,6 +133,7 @@ public final class EntityHandlerFamilies {
             GiantGopongaFlowerHandler::install,
             PokeyHandler::install,
             PiranhaPlantHandler::install,
+            JumpingCheepCheepHandler::install,
             ZoraHandler::install,
             BuzzBlobHandler::install,
             SandCrabHandler::install,

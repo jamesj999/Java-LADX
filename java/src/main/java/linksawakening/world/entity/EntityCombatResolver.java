@@ -23,6 +23,7 @@ import linksawakening.world.entity.motion.GhiniMotion;
 import linksawakening.world.entity.motion.GoombaMotion;
 import linksawakening.world.entity.motion.HidingZolMotion;
 import linksawakening.world.entity.motion.HinoxMotion;
+import linksawakening.world.entity.motion.JumpingCheepCheepMotion;
 import linksawakening.world.entity.motion.LeeverMotion;
 import linksawakening.world.entity.motion.LikeLikeMotion;
 import linksawakening.world.entity.motion.MadBomberMotion;
@@ -426,6 +427,12 @@ public final class EntityCombatResolver {
                 && runtime.motions.get(GoombaMotion.class, GoombaMotion::new).state(slot.entity.slot()) == 2) {
             return false;
         }
+        if (slot.entity.type() == EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING) {
+            var fish = runtime.motions
+                    .get(JumpingCheepCheepMotion.class, JumpingCheepCheepMotion::new)
+                    .fish(slot.entity.slot());
+            if (fish == null || fish.state == 5) return false;
+        }
         var peaHatMotion = runtime.motions.get(PeaHatMotion.class, PeaHatMotion::new);
         slot.peaHatGrounded =
                 slot.entity.type() != EntityRomConstants.ENTITY_PEAHAT || peaHatMotion.isGrounded(slot.entity);
@@ -513,7 +520,9 @@ public final class EntityCombatResolver {
         } else {
             slot.linkCollision = !slot.bladeBodyContact
                     && slot.entity.type() != EntityRomConstants.ENTITY_LIKE_LIKE
-                    && (moldorm ? frame.attackContext().linkZ() == 0 : !frame.linkAirborne())
+                    && ((moldorm || slot.entity.type() == EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING)
+                            ? frame.attackContext().linkZ() == 0
+                            : !frame.linkAirborne())
                     && frame.linkInteractive()
                     && slot.booBuddyAllowsLinkCollision
                     && RoomEntityCombatRules.collisionCadenceMatches(frame.frameCounter(), slot.entity.slot())
@@ -779,10 +788,19 @@ public final class EntityCombatResolver {
                         slot.entity, frame.swordX(), frame.swordWidth(), frame.swordY(), frame.swordHeight());
         if (!slot.linkCollision && !slot.swordHit) return false;
 
-        if (slot.goombaStomp) {
-            var goombaMotion = runtime.motions.get(GoombaMotion.class, GoombaMotion::new);
-            goombaMotion.enterStomp(slot.entity.slot());
-            runtime.physicsTables.writeEnemyTransitionCountdown(slot.entity.slot(), 0x30);
+        boolean cheepCheepStomp = slot.linkCollision
+                && slot.entity.type() == EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING
+                && (byte) (frame.linkEntityY() - slot.entity.y() + slot.entity.z()) < 0;
+        if (slot.goombaStomp || cheepCheepStomp) {
+            if (cheepCheepStomp) {
+                runtime.motions
+                        .get(JumpingCheepCheepMotion.class, JumpingCheepCheepMotion::new)
+                        .fish(slot.entity.slot())
+                        .stomp();
+            } else {
+                runtime.motions.get(GoombaMotion.class, GoombaMotion::new).enterStomp(slot.entity.slot());
+                runtime.physicsTables.writeEnemyTransitionCountdown(slot.entity.slot(), 0x30);
+            }
             EntityCombatEvent.LinkAction linkAction = runtime.physicsTables.readGroundInteractionSideScrolling()
                     ? EntityCombatEvent.LinkAction.GOOMBA_BOUNCE_SIDE_SCROLLING
                     : EntityCombatEvent.LinkAction.GOOMBA_BOUNCE_TOP_DOWN;
