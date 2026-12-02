@@ -921,3 +921,55 @@ The staged verifier passed on English DX v1.0 with PyBoy 2.8.1. Run it with
 
 - Connected Java continuation SHA-256 `ecc444a224ca82637045e6748085a7b51e64b3754952aacb4c3eb052decae668`
 - Staged ROM inputs SHA-256 `1b748253f2ea24d1d900948a02b339becdd1ce1746d6fe1161008ade8f93f7e8`
+
+### Connected Face Key delivery to D6
+
+The connected replay follows the recorded eastern-shore input through
+command 12 ($9E at (149,110), four health units). It branches there to
+collect hearts and pull the rocks in the X=120 lane with the Power
+Bracelet. It crosses north into $8E, works west below the Bombers, and
+collects a fairy before crossing into $8D. The southern water lane in
+$8D leads into $9D. The room streams `Overworld9E`, `Overworld8E`,
+`Overworld8D`, and `Overworld9D` show the rock lanes, cliff and water
+boundaries. An eastward detour through $9F ended at zero health while its
+Bomber was dropping bombs. The original eastern-shore input remains available
+with the earlier endpoint recorded above.
+
+The disassembly entity streams identify two Tektites ($0D) in $9E,
+two Bombers ($BA) in $8E, and a Bomber and Armos ($0F) in $9D. A ROM
+probe staged at the $9E branch point saw both Tektites and stalled at
+(149,90) after Up 1 and B+Up 60. Room $9D also contains an owl event
+($41). The replay wakes
+the Armos, reaches the stairs from above, and enters $F1. Early attempts
+through the passage use two ordinary Continues. The final attempt passes the
+fish ($CC) in $F1 and equips the Hookshot while on the $F0 ladder.
+It follows the original-ROM inputs across the gap and out to $9C,
+raises the entrance from X=120 in $8C, then returns via $9C and
+approaches the doorway at X=56. It stops at the D6 entry with the
+Face Key, Flippers, Hookshot, Sword, Boots, Power Bracelet, Wind
+Marimba and the earlier dungeon victory flags.
+
+| Suffix frame | Command | Connected Java checkpoint |
+| ---: | ---: | --- |
+| 236 | 16 | $9E at (92,90), 12 health after two hearts |
+| 1103 | 58 | $8E at (120,112), 12 health |
+| 1647 | 85 | $8D at (90,95), 52 health after the fairy |
+| 1938 | 90 | $9D water at (122,80), 52 health and the Face Key |
+| 3095 | 123 | $1F:$F1 at (136,96), four health |
+| 5069 | 155 | $1F:$F1 at (136,96), 40 health after the final Continue |
+| 5717 | 170 | Hookshot lands in $1F:$F0 at (40,79) |
+| 5918 | 174 | Ladder exit to $9C at (88,16) |
+| 6591 | 180 | $8C keyhole at (120,58), status bit $10 set |
+| 7106 | 186 | D6 entry $05:$D4 at (80,124), 40 health |
+
+The bounded PyBoy 2.8.1 shoreline comparison uses the same house-exit
+staging as the original verifier, redirected to $8E at (27,95), with 72
+health, Flippers and the Face Key. It confirms both Bombers, crosses the
+west seam to $8D at (89,95), then uses the same five directional holds as
+Java to reach the water in $9D at (122,73), with 72 health. Java and ROM
+enter from different room histories. This comparison verifies the water
+entry and actor placement. The separate water-to-D6 stage still ends at
+(80,93) with 48 health after its longer final Up input.
+
+- Connected 186-command suffix SHA-256 `90f9ba1072248007276dd0d7a688be9273baeb9d713cc0fcc5b6f0b55fec5195`
+- Eight shoreline comparison inputs, serialized as one `button frames` pair per line with LF including the final LF, SHA-256 `1566904830a1350afde58e0747671764c942c2201e4c268583de58a5f58d79f8`

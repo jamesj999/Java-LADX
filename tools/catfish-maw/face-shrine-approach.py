@@ -1,4 +1,4 @@
-"""Replay the staged English DX v1.0 route from the 9D water to D6."""
+"""Replay the English DX v1.0 shoreline and D6 approach from two staged starts."""
 
 import argparse
 import io
@@ -7,7 +7,7 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def verify(rom):
+def verify(rom, *, shore=False):
     game = PyBoy(rom, window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     game.set_emulation_speed(0)
@@ -38,18 +38,37 @@ def verify(rom):
             play("-", 92)
         assert mem[0xFFF6] == 0xA3
 
-        # Redirect the house exit to the water south of the Armos island.
+        # Stage either the shoreline seam or the water south of the Armos island.
+        destination = (0, 0, 0x8E, 27, 95) if shore else (0, 0, 0x9D, 72, 82)
         for warp in range(4):
-            for offset, value in enumerate((0, 0, 0x9D, 72, 82)):
+            for offset, value in enumerate(destination):
                 mem[0xD401 + 5 * warp + offset] = value
         for slot in range(16):
             mem[0xC280 + slot] = 0
         mem[0xDB0C], mem[0xDB13] = 1, 1  # Flippers, Face Key
-        mem[0xDB00], mem[0xDB01] = 1, 6  # Sword on B, Hookshot on A
+        mem[0xDB00], mem[0xDB01] = 1, (8 if shore else 6)  # Sword and Boots/Hookshot
+        if shore:
+            mem[0xDB4E] = 1  # Level-one sword
         mem[0xDB5A], mem[0xDB5B] = 72, 9
         mem[0xFF98], mem[0xFF99], mem[0xC11C] = 80, 112, 0
         play("down", 20)
         play("-", 100)
+        if shore:
+            checkpoint((0, 0x8E, 27, 95))
+            kinds = [mem[0xC3A0 + slot] for slot in range(16) if mem[0xC280 + slot]]
+            assert kinds.count(0xBA) == 2  # Bombers
+            for button, frames in (("left", 37), ("-", 65), ("left", 59)):
+                play(button, frames)
+            checkpoint((0, 0x8D, 89, 95))
+            for button, frames in (("down", 42), ("right", 48), ("down", 75),
+                                   ("right", 16), ("down", 110)):
+                play(button, frames)
+            checkpoint((0, 0x9D, 122, 73))
+            kinds = {mem[0xC3A0 + slot] for slot in range(16) if mem[0xC280 + slot]}
+            assert {0x0F, 0xBA} <= kinds  # Armos and Bomber
+            assert mem[0xDB5A] == 72
+            assert mem[0xDB13] == 1
+            return
         checkpoint((0, 0x9D, 73, 67))
 
         checkpoints = {
@@ -84,4 +103,6 @@ def verify(rom):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True)
-    verify(parser.parse_args().rom)
+    rom = parser.parse_args().rom
+    verify(rom, shore=True)
+    verify(rom)
