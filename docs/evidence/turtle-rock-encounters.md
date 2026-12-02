@@ -954,3 +954,44 @@ from `java/`:
 Eleven checks passed in the combined run. Its staged check initially
 failed because the test named the wrong object cells. The staged check
 passed on its own after correcting the cells to the ROM room data.
+
+## Continuous ROM route from Magic Rod to Thunder Drum
+
+Run the new continuations from a blank PyBoy save with the English DX v1.0 ROM.
+
+```sh
+/tmp/ladx-dungeon-py312/bin/python tools/turtle-rock/vire.py ROM --nightmare-key
+/tmp/ladx-dungeon-py312/bin/python tools/turtle-rock/vire.py ROM --thunder-drum
+```
+
+Both commands use the existing `--rod-switch` staging. The opening house
+exit is redirected to Turtle Rock $5D at (80,64), and Link starts with
+112 health units, sword, Roc's Feather, level-two Power Bracelet,
+Pegasus Boots, Hookshot, Bow and two bombs. From the house exit onward
+the replay uses controller inputs in a single emulator instance. Local
+snapshots were used to choose inputs during pathfinding. The fresh
+replay loads no snapshots. The Magic Rod comes from the $37 chest and the
+Nightmare Key from the $32 chest. The original `--rod-switch` command
+still ends at the Magic Rod pickup.
+
+| Checkpoint | ROM observation |
+| --- | --- |
+| Magic Rod and Blaino warp | $37 at (55,41) with 28 health units. Link goes back through $3F and uses the earned warp to $5D at (80,72). |
+| Torch key | The rod clears the returning Vire and Hinox. Hinox's fairy restores Link to 56 health units. In $46 both torches become $AC and the chest gives one small key. |
+| Key-side ice | $50 → $61 → $60 → $39. In $60 the rod clears the upper row of the low ice barrier and Link jumps across the preserved row. Link leaves the passage with 48 health units and spends the small key at $39's west door. |
+| Cue Ball and Nightmare Key | Eight sword strikes from (142,100) reduce Cue Ball from 8 to 0 HP without damaging Link. The north shutter opens. The $32 floor puzzle reveals the chest and opening it sets $DBCF to 1 at (136,58). |
+| Boss-side ice | Link returns through $60 and $61 to $50. A northward Hookshot pull and a rightward Feather jump reach $50's eastern exit. In $51, the passage above the west stairs leads to the eastern staircase. Link melts a path to the left shelf in $63 and uses retained ice as steps in $62. |
+| Nightmare door and Hot Head | The $3B door changes room status from $80 to $84, and Link enters $34 with 48 health units. The first rod hit drops shell HP from 255 to 251. The fifth qualifying flash reaches state 3. Exposed core HP goes from 8 to 4 to 0, with Link still at 48. |
+| Heart Container and Thunder Drum | The heart drop increases maximum hearts from 14 to 15 and sets bit $20 in $DA34. Link takes the eastern path around the lava, jumps west and enters $30. The drum pickup sets bit $02 in $DB6C at (80,58), with 112 health units and the crystal switch still at 2. The replay stops during the pickup sequence. |
+
+The full replay was verified from the house staging. The joined inputs
+span 60,227 frames across 3,553 rows after the shared entrance sequence.
+The Nightmare Key endpoint is at row 3,244 and frame 52,997 on that same
+basis. For the joined hashes, append each suffix to the verified Magic
+Rod sequence, omitting comments and blank rows and retaining LF after
+every input row, including the last.
+
+| Recording | Suffix SHA-256 | Joined input SHA-256 |
+| --- | --- | --- |
+| [Nightmare Key](../../tools/turtle-rock/nightmare-key-rom.tsv) | `125c472dc8c9e9543b193fb92b3a926fe51d3baf0218ad854792cd6ee3eb3f2a` | `773097d9f80109641edc4b71006a9ac94a5bbc6d4033fb60fb0a8bfc9e72a68a` |
+| [Thunder Drum](../../tools/turtle-rock/thunder-drum-rom.tsv) | `5ba7f1b62dfd536634e906b81969c13a077f73e16af337f5b45561b4a0943505` | `bd36583e4b26c449ec9ddfa0665e79353cdefa147dc33c44dc88b3855dfd5d94` |

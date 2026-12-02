@@ -1,4 +1,4 @@
-"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino | --blaino-defeat | --rod-switch]"""
+"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino | --blaino-defeat | --rod-switch | --nightmare-key | --thunder-drum]"""
 import io
 import sys
 from pathlib import Path
@@ -7,7 +7,10 @@ from pyboy import PyBoy
 
 
 def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, third_key=False,
-            fourth_key=False, blaino=False, blaino_defeat=False, rod_switch=False):
+            fourth_key=False, blaino=False, blaino_defeat=False, rod_switch=False,
+            nightmare_key=False, thunder_drum=False):
+    nightmare_key |= thunder_drum
+    rod_switch |= nightmare_key
     blaino |= blaino_defeat or rod_switch
     fourth_key |= blaino
     third_key |= fourth_key
@@ -126,6 +129,10 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
         elif blaino_defeat:
             end = next(i for i, row in enumerate(route) if row.endswith("\tupper37"))
             route[end + 1:] = Path(__file__).with_name("blaino-defeat-rom.tsv").read_text().splitlines()
+        if nightmare_key:
+            route += Path(__file__).with_name("nightmare-key-rom.tsv").read_text().splitlines()
+        if thunder_drum:
+            route += Path(__file__).with_name("thunder-drum-rom.tsv").read_text().splitlines()
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -253,6 +260,79 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                 assert mem[0xFFF6] == 0x37 and (mem[0xFF98], mem[0xFF99]) == (55, 41)
                 assert mem[0xD6FB] == 2 and mem[0xD724] == 0xA1
                 assert 7 in mem[0xDB00:0xDB0C] and mem[0xDB5A] == 28
+            elif checkpoint == ["rod-warp"]:
+                assert mem[0xFFF6] == 0x5D and (mem[0xFF98], mem[0xFF99]) == (80, 72)
+                assert mem[0xDB01] == 7 and mem[0xD6FB] == 2 and mem[0xDB5A] == 28
+            elif checkpoint == ["rod-vire-clear"]:
+                assert mem[0xFFF6] == 0x57 and not slots(0xBD) and mem[0xDB5A] == 20
+            elif checkpoint == ["rod-hinox-fairy"]:
+                assert mem[0xFFF6] == 0x4D and mem[0xDB5A] == 56
+            elif checkpoint == ["rod-torch-key"]:
+                assert mem[0xFFF6] == 0x46 and mem[0xDBD0] == 1
+                assert (mem[0xD772], mem[0xD779], mem[0xD739]) == (0xAC, 0xAC, 0xA1)
+            elif checkpoint == ["rod-ice60"]:
+                assert mem[0xFFF6] == 0x60 and mem[0xDB01] == 7 and mem[0xDBD0] == 1
+            elif checkpoint == ["rod-ice-exit39"]:
+                assert mem[0xFFF6] == 0x39 and (mem[0xFF98], mem[0xFF99]) == (72, 32)
+                assert mem[0xDBD0] == 1
+            elif checkpoint == ["rod-cue-entry"]:
+                assert mem[0xFFF6] == 0x38 and mem[0xDBD0] == 0 and mem[0xC360] == 8
+                assert slots(0x8E)
+            elif checkpoint and checkpoint[0].startswith("cue-hp"):
+                assert mem[0xFFF6] == 0x38 and 0 in slots(0x8E)
+                assert mem[0xC360] == int(checkpoint[0][-1]) and mem[0xDB5A] == 48
+            elif checkpoint == ["rod-cue-clear"]:
+                assert mem[0xFFF6] == 0x38 and not slots(0x8E)
+                assert mem[0xD712:0xD714] == [0x43, 0x44] and slots(0x2F)
+            elif checkpoint == ["rod-nightmare-chest"]:
+                assert mem[0xFFF6] == 0x32 and not slots(0xB1) and mem[0xD739] == 0xA0
+                assert mem[0xDBCF] == 0
+            elif checkpoint == ["rod-nightmare-key"]:
+                assert mem[0xFFF6] == 0x32 and (mem[0xFF98], mem[0xFF99]) == (136, 58)
+                assert mem[0xD739] == 0xA1 and mem[0xDBCF] == 1 and mem[0xD6FB] == 2
+                assert mem[0xDB5A] == 48 and not mem[0xC19F]
+            elif checkpoint == ["rod-ice-return50"]:
+                assert mem[0xFFF6] == 0x50 and (mem[0xFF98], mem[0xFF99]) == (120, 112)
+                assert mem[0xDBCF] == 1 and mem[0xDB5A] == 48
+            elif checkpoint == ["rod-boss-ice-approach"]:
+                assert mem[0xFFF6] == 0x51 and mem[0xDBCF] == 1 and mem[0xDB5A] == 48
+            elif checkpoint in (["rod-boss-ice63"], ["rod-boss-ice62"]):
+                assert mem[0xFFF6] == int(checkpoint[0][-2:], 16)
+                assert mem[0xDB01] == 7 and mem[0xDBCF] == 1 and mem[0xDB5A] == 48
+            elif checkpoint == ["rod-nightmare-door"]:
+                assert mem[0xFFF6] == 0x3B and mem[0xDBCF] == 1
+                assert mem[0xD715:0xD717] == [0xA4, 0xA5] and not mem[0xDA3B] & 0x04
+            elif checkpoint == ["rod-hot-head-entry"]:
+                boss, = slots(0x62)
+                assert mem[0xFFF6] == 0x34 and mem[0xDA3B] & 0x04
+                assert mem[0xDB01] == 7 and mem[0xC360 + boss] == 255 and mem[0xDB5A] == 48
+            elif checkpoint in (["hot-head-shell-hit"], ["hot-head-shell-break"]):
+                boss, = slots(0x62)
+                broken = checkpoint == ["hot-head-shell-break"]
+                assert mem[0xFFF6] == 0x34 and mem[0xDB5A] == 48
+                assert mem[0xC290 + boss] == (3 if broken else 2)
+                assert mem[0xC360 + boss] == (187 if broken else 251)
+                assert mem[0xC3D0 + boss] == (5 if broken else 0)
+            elif checkpoint in (["hot-head-core8"], ["hot-head-core4"]):
+                boss, = slots(0x62)
+                assert mem[0xFFF6] == 0x34 and mem[0xDB5A] == 48
+                assert mem[0xC360 + boss] == int(checkpoint[0][-1])
+            elif checkpoint == ["hot-head-hp0"]:
+                boss, = slots(0x62)
+                assert mem[0xFFF6] == 0x34 and mem[0xC360 + boss] == 0
+                assert mem[0xC280 + boss] == 1 and mem[0xDB5A] == 48
+            elif checkpoint == ["hot-head-heart-drop"]:
+                assert mem[0xFFF6] == 0x34 and not slots(0x62) and slots(0x36)
+                assert mem[0xDB5B] == 14
+            elif checkpoint == ["hot-head-heart"]:
+                assert mem[0xFFF6] == 0x34 and not slots(0x36) and mem[0xDB5B] == 15
+                assert mem[0xDA34] & 0x20 and mem[0xD715:0xD717] == [0x43, 0x44]
+            elif checkpoint == ["thunder-drum-room"]:
+                assert mem[0xFFF6] == 0x30 and slots(0x39) and not mem[0xDB6C] & 0x02
+            elif checkpoint == ["thunder-drum"]:
+                drum, = slots(0x39)
+                assert mem[0xFFF6] == 0x30 and mem[0xDB6C] & 0x02 and mem[0xC290 + drum] == 1
+                assert mem[0xDB01] == 7 and mem[0xD6FB] == 2 and mem[0xDB5A] == 112
             elif checkpoint == ["crystal52"]:
                 assert mem[0xFFF6] == 0x52 and slots(0x66)
                 assert mem[0xD6FB] == 2 and mem[0xDB4D] == 0
@@ -311,4 +391,6 @@ if __name__ == "__main__":
                 fourth_key="--fourth-key" in sys.argv[2:],
                 blaino="--blaino" in sys.argv[2:],
                 blaino_defeat="--blaino-defeat" in sys.argv[2:],
-                rod_switch="--rod-switch" in sys.argv[2:])
+                rod_switch="--rod-switch" in sys.argv[2:],
+                nightmare_key="--nightmare-key" in sys.argv[2:],
+                thunder_drum="--thunder-drum" in sys.argv[2:])
