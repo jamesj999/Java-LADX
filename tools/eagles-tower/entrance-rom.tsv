@@ -281,3 +281,29 @@ b 35
 down 65
 left 65
 none 65 west-exit-blocked
+
+# Leave the ball across the pits, drop to the lower floor and strike the crystal.
+right 84
+down 22
+left 5
+none 2
+b 1
+none 60 ball-across
+down 70
+none 140 pit-landing
+up+a 62
+right 15
+right+a 19
+right 60
+none 60
+up+a 22
+up 19
+right 65
+none 59 switch-room
+right 58
+down 38
+down+a 18
+none 60
+down 34
+down+a 18
+none 35 crystal-hit

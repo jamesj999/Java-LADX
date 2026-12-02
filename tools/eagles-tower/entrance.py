@@ -58,6 +58,7 @@ def replay(game):
             "east-hall": 0x0F, "like-like-room": 0x10, "small-key": 0x10,
             "unlocked-door": 0x0C, "stairs": 0x1A, "ball-room": 0x16,
             "lift": 0x16, "carry": 0x1A, "return": 0x16, "throw": 0x16,
+            "ball-across": 0x15, "pit-landing": 0x07, "switch-room": 0x08, "crystal-hit": 0x08,
             "west-gate": 0x15, "first-pillar": 0x15, "west-exit-blocked": 0x15,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -72,6 +73,12 @@ def replay(game):
             assert all(kind != "0xa7" for kind, _, _, _ in entities)
         if label == "west-exit-blocked":
             assert (memory[0xFF98], memory[0xFF99], memory[0xD762]) == (20, 80, 0xDC)
+        if label == "ball-across":
+            assert ("0xa8", 38, 104, 5) in entities
+        if label in {"switch-room", "crystal-hit"}:
+            assert ("0x66", 72, 96, 5) in entities
+            assert memory[0xD6FB] == (2 if label == "crystal-hit" else 0)
+            assert memory[0xDB72] == 1
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 

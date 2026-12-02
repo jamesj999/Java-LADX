@@ -44,8 +44,7 @@ Link recovered the ball after the first pillar in both runs. Both stopped
 at (20,80) with the ball lifted and the raised crystal block $DC at cell
 $51 obstructing the west approach to $14. A separate Java attempt to
 approach the crystal in $1A from the north stopped at (135,64), short of
-the switch at (136,112). The route to the switch or an alternate approach
-with the ball remains unresolved. The Mirror Shield, the other three
+the switch at (136,112). The Java replay stops at the raised blocks. The Mirror Shield, the other three
 pillars and tower collapse remain outside the connected replay. The
 existing staged last-pillar and save/reopen tests still pass.
 
@@ -56,9 +55,27 @@ From `java/`, run
 
 - English DX v1.0 ROM SHA-256 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`
 - Java route SHA-256 `655993929142ed4bb106b97895bf1bf38dd14211bdbb6c7fdb69735d3710f5ae`
-- PyBoy route SHA-256 `5b84740f8eef5f4d5b6e167ae9f11dc598eb2047842883ee88b25ba801843c33`
+- Initial PyBoy route SHA-256 `5b84740f8eef5f4d5b6e167ae9f11dc598eb2047842883ee88b25ba801843c33`
 
 All 22 opening-house checkpoints completed. The opening route SHA-256 was
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 The Java trace SHA-256 matched the previous baseline
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## First-floor crystal after the first pillar
+
+The extended English DX v1.0 replay continues from frame 10,948 with the
+first pillar destroyed and Link holding the ball. It uses buttons throughout
+after the existing entrance setup.
+
+| Frame | Room | Observed outcome |
+| ---: | --- | --- |
+| 11,122 | `$15` | Link threw the ball west across the pits. It settled at (38,104). |
+| 11,332 | `$07` | Link dropped one floor and landed at (104,112). |
+| 11,713 | `$08` | Link entered through the upper west opening. Actor `$66` was at (72,96), with the crystal state still zero. |
+| 11,974 | `$08` | A downward sword strike changed `wSwitchBlocksState` from 0 to 2. The ball still belonged to room `$15` at (38,104), and the pillar count was one. |
+
+The state change matches the XOR at bank `00:1EF5`. The same PyBoy command
+above checks all four milestones. Extended input SHA-256
+`f85bd3c8ccc2f2720771eb3c0527ac724d05ba7fe770b9ba62fd0b9dc6752897`.
+The return to the ball and second pillar remain unverified.
