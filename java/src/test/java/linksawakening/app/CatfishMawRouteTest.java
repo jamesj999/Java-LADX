@@ -103,7 +103,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void reachesSouthernFaceShrineFromCatfishMawEntrance() throws Exception {
+    void earnsPowerfulBraceletFromCatfishMawEntrance() throws Exception {
         replayEntrance(RouteEnd.FIGHT);
     }
 
@@ -732,6 +732,63 @@ final class CatfishMawRouteTest {
         assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
         assertEquals(2, dungeon.view().progressFlag(4) & 2);
         assertPriorVictories(dungeon.indoorARoomStatusSnapshot());
+        replayFaceShrineBracelet(h);
+    }
+
+    private static void replayFaceShrineBracelet(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        assertEquals(1, player.equipmentLevels().powerBraceletLevel());
+        assertEquals(2, player.ammunition().bombCount());
+        assertEquals(8, player.wallet().rupees());
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-shrine-bracelet.txt");
+        assertNotNull(route);
+        int chestLocation = RoomConstants.ROOM_OBJECTS_BASE + 0x11;
+        var session = h.d().roomSession();
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            int command = 0;
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                play(h, line);
+                switch (++command) {
+                    case 41 -> {
+                        assertRoutePosition(h, 5, 0xD3, 127, 66);
+                        assertEquals(1, player.ammunition().bombCount());
+                    }
+                    case 54 -> assertEquals(58, player.wallet().rupees());
+                    case 111 -> {
+                        assertRoutePosition(h, 5, 0xC1, 90, 58);
+                        assertEquals(2, player.ammunition().bombCount());
+                    }
+                    case 211 -> {
+                        assertRoutePosition(h, 5, 0xB3, 136, 58);
+                        assertEquals(11, player.ammunition().bombCount());
+                    }
+                    case 259 -> assertEquals(0, h.d().headlessState().health());
+                    case 262 -> {
+                        assertRoutePosition(h, 5, 0xD4, 80, 124);
+                        assertEquals(40, h.d().headlessState().health());
+                        assertEquals(11, player.ammunition().bombCount());
+                    }
+                    case 395 -> assertRoutePosition(h, 5, 0xD9, 136, 16);
+                    case 412 -> assertRoutePosition(h, 5, 0xD2, 56, 78);
+                    case 452 -> {
+                        assertRoutePosition(h, 5, 0xCE, 74, 74);
+                        assertEquals(0xA0, session.rooms().requireActiveRoom().roomObjectsArea()[chestLocation]);
+                        assertEquals(1, player.equipmentLevels().powerBraceletLevel());
+                        assertEquals(6, player.ammunition().bombCount());
+                    }
+                    default -> {}
+                }
+            }
+            assertEquals(458, command);
+        }
+        assertRoutePosition(h, 5, 0xCE, 24, 42);
+        assertEquals(0xA1, session.rooms().requireActiveRoom().roomObjectsArea()[chestLocation]);
+        assertEquals(0x10, session.dungeon().indoorARoomStatusSnapshot()[0xCE] & 0x10);
+        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+        assertEquals(6, player.ammunition().bombCount());
+        assertEquals(8, h.d().headlessState().health());
+        assertPriorVictories(session.dungeon().indoorARoomStatusSnapshot());
     }
 
     private static void playSecondKnightDash(TradeSequenceHarness h) {

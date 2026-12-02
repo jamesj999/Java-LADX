@@ -973,3 +973,63 @@ entry and actor placement. The separate water-to-D6 stage still ends at
 
 - Connected 186-command suffix SHA-256 `90f9ba1072248007276dd0d7a688be9273baeb9d713cc0fcc5b6f0b55fec5195`
 - Eight shoreline comparison inputs, serialized as one `button frames` pair per line with LF including the final LF, SHA-256 `1566904830a1350afde58e0747671764c942c2201e4c268583de58a5f58d79f8`
+
+### Connected D6 Powerful Bracelet
+
+The same Java session continues from $05:$D4 at (80,124) with 40 health,
+two bombs, eight rupees, Hookshot on A and Sword on B. All subsequent
+movement, equipment swaps, pickups and the Continue use recorded controller
+inputs. Link equips Bombs and Roc's Feather and places one bomb at (72,70)
+to clear all three $D3 Wizrobes. An earlier placement at (80,64) left one
+Wizrobe alive. Skipping the staged replay's first A press in $CF saves a
+bomb while still allowing Link to collect the 50-rupee chest.
+
+Link lifts the pot over the bomb in $C1, returns to $C8 and crosses the
+west switch blocks before the bomb at (64,65) detonates. In $C1 he lifts
+the pot covering the floor switch, collects its heart and steps on the
+switch to open the west shutter. The route through $C0, $B8, $B9 and $B2
+reaches the floating refill in $B3. Jumping with Roc's Feather collects
+ten bombs. Revisiting the $C1 bomb pot in a separate trial left the
+pickup slot empty. The return through $B8 in the recorded route ends in
+a death from Zol contact. The ordinary Continue restores 40 health and
+retains the refill. Link re-enters from $8C and clears $D3 again.
+
+The stocked run takes the east exit from $C8 after the delayed blast,
+bombs the $C1 wall and uses the sword on $C2's four Zols to reveal its
+stairs. It crosses $D9 and $D8, uses a centered bomb on the two $D2
+Wizrobes and finishes the Mini-Moldorm with the sword. The $CE chest
+changes from $A0 to $A1 at cell $11, sets the room's chest flag and raises
+the bracelet from level 1 to 2 with six bombs before and after the award.
+
+| Suffix frame | Command | Connected Java checkpoint |
+| ---: | ---: | --- |
+| 1075 | 41 | $D3 at (127,66), three Wizrobes cleared with one bomb |
+| 1711 | 54 | $CF at (122,74), 58 rupees |
+| 3529 | 111 | $C1 at (90,58), two bombs after the pot pickup |
+| 8247 | 211 | $B3 at (136,58), 11 bombs after the floating refill |
+| 10611 | 259 | $B8 at (105,67), zero health and 11 bombs |
+| 10723 | 262 | Continued to $D4 at (80,124), 40 health and 11 bombs |
+| 15583 | 395 | Basement $D9 entry at (136,16) |
+| 16784 | 412 | $D2 at (56,78), 28 health and eight bombs |
+| 18172 | 452 | $CE at (74,74), unopened chest, eight health and six bombs |
+| 18547 | 458 | $CE at (24,42), opened chest and level 2 bracelet |
+
+The disassembly's `IndoorsAC1Entities` assigns the heart and bomb to the
+two pots. `IndoorsAB3Entities` places `ENTITY_FLOATING_ITEM` at (136,64),
+and `FloatingItemEntityHandler` in bank $06 selects the ten-bomb variant
+from that position and requires a jump for collection. `DungeonEventsTable`
+has $23 (floor switch opens shutters) for $C1, $A1 (kill all reveals stairs)
+for $C2, and $21 (kill all opens shutters) for $D2.
+
+The English DX v1.0 replay in PyBoy 2.8.1 uses the existing D6 entrance
+staging and its own controls. It reaches the unopened $CE chest at
+(74,74) on frame 5930 and earns the bracelet at (24,42) on frame 6306,
+with 56 health. This verifies the staged dungeon route and award in the
+ROM. The connected Java run starts with different inventory and health.
+The refill detour, Continue and exact combat timing have only been
+replayed in the connected Java session.
+
+- Connected D6 controls in `face-shrine-bracelet.txt`, SHA-256 `af5753725480498d6d0204d0fa3cead3a0d9e72336e48000007f50fdd04095fb`
+- The 458 command lines alone, with LF and a trailing LF, SHA-256 `175dfa9829f49fff9bd3f93f94f176b4cd666a7a4ee66d729826477a3e64bb51`
+- Staged Java `entrance-java.tsv`, SHA-256 `33d371914b167262b79bd32e42f5b679181b791d37dce0e611c04b9c12d03f3a`
+- Staged ROM `entrance-rom.tsv`, SHA-256 `ac97a52125114d4267fbe8a882e751f555719adad9b5d5bdd194e9463128d011`
