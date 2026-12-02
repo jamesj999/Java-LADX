@@ -1,0 +1,64 @@
+# Close recruitment and head west along the upper beach.
+a* dialog=0 8
+up room=0xe5 4
+up y=72 1
+left+a* room=0xe4 4
+left+a* room=0xe3 4
+up y=58 1
+left+a* room=0xe2 4
+left+a* room=0xe1 4
+left x=24 1
+up y=32 1
+left+a* room=0xe0 4
+left+a*+b* x=40 1
+up room=0xd0 4
+up y=95 1
+right+b* room=0xd1 4
+right+b* x=54 1
+
+# Recover from the beach enemy hits with the Game Over Continue option.
+up+b* 150 400
+up 1 10
+a 1 160
+
+# Go around the raised ground to enter the AA tunnel from the south.
+left x=24 1
+down y=106 1
+right+a* x=136 1
+up+a* room=0xd0 4
+start 8 60
+b 4 6
+start 8 60
+right room=0xd1 4
+right+b x=120 1
+up 6 4
+down+a* room=0xbb 4
+down+a* room=0xcb 4
+left x=88 1
+down y=90 1
+right+a* room=0xcc 4
+right x=62 1
+down room=0xdc 4
+
+# Leave Animal Village south of the residents and approach the walrus from FC.
+right x=72 1
+down y=111 1
+left x=56 1
+down room=0xec 4
+down room=0xfc 4
+down+a* y=110 1
+right+a* x=140 1
+up y=72 1
+right room=0xfd 4
+right dialog=1 1
+
+# Accept the offer, advance each dialog and wait for Marin to leave.
+a* dialog=0 0
+none dialog=1 0
+a* dialog=0 1
+none dialog=1 0
+a* dialog=0 1
+none dialog=1 0
+a* dialog=0 1
+none 0 180
+right room=0xfe 4

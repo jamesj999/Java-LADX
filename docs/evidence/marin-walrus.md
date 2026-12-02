@@ -97,6 +97,68 @@ verified in Java.
 | Full Java frame trace | `c488ac53549148c509b8b8546696241642c90b43ecb461e41a3b566c62ab0def` |
 | Staged PyBoy shore state-change rows | `f3376ed2a4ef39636d2265f5bfe0c286a56bd4450018605d87b15af52dede180` |
 
+## Fresh Java escort and desert entry
+
+From local develop at `3df31f13`, append the
+[55 controller segments](../../tools/key-cavern/fresh-marin-desert-java.tsv)
+to the full fresh Java shore route above. The 8-health Link leaves $F5 with
+Marin, returns west along the upper beach, and takes fatal enemy hits in
+overworld $D1. The controller selects Continue from the Game Over menu.
+Link resumes at (136,64) in $AA with 40 health, the Pineapple, and the
+earned follower still present.
+
+Link enters the $AA passage from the south, equips the Pegasus Boots and
+crosses $11:$D0–$D1 to $AB. He walks through $BB, $CB and $CC to Animal
+Village in $DC, then south through $EC and $FC. Walking east into $FD
+triggers the offer with Link at (117,72). He accepts, advances the splash
+and bunny dialogs, waits for Marin to leave, and walks east into Yarna
+Desert. The run ends in overworld $FE at (10,72) with loading complete and
+36 health. The route required no production code changes.
+
+Build the Bell exit input using the
+[fresh Key Cavern evidence](key-cavern-fresh-handoff.md), then run from the
+repository root with the same English DX v1.0 ROM configured.
+
+```sh
+cat "$out/java-bell.tsv" tools/key-cavern/fresh-bell-exit-java.tsv \
+  tools/key-cavern/fresh-honeycomb-java.tsv \
+  tools/key-cavern/fresh-pineapple-java.tsv \
+  tools/key-cavern/fresh-marin-shore-java.tsv \
+  tools/key-cavern/fresh-marin-desert-java.tsv > "$out/java-marin-desert.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-marin-desert.tsv" -PopeningOutput="$out/java-marin-desert")
+```
+
+The stock capture completed 3,999 checkpoints over 267,648 frames.
+Its first 258,493 frame rows match the fresh shore trace byte for byte.
+Read-only diagnostics on the same controller replay observed the follower
+through Continue and the walrus sequence through departure.
+
+| Checkpoint | Fresh Java observation |
+| ---: | --- |
+| 3963 | Continue restores Link to 40 health in $AA. Marin still follows. |
+| 3980 | Enter Animal Village in $DC with Marin. |
+| 3989 | Enter $FD with the sleeping walrus present and bit $20 clear. |
+| 3990 | Marin offers to sing. |
+| 3992–3997 | The splash, bunny call and Marin's reply occur in order. $FD gains bit $20 after the splash dialog. |
+| 3998 | Marin's village flag is set and her follower flag is clear. |
+| 3999 | Link is on foot in $FE at (10,72), with 36 health. |
+
+The staged ROM run and fresh Java run give the same dialog order
+($1E1, $1E2, $1E3, $1E5) and progression order. Fresh Java opens the splash
+dialog 1,147 ticks after the offer closes, compared with 1,148 frames in
+the staged ROM. Java records the village flag while Marin still follows
+and clears the follower flag 157 ticks later. The staged ROM took 156
+frames. The staged PyBoy replay reproduced the previously recorded
+state-change rows. Both cases in `MarinJourneyRomTest` passed.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Java desert suffix | `c3a99bbbb3bff075d98e7d098febee5cde9428bb3e867ad9e270da4783fa50e7` |
+| Full Java controller input | `53c51c2692d22612cf20b426e6f3beb27ea62257fcb599044391ad3203ccc35c` |
+| Full Java frame trace | `a03d5eec000e15f3ef0e53307524498d2612dfb1ea71ce04c5cd73cfdab01364` |
+| Staged PyBoy walrus state-change rows | `f82abc77a5b2da4bf078e0690adf9a9346b03b912a1819de9bde9001311a2960` |
+
 ## Coverage limits
 
-The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The walrus comparisons cover dialogs and progression states. Continuous travel from a new game to the desert remains unverified.
+The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The walrus comparisons cover dialogs and progression states. The fresh Java replay ends at the first desert room.
