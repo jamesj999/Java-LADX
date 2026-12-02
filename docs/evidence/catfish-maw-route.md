@@ -450,3 +450,65 @@ and intermediate positions differed. Both runs ended at (20,48) above
 the ledge, and the ROM still reported event $2B. The connected blocker
 is access to a Small Key source. The tunnel detour now reaches $94
 alive, where the tested southward approaches leave Link above the ledge.
+
+## Connected pickup and spend of the $97 Small Key
+
+The [western branch](../../java/src/test/resources/catfish-maw/small-key-97-route.txt)
+starts after command 1180 of the entrance replay on develop `540a1298`.
+Link starts the branch at $A1 with 40 health units, the earned Hookshot
+and Nightmare Key, and all four Master Stalfos wins.
+
+The map layout and room streams give a route through
+$A1 → $A0 → $9F → $9D → $9C → $99 → $98 → $97.
+The $98 west wall has a floor opening at cell $20 above the $F2
+shutter at $50. It meets the $97 east opening at $29. The east door
+macro in $97 at $59 is below that opening.
+The $99 west opening likewise has floor at $40, below the overwritten
+$F2 macro at $30. These openings make the route independent of the
+ledge in $94.
+
+| Branch command | Java checkpoint |
+| --- | --- |
+| 29 | Reaches $9C from $9D. Hookshot and sword remove both Iron Masks to open the north shutter. |
+| 86 | Jumps through the north exit into $99 with 12 health units. |
+| 90 | Enters $98 from $99 at (149,83). |
+| 99 | Lands at (36,72) on the west side after three Feather jumps, with four health units. |
+| 115 | Walks west through the upper opening of $98 and enters $97 at (145,46). |
+| 119 | The westward Hookshot catches the chest and pulls Link to (74,45). |
+| 127 | Opens the chest from (56,58), with object $A1, Small Key count one, Nightmare Key flag one and dialog $AA. |
+
+The existing [staged chest controls](../../tools/catfish-maw/small-key-97-rom-controls.txt)
+were rerun with English DX v1.0. The ROM also opened the chest from
+(56,58), changed cell $23 from $A0 to $A1, awarded one Small Key and
+displayed dialog $AA. An additional staged approach from the east opening
+at (149,46) used Left 2, A 1 and idle 105, pulling Link to (72,45).
+
+A separate alignment probe at (149,39) used Left 2, A 1 and idle 105.
+The ROM pulled to (44,37), whereas Java retracted with Link still at
+(147,39). The connected recording uses Y=46, where both engines latch
+onto the chest.
+
+
+After pickup, Link takes a fatal hit in $97 and selects Continue.
+The return replay clears $9A, collects two hearts in $96, crosses
+$A7 and $A6 into $89, and clears the three Stars in $8A. It passes
+through $8B into $8C and uses the $A4 stairs to reach the east side
+of the keyhole block.
+
+| Branch command | Java checkpoint |
+| --- | --- |
+| 146 | Continue returns Link to $A1 with 40 health units and both earned keys. |
+| 271 | Exits the ladder into $89 at (24,32) with 16 health units. |
+| 302 | Reaches $8C at (25,103) with one Small Key and eight health units. |
+| 309 | Reaches (135,96) below the $DE keyhole block with one Small Key. |
+| 310 | Up spends the key. The count is zero, cell $48 is $0D, and Link stands at (135,78) with eight health units and the Nightmare Key. |
+
+The [staged upper-approach controls](../../tools/catfish-maw/upper-approach-rom-controls.txt)
+were rerun with both keys initialized. The ROM also spent one Small Key
+and changed cell $48 from $DE to $0D. The connected Java branch ends
+at the spend in $8C. The ROM chest and spend runs use separate stages.
+
+The branch has 310 commands and 9,895 input frames after the shared
+1,180 commands, for 58,034 input frames from the entrance. The branch
+SHA-256 is
+`a1ab8bcce37dd1809ab2ca0ede50763088fe138562112638684fd9bd3cf32e12`.

@@ -98,6 +98,15 @@ final class CatfishMawRouteTest {
 
     @Test
     void carriesEarnedNightmareKeyToTheUpperApproachKeyhole() throws Exception {
+        replayEntrance(false);
+    }
+
+    @Test
+    void collectsAndSpendsTheSmallKeyFromTheWesternRoute() throws Exception {
+        replayEntrance(true);
+    }
+
+    private static void replayEntrance(boolean westernBranch) throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -122,11 +131,7 @@ final class CatfishMawRouteTest {
             try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
                 int command = 0;
                 for (String line; (line = reader.readLine()) != null; ) {
-                    var fields = line.split(" ", 2);
-                    var keys = fields[0].equals("-") ? new String[0] : fields[0].split("[+]", -1);
-                    for (var key : keys) game.headlessButton(key, true);
-                    h.frames(Integer.parseInt(fields[1]));
-                    for (var key : keys) game.headlessButton(key, false);
+                    play(h, line);
                     int room = h.d().roomSession().rooms().currentRoomId();
                     switch (++command) {
                         case 315 -> {
@@ -367,7 +372,12 @@ final class CatfishMawRouteTest {
                         }
                         default -> {}
                     }
+                    if (westernBranch && command == 1180) break;
                 }
+            }
+            if (westernBranch) {
+                replayWesternBranch(h);
+                return;
             }
             var state = h.d().headlessState();
             assertEquals(0x04, state.map());
@@ -384,6 +394,64 @@ final class CatfishMawRouteTest {
             assertPriorVictories(status);
             assertEquals(0x10, status[0x80] & 0x10);
         }
+    }
+
+    private static void replayWesternBranch(TradeSequenceHarness h) throws Exception {
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/small-key-97-route.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            int command = 0;
+            for (String line; (line = reader.readLine()) != null; ) {
+                play(h, line);
+                switch (++command) {
+                    case 127 -> {
+                        var state = h.d().headlessState();
+                        assertEquals(0x97, state.room());
+                        assertEquals(56, state.x());
+                        assertEquals(58, state.y());
+                        assertEquals(1, state.smallKeys());
+                        assertEquals(0xAA, h.d().dialogController().romDialogId());
+                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        assertEquals(0xA1, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
+                    }
+                    case 146 -> {
+                        var state = h.d().headlessState();
+                        assertEquals(0xA1, state.room());
+                        assertEquals(40, state.health());
+                        assertEquals(1, state.smallKeys());
+                    }
+                    case 309 -> {
+                        var state = h.d().headlessState();
+                        assertEquals(0x8C, state.room());
+                        assertEquals(1, state.smallKeys());
+                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        assertEquals(0xDE, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
+                    }
+                    default -> {}
+                }
+            }
+        }
+        var state = h.d().headlessState();
+        assertEquals(0x04, state.map());
+        assertEquals(0x8C, state.room());
+        assertEquals(135, state.x());
+        assertEquals(78, state.y());
+        assertEquals(0, state.smallKeys());
+        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+        assertEquals(0x0D, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
+        assertEquals(1, state.nightmareKey());
+        assertEquals(InventoryItem.HOOKSHOT.romValue(), h.d().playerState().inventory().itemA());
+        var status = h.d().roomSession().dungeon().indoorARoomStatusSnapshot();
+        assertPriorVictories(status);
+        assertEquals(0x10, status[0x80] & 0x10);
+    }
+
+    private static void play(TradeSequenceHarness h, String line) {
+        var fields = line.split(" ", 2);
+        var keys = fields[0].equals("-") ? new String[0] : fields[0].split("[+]", -1);
+        for (var key : keys) h.game.headlessButton(key, true);
+        h.frames(Integer.parseInt(fields[1]));
+        for (var key : keys) h.game.headlessButton(key, false);
     }
 
     private static void assertPriorVictories(byte[] status) {
