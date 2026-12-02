@@ -164,3 +164,62 @@ on trace frame 369039. The final checkpoint at frame 369087 had 8 health. The st
 opening duration and the same entrance destination. The original-ROM
 overworld journey, frame-aligned images and audio, save/reopen on this
 fresh route, and the dungeon interior remain outside this recording.
+
+## Fresh Java route from Marin’s Ballad to D4
+
+On develop at `337b1b0c`, append the
+[381 controller segments](../../tools/key-cavern/fresh-ballad-to-d4-java.tsv)
+to the full [fresh Ballad recording](marin-ballad.md#fresh-java-route-from-the-dream-shrine)
+from `cfd75acd`. Start in Animal Village at `$DC (88,76)` with the
+earned Ocarina, Ballad selected, and 36 health.
+
+```sh
+cat "$out/java-marin-ballad.tsv" tools/key-cavern/fresh-ballad-to-d4-java.tsv \
+  > "$out/java-ballad-to-d4.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom=/path/to/azle.gbc \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-ballad-to-d4.tsv" \
+  -PopeningOutput="$out/java-ballad-to-d4")
+```
+
+The TSV uses direction and button holds, with `*` pulsing a button for
+8 frames every 24 frames. The opening capture also supports holds until
+room, position, or dialog checkpoints. Link goes south through `$FC`,
+passes the cleared walrus, and walks north from `$FE` to Lanmola in `$CE`.
+Pulsed A advances the intro and the recorded sword strikes deal eight
+one-point hits. Link picks up the key above ground. He returns west through
+the village tunnel, takes the forest route into Tal Tal Heights, and uses
+sword attacks around the liftable rocks in `$25` and `$28`. Up at the keyhole opens the waterfall, followed by a 500-frame
+release. The route climbs via `$17`, uses the Boots to pass the crystals
+between `$0A:$BB` and `$0A:$BC`, and drops from `$1B` into the drained
+`$2B`. It retains several prolonged holds from the earlier entrance route.
+
+| Zero-based frame | Observation |
+| ---: | --- |
+| 287916 | Ballad handoff in `$DC`. |
+| 290932 | Key pickup at `$CE (97,80)`. Dialog `$0A3` opens, Angler Key count becomes 1, and room status becomes `$90`. |
+| 347887 | Up at `$2B (72,106)` opens the waterfall and changes status from `$80` to `$90`. |
+| 348056 / 348120 / 348184 | The first row changes, the door appears, and the lower stairs appear at +169, +233, and +297 frames. |
+| 348377 | The sequence clears at +490 frames. |
+| 373547 | Link enters `$03:$7A (80,124)` with 4 health. |
+
+A read-only replay verified the key count of 1 at D4, Ocarina item
+`$09` in backpack slot 6 (zero-based), and song mask `$04` with selection
+0. The continuation uses no Continue after the Ballad handoff. The
+Continue flag permits recovery inputs in the existing prefix.
+
+The Java replay using the English DX v1.0 ROM completed 4,521 checkpoints over 373,596
+frames. The first 287,917 rows match the supplied stock Ballad trace
+byte for byte.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Ballad prefix controller input | `74e157963570e395124ec24a0f587cdfa8557bec3fbf2111bb66c6801d75b57d` |
+| Ballad prefix frame trace | `f681f86cd3846f69c26991d8c1c4f6e196c5433eb52258eab637bdf1126d51e6` |
+| Ballad-to-D4 suffix | `dda4daf76c85fad6f4360cd5bad7681babe8048c6815bd3f30c0b24dec8f09c6` |
+| Full controller input | `b88dc2de6011a681f874f2809cec21fb4e91a1edb251f5a97ccfdf8a9fc68401` |
+| Full Java frame trace | `cacda460b975f58010408550fd6552efa395648fb601987b65c33c5ffbe9c036` |
+
+The five ROM-backed tests in `MarinBalladRomTest`, `DesertLanmolaTest`,
+and `AnglersTunnelEntranceTest` passed. The staged PyBoy 2.8.1 waterfall
+probe reproduced the no-key refusal, drain milestones, movement release
+at +489, and the same D4 destination.
