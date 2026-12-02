@@ -223,3 +223,6 @@ The five ROM-backed tests in `MarinBalladRomTest`, `DesertLanmolaTest`,
 and `AnglersTunnelEntranceTest` passed. The staged PyBoy 2.8.1 waterfall
 probe reproduced the no-key refusal, drain milestones, movement release
 at +489, and the same D4 destination.
+
+The [connected D4 interior replay](fresh-ballad-d4-interior.md) extends
+this recording through the dungeon map and three chest keys.
