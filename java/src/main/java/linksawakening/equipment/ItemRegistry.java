@@ -83,6 +83,10 @@ public final class ItemRegistry {
             if (item == EquipmentItem.none()) {
                 continue;
             }
+            boolean equipped = id == itemAId || id == itemBId;
+            // A blade put away through the inventory cannot keep charging or
+            // come back drawn on a later equip. Putting it away is no spin input.
+            if (!equipped && item instanceof Sword sword) sword.releaseHoldWithoutSpin();
             boolean held = (id == itemAId && aHeld) || (id == itemBId && bHeld);
             if (!hasFrame) {
                 item.tick(held);

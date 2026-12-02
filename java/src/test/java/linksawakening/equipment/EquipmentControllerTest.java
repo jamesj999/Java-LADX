@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_A;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_B;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN;
@@ -55,6 +56,37 @@ final class EquipmentControllerTest {
         assertEquals(1, sword.releases);
         assertEquals(1, bombs.presses);
         assertEquals(1, bombs.heldTicks);
+    }
+
+    @Test
+    void puttingAwayAHeldSwordClearsItsChargeAndFacingLock() {
+        InputState input = new InputState();
+        InputConfig keys = new InputConfig(1, 2, 3, 4, 5, GLFW_KEY_A, GLFW_KEY_B);
+        PlayerState player = new PlayerState();
+        player.inventory().setItemA(InventoryItem.HOOKSHOT.romValue());
+        player.inventory().setItemB(InventoryItem.SWORD.romValue());
+        ItemRegistry registry = new ItemRegistry();
+        Sword sword = new Sword(Sword.Assets.animationOnly());
+        registry.register(InventoryItem.SWORD.romValue(), sword);
+        EquipmentController controller = new EquipmentController(input, keys, player, registry);
+
+        input.onKeyEvent(GLFW_KEY_B, GLFW_PRESS);
+        controller.dispatchButtonEdges();
+        for (int frame = 0; frame < 60; frame++) controller.tickEquippedItems(frame);
+        assertEquals(Sword.STATE_HOLDING, sword.state());
+        assertEquals(Sword.MAX_CHARGE, sword.charge());
+        assertTrue(sword.locksTopDownFacing());
+
+        player.inventory().setItemB(InventoryItem.SHIELD.romValue());
+        input.onKeyEvent(GLFW_KEY_B, GLFW_RELEASE);
+        input.tickEdges();
+        for (int frame = 60; frame < 68; frame++) controller.tickEquippedItems(frame);
+        player.inventory().setItemB(InventoryItem.SWORD.romValue());
+        controller.tickEquippedItems(68);
+        assertEquals(Sword.STATE_NONE, sword.state());
+        assertEquals(0, sword.charge());
+        assertFalse(sword.spinAttackActive());
+        assertFalse(sword.locksTopDownFacing());
     }
 
     @Test
