@@ -114,6 +114,11 @@ final class CatfishMawRouteTest {
     }
 
     @Test
+    void reachesUndergroundRoosterAfterEarningCoralTriangle() throws Exception {
+        replayEntrance(RouteEnd.ROOSTER_GRAVE);
+    }
+
+    @Test
     void visibleTailSegmentRecoilUsesTheParentPosition() throws Exception {
         replayEntrance(RouteEnd.TAIL_CONTACT);
     }
@@ -122,7 +127,8 @@ final class CatfishMawRouteTest {
         KEYHOLE,
         TAIL_CONTACT,
         FIGHT,
-        CORAL_TRIANGLE
+        CORAL_TRIANGLE,
+        ROOSTER_GRAVE
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -818,8 +824,9 @@ final class CatfishMawRouteTest {
                     }
                     case "c8" -> {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
-                        if (end == RouteEnd.CORAL_TRIANGLE) {
+                        if (end == RouteEnd.CORAL_TRIANGLE || end == RouteEnd.ROOSTER_GRAVE) {
                             replayFaceShrineKey(h);
+                            if (end == RouteEnd.ROOSTER_GRAVE) replayRoosterGrave(h);
                             return;
                         }
                     }
@@ -976,6 +983,51 @@ final class CatfishMawRouteTest {
                 }
             }
         }
+    }
+
+    private static void replayRoosterGrave(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+        assertEquals(2, player.progression().ocarinaSongFlags());
+        assertEquals(1, player.progression().selectedSongIndex());
+        assertEquals(InventoryItem.BOMBS.romValue(), player.inventory().itemA());
+        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
+        assertTrue(player.inventory().owns(InventoryItem.OCARINA.romValue()));
+        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/rooster-grave.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "instrument-exit" -> assertRoutePosition(h, 0, 0x8C, 56, 64);
+                    case "manbos-pond", "pond-return" -> assertRoutePosition(h, 0, 0x45, 56, 96);
+                    case "mabe" -> {
+                        assertRoutePosition(h, 0, 0x92, 20, 128);
+                        assertEquals(
+                                InventoryItem.POWER_BRACELET.romValue(),
+                                player.inventory().itemA());
+                        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+                        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+                    }
+                    case "grave-stairs" -> {
+                        assertRoutePosition(h, 0x1F, 0xF4, 88, 37);
+                        assertEquals(0x20, session.dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+                    }
+                    default -> throw new IllegalArgumentException("Unknown rooster grave checkpoint: " + fields[2]);
+                }
+            }
+        }
+        assertRoutePosition(h, 0x1F, 0xE4, 88, 85);
+        var skeleton = h.entity(0xDC);
+        assertNotNull(skeleton);
+        assertEquals(80, skeleton.x());
+        assertEquals(64, skeleton.y());
+        assertFalse(session.story().followerFlags().roosterFollowing());
     }
 
     private static void assertFacadeHit(TradeSequenceHarness h, int hits) {

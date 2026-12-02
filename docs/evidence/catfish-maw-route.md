@@ -1570,3 +1570,59 @@ tiles, and `$A1` chest object with key flag 1 and dialog `$A9`. The
 comparison covers those checkpoints from the staged water hole. The
 fresh-file return from the Hookshot award and frame timing are covered
 only by the Java replay.
+
+## Joined instrument exit and rooster grave
+
+The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)
+continues from the Coral Triangle award at `$05:$B5`. It uses the same
+staged D5 entrance as the joined Facade replay. At the handoff, the
+game has Bombs on A, Roc’s Feather on B, the Ocarina in subscreen slot 0
+and the earned level-two Bracelet in slot 4. The learned song mask is
+`$02` and the selected index is 1, Manbo’s Mambo. All actions after the
+D5 setup come from controller input.
+
+Link dismisses the award and hint dialogs and takes the instrument warp.
+He equips the Ocarina and plays Mambo to reach the pond. The recorded
+southern attempt reaches `$94` and `$A4`. Pulling the two plants in
+`$94` lets Link reach X=84, where westward walking and Feather jumps
+stall. A southern detour enters `$A4`, where the west edge is blocked
+at the tested positions. Link plays Mambo again and takes the forest
+route through `$44–$42`, `$52`, `$62–$60`, `$70–$A0`, and
+`$A1–$A2`. The recording preserves the detour and the successful
+recovery. Link uses the Bracelet to clear obstacles and pushes up at the
+vane. He stops near the still-dormant rooster in the grave.
+
+| Input frames after the award checkpoint | Observed checkpoint |
+| ---: | --- |
+| 2,699 | Normal instrument warp settles in overworld `$8C` at (56,64). |
+| 4,187 | Mambo reaches room `$45` at (56,96). |
+| 11,660 | Mambo returns Link to the pond with 44 health units. |
+| 18,083 | Mabe room `$92` entered from the south at (20,128), Bracelet on A and vane flag clear. |
+| 18,476 | Grave stairs lead to `$1F:$F4`; the vane's room status bit `$20` is set. |
+| 18,725 | Link stops at (88,85) in `$1F:$E4`, near skeleton actor `$DC` at (80,64), with 12 health units. |
+
+The 347 commands cover 18,725 input frames. The `buttons frames`
+serialization has SHA-256
+`87526e8293b067da0c21f675d0e6f8bac1e2937d92780fdb15c1d48dd20e3bc0`.
+The annotated file has SHA-256
+`3c04d66ce48f482ff1fa4710934c7758bca9dbeb614d863233b24fc52b73a042`.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.reachesUndergroundRoosterAfterEarningCoralTriangle')
+```
+
+The instrument exit matches the destination encoded in the
+[ROM room data for B5](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L4893).
+The bounded original-ROM check used English DX v1.0 in PyBoy with
+a fresh file with a redirected opening-house exit to overworld `$92`
+at (88,104), and staged the Bracelet on B and song flags at `$02`.
+Each run started from that same village snapshot with its respective
+bracelet level staged before pressing Up. At level one, 300 Up frames
+and 65 idle frames left Link at (88,90) with room status `$80`.
+At level two, holding Up reached `$1F:$E4` on frame 273. After 65
+idle frames, village status was `$A0` and skeleton actor `$DC` was
+at (80,64). This checks the vane gate, underground destination and actor
+against the ROM. The D5-to-Mabe journey and the checkpoint frames in
+the table are Java evidence. Revival needs the Frog’s Song, which
+the connected starting inventory did not have.
