@@ -643,3 +643,66 @@ covers the C6 block and B6 chest with separate inputs.
 | B6 Nightmare Key input suffix | `f00e700e0f00160d04fa01c933f63101281bfa31ee5456a098b0d98c2cd82962` |
 | Full Java input | `97aa393ccbcac6bbc393d829b2819281985bf273bcfa18049ac9125174c1b2b6` |
 | Full stock Java trace | `f90aa12ecf422aa2fdf3c2517b498a9527a2b6e1957d5cd9ed30ea9e70fa204a` |
+
+## Fresh-file Facade clear and Coral Triangle
+
+The [controller suffix](../../tools/key-cavern/fresh-face-shrine-coral-triangle-java.tsv)
+appends to the complete Java input from `00eb2ac7` at frame 836,971 with
+the B6 Nightmare Key, 60 health units and 19 bombs. Link plays Manbo’s
+Mambo in B6, takes the Smasher warp from D4 to C5, and jumps for the
+floating bombs in BD. He moves the stair statue and crosses DB and DA
+to C3, then takes the south exit into CA.
+
+The first CA clear opens the east shutter, but the tractor pulls Link onto
+the D4 warp. The recording keeps that detour. Link repeats the basement
+crossing, clears CA again and follows the east wall south to the shutter.
+The [staged arena approach](../../tools/face-shrine/facade-arena-java.tsv)
+and [joined Nightmare door route](../../java/src/test/resources/catfish-maw/face-shrine-nightmare-door.txt)
+guide the CB bomb placement and pit crossings. Link uses the earned key
+at C4, enters BC with Bombs on A and Roc’s Feather on B, and follows the
+[joined fight timing](../../java/src/test/resources/catfish-maw/face-shrine-facade.txt)
+for five placements. After collecting the heart, he walks north into B5
+and stops as the award dialog opens.
+
+| Frame | Fresh Java checkpoint | Health | Bombs |
+| ---: | --- | ---: | ---: |
+| 836,971 | B6 Nightmare Key awarded at (56,76) | 60 | 19 |
+| 838,992 | Manbo’s Mambo settles in D4 with the Nightmare Key | 60 | 19 |
+| 839,695 | First BD refill collected | 60 | 29 |
+| 842,393 | CA tractor warp returns Link to D4 | 48 | 29 |
+| 843,142 | Second BD refill brings the bomb count to its cap | 48 | 30 |
+| 845,185 | CB reached through CA’s east shutter | 36 | 30 |
+| 845,793 | One bomb clears the CB Wizrobe | 36 | 29 |
+| 846,329 | C4 reached at (80,112) | 36 | 29 |
+| 846,646 | C4 north door is open with tiles `$43/$44`, previously `$A4/$A5` | 32 | 29 |
+| 846,676 | BC doorway crossed with Facade at (80,72) | 32 | 29 |
+| 848,224 | Fifth bomb leaves Facade dying | 16 | 24 |
+| 849,110 | Heart Container at (80,72) | 16 | 24 |
+| 849,315 | Heart collected, nine maximum hearts and BC status `$AC` | 50 | 24 |
+| 849,624 | Coral Triangle awarded in B5, status `$90` and dialog `$105` | 72 | 24 |
+
+Set `b6_key_route` to the full input through frame 836,971, `ROM` to
+the local English DX v1.0 ROM, and `out` to a local output directory.
+
+```sh
+cat "$b6_key_route" tools/key-cavern/fresh-face-shrine-coral-triangle-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The suffix adds 273 fixed controller commands over 12,653 frames. Stock
+`OpeningRouteCapture` completed 11,444 checkpoints and 849,624 frames.
+The full input preserves the B6 recording byte for byte. The first
+836,971 trace rows match the B6 stock trace byte for byte, and the full
+stock trace matches the discovery trace. Read-only discovery diagnostics
+recorded the bomb counts, door tiles and award status. The instrument
+exit and an original-ROM replay of this input were outside the
+verification scope.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 836,971 | `97aa393ccbcac6bbc393d829b2819281985bf273bcfa18049ac9125174c1b2b6` |
+| Stock Java trace prefix through frame 836,971 | `f90aa12ecf422aa2fdf3c2517b498a9527a2b6e1957d5cd9ed30ea9e70fa204a` |
+| Coral Triangle input suffix | `34f43d6048f3f3f8d1a0a7543e92209e617a31253486f8e31720af363f1627d7` |
+| Full Java input | `795ac238e6535a28a7feaba45c4adf3055234988f0e9d78dcaea0b550027231f` |
+| Full stock Java trace | `4299832eb21740457c341498d01837437911aa1f764265c8a6a81ec78b82d0d7` |
