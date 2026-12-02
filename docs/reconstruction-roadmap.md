@@ -192,7 +192,7 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
-- Fresh-file verification beyond the D3 Bell award remains open.
+- The fresh-file replay returns to overworld B5 after the Bell performance. The onward route to Marin remains open.
 
 ## How verification works
 

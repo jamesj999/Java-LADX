@@ -445,3 +445,20 @@ suffix was verified in Java.
 | Bell suffix | `4ef793a02cf93a06f34f94c9cf3319824a46fd54e22689b9a562c01c08882b71` |
 | Full controller input | `2b238b09d227a6741e02a7abb8b4844df987a2d799030073148f092ce316370a` |
 | Full frame trace | `ea81772963a891192c587646fe732b3722a8a95a9439a6799f99917a949969de` |
+
+## Fresh-file return from the Bell
+
+Append `tools/key-cavern/fresh-bell-exit-java.tsv` to the full Bell input
+and run the same stock capture. The suffix uses the performance wait and
+dialog inputs from the existing instrument replay. Link plays the Bell,
+dismisses the waterfall hint, and returns to the Key Cavern exterior.
+The first overworld trace row has frame index 231130, room B5 and
+position (104,34). At checkpoint 3721, the dialog is closed, loading is
+complete and Link has 48 health. All 229,560 prior frame rows match the
+Bell capture byte for byte. This extension was played in Java.
+
+| SHA-256 | Java |
+| --- | --- |
+| Exit suffix | `57fd3f0928880f4adae51a79b347f7e261b095c4856882fcf070e5e3b10287bb` |
+| Full controller input | `1a7c5544b28b2f946995d76873f37eec47bcbabd9cb16de1fd069000aee17d0b` |
+| Full frame trace | `a1e4192a79090404d5af01436e1e6049860be9a8ac248ad4eddeca505250ff71` |
