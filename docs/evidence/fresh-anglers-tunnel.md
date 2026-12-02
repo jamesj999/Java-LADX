@@ -86,3 +86,64 @@ cases. Capture frames were kept outside the repository.
 | Basement-attempt suffix | `4209805dac8cda397c91f09a67c1e8b38b3247ef779ada8da4e96a30fb31f0bc` |
 | Full basement-attempt input | `90db25d6d3fd638805d7d06ece81accc7563d7578df26f4cdc03b8c157fb5df0` |
 | Basement-attempt partial trace, 416,401 frames | `11bcf9461c3e1bce44047ef139d8750776fa59a3c68f1e7dd13ebdfc80a602f8` |
+
+## Dry route to Cue Ball on develop `52b5457e`
+
+Append the [Cue Ball attempt](../../tools/key-cavern/fresh-angler-cue-ball-attempt-java.tsv)
+to the full south-passage input. From `$72`, a Pegasus Boots and Feather
+jump reaches `$6D`. Two Feather jumps past the enemies and a turn onto the
+north path lead to `$67` and the fourth small-key chest in `$68`. Link earns
+the key at (43,58) with half a heart. The route leaves the flooded basement
+for after Flippers.
+
+Link dies to enemies after opening the chest and retains the fourth key
+through the normal Continue menu. A first attempt at the lower east shutter in `$77`
+ends in another Game Over. After Continue, Link equips the shield and sword
+to clear the beetles and Zol and take the opened shutter. From `$78` he
+uses the Boots and Feather across to `$79`, then goes north through `$75`.
+In `$70` he clears the gels before the northward dash-jump to `$6A`.
+He reenters `$69` along the top bank and spends the fourth key on the
+north door into `$64`.
+
+Link enters Cue Ball's room with 12 health units. The recorded fight
+faces up at (83,111) and uses the four-frame sword presses and eleven-frame
+gaps from the [staged D4 controls](anglers-tunnel-interior-route.md).
+Cue Ball reaches the south leg of its patrol and starts spinning near
+Link. Link loses the remaining health in `$64` with Cue Ball still active.
+A separate timing probe from (103,115) landed a hit but lost eight of the
+12 health units during the first south-leg pass. The recorded failure
+establishes where the controller route stops. A Cue Ball defeat and the
+Flippers pickup remain open.
+
+```sh
+cat "$out/java-angler-interior.tsv" tools/key-cavern/fresh-angler-cue-ball-attempt-java.tsv \
+  > "$out/java-angler-cue-ball.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-angler-cue-ball.tsv" \
+  -PopeningOutput="$out/java-angler-cue-ball")
+```
+
+The stock Java capture reproduced the original 415,706-frame south-passage
+trace byte for byte, then completed 5,809 total input checkpoints before
+reporting `Route ended before Link continued`. The rows below use zero-based
+trace frame numbers.
+
+| Frame | Room | Observation |
+|---:|:---:|---|
+| 415,705 | 72 | South-passage handoff, (100,106), 4 health units |
+| 416,368 | 68 | Fourth chest key acquired |
+| 416,877 / 419,254 | 7A | Continue restores health and retains the key |
+| 420,798 | 78 | East shutter crossing after clearing the enemies in 77 |
+| 423,746 | 69 | Fourth key spent at the north door |
+| 423,769 | 64 | Cue Ball room entered with 12 health units |
+| 424,010–424,024 | 64 | Link loses one health unit every two frames at (83,111) during the first spin |
+| 424,108 | 64 | Health reaches zero at (83,111) with Cue Ball still active at (92,103) |
+
+`java-angler-interior.tsv` is the full south-passage input from the
+reproduction section above.
+
+| Recording | SHA-256 |
+|---|---|
+| Cue Ball attempt suffix | `9d558ce6a187e1af9d607b3265c62c11468199fe13f4b0f354f2e7e437e5ebfe` |
+| Full fresh Cue Ball attempt | `5c5261db9b5940f9d416b8489facedb1f8086637dd25fc971d0e1ccc82a460e8` |
+| Stock partial trace, 424,109 frames | `f00affd5ff9fa208cf807527292cabed344ae29b64874e06ee143598b2f8a890` |
