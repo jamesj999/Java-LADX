@@ -121,7 +121,8 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
             route += Path(__file__).with_name(name).read_text().splitlines()
         if rod_switch:
             end = next(i for i, row in enumerate(route) if row.endswith("\tbothkeys"))
-            route[end + 1:] = Path(__file__).with_name("rod-switch-rom.tsv").read_text().splitlines()
+            route[end + 1:] = [row for name in ("rod-switch-rom.tsv", "rod-collection-rom.tsv")
+                               for row in Path(__file__).with_name(name).read_text().splitlines()]
         elif blaino_defeat:
             end = next(i for i, row in enumerate(route) if row.endswith("\tupper37"))
             route[end + 1:] = Path(__file__).with_name("blaino-defeat-rom.tsv").read_text().splitlines()
@@ -185,6 +186,7 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                 assert mem[0xFFF6] == 0x3E and not slots(0x1F) and mem[0xDBD0] == 0
             elif checkpoint == ["keydrop3e"]:
                 assert mem[0xFFF6] == 0x3E and slots(0x30) and mem[0xDBD0] == 0
+                assert not slots(0x1F)
             elif checkpoint == ["thirdkey"]:
                 assert mem[0xFFF6] == 0x3E and mem[0xDBD0] == 1 and not slots(0x30)
             elif checkpoint == ["reentry45"]:
@@ -217,7 +219,7 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                     assert (mem[0xFF98], mem[0xFF99]) == (116, 104)
                     assert 6 not in mem[0xDB00:0xDB0C]
                 if checkpoint == ["hooked43"]:
-                    assert (mem[0xFF98], mem[0xFF99]) == (55, 91)
+                    assert (mem[0xFF98], mem[0xFF99]) == ((54, 90) if rod_switch else (55, 91))
             elif checkpoint == ["statuekey"]:
                 assert mem[0xFFF6] == 0x41 and mem[0xDBD0] == 1 and not slots(0x30)
             elif checkpoint == ["spent42"]:
@@ -233,16 +235,24 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                 assert mem[0xFFF6] == 0x37 and mem[0xFFF9] == 0 and mem[0xDB5A] > 0
             elif checkpoint == ["blaino"]:
                 assert mem[0xFFF6] == 0x3F and slots(0xBE) and mem[0xDB5A] > 0
-            elif blaino_defeat and checkpoint and checkpoint[0].startswith("blaino-hp"):
+            elif (blaino_defeat or rod_switch) and checkpoint and checkpoint[0].startswith("blaino-hp"):
                 boss, = slots(0xBE)
                 assert mem[0xFFF6] == 0x3F and mem[0xC360 + boss] == int(checkpoint[0][-1])
-                assert mem[0xDB5A] == 4
+                assert mem[0xDB5A] == (28 if rod_switch else 4)
             elif checkpoint == ["blaino-clear"]:
                 assert mem[0xFFF6] == 0x3F and not slots(0xBE)
                 assert mem[0xDA3F] & 0x20 and any(mem[0xC290 + i] in (1, 2) for i in slots(0x61))
             elif checkpoint == ["rod-shutter"]:
                 assert mem[0xFFF6] == 0x37 and (mem[0xFF98], mem[0xFF99]) == (106, 125)
                 assert mem[0xD757:0xD75A] == [0xDC] * 3 and mem[0xD724] == 0xA0
+            elif checkpoint == ["rod-switch-shutter"]:
+                assert mem[0xFFF6] == 0x37 and (mem[0xFF98], mem[0xFF99]) == (106, 125)
+                assert mem[0xD6FB] == 2 and mem[0xD724] == 0xA0
+                assert 7 not in mem[0xDB00:0xDB0C]
+            elif checkpoint == ["magic-rod"]:
+                assert mem[0xFFF6] == 0x37 and (mem[0xFF98], mem[0xFF99]) == (55, 41)
+                assert mem[0xD6FB] == 2 and mem[0xD724] == 0xA1
+                assert 7 in mem[0xDB00:0xDB0C] and mem[0xDB5A] == 28
             elif checkpoint == ["crystal52"]:
                 assert mem[0xFFF6] == 0x52 and slots(0x66)
                 assert mem[0xD6FB] == 2 and mem[0xDB4D] == 0

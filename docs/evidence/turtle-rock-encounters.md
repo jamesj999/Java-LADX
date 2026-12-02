@@ -693,10 +693,9 @@ The $5A lava puzzle resets on re-entry. A short Boots and Feather jump
 takes Link east from the north passage to (107,26), then he circles
 to the east of the moving block, refills the lava and returns to
 (41,58) with both keys and 16 health. The two staged bombs are spent.
-The subsequent manual continuation reached $45 and the upper $3E ledge
-with 24 health. The prior Gibdo fight inputs only reduced the two
-actors to 4 and 5 HP, leaving Link with 16 health at (85,65). That
-branch has yet to rejoin the Blaino defeat. The alternative west exit
+The first manual continuation reached the upper $3E ledge with 24
+health. Applying the prior Gibdo inputs only reduced the two actors to
+4 and 5 HP, leaving Link with 16 health at (85,65). The alternative west exit
 from $52 into $51 reached the east ledge of $50, where the tested
 crossings fell into lava. The $51 stair led to the ice blocks in $63.
 
@@ -707,6 +706,45 @@ cell $13 changed from $A0 to $A1 and item $07 appeared in the inventory.
 This verifies the chest and its approach under the lowered-block state.
 The continuous defeat replay and the continuous switch branch make no
 state writes after setup.
+
+## Continuous switch branch through Magic Rod collection
+
+The controller replay now continues from `switch-return` through the
+same sequence of key blocks and stairs to Blaino. It equips the sword
+alongside the Feather on the upper $3E ledge. The adapted fight clears
+both Gibdos, collects room drops, and recovers the third key with 40
+health. On the $45 return, the second bomb is placed facing down at
+(52,63). At $48, moving two more frames north before placing the bomb
+opens the hidden exit. The original placement one pixel farther south
+spent the bomb with the wall still closed.
+
+| Checkpoint | No-toggle ROM X,Y and health | Switch ROM X,Y and health |
+| --- | --- | --- |
+| $45 entry | (80,111), 32 | (80,111), 32 |
+| $3E ledge | (80,106), 24 | (83,106), 24 |
+| Third key in $3E | (38,52), 8 | (37,54), 40 |
+| $43 upper entry with one key | (11,33), 4 | (11,33), 28 |
+| $43 Hookshot landing | (55,91), 4 | (54,90), 28 |
+| $37 stair approach | (40,80), 4 | (40,80), 28 |
+| $3F Blaino entry | (44,19), 4 | (44,19), 28 |
+| $37 shutter approach | (106,125), 4 | (106,125), 28 |
+
+The old fight inputs on this branch depleted Link's health with Blaino
+still at 8 HP. The new input lands eight one-point sword hits and keeps
+Link at 28 health. The hit positions, in order, are (44,23), (44,15),
+(68,47), (117,83), (140,64), (104,31), (82,30), and (60,26).
+Blaino clears, $DA3F changes from $84 to $A4, and the dungeon warp
+activates. In $37, two northward Feather jumps along the eastern lane
+reach (120,45). Link crosses west and opens the chest from (55,41),
+two pixels south of the staged pickup. Tile $D724 changes from $A0 to
+$A1, inventory item $07 appears, and the switch remains at 2.
+
+PyBoy snapshots were used during pathfinding. The recorded replay was
+verified from the existing entrance setup in a fresh emulator instance
+using only controller inputs after setup. The recording contains 2,833
+joined rows spanning 40,862 frames after the shared entrance sequence.
+The no-toggle defeat replay produced the same checkpoint output as
+before.
 
 The Java diagnostic takes the first ten ROM fight input rows after
 equipping the sword at the same $37 checkpoint. On row 9, Link and Blaino
@@ -739,12 +777,14 @@ to $57 and replaces the rows after `upper37`.
 | Recording | Suffix SHA-256 | Joined input SHA-256 |
 | --- | --- | --- |
 | [ROM defeat](../../tools/turtle-rock/blaino-defeat-rom.tsv) | `c57560e72dfccd86616f40b8f4f6393512691167586ec6b9f76f7ddfada91384` | `0095c1c765b6446c2ef41e60807eafb366da07aab08d9907228cb50db9adaac8` |
-| [ROM switch](../../tools/turtle-rock/rod-switch-rom.tsv) | `ee706e84a1c1da2e6beffb7e7f350358b8561455f60b57a56546b6581ecd80a4` | `598ba1917e54efee4857ac72df09db6ae30772e152db1fab76331c0a4469cc15` |
+| [ROM switch through return to $5A](../../tools/turtle-rock/rod-switch-rom.tsv) | `ee706e84a1c1da2e6beffb7e7f350358b8561455f60b57a56546b6581ecd80a4` | `598ba1917e54efee4857ac72df09db6ae30772e152db1fab76331c0a4469cc15` |
+| [ROM Magic Rod collection](../../tools/turtle-rock/rod-collection-rom.tsv) | `c6e5c2f28457e34869b19390e3ea18883a2e1983a2992b89e30a11d06a3f4bd8` | `64a991b35038ea29b4a75840fc3711d8a53a7bfa70d635049dbfefe88d2be6be` |
 | [Java Continue diagnostic](../../tools/turtle-rock/blaino-continue-java.tsv) | `dc99074081c0abbbfb9385392661ca6067e17ae87138a288732ffb9b36f4f288` | `fc62f0e5904b5a725aee0b94ebdac9ccb46c18991860d132ad44bfccc90519c8` |
 
 The joined fight and Continue hashes use the west route through
 `room45`, then the refill, bomb wall, Gibdos, third key and the original
 Blaino route through `upper37` before the new suffix. The switch hash
 uses the west route through `bothkeys` followed by the switch suffix.
+The Magic Rod hash adds the collection suffix to that sequence.
 All joined hashes omit comments and blank rows and use LF, including
 the last newline.
