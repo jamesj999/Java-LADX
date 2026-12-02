@@ -86,9 +86,11 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   Live trajectories, damage and pictures still differ. Earlier
   [fixed-pose and injected-handler comparisons](evidence/slime-eye-half-motion.md)
   remain scoped to those encounters.
-- The Angler Key opens the waterfall in overworld room `$2B`. The drained
-  cliff approach from `$1B` reaches D4 before and after reopening the save.
-  [Waterfall and entry evidence](evidence/angler-key-waterfall.md)
+- The fresh-file Java replay carries the Angler Key from Yarna Desert to
+  the waterfall in overworld `$2B`, then crosses the drained cliff from `$1B`
+  and enters Angler’s Tunnel. A staged Java test also verifies the cliff and
+  entrance after reopening the save.
+  [Waterfall and entry evidence](evidence/angler-key-waterfall.md#fresh-java-route-from-yarna-desert-to-d4)
 - From a staged post-D4 start, Java and the original ROM take the ghost through the house and back to its grave using Manbo’s Mambo. A second start at the lakeshore connects the flipper dive, both tunnel rooms and the D5 doorway at (80,124). [Ghost escort and D5 entrance checkpoints](evidence/ghost-escort.md)
 - A staged D4 entrance replay earns four small keys and the Flippers, defeats
   Cue Ball, and solves both glint rooms. Link rides the Thwomp to the ladder
