@@ -128,7 +128,7 @@ drop on the C3 key block. It stops at the next locked block in C6. The ROM
 event table lists B4's kill-all Small Key drop ($81), and the entity table
 places two Wizrobes there. The original recording ends there. The B4 branch below collects the drop.
 
-## B4 Wizrobe key branch and staged continuation
+## B4 Wizrobe key branch
 
 `b4-java.tsv` forks from the existing entrance inputs immediately after
 `crystal-restored` at input frame 8271. Link keeps the 50 rupees and earned
@@ -150,25 +150,64 @@ Bombs equipped. It kills the same two Wizrobes, observes the $30 drop at
 (40,60) and collects it. Java spent three bombs including a miss. The
 staged ROM inputs spent two bombs.
 
-The Java test then stages C6 at (28,34) in the same session. It carries
-the earned B4 key into C6, spends it on block $11 and changes the tile
-from $DE to $0D. Controller inputs continue north through BE to B6,
-clear the west approach pots, and throw a pot to earn the Nightmare Key.
-The equivalent ROM check stages C6 at the same position with one Small
-Key, then uses controller inputs through B6. It verifies the block tile
-and both Small Key counters, and checks the B6 chest and both Nightmare
-Key flags. The button timings differ between recordings.
-
-Java stages the C4 approach with the earned B6 key and stops at the
-opened door. PyBoy stages C4 and its key flags separately. The existing
-Java recording through the closed C6 block remains available. To complete
-the continuous route, BB still needs a controller path into the C6
-approach, and B6 needs a controller path back to C4. The test uses
-position and room staging for those two links. Neither Java stage writes
-the earned key flags.
+The staged ROM verifier also starts in C6 at (28,34) with one Small Key.
+Controller inputs spend it on block $11, changing the tile from $DE to $0D,
+then continue north through BE to B6 and throw a pot at the Nightmare Key
+chest. The verifier checks the block tile, both Small Key counters, the B6
+chest and both Nightmare Key flags.
 
 The Java B4 branch TSV SHA-256 is
 `bb6585a0bd01bcadd0367a4b25c565dc64e58a51e154b53fd7197466657ad4da`.
+
+## Controller return from BB and C0 crystal discrepancy
+
+The Java B4 route continues from BB at (24,23) with one Small Key, Bombs
+and Roc's Feather equipped, and zero bombs. Controller inputs take the
+upper corridor through BA and B9 back to B3, collect the bomb refill and
+strike the B3 crystal so Link can cross B2. Link goes through B8 to C0
+and throws a bomb south over the raised row to the crystal at (24,112).
+This return uses the earned inventory and position throughout.
+
+| Java input frame | Checkpoint |
+|---:|---|
+| 17868 | Sword hit in B3 sets the switch state to 2 |
+| 19523 | Link enters C0 with the B4 key and switch state 2 |
+| 20820 | One thrown bomb is active near the C0 crystal |
+| 20932 | The explosion changes the switch state to 0 |
+| 20948 | The same explosion leaves the switch state back at 2 |
+
+The second toggle leaves the raised blocks across the C1 return to the
+lower route. The focused Java replay ends in C0 with the B4 key still
+unspent. The existing B9 basement, Dodongo and closed C6 block recording
+continues to run separately.
+
+For the staged English DX v1.0 comparison, start in C0 with Link at
+(23,63), the Powerful Bracelet on A, Bombs on B, and switch state 2 at
+`$D6FB`. The following inputs place, lift and throw a single bomb and
+let it expire while Link stays in C0. The bomb reached (22,116).
+The switch changed to 0 on the final right input and stayed there through
+the 100 idle frames. In a second trial with the final right input extended
+to 85 frames, Link entered C1 with switch state 0.
+
+```text
+down 1
+b 1
+none 22
+b 1
+none 24
+down 1
+b 1
+none 45
+down 1
+b 3
+right 112
+down 16
+right 14
+none 100
+```
+
+The Java return TSV SHA-256 is
+`0b41c6b1f1d38114b8f80608434c8543ea72b86736c78fd8a7e45fb8252ec312`.
 
 ## Staged B6 reward and C4 door
 
