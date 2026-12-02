@@ -7,7 +7,7 @@ import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.RoomEntityCombatRules;
 import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
-import linksawakening.world.entity.event.WeightChainCell;
+import linksawakening.world.entity.event.RoomObjectChange;
 import linksawakening.world.entity.motion.RomVectorMath;
 
 /** Paired counterweights, bank $07:61D2. The partner is selected by ROM placement order. */
@@ -59,7 +59,7 @@ final class SideViewWeightHandler {
             // The handler draws at the cached pre-move coordinate.
             if ((weight.y() & 15) == 0 && speed[slot] != 0) {
                 int location = ((weight.y() - 16) & 0xF0) | ((weight.x() - 8) >> 4);
-                frame.emit(new WeightChainCell(location, speed[slot] > 0));
+                frame.emit(new RoomObjectChange(location, speed[slot] > 0 ? 0x4D : 0x04));
             }
             break;
         }

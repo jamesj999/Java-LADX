@@ -33,6 +33,7 @@ import linksawakening.world.entity.event.MadamMeowMeowFullHealRequest;
 import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.OwlEventCompletion;
 import linksawakening.world.entity.event.RichardProgressEvent;
+import linksawakening.world.entity.event.RoomObjectChange;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
@@ -46,7 +47,6 @@ import linksawakening.world.entity.event.TractorPull;
 import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
-import linksawakening.world.entity.event.WeightChainCell;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 
@@ -179,8 +179,8 @@ public final class EntityEffectConsumption {
         return events.drainChannel(GhostQuestEvent.class, "ghostQuestEvents");
     }
 
-    public List<WeightChainCell> consumeWeightChainCells() {
-        return events.drainChannel(WeightChainCell.class, "weightChainCells");
+    public List<RoomObjectChange> consumeRoomObjectChanges() {
+        return events.drainChannel(RoomObjectChange.class, "roomObjectChanges");
     }
 
     public List<HoleFilled> consumeHolesFilled() {

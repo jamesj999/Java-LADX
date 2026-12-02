@@ -24,7 +24,7 @@ In D2, clearing the three qualifying enemy slots left the Anti-Fairy active and 
 
 46 focused tests passed across KanaletLeafRoomTest, EntityRuntimeKanaletTest, CrowRuntimeTest, BomberSpawnTest, EntityRuntimePickupsTest and RoomSessionStoryTest. The house opening replay matched the pre-change replay byte for byte across the trace and checkpoint captures. The route reported 22 checkpoints and finished outdoors in A2 at (88,82) with shield level one. Route SHA-256 was `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`; state trace SHA-256 was `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
 
-The bombed-wall handler releases the correct enemy but omits the ROM's debris and wall metatile redraw. The room checks establish leaf acquisition and persistence at the reward checkpoint. Castle traversal, frame-by-frame fight fidelity and a continuous five-leaf route were outside this comparison.
+At the time of this capture the bombed-wall handler released the correct enemy but omitted the debris and metatile redraw. The room checks establish leaf acquisition and persistence at the reward checkpoint. Castle traversal, frame-by-frame fight fidelity and a continuous five-leaf route were outside this comparison.
 
 ## C6 terrestrial Knight follow-up
 
@@ -118,3 +118,17 @@ The fresh Java recording finished at checkpoint 2016 after 170027 frames.
 ROM-backed regression checks passed for bush interaction, object parsing,
 room transition boundaries and doors, dungeon puzzle entities and the five
 Kanalet leaf sources.
+
+### Destroyed castle wall in C5
+
+On English DX v1.0, a PyBoy probe entered castle room C5 and set the left wall’s
+hit countdown. After two ticks, cell $32 had changed from $90 to $91. Slot 14
+held the rock debris actor ($05), slot 15 held the Sword Moblin ($14) carrying
+the leaf, and the right wall remained active. This probe staged the hit.
+The Java room regression places a bomb by the left wall, collects the Moblin’s
+leaf, and checks the four redrawn background tiles and the intact right wall.
+
+Bank $07:71C5–7246 spawns the Moblin, calls SmashRock, and replaces the room
+object. Both indoor metatile tables map $91 to tiles $08–$0B. Java uses the
+existing rock-smash animation and redraws the replacement from the user’s ROM.
+The comparison covers the object, background tile IDs and spawned actors.

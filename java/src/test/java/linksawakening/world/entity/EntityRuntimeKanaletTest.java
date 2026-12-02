@@ -10,6 +10,7 @@ import java.util.List;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.testing.TestRoms;
+import linksawakening.world.entity.event.RoomObjectChange;
 import org.junit.jupiter.api.Test;
 
 @linksawakening.testing.RequiresRom
@@ -226,6 +227,11 @@ final class EntityRuntimeKanaletTest extends EntityRuntimeTestSupport {
                 .filter(entity -> entity.loaded() && entity.type() == 0x14)
                 .findFirst()
                 .orElseThrow();
+        assertEquals(
+                List.of(new RoomObjectChange(0x34, 0x91)),
+                runtime.outbox().consumeRoomObjectChanges());
+        assertTrue(runtime.inspection().snapshot().loadedEntities().stream()
+                .anyMatch(e -> e.type() == 0x05 && e.x() == wall.x() && e.y() == wall.y()));
         assertEquals(0x48, moblin.x());
         assertEquals(0x57, moblin.y());
         assertEquals(0x3C, EntityRuntimeFixture.inspection(runtime).droppedItemForTest(moblin.slot()));

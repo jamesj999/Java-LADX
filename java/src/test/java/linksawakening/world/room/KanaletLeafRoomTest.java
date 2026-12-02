@@ -81,6 +81,17 @@ final class KanaletLeafRoomTest {
                     ? session.dungeon().overworldRoomStatusSnapshot()
                     : session.dungeon().indoorBRoomStatusSnapshot();
             assertEquals(0x10, status[room] & 0x10);
+            if (room == 0xC5) {
+                var active = session.rooms().activeRoomOrNull();
+                var views = RoomSessionInspection.component(session, RoomSessionViews.class);
+                assertEquals(0x91, views.objectAtRoomLocation(active, 0x32));
+                assertEquals(0x90, views.objectAtRoomLocation(active, 0x37));
+                int topLeft = 6 * RoomConstants.ROOM_TILE_WIDTH + 4;
+                assertEquals(8, active.tileIds()[topLeft]);
+                assertEquals(9, active.tileIds()[topLeft + 1]);
+                assertEquals(10, active.tileIds()[topLeft + RoomConstants.ROOM_TILE_WIDTH]);
+                assertEquals(11, active.tileIds()[topLeft + RoomConstants.ROOM_TILE_WIDTH + 1]);
+            }
             return;
         }
         fail("Room " + Integer.toHexString(room) + " contact frame=" + contactFrame + " entities=" + entities(session));

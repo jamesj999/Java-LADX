@@ -39,6 +39,7 @@ import linksawakening.world.entity.event.MagicRodObjectRequest;
 import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.OwlEventCompletion;
 import linksawakening.world.entity.event.RichardProgressEvent;
+import linksawakening.world.entity.event.RoomObjectChange;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
@@ -53,7 +54,6 @@ import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
-import linksawakening.world.entity.event.WeightChainCell;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
@@ -135,10 +135,10 @@ final class EntityEventChannels {
         ghostQuestEvents.add(event);
     }
 
-    private final List<WeightChainCell> weightChainCells = outbox.channel(WeightChainCell.class, "weightChainCells");
+    private final List<RoomObjectChange> roomObjectChanges = outbox.channel(RoomObjectChange.class, "roomObjectChanges");
 
-    void weightChainCell(WeightChainCell cell) {
-        weightChainCells.add(cell);
+    void roomObjectChange(RoomObjectChange cell) {
+        roomObjectChanges.add(cell);
     }
 
     private final List<HoleFilled> holesFilled = outbox.channel(HoleFilled.class, "holesFilled");

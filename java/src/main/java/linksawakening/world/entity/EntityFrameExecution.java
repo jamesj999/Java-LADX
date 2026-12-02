@@ -22,6 +22,7 @@ import linksawakening.world.entity.event.LinkFallenPoseRequest;
 import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.MamuStageCue;
+import linksawakening.world.entity.event.RoomObjectChange;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
 import linksawakening.world.entity.event.ScreenShakeRequest;
@@ -32,7 +33,6 @@ import linksawakening.world.entity.event.TradeSequenceEvent;
 import linksawakening.world.entity.event.TransientVfxRequest;
 import linksawakening.world.entity.event.WarpLinkStateRequest;
 import linksawakening.world.entity.event.WeatherVaneShift;
-import linksawakening.world.entity.event.WeightChainCell;
 import linksawakening.world.entity.event.WitchExchangeEvent;
 import linksawakening.world.entity.event.WitchRewardEvent;
 import linksawakening.world.entity.motion.RoamingEnemyMotion;
@@ -300,8 +300,8 @@ public final class EntityFrameExecution {
         events.ghostQuestEvent(event);
     }
 
-    public void emit(WeightChainCell cell) {
-        events.weightChainCell(cell);
+    public void emit(RoomObjectChange cell) {
+        events.roomObjectChange(cell);
     }
 
     public void emit(HoleFilled event) {
