@@ -188,3 +188,16 @@ existing pre-move position still selecting the object to rewrite.
 - [Java controls](../../java/src/test/resources/catfish-maw/nightmare-key-route.txt) contain 25 commands and 2,206 frames. SHA-256 `b20e4e5ccdef10b96b93cdca0b9387b5f3a11c814e951ddbcd0509d5429c8e35`.
 - [PyBoy replay](../../tools/catfish-maw/nightmare-key.py) takes the local ROM path. Run `python tools/catfish-maw/nightmare-key.py /path/to/azle.gbc` from the project root.
 - The ROM-backed `CatfishMawRouteTest` and `HookshotBridgeRuntimeTest` cover the replay and bridge regression. The entrance replay above now reaches the dive location in `$8D`.
+
+## Dive with the earned Hookshot
+
+Commands 1123 and 1124 press B for one frame and wait for 80 frames.
+From the entrance replay’s earned position (89,83) in $8D, Link arrives
+in $A3 at (89,16) with 8 health and the Hookshot still on A. The extended
+input SHA-256 is `0715c148c0a120dbff585de87e9adab398a36403b86623ce3d7af5acf8253534`.
+
+A follow-up played the independent water-hole recording’s next three
+commands unchanged. Link had 7 health after moving right for 65 frames,
+4 after swimming down for 180, and zero at (22,102) in $A3 during the
+300-frame westward swim. The connected recording stops at the live dive
+arrival. The separate $8D-to-chest verification above starts with 64 health.

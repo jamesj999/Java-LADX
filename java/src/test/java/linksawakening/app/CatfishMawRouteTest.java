@@ -97,7 +97,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void collectsHookshotAndReachesTheWaterHole() throws Exception {
+    void divesIntoThePassageWithTheEarnedHookshot() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -264,9 +264,9 @@ final class CatfishMawRouteTest {
             }
             var state = h.d().headlessState();
             assertEquals(0x04, state.map());
-            assertEquals(0x8D, state.room());
+            assertEquals(0xA3, state.room());
             assertEquals(89, state.x());
-            assertEquals(83, state.y());
+            assertEquals(16, state.y());
             assertEquals(8, state.health());
             assertEquals(0, state.nightmareKey());
             assertEquals(InventoryItem.HOOKSHOT.romValue(), player.inventory().itemA());
