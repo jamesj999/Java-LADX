@@ -1244,6 +1244,9 @@ final class RoomDoorAndObjectInteractionTest {
         assertEquals(0x08, tileIds[tileIndex + RoomConstants.ROOM_TILE_WIDTH]);
         assertEquals(0x09, tileIds[tileIndex + RoomConstants.ROOM_TILE_WIDTH + 1]);
 
+        // The downward bridge probes the terrain ahead while rewriting its current cell.
+        int nextRow = objectIndex + 0x10;
+        session.rooms().activeRoomOrNull().roomObjectsArea()[nextRow] = 0x1D;
         session.entities().tickEntities(1, 0x40, 0x40, 0, 2);
         RoomEntity movedBridge = session.rooms().activeRoomOrNull().entities().loadedEntities().stream()
                 .filter(entity -> entity.type() == HookshotBridgeMotion.ENTITY_TYPE)
@@ -1251,7 +1254,7 @@ final class RoomDoorAndObjectInteractionTest {
                 .orElseThrow();
         assertEquals(0x43, movedBridge.y());
 
-        session.rooms().activeRoomOrNull().roomObjectsArea()[objectIndex] = 0x00;
+        session.rooms().activeRoomOrNull().roomObjectsArea()[nextRow] = 0x00;
         session.entities().tickEntities(2, 0x40, 0x40, 0, 2);
         assertFalse(session.rooms().activeRoomOrNull().entities().loadedEntities().stream()
                 .anyMatch(entity -> entity.type() == HookshotBridgeMotion.ENTITY_TYPE));
