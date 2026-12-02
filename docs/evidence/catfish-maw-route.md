@@ -2732,3 +2732,41 @@ through the eastern shelf of `$1D`.
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.entersEaglesTowerWithTheFundedBirdKeyAndRooster')
 ```
+
+### Funded Eagle’s Tower entry through the Mirror Shield
+
+The [controller suffix](../../java/src/test/resources/catfish-maw/eagles-tower-mirror-shield.txt)
+starts in `$06:$0E (80,124)` after the unmodified `947308b8` entrance recording.
+It inherits four health, the Bird Key, the rooster flag, and the equipment
+and dungeon rewards of the funded Java session. The test uses the existing
+prefix setup. From tower entry it only sends controller inputs, including four
+Game Over Continues. The opened north door in `$10` persists through the last
+Continue.
+
+The [staged D7 shield route](eagles-tower-entrance-route.md#mirror-shield-pickup-in-1a)
+provides the west-gate, crystal, upstairs return and chest approach. Here Link
+uses the Pegasus Boots in the spike hall, goes through the timed gate without
+carrying the ball, and hits the first-floor crystal with the Hookshot from the
+west aisle. The last A press opens the chest.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 1,551 | The first Continue restores 40 health at the D7 entrance. |
+| 6,004 / 6,385 | Picks up the Small Key in `$10`, then spends it to enter `$0C`. |
+| 6,538 | Reaches the closed chest's stair landing in `$1A (104,48)`. |
+| 10,657 | Continues at the entrance after running out of health in the `$08` pits. |
+| 13,894 | Walks across the lowered blocks at the west edge of `$08 (6,96)` after the Hookshot strike. |
+| 15,265 | Lands in `$0B (40,64)` on the return from upstairs. |
+| 16,567 / 16,876 | Revisits the closed chest landing and anchors the Hookshot to cross to `(72,47)`. |
+| 16,923 | Opens the chest from `(56,58)` with eight health. Cell `$23` changes to `$A1`, room bit `$10` is set, and shield level rises to 2. |
+
+The 395 commands use the English DX v1.0 ROM identified above. The annotated
+suffix SHA-256 is `76cc6ee9c7bb86bb4c0fe4a26140436dc0c3aa9e2b22b8ad4a786cc820389d59`.
+The two-column input SHA-256 is
+`aac10f8479c60196ceb8c9666b844c336a7c7be5ba655f346ad0578d879abd22`.
+The linked original-ROM comparison uses the separately staged D7 route.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.collectsMirrorShieldFromFundedEaglesTowerEntry')
+```

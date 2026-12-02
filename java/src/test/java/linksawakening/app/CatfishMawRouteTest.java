@@ -1,5 +1,6 @@
 package linksawakening.app;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -9,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
@@ -153,6 +155,11 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.EAGLES_TOWER);
     }
 
+    @Test
+    void collectsMirrorShieldFromFundedEaglesTowerEntry() throws Exception {
+        replayEntrance(RouteEnd.MIRROR_SHIELD);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
@@ -164,7 +171,8 @@ final class CatfishMawRouteTest {
         MAZE_SIGNS,
         MAMU_LESSON,
         BIRD_KEY,
-        EAGLES_TOWER
+        EAGLES_TOWER,
+        MIRROR_SHIELD
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -865,7 +873,8 @@ final class CatfishMawRouteTest {
                                 || end == RouteEnd.MAZE_SIGNS
                                 || end == RouteEnd.MAMU_LESSON
                                 || end == RouteEnd.BIRD_KEY
-                                || end == RouteEnd.EAGLES_TOWER) {
+                                || end == RouteEnd.EAGLES_TOWER
+                                || end == RouteEnd.MIRROR_SHIELD) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1154,7 +1163,8 @@ final class CatfishMawRouteTest {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            boolean withBirdKey = end == RouteEnd.BIRD_KEY || end == RouteEnd.EAGLES_TOWER;
+                            boolean withTower = end == RouteEnd.EAGLES_TOWER || end == RouteEnd.MIRROR_SHIELD;
+                            boolean withBirdKey = end == RouteEnd.BIRD_KEY || withTower;
                             if (end == RouteEnd.MAZE_SIGNS || end == RouteEnd.MAMU_LESSON || withBirdKey) {
                                 boolean withLesson = end != RouteEnd.MAZE_SIGNS;
                                 replayFundedMazeApproach(h, withLesson);
@@ -1168,7 +1178,8 @@ final class CatfishMawRouteTest {
                                     SignpostMamuRouteTest.replayRemainingSignsAndLesson(h, true, 58, 3);
                                     replayFundedRevival(h);
                                     if (withBirdKey) replayFundedBirdKey(h);
-                                    if (end == RouteEnd.EAGLES_TOWER) replayFundedEaglesTowerEntry(h);
+                                    if (withTower) replayFundedEaglesTowerEntry(h);
+                                    if (end == RouteEnd.MIRROR_SHIELD) replayFundedMirrorShield(h);
                                 } else {
                                     assertEquals(8, player.vitals().health());
                                 }
@@ -1447,6 +1458,76 @@ final class CatfishMawRouteTest {
         assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x2B] & 0x10);
         assertTrue(session.story().followerFlags().roosterFollowing());
         assertNull(h.entity(EntityRomConstants.ENTITY_ROOSTER));
+    }
+
+    private static void replayFundedMirrorShield(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+        var inventory = player.inventory();
+        var ownedItems = Arrays.stream(InventoryItem.values())
+                .filter(item -> item != InventoryItem.EMPTY && item != InventoryItem.UNKNOWN)
+                .filter(item -> inventory.owns(item.romValue()))
+                .toList();
+        byte[] dungeonProgress = session.dungeon().dungeonProgressFlagsSnapshot();
+        assertEquals(4, player.vitals().health());
+        assertEquals(1, player.equipmentLevels().shieldLevel());
+        assertEquals(0, h.d().headlessState().smallKeys());
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/eagles-tower-mirror-shield.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "first-continue", "pit-continue" -> {
+                        assertRoutePosition(h, 6, 0x0E, 80, 124);
+                        assertEquals(40, player.vitals().health());
+                    }
+                    case "small-key" -> {
+                        assertRoutePosition(h, 6, 0x10, 40, 59);
+                        assertEquals(1, h.d().headlessState().smallKeys());
+                    }
+                    case "north-door" -> {
+                        assertRoutePosition(h, 6, 0x0C, 96, 77);
+                        assertEquals(0, h.d().headlessState().smallKeys());
+                    }
+                    case "initial-chest", "chest-return" -> {
+                        assertRoutePosition(h, 6, 0x1A, 104, 48);
+                        assertMirrorShieldChest(h, false);
+                    }
+                    case "switch-passage" -> assertRoutePosition(h, 6, 0x08, 6, 96);
+                    case "return-fall" -> assertRoutePosition(h, 6, 0x0B, 40, 64);
+                    case "hookshot-crossing" -> {
+                        assertRoutePosition(h, 6, 0x1A, 72, 47);
+                        assertMirrorShieldChest(h, false);
+                    }
+                    default -> throw new AssertionError("Unknown Mirror Shield checkpoint: " + line);
+                }
+            }
+        }
+
+        assertRoutePosition(h, 6, 0x1A, 56, 58);
+        assertMirrorShieldChest(h, true);
+        assertEquals(8, player.vitals().health());
+        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+        assertEquals(1, player.progression().birdKeyCount());
+        assertEquals(3, player.progression().ocarinaSongFlags());
+        assertTrue(player.progression().hasFlippers());
+        assertTrue(session.story().followerFlags().roosterFollowing());
+        assertEquals(0x10, session.dungeon().overworldRoomStatusSnapshot()[0x0E] & 0x10);
+        assertArrayEquals(dungeonProgress, session.dungeon().dungeonProgressFlagsSnapshot());
+        for (var item : ownedItems) assertTrue(inventory.owns(item.romValue()), item.name());
+    }
+
+    private static void assertMirrorShieldChest(TradeSequenceHarness h, boolean opened) {
+        var session = h.d().roomSession();
+        var objects = session.rooms().requireActiveRoom().roomObjectsArea();
+        assertEquals(opened ? 0xA1 : 0xA0, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
+        assertEquals(opened ? 0x10 : 0, session.dungeon().indoorBRoomStatusSnapshot()[0x1A] & 0x10);
+        assertEquals(opened ? 2 : 1, h.d().playerState().equipmentLevels().shieldLevel());
     }
 
     private static void assertRevivedRooster(TradeSequenceHarness h) {
