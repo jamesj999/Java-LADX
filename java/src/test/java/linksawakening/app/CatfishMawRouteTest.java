@@ -124,7 +124,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void earnsMamuFundsFromFaceShrineChest() throws Exception {
+    void carriesFaceShrineFundsToCatfishMawChestBarrier() throws Exception {
         replayEntrance(RouteEnd.MAMU_FUNDS);
     }
 
@@ -833,6 +833,7 @@ final class CatfishMawRouteTest {
                         if (end == RouteEnd.MAMU_FUNDS) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
+                            replayMamuFundsD5(h);
                             return;
                         }
                         if (end == RouteEnd.CORAL_TRIANGLE || end == RouteEnd.ROOSTER_GRAVE) {
@@ -1088,6 +1089,47 @@ final class CatfishMawRouteTest {
                 assertEquals(2, player.progression().ocarinaSongFlags());
             }
         }
+    }
+
+    private static void replayMamuFundsD5(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var dungeon = h.d().roomSession().dungeon();
+        assertEquals(0, dungeon.indoorARoomStatusSnapshot()[0xA0] & 0x10);
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-funds-d5.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                var state = h.d().headlessState();
+                switch (fields[2]) {
+                    case "eastern-waterway" -> {
+                        assertEquals(0, state.map());
+                        assertEquals(0x9B, state.room());
+                    }
+                    case "dive" -> {
+                        assertEquals(0x11, state.map());
+                        assertEquals(0xC0, state.room());
+                    }
+                    case "entrance" -> assertRoutePosition(h, 4, 0xA1, 80, 124);
+                    case "barrier" -> assertRoutePosition(h, 4, 0xA0, 120, 74);
+                    default -> throw new IllegalArgumentException("Unknown funded D5 checkpoint: " + fields[2]);
+                }
+                assertEquals(158, player.wallet().rupees());
+            }
+        }
+        assertRoutePosition(h, 4, 0xA0, 120, 74);
+        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+        assertEquals(0xA0, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x17]);
+        assertEquals(0xA6, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x37]);
+        assertEquals(InventoryItem.HOOKSHOT.romValue(), player.inventory().itemA());
+        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
+        assertEquals(0, dungeon.indoorARoomStatusSnapshot()[0xA0] & 0x10);
+        assertEquals(158, player.wallet().rupees());
+        assertEquals(2, player.progression().ocarinaSongFlags());
     }
 
     private static void assertFacadeHit(TradeSequenceHarness h, int hits) {

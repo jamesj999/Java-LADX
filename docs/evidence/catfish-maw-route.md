@@ -1780,7 +1780,7 @@ Run the focused Java replays with an English DX v1.0 ROM.
 
 ```sh
 (cd java && ./gradlew test -Pla.rom="$ROM" \
-  --tests '*CatfishMawRouteTest.earnsMamuFundsFromFaceShrineChest' \
+  --tests '*CatfishMawRouteTest.carriesFaceShrineFundsToCatfishMawChestBarrier' \
   --tests '*CatfishMawRouteTest.reachesUndergroundRoosterAfterEarningCoralTriangle')
 ```
 
@@ -1813,11 +1813,55 @@ the basement or the Dodongos. The [chest table](../../LADX-Disassembly/src/data/
 gives both B1 and D5's A0 the 200-rupee reward.
 
 The alternative [D5 chest room A0](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L4368)
-has its chest at cell `$17` and an open east connection from the D5 entrance.
+has its chest at cell `$17` and connects east to the D5 entrance.
 Exploratory Java inputs from the shrine exit reached `$9C` but stalled at
 the south cliff at Y=32. From the pond, the southern approach reached the
 upper lanes of `$85` and `$84`, where walking and Feather inputs stalled at
 the cliff at Y=48. The east approach reached `$56` and stalled among the
 mountain obstacles at (92,26). None of these probes reached the D5 entrance
-warp in `$D9`. The funded replay stops at the pond, 142 rupees short of
-Mamu’s fee. The exit checkpoints are Java replay evidence.
+warp in `$D9`. The funded exit segment ends at the pond with 158 rupees. The exit checkpoints
+are Java replay evidence.
+
+### Manbo’s Pond to the Catfish’s Maw chest barrier
+
+The [joined D5 suffix](../../java/src/test/resources/catfish-maw/mamu-funds-d5.txt)
+starts at the existing funded pond checkpoint with 56 health and 158 rupees.
+Link equips the Bracelet and follows the [ghost escort course](ghost-escort.md)
+through `$46 → $36 → $35`, the `$25–$29` mountain rooms, and `$3B–$9B`.
+In `$9B`, a first timing attempt crossed at Y=64 and died to enemy contact.
+The recorded retry dives and uses A strokes near Y=57 to reach the stairs
+with 20 health. From there it takes `$9A → $99 → $A9 → $B9 → $B8 → $C8 → $C9`,
+touches dry ground in `$D8`, and dives from `$D9` into the two-room entrance
+passage. The successful Java suffix uses controller inputs without a new
+staged start or a Continue.
+
+| Suffix frame | Checkpoint | Position | Health | Rupees |
+| ---: | --- | --- | ---: | ---: |
+| 6,512 | Overworld `$00:$9B` | (139,15) | 20 | 158 |
+| 9,213 | Dive passage `$11:$C0` | (48,20) | 12 | 158 |
+| 10,267 | Dungeon entrance `$04:$A1` | (80,124) | 12 | 158 |
+| 12,060 | Chest barrier `$04:$A0` | (120,74) | 4 | 158 |
+
+The $A0 room stream places nine consecutive `$A6` blocks at cells
+`$30–$38`, ending at the solid east wall in cell `$39`. Both horizontal
+doorways open onto the south side. The chest at `$17` is north of that row.
+The Java suffix approaches from the east and tries walking, a Feather jump,
+and the Hookshot. Link remains south of the barrier and the chest stays closed.
+The indoor A chest table specifies 200 rupees for this room. The wallet remains
+142 rupees short of Mamu’s lesson.
+
+The separate English DX v1.0 PyBoy probe used the
+[first Stalfos room fixture](../../tools/catfish-maw/first-stalfos.py),
+redirecting the opening-house exit once to map `$04`, room `$A0`, at (120,104)
+with 64 health, Hookshot on A and Feather on B. Each trial began at the same
+fixture. Up for 100 frames, or Up for 10 frames followed by Up+B or Up+A for
+100 frames, ended at Y=74. A second set staged the exit at (120,74), which
+settled at (140,74) after enemy contact. All three holds again ended at Y=74.
+The chest tile stayed `$A0` in all six trials. The ROM checks cover the local
+barrier and the Java checks cover the connected course.
+
+The 233-command suffix has SHA-256
+`c95cf456e593cfda4b7517d75c45ba9928095a6c5c0f7387a5f81b770cb5fe1a`.
+The English DX v1.0 ROM has SHA-256
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+The earlier funded chest and pond inputs retain the hashes recorded above.
