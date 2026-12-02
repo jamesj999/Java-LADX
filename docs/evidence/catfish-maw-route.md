@@ -2041,6 +2041,106 @@ Continue and fight timings are Java evidence.
 | Full Java input | `d245c374744f1e4a16ae25b2333f8b3c68c42091121f0e8ea49b70c87ff12848` |
 | Full stock Java trace | `dacc740338c8a7682a7e58b109ea77d28cf65cb49aa72dc2601efc14e5e21c71` |
 
+## Fresh-file Smasher defeat and approach to the Dodongos
+
+The [controller suffix](../../tools/key-cavern/fresh-face-shrine-smasher-java.tsv)
+continues from the earned Powerful Bracelet in `$05:$CE` at (24,42).
+Link closes the award dialog with 16 health and five bombs. An extra A
+press places one bomb before he equips the Bracelet. The east pot’s
+fairy restores him to 64 health. He lifts both statues and uses the last
+C8 bomb to flip the crystal after crossing the west blocks. That leaves
+the C1 west lane passable. Link presses the switch under the northwest
+pot and takes the C0 and B8 route to the ten-bomb refill in B3.
+
+The first trip to B4 reaches the raised blocks at its south entrance.
+Link backtracks to the B3 crystal, strikes it with the sword, and returns
+to B4. Three bombs clear the two Wizrobes, and Link collects their Small
+Key. Manbo’s Mambo returns him to D4 with the key and seven bombs.
+He spends the key on D0’s north gate, collects the CC heart and bombs
+the north wall. The first Smasher fight ends in a Continue. On the
+second attempt, four throws from the south side of the room defeat Smasher.
+The fairy restores Link to 64 health. Stepping onto the miniboss warp on
+the way north sends Link to D4. He takes the active warp back to C5 and
+goes north to BD.
+
+Link jumps for the BD refill, lifts the statue over the stairs, and
+crosses DB and DA to C3. He shields through the flying tiles, collects
+their Small Key and spends it on the northeast block. In BB he opens
+the west shutter with a thrown statue. The BA horse throws are adjusted
+to the pieces’ actual landing positions until both shutters open. The west
+crossing reaches the lower B9 stairs, then DC and DD lead to BF. A thrown
+bomb and two floor placements clear the Pols Voices.
+
+| Frame | Fresh Java checkpoint | Health | Bombs |
+| ---: | --- | ---: | ---: |
+| 759,484 | CE Powerful Bracelet dialog at (24,42) | 16 | 5 |
+| 760,955 | CE fairy has finished healing | 64 | 4 |
+| 765,328 | Crossed the C1 west shutter into C0 | 62 | 0 |
+| 768,836 | B3 floating refill collected | 54 | 10 |
+| 772,386 | B4 Small Key collected at (40,61) | 30 | 7 |
+| 773,296 | Mambo return to D4 with one Small Key | 26 | 7 |
+| 776,573 | Entered CC after spending the B4 key | 22 | 7 |
+| 778,960 | First Continue at D4, with the D0 gate and CC wall open | 40 | 6 |
+| 782,892 | Smasher dying after the fourth hit | 20 | 6 |
+| 783,404 | Smasher gone and fairy collected | 64 | 6 |
+| 784,152 | BD floating refill collected | 64 | 16 |
+| 785,134 | Entered C3 from the statue basement | 64 | 16 |
+| 786,838 | C3 Small Key collected | 60 | 16 |
+| 787,444 | Reached BB after spending the C3 key | 56 | 16 |
+| 801,961 | Both BA horse-piece shutters open | 64 | 16 |
+| 802,186 | Reached lower B9 from BA | 64 | 16 |
+| 805,057 | BF Pols Voices cleared | 36 | 12 |
+| 805,221 | C7 entered with both Dodongos active | 36 | 12 |
+| 806,387 | Both Dodongos still active and the west shutter closed | 4 | 8 |
+| 806,976 | Second Continue at D4 with the Smasher warp active | 40 | 8 |
+
+In C7, the first bomb expires and the next three are swallowed, one by
+one Dodongo and two by the other. The encounter requires three per
+Dodongo. Contact damage and three falls into the floor gaps exhaust
+Link’s health before either dies. The closed C7 west shutter blocks this
+approach to C6 and the BE Small Key. The fresh recording ends after
+Continue with zero Small Keys and the Nightmare Key flag clear. Facade
+and the Coral Triangle remain beyond this checkpoint.
+
+### Reproduction and original ROM scope
+
+Set `bracelet_route` to the complete fresh input through frame 759,484,
+`ROM` to the local English DX v1.0 ROM, and `out` to a local output
+directory.
+
+```sh
+cat "$bracelet_route" tools/key-cavern/fresh-face-shrine-smasher-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/smasher")
+```
+
+The 954 fixed commands add 47,492 frames. Stock `OpeningRouteCapture`
+completed 10,523 checkpoints and 806,976 frames. The complete input
+preserves the Bracelet recording byte for byte, and the first 759,484
+stock trace rows match the Bracelet stock capture byte for byte. The
+full stock trace matches the discovery trace for all recorded fields.
+Stock checkpoints report health, keys, rooms and actor presence.
+Read-only discovery diagnostics supply ammunition and shutter masks.
+
+Existing English DX v1.0 comparisons cover the four Smasher hits and the
+BD basement to C3 in the [staged entrance replay](face-shrine-entrance-route.md#connected-route-through-the-statue-basement).
+The [staged horse-piece check](../../tools/face-shrine/horse-pieces.py)
+covers the closed and open BA shutter outcomes. The
+[staged key probe](../../tools/face-shrine/nightmare-key.py) covers
+the B4 drop, B9 stairs, C6 key block and B6 award. The
+[Face Shrine encounter capture](face-shrine-encounters.md) uses a separate
+assisted Facade fight through the heart and instrument award. The fresh
+timings, bomb use, Continues and C7 attempt are Java evidence.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Input prefix through the Powerful Bracelet | `d245c374744f1e4a16ae25b2333f8b3c68c42091121f0e8ea49b70c87ff12848` |
+| Stock Java trace prefix through frame 759,484 | `dacc740338c8a7682a7e58b109ea77d28cf65cb49aa72dc2601efc14e5e21c71` |
+| Smasher input suffix | `02d6b3d1fc817ca6eaaf76b56026a34d00ebbab205c110340247b47fc97185a5` |
+| Full Java input | `94741d635f19876388e898bce8327ea5bf62258a613dbf138cbfdce6ebd995ac` |
+| Full stock Java trace | `8e8e0969736308d8614435178201bb4b43b05111520ca7f58139f3cfb07e8d7a` |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)
