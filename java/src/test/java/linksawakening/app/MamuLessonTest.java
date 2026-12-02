@@ -69,7 +69,7 @@ final class MamuLessonTest {
         }
     }
 
-    private static void approach(TradeSequenceHarness h, int dialog) {
+    static void approach(TradeSequenceHarness h, int dialog) {
         h.game.debugTeleport(new Warp(1, 0x11, 0xFB, 80, 96, -1));
         h.game.headlessButton("up", true);
         assertTrue(h.runUntilDialog(80));

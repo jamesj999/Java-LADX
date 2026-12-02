@@ -238,3 +238,36 @@ From the project root, run the staged check:
 | --- | --- |
 | `tools/eagles-tower/turtle-rock-java.tsv` | `aa9c1058449c92155c977b87bd8dfbedcc0ded808121399e1b17255ed65028d5` |
 | `tools/flame-shooter/turtle-rock-entrance.py` | `769a3bc1403387b72b821f0fe90a5de304e9b249fe438a6e50cb31554e2c390e` |
+
+## Paid Frog’s Song and Turtle Rock across sessions
+
+The Java integration test stages Link in Mamu’s room (indoor map `$11`,
+room `$FB`) at ROM coordinates (80,96). Link starts with a level-one
+sword on A, the Ocarina on B, a level-two shield in inventory, the Ballad
+as his only song (mask `$04`), and 347 rupees. Up initiates the lesson.
+A accepts the offer and advances the dialogs. The test saves through the
+gameplay save coordinator to file-backed slot 0 after closing dialog `$E0`.
+
+A fresh session opens that file and selects slot 0 through the file menu.
+The loaded wallet has 47 rupees, the song mask is `$05`, and the selected
+index is 2. The test stages Link in overworld room `$10` at (88,80).
+B plays the restored song and raises the head’s HP from 1 to 16.
+A save and reload at this checkpoint restores the sleeping head at 1 HP.
+The test plays the song again and defeats the head with sword and movement
+inputs. The fight leaves Link’s health unchanged. The first linked run
+reached the open-room checkpoint at 112 HP, triggering the old standalone
+fixture’s 24 HP assertion. The test compares health with its value before
+the fight to retain the no-damage check for the new fixture. It saves after
+room status bit `$20` is set. After another reload
+and the same exterior staging, the bit is still set and the head is gone.
+Holding Up enters dungeon map `$07`, room `$5D`, through the doorway.
+
+The reset of the awake fight follows the original handler, which advances
+volatile entity state on playback and sets the persistent room bit at
+`$18:7374–$7377` after defeat. The Java test uses staged warps between
+checkpoints and covers the slot round trip, fight, and doorway.
+
+```sh
+# From java/ with a user-supplied English v1.0 ROM configured
+./gradlew test --tests '*MamuLessonTest' --tests '*TurtleRockEntranceTest'
+```
