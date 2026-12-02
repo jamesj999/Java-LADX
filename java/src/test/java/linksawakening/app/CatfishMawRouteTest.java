@@ -108,6 +108,11 @@ final class CatfishMawRouteTest {
     }
 
     @Test
+    void earnsFaceShrineNightmareKeyFromCatfishMawEntrance() throws Exception {
+        replayEntrance(RouteEnd.FACE_SHRINE_NIGHTMARE_KEY);
+    }
+
+    @Test
     void visibleTailSegmentRecoilUsesTheParentPosition() throws Exception {
         replayEntrance(RouteEnd.TAIL_CONTACT);
     }
@@ -115,7 +120,8 @@ final class CatfishMawRouteTest {
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
-        FIGHT
+        FIGHT,
+        FACE_SHRINE_NIGHTMARE_KEY
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -526,10 +532,10 @@ final class CatfishMawRouteTest {
         assertEquals(0x82, h.d().headlessState().room());
         assertEquals(0x104, h.d().dialogController().romDialogId());
         assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
-        replaySouthernFaceShrine(h);
+        replaySouthernFaceShrine(h, end);
     }
 
-    private static void replaySouthernFaceShrine(TradeSequenceHarness h) throws Exception {
+    private static void replaySouthernFaceShrine(TradeSequenceHarness h, RouteEnd end) throws Exception {
         var player = h.d().playerState();
         assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
         assertEquals(0, player.progression().faceKeyCount());
@@ -666,10 +672,10 @@ final class CatfishMawRouteTest {
         assertEquals(InventoryItem.PEGASUS_BOOTS.romValue(), player.inventory().itemA());
         assertEquals(InventoryItem.SWORD.romValue(), player.inventory().itemB());
         assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
-        replayFaceKeyToFaceShrine(h);
+        replayFaceKeyToFaceShrine(h, end);
     }
 
-    private static void replayFaceKeyToFaceShrine(TradeSequenceHarness h) throws Exception {
+    private static void replayFaceKeyToFaceShrine(TradeSequenceHarness h, RouteEnd end) throws Exception {
         var shore = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-key-eastern-shore.txt");
         assertNotNull(shore);
         try (var reader = new BufferedReader(new InputStreamReader(shore, StandardCharsets.UTF_8))) {
@@ -732,10 +738,10 @@ final class CatfishMawRouteTest {
         assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
         assertEquals(2, dungeon.view().progressFlag(4) & 2);
         assertPriorVictories(dungeon.indoorARoomStatusSnapshot());
-        replayFaceShrineBracelet(h);
+        replayFaceShrineBracelet(h, end);
     }
 
-    private static void replayFaceShrineBracelet(TradeSequenceHarness h) throws Exception {
+    private static void replayFaceShrineBracelet(TradeSequenceHarness h, RouteEnd end) throws Exception {
         var player = h.d().playerState();
         assertEquals(1, player.equipmentLevels().powerBraceletLevel());
         assertEquals(2, player.ammunition().bombCount());
@@ -789,10 +795,10 @@ final class CatfishMawRouteTest {
         assertEquals(6, player.ammunition().bombCount());
         assertEquals(8, h.d().headlessState().health());
         assertPriorVictories(session.dungeon().indoorARoomStatusSnapshot());
-        replayFaceShrineEastWing(h);
+        replayFaceShrineEastWing(h, end);
     }
 
-    private static void replayFaceShrineEastWing(TradeSequenceHarness h) throws Exception {
+    private static void replayFaceShrineEastWing(TradeSequenceHarness h, RouteEnd end) throws Exception {
         var player = h.d().playerState();
         var session = h.d().roomSession();
         var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-shrine-east.txt");
@@ -809,7 +815,13 @@ final class CatfishMawRouteTest {
                         assertEquals(56, player.vitals().health());
                         assertEquals(6, player.ammunition().bombCount());
                     }
-                    case "c8" -> assertRoutePosition(h, 5, 0xC8, 80, 111);
+                    case "c8" -> {
+                        assertRoutePosition(h, 5, 0xC8, 80, 111);
+                        if (end == RouteEnd.FACE_SHRINE_NIGHTMARE_KEY) {
+                            replayFaceShrineKey(h);
+                            return;
+                        }
+                    }
                     case "c9" -> assertRoutePosition(h, 5, 0xC9, 23, 32);
                     case "dash-jump" -> {
                         assertRoutePosition(h, 5, 0xCF, 136, 93);
@@ -900,6 +912,75 @@ final class CatfishMawRouteTest {
                         assertEquals(20, player.vitals().health());
                         assertEquals(11, player.ammunition().bombCount());
                         assertEquals(0, h.d().headlessState().smallKeys());
+                    }
+                    default -> throw new IllegalArgumentException("Unknown Face Shrine checkpoint: " + fields[2]);
+                }
+            }
+        }
+    }
+
+    private static void replayFaceShrineKey(TradeSequenceHarness h) throws Exception {
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-shrine-key.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                var state = h.d().headlessState();
+                switch (fields[2]) {
+                    case "upper-bb" -> assertRoutePosition(h, 5, 0xBB, 18, 24);
+                    case "b4-drop" -> {
+                        assertEquals(0xB4, state.room());
+                        assertNull(h.entity(0x21));
+                        var key = h.entity(0x30);
+                        assertNotNull(key);
+                        assertEquals(40, key.x());
+                        assertEquals(60, key.y());
+                        assertEquals(0, state.smallKeys());
+                    }
+                    case "b4-key" -> {
+                        assertEquals(0xB4, state.room());
+                        assertNull(h.entity(0x30));
+                        assertEquals(1, state.smallKeys());
+                    }
+                    case "continue-with-key" -> {
+                        assertRoutePosition(h, 5, 0xD4, 80, 124);
+                        assertEquals(1, state.smallKeys());
+                    }
+                    case "b4-key-spent" -> {
+                        assertEquals(0xCC, state.room());
+                        assertEquals(0, state.smallKeys());
+                    }
+                    case "smasher-defeated" -> assertSmasherHealth(h, 0);
+                    case "lower-b9" -> assertRoutePosition(h, 5, 0xB9, 116, 64);
+                    case "return-lower-b9" -> assertRoutePosition(h, 5, 0xB9, 132, 66);
+                    case "dodongos-cleared" -> {
+                        assertEquals(0xC7, state.room());
+                        assertNull(h.entity(0x60));
+                    }
+                    case "be-key" -> {
+                        assertEquals(0xBE, state.room());
+                        assertEquals(1, state.smallKeys());
+                    }
+                    case "c6-locked" -> {
+                        assertRoutePosition(h, 5, 0xC6, 36, 32);
+                        assertEquals(1, state.smallKeys());
+                        assertEquals(0xDE, h.d().roomSession().rooms().requireActiveRoom()
+                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x11]);
+                    }
+                    case "c6-unlocked" -> {
+                        assertEquals(0xC6, state.room());
+                        assertEquals(0, state.smallKeys());
+                        assertEquals(0x0D, h.d().roomSession().rooms().requireActiveRoom()
+                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x11]);
+                    }
+                    case "nightmare-key" -> {
+                        assertEquals(0xB6, state.room());
+                        assertEquals(1, state.nightmareKey());
+                        assertEquals(0xA1, h.d().roomSession().rooms().requireActiveRoom()
+                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
                     }
                     default -> throw new IllegalArgumentException("Unknown Face Shrine checkpoint: " + fields[2]);
                 }

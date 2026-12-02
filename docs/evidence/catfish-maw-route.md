@@ -1093,14 +1093,13 @@ ended after one or two hits. The DB retry brakes Link's leftward
 momentum to land at (54,48), then jumps to the west exit. The staged
 timing and a longer jump dropped Link below the ledge.
 
-The joined route to B4 remains blocked at BB's upper corridor.
-A branch from the C3 side tried walking and jumping northwest.
+The C3-side approach to B4 stopped below BB's upper corridor.
+That branch tried walking and jumping northwest.
 Both stopped at (68,42) below the ledge, with four health units
 remaining after the second attempt. A second probe re-entered BA
 from B9 and found both shutters reset. The recorded milestone ends
-at the successful westward crossing, with zero Small Keys. The B4
-Small Key, B6 Nightmare Key and Coral Triangle remain outstanding
-for this joined session.
+at the successful westward crossing, with zero Small Keys. The route
+below forks earlier at C8 and reaches B4 from the upper corridor.
 
 The 640 controller inputs in `face-shrine-east.txt` have SHA-256
 `12258a97f3361a2a129743f847f5f0cba9d0aa0b1f6e86276c3b736cb078761c`
@@ -1198,3 +1197,68 @@ the inventory and boss health diagnostics.
 | Original English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
 | Staged PyBoy script | `b66af88d978951a0ace5222005594ef1eee1114de5485f7b943d2529af29ef1f` |
 | Staged PyBoy checkpoint output | `d504c4b3b1aea1a92f49b4d608a20e0e5e011223e2d1cd1da4c4d371b0a1669a` |
+
+## Joined Face Shrine Nightmare Key via the upper B4 corridor
+
+`face-shrine-key.txt` forks from the shared C8 arrival at frame 1923
+after the Powerful Bracelet award. Link carries the inventory earned by
+the joined D5 replay. He uses a delayed bomb on the C8 crystal, passes
+west through C1 and C0, and takes B8 and B2 to B3. A sword strike
+changes the B3 crystal and a Feather jump collects its bomb refill.
+Link enters upper B9, BA and BB at corridor height, then clears B4's
+two Wizrobes and collects their drop at (40,60).
+
+The replay spends the B4 key at the D0 north gate after Continue.
+Link defeats Smasher, spends the C3 flying-tile drop on the northeast
+block, and opens both BA shutters. Facing the C3 tile wave with the
+shield preserves 32 more health units than holding it while facing
+away. The lower B9 entrance leads through DC, DD and BF to the C7
+Dodongos. After clearing them and crossing C6, Link enters BE's east
+water lane and approaches its Small Key chest from the north via the
+east pocket of B6.
+
+Walking, jumping and Hookshot probes from that water lane stopped at
+the ledges. A separate joined attempt via D1 and CD reached the same
+water approach while carrying B4's key and could not reach the C6
+lock platform from there. The recorded route retains BE's earned key
+through Continue, uses Smasher's warp to return from D4 to C5, and
+reopens the BA shutters. A thrown bomb from BF's east ledge clears
+all three Pols Voices on the return. Both C7 Dodongos reappear after
+Continue and are cleared again. Link Hookshots from the east side of
+C6, spends the BE key on block `$11`, and reaches B6 through BE's west
+lane. A thrown pot opens the Nightmare Key chest.
+
+| Frames after the Bracelet checkpoint | Room | Checkpoint |
+|---:|---|---|
+| 3463 | C8 | Delayed blast has fired with Link beyond the crystal blocks |
+| 4167 | C0 | Crossed the C1 west shutter |
+| 6834 | B3 | Bomb refill increases the count from three to thirteen |
+| 7407 | BB | Upper corridor at (18,24) |
+| 8391 | B4 | Two Wizrobes cleared and Small Key at (40,60) |
+| 8462 | B4 | Small Key collected |
+| 12806 | D4 | Continue retains the B4 key |
+| 16095 | CC | B4 key spent on the D0 north gate |
+| 22072 | C5 | Fourth ball hit defeats Smasher |
+| 38129 | B9 | Crossed BA's west shutter at mid-room height |
+| 43954 | C7 | First Dodongo pair cleared |
+| 47686 | BE | Chest awards one Small Key |
+| 54662 | C5 | Entrance warp returns Link after Continue with the BE key |
+| 62569 | B9 | Second lower entrance from BA |
+| 64921 | BF | One thrown bomb clears the three Pols Voices |
+| 66944 | C7 | Second Dodongo pair cleared |
+| 68005 | C6 | At (36,32) with one key and block `$11` closed (`$DE`) |
+| 68037 | C6 | BE key spent and block `$11` open (`$0D`) |
+| 69212 | B6 | Chest `$23` open (`$A1`), Nightmare Key flag set, 44 health units |
+
+`MapLayout5` and the indoor room streams show the B4 approach above
+BB, the B9 stairs to DC, and the C6 passages to C7 and BE.
+`DungeonEventsTable` gives B4 the `$81` kill-all key drop and BF and C7
+the `$21` kill-all shutter event. The English DX v1.0 PyBoy
+[verifier](../../tools/face-shrine/nightmare-key.py) passed the staged
+B4 drop and pickup, the B9 stairs, the C6 Hookshot and block spend,
+and the B6 pot-triggered award. The joined route and its key
+accounting were replayed in Java.
+
+The 1462 branch commands have SHA-256
+`dabb41e19adfa3a9f7b958a83cbee3979abd40d316b504121b357fc3d51914bd`
+when serialized as `buttons frames` with LF, including the final LF.
