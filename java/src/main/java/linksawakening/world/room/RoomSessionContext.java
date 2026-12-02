@@ -169,20 +169,6 @@ final class RoomSessionContext {
                 values.roomSessionViews(),
                 values.roomObjectMutations()));
         values.roomPlayerItemActions(new RoomPlayerItemActions(loadedRooms, shovelActions));
-        values.roomPuzzleController(new RoomPuzzleController(new RoomPuzzleController.Dependencies(
-                values.entityFrame(),
-                values.puzzles(),
-                values.entityFrame(),
-                values.entityInputs(),
-                values.gpu(),
-                values.overworldCollision(),
-                values.romData(),
-                values.romTables(),
-                values.roomObjectMutations(),
-                values.roomSessionViews(),
-                values.roomState(),
-                values.roomObjectMutations(),
-                values.transientVfxSystem())));
         var storyDependencies = new RoomStoryState.Dependencies(
                 values.entityFrame(),
                 values.followers(),
@@ -249,6 +235,20 @@ final class RoomSessionContext {
                 doorDependencies.roomSessionViews(),
                 doorDependencies.roomState(),
                 doorDependencies.roomTileRedraw()));
+        values.roomPuzzleController(new RoomPuzzleController(chests, new RoomPuzzleController.Dependencies(
+                values.entityFrame(),
+                values.puzzles(),
+                values.entityFrame(),
+                values.entityInputs(),
+                values.gpu(),
+                values.overworldCollision(),
+                values.romData(),
+                values.romTables(),
+                values.roomObjectMutations(),
+                values.roomSessionViews(),
+                values.roomState(),
+                values.roomObjectMutations(),
+                values.transientVfxSystem())));
         var lifts = new RoomLiftInteractions(new RoomLiftInteractions.Dependencies(
                 doorDependencies.entityRuntimeState(),
                 doorDependencies.followers(),

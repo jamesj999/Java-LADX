@@ -28,7 +28,7 @@ connected test replays fixed buttons and observes Smasher's HP at 8, 6, 4,
 2 and 0. The lift, ladder crossing and C3 arrival use the same session.
 Both engines arrive with 64 health units. The ROM recording ends at C3.
 
-- Current Java route SHA-256 `d88f8b396263e2b28fcef8dd8bbd47839c1b317e305b5f0d70ab98f854114c20`
+- Java route through BA SHA-256 `d88f8b396263e2b28fcef8dd8bbd47839c1b317e305b5f0d70ab98f854114c20`
 - Current ROM route SHA-256 `ac97a52125114d4267fbe8a882e751f555719adad9b5d5bdd194e9463128d011`
 
 ## Java flying-tile key and westward branch
@@ -89,8 +89,68 @@ the five tile and attribute pairs from the user's ROM.
 Reproduce the local original-ROM check from the repository root with
 `python tools/face-shrine/horse-pieces.py --rom /path/to/azle.gbc` in a Python
 environment with PyBoy. Run the connected replay with `FaceShrineRouteTest`
-as shown below. The route stops at the open shutters, before the Nightmare
-Key, Facade, or the Coral Triangle.
+as shown below. The next section records the continuation from those shutters.
+
+## Connected route from BA to the C6 key block
+
+The Java recording continues from the solved BA puzzle with controller
+input. Link pulls a pot out of the west corridor, takes the B9 stairs,
+crosses DC and DD, and clears BF using bombs and a thrown pot. He takes the
+north exit into B7, moves the block under the floating bombs, and jumps to
+collect the ten-bomb refill. He returns through BF, feeds three bombs to
+each Dodongo Snake in C7 and takes the west shutter into C6. The recording
+includes missed bombs and the use of the medicine staged at the start.
+
+| Java frame | Checkpoint |
+|---:|---|
+| 30485 | B9 from BA |
+| 30819 | DC at (24,19) |
+| 31285 | DD |
+| 31916 | BF from the basement |
+| 35199 | B7 floating bombs collected |
+| 36122 | Both Dodongo Snakes active in C7 |
+| 38212 | Both Dodongo Snakes defeated |
+| 38438 | C6 entered from C7 |
+| 38720 | Hookshot reaches the C6 west platform at (56,47) |
+| 39063 | C6 key block remains closed at (36,34), with zero Small Keys |
+
+The C6 approach exposed a Hookshot collision error. Before the fix,
+the chain retracted on the near ledge and left Link at (137,48).
+PyBoy traced the shot across object $24 with physics $D1, then across
+object $23 with physics $D0, and onto the $A6 anchor. The ROM's
+`SpawnPlayerProjectile` at $00:147E writes the shot direction to the
+thrown-direction table and initializes the ledge timer to one. Java now
+initializes the same fields. Both engines land at (56,47) and reach the
+closed key block at (36,34) on the same C6 inputs.
+
+The connected recording spent the BE chest key on the CC gate and the C3
+drop on the C3 key block. It stops at the next locked block in C6. The ROM
+event table lists B4's kill-all Small Key drop ($81), and the entity table
+places two Wizrobes there. The connected replay has yet to collect that
+drop or pass the C6 block.
+
+## Staged B6 reward and C4 door
+
+The B6 event byte is $0D. `EntityCheckThrowAtTriggers` at $03:5438 opens the
+chest at $23 when a thrown object collides with closed chest object $A0.
+Java uses the existing chest item spawn and award path for this collision.
+From a staged B6 entry at (56,74) with the Powerful Bracelet, inputs lift a
+pot, turn north, and throw it at the chest. Both engines change $A0 to $A1
+and award the Nightmare Key. The original-ROM run confirms both the
+current dungeon flag at $DBCF and the persistent one at $DB32.
+
+The Java test dismisses the B6 reward dialog and stages a warp to C4 in
+the same session with the earned key. The PyBoy door check starts separately
+in C4 and stages the key flags. From (80,112), both use 90 frames of north
+input and 90 idle frames. Both change the north door tiles from `A4 A5`
+to `43 44` and stop in C4.
+
+Run the staged ROM checks with
+`python tools/face-shrine/nightmare-key.py --rom /path/to/azle.gbc` in a
+Python environment with PyBoy. `FaceShrineRouteTest` covers the connected
+Java inputs in `entrance-java.tsv` and the separate staged B6 and C4 sequence.
+The extended Java TSV SHA-256 is
+`33d371914b167262b79bd32e42f5b679181b791d37dce0e611c04b9c12d03f3a`.
 
 ## Earlier BB approach
 

@@ -1,5 +1,6 @@
 package linksawakening.world.room;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_LIFTABLE_ROCK;
 import static linksawakening.world.entity.EntityRomConstants.isRotoswitch;
 import static linksawakening.world.room.RoomSessionRules.ENTITY_OPTION_EXCLUDED_FROM_KILL_ALL;
 import static linksawakening.world.room.RoomSessionRules.EVENT_CLEAR_MIDBOSS;
@@ -50,9 +51,11 @@ import linksawakening.world.transition.Warp;
 
 /** Bank $02 room-event, switch, block and shutter progression over retained puzzle state. */
 final class RoomPuzzleController {
+    private final RoomChestInteractions chests;
     private final Dependencies dependencies;
 
-    RoomPuzzleController(Dependencies dependencies) {
+    RoomPuzzleController(RoomChestInteractions chests, Dependencies dependencies) {
+        this.chests = Objects.requireNonNull(chests, "chests");
         this.dependencies = Objects.requireNonNull(dependencies, "dependencies");
     }
 
@@ -62,6 +65,15 @@ final class RoomPuzzleController {
         for (int i = 0; i < collisions.size(); i++) {
             var collision = collisions.get(i);
             int objectId = collision.objectId();
+            // EntityCheckThrowAtTriggers ($03:5438) opens the fixed chest at $23.
+            if (RoomChestInteractions.isPotChest(loaded)
+                    && collision.entityType() == ENTITY_LIFTABLE_ROCK
+                    && objectId == 0xA0
+                    && dependencies.roomSessionViews().objectAtRoomLocation(loaded.room(), 0x23) == 0xA0
+                    && chests.openChest(loaded, 0x23, DungeonItemState.CHEST_NIGHTMARE_KEY).opened()) {
+                loaded.contents().puzzles().roomEventEffectExecuted(true);
+                loaded.entities().configuration().setRoomEventEffectExecuted(true);
+            }
             if ((loaded.contents().puzzles().activeRoomEvent() & EVENT_TRIGGER_MASK) == EVENT_TRIGGER_THROW_AT_DOOR
                     && objectId >= 0x35
                     && objectId < 0x3D) {

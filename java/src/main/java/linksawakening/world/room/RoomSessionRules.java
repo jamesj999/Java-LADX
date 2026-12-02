@@ -78,6 +78,7 @@ final class RoomSessionRules {
     static final int EVENT_TRIGGER_KILL_IN_ORDER = 0x06;
     static final int EVENT_TRIGGER_PUSH_BLOCKS = 0x07;
     static final int EVENT_TRIGGER_THROW_AT_DOOR = 0x0B;
+    static final int EVENT_TRIGGER_THROW_POT_AT_CHEST = 0x0D;
     static final int EVENT_TRIGGER_HORSE_HEADS = 0x0C;
     static final int EVENT_EFFECT_OPEN_LOCKED_DOORS = 0x20;
     static final int EVENT_EFFECT_REVEAL_CHEST = 0x60;

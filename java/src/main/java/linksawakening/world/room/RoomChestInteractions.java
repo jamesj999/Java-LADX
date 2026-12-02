@@ -24,7 +24,7 @@ final class RoomChestInteractions {
             Direction linkDirection,
             boolean actionPressed,
             int swordLevel) {
-        if (!actionPressed || linkDirection != Direction.UP) {
+        if (!actionPressed || linkDirection != Direction.UP || isPotChest(loaded)) {
             return new ChestOpenResult(false, -1, -1, -1);
         }
         if (linkPixelX < 0 || linkPixelY < 0 || linkPixelX >= ROOM_PIXEL_WIDTH || linkPixelY >= ROOM_PIXEL_HEIGHT) {
@@ -51,7 +51,16 @@ final class RoomChestInteractions {
                         loaded.room().roomId(),
                         swordLevel,
                         loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD);
-        int slot = loaded.entities().spawns().spawnChestWithItem(column << 4, row << 4, itemType);
+        return openChest(loaded, location, itemType);
+    }
+
+    static boolean isPotChest(RoomRuntime loaded) {
+        return (loaded.contents().puzzles().activeRoomEvent() & RoomSessionRules.EVENT_TRIGGER_MASK)
+                == RoomSessionRules.EVENT_TRIGGER_THROW_POT_AT_CHEST;
+    }
+
+    ChestOpenResult openChest(RoomRuntime loaded, int location, int itemType) {
+        int slot = loaded.entities().spawns().spawnChestWithItem((location & 0x0F) << 4, location & 0xF0, itemType);
         if (slot < 0) {
             return new ChestOpenResult(false, -1, -1, location);
         }

@@ -178,6 +178,9 @@ public final class EntityPlayerSpawns {
         this.physicsTables.writeEnemyPhysicsFlags(
                 freeSlot,
                 2 | EntityRomConstants.ENTITY_PHYSICS_HARMLESS | EntityRomConstants.ENTITY_PHYSICS_PROJECTILE_NOCLIP);
+        // SpawnPlayerProjectile ($00:147E) carries the chain's direction across ledges.
+        this.liftThrow.writeThrownDirection(freeSlot, romDirection);
+        this.liftThrow.writeLedgeTransitionTimer(freeSlot, 1);
         this.combatTables.writeEnemyHealth(freeSlot, 0);
         this.physicsTables.writeEnemyTransitionCountdown(freeSlot, 0);
         this.combatTables.writeEnemyStunnedCountdown(freeSlot, 0);
