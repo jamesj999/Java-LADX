@@ -55,11 +55,19 @@ def replay(game):
         room = memory[0xFFF6]
         assert room == {
             "wizrobes": 0xD3, "shutter": 0xD3, "rupees": 0xCF,
-            "crystal-room": 0xC8, "hidden-room": 0xC2, "east-basement": 0xD9,
+            "crystal-room": 0xC8, "crystal-lowered": 0xC8, "northeast-exit": 0xC1, "hidden-room": 0xC2, "east-basement": 0xD9,
             "west-basement": 0xD8, "lower-blocks": 0xD2, "shrine-door": 0xD2,
             "bracelet-room": 0xCE, "bracelet": 0xCE, "statue-lifted": 0xCE,
             "statue-cleared": 0xCE, "return-crystal": 0xC8, "crystal-restored": 0xC8,
             "west-hall": 0xC1, "north-hall": 0xB9, "north-passage": 0xBA,
+            "backtrack-b9": 0xB9, "backtrack-c1": 0xC1, "backtrack-c8": 0xC8,
+            "c8-statue-lifted": 0xC8, "c8-east-open": 0xC8, "east-corridor": 0xC9,
+            "c9-gap": 0xC9, "c9-south-open": 0xC9, "c9-statue-lifted": 0xC9, "cf-dash-jump": 0xCF, "return-cf": 0xCF, "return-d3": 0xD3, "return-d4": 0xD4, "conveyors": 0xD5, "flying-tiles": 0xD6, "tiles-cleared": 0xD6, "d0-statues": 0xD0, "d0-lifted": 0xD0, "d0-east-open": 0xD0, "east-key-route": 0xD1, "d1-first-bomb": 0xD1, "d1-cleared": 0xD1, "water-ledge": 0xCD, "water-corridor": 0xC6,
+            "back-c6": 0xC6, "back-cd": 0xCD, "back-d1": 0xD1, "back-d0": 0xD0, "locked-cc": 0xD0,
+            "cc-entered": 0xCC, "cc-wall-open": 0xCC, "smasher": 0xC5, "smasher-hit-1": 0xC5, "smasher-hit-2": 0xC5,
+            "smasher-hit-3": 0xC5, "smasher-hit-4": 0xC5, "smasher-exit": 0xBD, "small-key-room": 0xBE, "small-key": 0xBE,
+            "bd-statue-lifted": 0xBD, "east-statue-basement": 0xDB, "west-statue-basement": 0xDA,
+            "c3-arrival": 0xC3,
             "northwest-approach": 0xBB, "northwest-boundary": 0xBB,
         }[label], (frame, label, hex(room))
         if label in {"wizrobes", "shutter"}:
@@ -74,10 +82,8 @@ def replay(game):
             assert memory[0xDB43] == 1
         if label == "east-basement":
             assert memory[0xD9C2] & 0x10
-        if label == "lower-blocks":
-            assert memory[0xD6FB] == 0
-            # Same checkpoint assistance as the Java replay.
-            memory[0xD6FB] = 2
+        if label in {"crystal-lowered", "lower-blocks"}:
+            assert memory[0xD6FB] == 2
         if label == "shrine-door":
             assert memory[0xD715] == 0x43
         if label == "bracelet-room":
@@ -90,7 +96,25 @@ def replay(game):
             assert (memory[0xFF98], memory[0xFF99]) == (100, 120)
         if label == "crystal-restored":
             assert memory[0xD6FB] == 0
-        if label == "statue-lifted":
+        if label.startswith("smasher-hit-"):
+            assert memory[0xC360] == 8 - 2 * int(label[-1])
+        if label == "cc-entered":
+            assert memory[0xDBD0] == 0
+        if label == "cc-wall-open":
+            assert memory[0xD715] != 0x47
+        if label == "small-key":
+            assert memory[0xDBD0] == 1
+        if label == "d1-cleared":
+            assert memory[0xD718] == 0x43
+        if label == "tiles-cleared":
+            assert memory[0xD715] == 0x43
+        if label == "d0-east-open":
+            assert memory[0xD75A] == 0x0B
+        if label == "c8-east-open":
+            assert memory[0xD72A] == 0x0B
+        if label == "c9-south-open":
+            assert memory[0xD788] == 0x8C
+        if label in {"statue-lifted", "c8-statue-lifted", "c9-statue-lifted", "d0-lifted", "bd-statue-lifted"}:
             assert any(memory[0xC280 + slot] == 7 and memory[0xC3A0 + slot] == 0x9D
                        for slot in range(16))
         if label == "statue-cleared":

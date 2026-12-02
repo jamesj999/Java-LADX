@@ -33,22 +33,22 @@ up 163
 left 70
 none 65 crystal-room
 down 10
-left 78
-up 34
-left 40
-up 42
-right 9
+left 64
+up 30
 a 1
-left 10
-up 115
-none 80
-right 44
-up 34
-right 49
+down 20
+right 13
+up 83
+none 55 crystal-lowered
+up+b 35
+up 70 northeast-exit
+right+b 42
+up 10
+right 10
 a 1
-down 27
+down 14
 none 165
-up 14
+up 22
 right 100
 none 70 hidden-room
 start 1
@@ -124,37 +124,37 @@ none 30
 up 50
 left 95
 none 70 west-basement
-right+a 125
+right+a 115
 up 90
-up+left 114
+up+left 115
 left+b 24
 left 10
 up 110
 none 70 lower-blocks
 left 13
 up 52
-right 93
+none 5
 start 1
 none 90
 a 1
 none 8
 start 1
 none 60
-down 60
+right 94
+down 54
 a 1
 up 70
-none 135
-left 56
-up 115
-none 48
-down 73
+none 160
+left 80
+none 20
 a 1
-up 65
-none 130 shrine-door
-left 20
-up 80
-none 50 bracelet-room
-left 50
+up 45
+right 12
+none 180 shrine-door
+up 105
+none 60 bracelet-room
+down 20
+left 51
 up 110
 none 4
 a 1
@@ -171,8 +171,7 @@ a 1
 none 80
 a 1
 none 80
-a 1
-none 80
+none 60
 start 1
 none 90
 right 1
@@ -217,17 +216,17 @@ none 55 crystal-restored
 left 23
 up 125
 none 60 west-hall
-right 47
-up 47
-right 17
-up 125
-none 60
-right 11
-up 125
+right+a 23
+none 2
+right+a 24
+up+a 47
+right 50
+right 10
+right+b 38
+right 7
+up 120
 none 70 north-hall
-up 100
-left 55
-up 105
+up 13
 right 140
 none 70 north-passage
 right 138
@@ -238,3 +237,277 @@ right 100
 none 65
 down 160
 none 65 northwest-boundary
+left 400
+none 60 backtrack-b9
+down 210
+none 60 backtrack-c1
+left+b 18
+down 110
+none 60 backtrack-c8
+right 29
+down 73
+left 53
+up 15
+none 40
+start 8
+none 90
+a 1
+none 8
+start 8
+none 60
+a 3
+a+down 24 c8-statue-lifted
+right 57
+up 62
+right 7
+a 1
+none 65 c8-east-open
+up 19
+right 110
+none 60 east-corridor
+right 32
+a 3
+a+left 24 c9-statue-lifted
+down 10
+right 28
+down+right+b 30
+down 23
+none 45 c9-gap
+down 30
+a 1
+none 65 c9-south-open
+right 13
+down 170
+none 60 return-cf
+right 10
+down 11
+a 3
+a+up 24
+none 12
+a 1
+none 60
+start 8
+none 90
+right 1
+none 4
+right 1
+none 4
+right 1
+none 4
+right 1
+none 4
+a 1
+none 8
+start 8
+none 60
+down 12
+a 24
+down+a+b 38 cf-dash-jump
+down 140
+none 60 return-d3
+down 10
+right 120
+none 65 return-d4
+up 33
+right 111
+down 33
+right 105
+none 65 conveyors
+none 48
+right 48
+none 32
+right 48
+right+b 48
+right 32
+none 64
+right 80
+down 10
+right 100
+none 70 flying-tiles
+none 1800 tiles-cleared
+right 60
+up 150
+none 60 d0-statues
+start 8
+none 90
+a 1
+none 8
+start 8
+none 60
+right 24
+up 26
+a 3
+a+down 24 d0-lifted
+right 31
+up 15
+right 2
+a 1
+none 65 d0-east-open
+up 3
+right 130
+none 65 east-key-route
+start 8
+none 90
+left 1
+none 4
+left 1
+none 4
+left 1
+none 4
+a 1
+none 8
+start 8
+none 60
+none 88
+right 55
+up 23
+a 1
+left 64
+none 165 d1-first-bomb
+right 20
+up 13
+right 10
+none 132
+a 1
+down 45
+none 180 d1-cleared
+up 22
+right 98
+up 24
+right 19
+up+b 38
+up 100
+none 65 water-ledge
+left 76
+down 38
+right 6
+down 87
+left+b 70
+left 50
+up+b 220
+none 65 water-corridor
+right 4
+up 20
+right 77
+up 230
+none 65 small-key-room
+right 7
+up+b 65
+up 72
+none 5
+a 1
+none 190 small-key
+b 1
+none 130
+a 1
+none 130
+b 1
+none 90
+down+b 200
+down 180
+none 60 back-c6
+left 84
+down 170
+none 60 back-cd
+down+b 110
+down 30
+right+b 64
+right 24
+down 14
+up+b 67
+right 49
+down 150
+left 14
+down 145
+none 60 back-d1
+left 168
+down 14
+left 100
+none 65 back-d0
+up 26
+left 49
+up 200
+none 65 locked-cc
+right 11
+up 125
+none 60 cc-entered
+up 170
+a 1
+down 40
+none 160
+up 190
+none 60
+right 60
+up 3
+a 1
+right 48
+none 155 cc-wall-open
+left 35
+up 150
+none 60 smasher
+start 8
+none 90
+a 1
+none 8
+start 8
+none 60
+left 25
+up 25
+a 30
+left 25
+down+a 25
+right 14
+up+a 6 smasher-hit-1
+down 6
+up+a 25
+left 14
+up+a 6 smasher-hit-2
+down 6
+left+a 6
+none 6
+up+a 14 smasher-hit-3
+down 6
+left+a 6
+none 6
+a 12 smasher-hit-4
+none 150
+up 45
+right 60
+up 145
+none 65 smasher-exit
+up+b 30
+up 30
+left 30
+up 12
+right+a 6
+left+a 30 bd-statue-lifted
+up 6
+down+a 30
+none 65 east-statue-basement
+down 22
+left 12
+left+b 30
+none 6
+left 12
+left+b 30
+down 6
+left+b 30
+none 22
+up+b 6
+left 12
+none 65 west-statue-basement
+left+b 30
+up 6
+left 22
+up 22
+left+b 30
+left 6
+up 30
+left 30
+up 6
+left 12
+up 30
+up 12
+left 12
+up 22
+none 65 c3-arrival

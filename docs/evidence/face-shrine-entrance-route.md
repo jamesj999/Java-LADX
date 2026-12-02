@@ -1,5 +1,37 @@
 # Face Shrine entrance and Powerful Bracelet route
 
+## Connected route through the statue basement
+
+Both current replays lower the C8 crystal with player input, earn the
+Powerful Bracelet in CE, and use it to open the east route. They clear
+the flying tiles, bomb the CC wall and enter Smasher's room in C5.
+
+On English DX v1.0, the ROM replay defeats Smasher with four ball throws,
+then uses the earned bracelet to lift the statue covering the stairs in BD.
+Roc's Feather carries Link through DB and DA to C3, bypassing the earlier
+BB dead end. The replay inputs after entrance staging perform these actions
+without RAM edits.
+
+| ROM checkpoint | Route frame |
+|---|---:|
+| C5 fourth ball hit | 23324 |
+| BD arrival | 23789 |
+| BD statue lifted | 23927 |
+| DB arrival | 24028 |
+| DA arrival | 24281 |
+| C3 arrival at (24,32) | 24616 |
+
+The focused Java test passed at C5 arrival. A recovered trial sequence for
+the first ball hit left Smasher at 8 HP where the checkpoint expected 6.
+The Java replay ends at C5 arrival pending a reproducible combat sequence.
+The path beyond C3, Facade and the instrument remain open.
+
+- Current Java route SHA-256 `28599511c9467252024a18be21e12057c987cd74dc5009e3d4ed27be6c68a3e4`
+- Current ROM route SHA-256 `ac97a52125114d4267fbe8a882e751f555719adad9b5d5bdd194e9463128d011`
+
+## Earlier BB approach
+
+
 The route starts at map $05, room $D4, with Link at ROM coordinates (80,124).
 The $8C overworld room warp in `data/rooms/overworld_b.asm` supplies this destination.
 Link opens the 50-rupee chest in $CF, returns through $D3, and takes the west

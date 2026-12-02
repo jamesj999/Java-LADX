@@ -57,11 +57,13 @@ final class FaceShrineRouteTest {
                     }
                     case "east-basement" -> assertEquals(0xD9, session.rooms().currentRoomId());
                     case "west-basement" -> assertEquals(0xD8, session.rooms().currentRoomId());
+                    case "crystal-lowered" -> {
+                        assertEquals(0xC8, session.rooms().currentRoomId());
+                        assertEquals(2, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
+                    }
                     case "lower-blocks" -> {
                         assertEquals(0xD2, session.rooms().currentRoomId());
-                        assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
-                        // The route entered C2 before striking the C8 crystal.
-                        RoomDebugFixture.of(session).setEntitySwitchBlocksStateForTest(2);
+                        assertEquals(2, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
                     }
                     case "hidden-room" -> assertEquals(0xC2, session.rooms().currentRoomId());
                     case "shrine-door" -> {
@@ -81,7 +83,7 @@ final class FaceShrineRouteTest {
                         assertEquals(
                                 bombsBeforeBraceletChest, player.ammunition().bombCount());
                     }
-                    case "statue-lifted" -> assertTrue(
+                    case "d0-lifted", "c9-statue-lifted", "c8-statue-lifted", "statue-lifted" -> assertTrue(
                             session.rooms().requireActiveRoom().entities().loadedEntities().stream()
                                     .anyMatch(
                                             entity -> entity.type() == 0x9D && entity.status() == EntityStatus.LIFTED));
@@ -93,8 +95,41 @@ final class FaceShrineRouteTest {
                         assertEquals(0xC8, session.rooms().currentRoomId());
                         assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
                     }
-                    case "west-hall" -> assertEquals(0xC1, session.rooms().currentRoomId());
-                    case "north-hall" -> assertEquals(0xB9, session.rooms().currentRoomId());
+                    case "northeast-exit", "west-hall" -> assertEquals(0xC1, session.rooms().currentRoomId());
+                    case "cf-dash-jump", "return-cf" -> assertEquals(0xCF, session.rooms().currentRoomId());
+                    case "return-d4" -> assertEquals(0xD4, session.rooms().currentRoomId());
+                    case "conveyors" -> assertEquals(0xD5, session.rooms().currentRoomId());
+                    case "tiles-cleared" -> assertEquals(0x43, RoomNavigationFixture.objectAt(session, 0x04));
+                    case "cc-entered" -> {
+                        assertEquals(0xCC, session.rooms().currentRoomId());
+                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "cc-wall-open" -> assertTrue(RoomNavigationFixture.objectAt(session, 0x04) != 0x47);
+                    case "smasher-hit-1", "smasher-hit-2", "smasher-hit-3", "smasher-hit-4" -> {
+                        int hit = fields[2].charAt(fields[2].length() - 1) - '0';
+                        assertEquals(0xC5, session.rooms().currentRoomId());
+                        assertEquals(8 - 2 * hit, RoomSessionInspection.loadedRoom(session).entities().enemies().enemyHealth(0));
+                    }
+                    case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
+                    case "back-d0", "d0-statues" -> assertEquals(0xD0, session.rooms().currentRoomId());
+                    case "d0-east-open" -> assertEquals(0x0B, RoomNavigationFixture.objectAt(session, 0x49));
+                    case "water-return-step", "back-cd", "water-ledge" -> assertEquals(0xCD, session.rooms().currentRoomId());
+                    case "back-c6", "water-corridor" -> assertEquals(0xC6, session.rooms().currentRoomId());
+                    case "small-key-room" -> assertEquals(0xBE, session.rooms().currentRoomId());
+                    case "small-key" -> {
+                        assertEquals(0xBE, session.rooms().currentRoomId());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "d1-cleared" -> assertEquals(0x43, RoomNavigationFixture.objectAt(session, 0x07));
+                    case "back-d1", "d1-first-bomb", "east-key-route" -> assertEquals(0xD1, session.rooms().currentRoomId());
+                    case "flying-tiles" -> assertEquals(0xD6, session.rooms().currentRoomId());
+                    case "return-d3" -> assertEquals(0xD3, session.rooms().currentRoomId());
+                    case "c9-gap", "east-corridor" -> assertEquals(0xC9, session.rooms().currentRoomId());
+                    case "c9-south-open" -> assertEquals(0x8C, RoomNavigationFixture.objectAt(session, 0x77));
+                    case "c8-east-open" -> assertEquals(0x0B, RoomNavigationFixture.objectAt(session, 0x19));
+                    case "backtrack-c8" -> assertEquals(0xC8, session.rooms().currentRoomId());
+                    case "backtrack-c1" -> assertEquals(0xC1, session.rooms().currentRoomId());
+                    case "backtrack-b9", "north-hall" -> assertEquals(0xB9, session.rooms().currentRoomId());
                     case "north-passage" -> assertEquals(0xBA, session.rooms().currentRoomId());
                     case "northwest-approach" -> assertEquals(
                             0xBB, session.rooms().currentRoomId());
