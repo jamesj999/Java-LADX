@@ -439,3 +439,21 @@ the entrance TSV through `return-upstairs` and the respective shield TSV.
 
 - Java `4199f545f95dd3322cd1d1f76b69076a2d2288202edc54323fcf5a12ec7d6b82`
 - English DX v1.0 `f1a6b7f358c7710ff9a7a06645df00f425d4fd6c579a0a915d60935a370b41df`
+
+## Post-collapse return to Hinox and the Nightmare Key
+
+Continue the entrance and cards recordings with the updated post-collapse
+suffixes using the commands above. Java now reaches Hinox in $1B alive
+after Continue. The four pillar flags persist, the crystal is in state $02,
+and Link has zero Small Keys. This branch passes the closed Mirror Shield
+chest with shield level 1.
+
+The English DX v1.0 recording reaches Grim Creeper in $28 at frame 38012,
+clears the encounter by frame 39818, then reaches the Nightmare Key room
+$24. The chest is present at frame 40576 and open with the key awarded at
+frame 40884. Java's connected recording ends at Hinox.
+
+SHA-256 of the entrance, cards and post-collapse TSVs concatenated in order:
+
+- Java `581e73b9112b6579a3a5467513019a65cc2f36ab2557f9efc49337d2b7465d58`
+- English DX v1.0 `686b2b23ce94f6b591dbd527fecd7ca610862e9d0fbb4d965a03353e6250967c`

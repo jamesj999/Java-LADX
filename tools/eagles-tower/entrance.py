@@ -96,7 +96,10 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
             "recovery-game-over": 0x18, "recovery-entrance": 0x0E, "recovery-east-hall": 0x0F,
             "recovery-shield-chest": 0x1A, "recovery-crystal": 0x08, "recovery-west-stairs": 0x17,
             "recovery-hinox": 0x1B, "recovery-hinox-key": 0x1B,
-            "recovery-upper-stair": 0x2A, "recovery-upper-blocks": 0x2A,
+            "recovery-crystal-lowered": 0x1D, "recovery-upper-stair": 0x2A,
+            "recovery-upper-passage": 0x2E, "recovery-grim-creeper": 0x28,
+            "recovery-grim-creeper-defeated": 0x28, "recovery-key-room": 0x24,
+            "recovery-key-chest": 0x24, "recovery-nightmare-key": 0x24,
             "card-chest": 0x1C, "card-room-exit": 0x1D, "card-chest-return": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -212,23 +215,36 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
         if label == "recovery-shield-chest":
             assert memory[0xD711 + 0x23] == 0xA0
             assert memory[0xDB44] == 1 and memory[0xD6FB] == 0
-        if label in {
-            "recovery-crystal", "recovery-west-stairs", "recovery-hinox", "recovery-hinox-key",
-            "recovery-upper-stair", "recovery-upper-blocks",
-        }:
+        if label in {"recovery-crystal", "recovery-west-stairs", "recovery-hinox", "recovery-hinox-key"}:
             assert memory[0xD6FB] == 2
         if label == "recovery-hinox":
             assert memory[0xDB44] == 1 and not (memory[0xDA1B] & 0x10)
             assert any(kind == "0x89" and status == 5 for kind, _, _, status in entities)
-        if label in {"recovery-hinox-key", "recovery-upper-stair", "recovery-upper-blocks"}:
-            assert memory[0xDBD0] == 1 and memory[0xDA1B] & 0x10 and memory[0xDB44] == 1
         if label == "recovery-hinox-key":
             assert all(kind != "0x89" for kind, _, _, _ in entities)
+        if label in {
+            "recovery-hinox-key", "recovery-crystal-lowered", "recovery-upper-stair",
+            "recovery-upper-passage", "recovery-grim-creeper", "recovery-grim-creeper-defeated",
+            "recovery-key-room", "recovery-key-chest", "recovery-nightmare-key",
+        }:
+            assert memory[0xDBD0] == 1 and memory[0xDA1B] & 0x10 and memory[0xDB44] == 1
+            assert memory[0xD6FB] == (2 if label == "recovery-hinox-key" else 0)
         if label == "recovery-upper-stair":
-            assert (memory[0xFF98], memory[0xFF99]) == (136, 32)
-        if label == "recovery-upper-blocks":
             assert memory[0xD711 + 0x16] == 0xDB
-            assert (memory[0xFF98], memory[0xFF99]) == (116, 26)
+            assert (memory[0xFF98], memory[0xFF99]) == (136, 32)
+        if label in {"recovery-grim-creeper", "recovery-grim-creeper-defeated"}:
+            defeated = label == "recovery-grim-creeper-defeated"
+            assert any(kind == "0xbc" for kind, _, _, _ in entities) != defeated
+            assert memory[0xDA28] & 0x20 == (0x20 if defeated else 0)
+        if label in {"recovery-key-room", "recovery-key-chest", "recovery-nightmare-key"}:
+            picked_up = label == "recovery-nightmare-key"
+            assert memory[0xDBCF] == int(picked_up)
+            assert memory[0xDA24] & 0x10 == (0x10 if picked_up else 0)
+            assert memory[0xD711 + 0x28] == {
+                "recovery-key-room": 0x0D, "recovery-key-chest": 0xA0, "recovery-nightmare-key": 0xA1,
+            }[label]
+            if label == "recovery-key-chest":
+                assert list(memory[0xD711 + 0x34:0xD711 + 0x36]) == [0xA6, 0xA6]
         if label.startswith("mirror-shield-"):
             assert memory[0xD6FB] == 2 and memory[0xDB5A] > 0
             if label != "mirror-shield-fall":

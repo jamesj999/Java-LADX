@@ -1,6 +1,7 @@
 package linksawakening.world.room;
 
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_CRYSTAL_SWITCH;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_HINOX;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PUSHED_BLOCK;
@@ -34,7 +35,7 @@ final class EaglesTowerRouteTest {
     }
 
     @Test
-    void cardChestDetourPreservesCollapseThroughContinue() throws Exception {
+    void cardChestDetourPreservesCollapseThroughHinoxEntry() throws Exception {
         replay("cards");
     }
 
@@ -78,12 +79,16 @@ final class EaglesTowerRouteTest {
                             case "east-hall", "recovery-east-hall" -> 0x0F;
                             case "like-like-room", "small-key" -> 0x10;
                             case "unlocked-door" -> 0x0C;
-                            case "stairs", "carry", "mirror-shield-closed",
-                                    "mirror-shield-crossed", "mirror-shield-pickup" -> 0x1A;
+                            case "stairs",
+                                    "carry",
+                                    "mirror-shield-closed",
+                                    "mirror-shield-crossed",
+                                    "mirror-shield-pickup",
+                                    "recovery-shield-chest" -> 0x1A;
                             case "mirror-shield-fall" -> 0x0B;
                             case "west-gate", "first-pillar", "west-exit-blocked", "ball-across" -> 0x15;
                             case "pit-landing" -> 0x07;
-                            case "switch-room", "crystal-hit" -> 0x08;
+                            case "switch-room", "crystal-hit", "recovery-switch-room", "recovery-crystal" -> 0x08;
                             case "north-passage" -> 0x04;
                             case "return-stairs-room" -> 0x03;
                             case "return-upstairs" -> 0x12;
@@ -108,7 +113,8 @@ final class EaglesTowerRouteTest {
                             case "pillar-corridor",
                                     "lower-bomb-passage",
                                     "card-ball-in-pillar-room",
-                                    "tower-collapse", "recovery-game-over" -> 0x18;
+                                    "tower-collapse",
+                                    "recovery-game-over" -> 0x18;
                             case "fourth-carry-1c",
                                     "fourth-card-contact",
                                     "fourth-throw-position",
@@ -116,8 +122,8 @@ final class EaglesTowerRouteTest {
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
-                            case "west-stairs", "detour-west-stairs" -> 0x17;
-                            case "detour-hinox" -> 0x1B;
+                            case "west-stairs", "detour-west-stairs", "recovery-west-stairs" -> 0x17;
+                            case "detour-hinox", "recovery-hinox" -> 0x1B;
                             case "tiles-cleared",
                                     "detour-tile-room",
                                     "return-tiles-approach",
@@ -128,11 +134,13 @@ final class EaglesTowerRouteTest {
                 assertEquals(expectedRoom, rooms.rooms().currentRoomId(), line);
                 var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
                 switch (fields[2]) {
-                    case "mirror-shield-fall" ->
-                        assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                    case "mirror-shield-fall" -> assertEquals(
+                            2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
                     case "mirror-shield-closed", "mirror-shield-crossed", "mirror-shield-pickup" -> {
                         boolean pickedUp = fields[2].equals("mirror-shield-pickup");
-                        assertEquals(pickedUp ? 2 : 1, diagnostics.playerState().equipmentLevels().shieldLevel());
+                        assertEquals(
+                                pickedUp ? 2 : 1,
+                                diagnostics.playerState().equipmentLevels().shieldLevel());
                         assertEquals(pickedUp ? 0xA1 : 0xA0, RoomNavigationFixture.objectAt(rooms, 0x23));
                         assertEquals(pickedUp ? 0x10 : 0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x1A] & 0x10);
                         assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
@@ -354,7 +362,15 @@ final class EaglesTowerRouteTest {
                                 .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
                                         && entity.status() == EntityStatus.LIFTED));
                     }
-                    case "tower-collapse", "recovery-game-over", "recovery-entrance", "recovery-east-hall" -> {
+                    case "tower-collapse",
+                            "recovery-game-over",
+                            "recovery-entrance",
+                            "recovery-east-hall",
+                            "recovery-shield-chest",
+                            "recovery-switch-room",
+                            "recovery-crystal",
+                            "recovery-west-stairs",
+                            "recovery-hinox" -> {
                         assertEquals(4, rooms.dungeon().eaglesTower().pillars());
                         assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
                         int health = diagnostics.playerState().vitals().health();
@@ -363,9 +379,26 @@ final class EaglesTowerRouteTest {
                         } else {
                             assertTrue(health > 0);
                         }
-                        if (fields[2].equals("recovery-entrance")) {
-                            assertEquals(0, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
-                            assertEquals(1, diagnostics.playerState().equipmentLevels().shieldLevel());
+                        switch (fields[2]) {
+                            case "recovery-entrance", "recovery-shield-chest", "recovery-switch-room" -> assertEquals(
+                                    0, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                            case "recovery-crystal", "recovery-west-stairs", "recovery-hinox" -> assertEquals(
+                                    2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                            default -> {}
+                        }
+                        if (fields[2].startsWith("recovery-")) {
+                            assertEquals(
+                                    1,
+                                    diagnostics.playerState().equipmentLevels().shieldLevel());
+                        }
+                        if (fields[2].equals("recovery-shield-chest")) {
+                            assertEquals(0xA0, RoomNavigationFixture.objectAt(rooms, 0x23));
+                        }
+                        if (fields[2].equals("recovery-hinox")) {
+                            assertEquals(0, diagnostics.headlessState().smallKeys());
+                            assertTrue(entities.stream()
+                                    .anyMatch(entity ->
+                                            entity.type() == ENTITY_HINOX && entity.status() == EntityStatus.ACTIVE));
                         }
                         var status = rooms.dungeon().indoorBRoomStatusSnapshot();
                         for (int room : new int[] {0x14, 0x15, 0x18, 0x19}) {

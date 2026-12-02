@@ -14,3 +14,126 @@ right 30
 down 31
 right 65
 none 55 recovery-east-hall
+
+# Retime the spike hall and line up with the $0C stair.
+right 78
+up 28
+right 54
+down 12
+right 100
+none 55
+up 50
+right 26
+down 14
+right 90
+none 60
+right+a 60
+right 25
+up 100
+none 60
+up 135
+none 75 recovery-shield-chest
+
+# Go through $16 and drop from $15 to the first floor.
+right 31
+up 75
+none 65
+up 94
+none 2
+down+b 250
+down 11
+left 90
+up 17
+left 70
+none 55
+left 9
+up 22
+left 36
+down 155
+none 140
+
+# Use a bomb and cross $07 ahead of the Like Like.
+start 4
+none 60
+a 4
+none 12
+start 4
+none 65
+right 12
+up+a 24
+none 1
+up+a 40
+right 65
+none 55 recovery-switch-room
+
+# Reequip the Hookshot and strike the first-floor crystal.
+start 4
+none 60
+a 4
+none 12
+start 4
+none 65
+right 61
+down 13
+a 1
+none 65 recovery-crystal
+
+# Reach the west stair through $12 and the $06 pit landing.
+left 45
+up 100
+none 46
+up 71
+left 35
+none 52
+left 78
+up 30
+none 85
+down 54
+left 46
+down 65
+none 56
+down 170
+up 10
+left 75
+none 55
+down 8
+left 20
+down 85
+none 100
+start 4
+none 60
+left 4
+none 12
+a 4
+none 12
+start 4
+none 65
+up 6
+left+a 12
+up 21
+none 6
+up 6
+left 105
+none 56
+left 61
+down 90
+none 56
+down 8
+right 33
+up 35 recovery-west-stairs
+
+# Equip the sword and enter the Hinox room.
+none 86
+down 160
+left 22
+start 4
+none 60
+down 4
+none 12
+down 4
+none 12
+a 4
+none 12
+start 4
+none 65
+down 85 recovery-hinox

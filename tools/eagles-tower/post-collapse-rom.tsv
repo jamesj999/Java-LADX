@@ -156,10 +156,176 @@ right+a 112
 down 19
 right 100
 none 55
-right 110
-up 115
+
+# Throw a bomb north from the south floor to hit the $1D crystal.
+right 62
+down 20
+up 1
+start 4
+none 60
+up+left 4
+none 12
+none 12
+a 4
+none 12
+start 4
+none 65
+a 1
+none 20
+a 12
+none 20
+a 8
+none 170 recovery-crystal-lowered
+
+# Take the stair and cross the lowered $DB blocks in $2A.
+right 73
+up 130
 none 100 recovery-upper-stair
-up 10
-left 96
-up 80
-none 65 recovery-upper-blocks
+down 30
+left 80
+up 100
+none 60
+left 48
+up 45
+none 60
+down 25
+left 20
+up 110
+none 60
+down 27
+up 100
+none 60 recovery-upper-passage
+up 24
+right 83
+up 25
+right 70
+none 80 recovery-grim-creeper
+
+# Close the introduction, equip the sword and defeat the six bats in one wave.
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140
+none 80
+start 4
+none 60
+a 4
+none 12
+start 4
+none 65
+down 70
+right 115
+left 1
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+none 140
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140 recovery-grim-creeper-defeated
+a 1
+none 140
+a 1
+none 60
+left 12
+up 140
+none 60 recovery-key-room
+
+# Push the outside blocks inward to reveal the Nightmare Key chest.
+left 11
+up 66
+left 42
+none 40
+down 17
+left 69
+up 17
+right 42
+none 40 recovery-key-chest
+
+# Hookshot to the revealed chest from the south and open it.
+down 17
+right 90
+start 4
+none 60
+left 4
+none 12
+a 4
+none 12
+start 4
+none 65
+right 3
+up 1
+a 1
+none 20
+up 7
+a 4 recovery-nightmare-key
