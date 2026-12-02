@@ -105,9 +105,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   en route to $C3. Java continues through the flying-tile key and the $BB
   statue shutter, then opens the $BA shutters by landing both horse pieces
   upright. The connected Java route spends the B4 small key in C6, earns the
-  Nightmare Key in B6, and returns through CD to D1, where the west shutter
-  stays closed after Link uses his last bomb. Separate staged runs cross
-  the C4 Nightmare door into BC. [Face Shrine route](evidence/face-shrine-entrance-route.md)
+  Nightmare Key in B6, clears D1's return shutter, and refills to ten bombs
+  in BD. It reaches CA with the key and stops at the east shutter with a
+  quarter-heart. Separate staged runs cross the C4 Nightmare door into BC. [Face Shrine route](evidence/face-shrine-entrance-route.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive

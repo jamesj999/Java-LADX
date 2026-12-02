@@ -606,7 +606,7 @@ none 37
 left 14
 down 25
 right 1
-a 1
+none 1
 left 17
 none 61
 up 7
@@ -619,7 +619,7 @@ down 16
 left 42
 up 28
 right 1
-a 1
+none 1
 down 21
 none 78
 left 6
@@ -629,7 +629,7 @@ down 16
 none 100
 up 13
 left 5
-a 1
+none 1
 right 19
 none 66
 none 80
@@ -643,7 +643,7 @@ none 78
 up 7
 left 21
 none 8
-a 1
+none 1
 right 23
 none 102
 down 30

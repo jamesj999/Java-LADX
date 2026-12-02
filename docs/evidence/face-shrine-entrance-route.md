@@ -254,7 +254,7 @@ B9 stairs.
 | 46167 | Collected the ten-bomb refill in B7 |
 | 49484 | Both C7 Dodongo Snakes defeated |
 | 49727 | Entered C6 through C7's west shutter |
-| 50009 | Hookshot reached the west platform at (58,48) |
+| 50009 | Hookshot reached the west platform at (56,47) on the revised input |
 | 50462 | At the closed C6 block at (36,32), with one Small Key |
 | 50494 | Tile $11 changed from $DE to $0D and the key count returned to zero |
 
@@ -277,10 +277,10 @@ at cell $23 is open ($A1) and the Nightmare Key flag is 1. The same Java
 session runs from the staged Face Shrine entrance through the award. The
 original-ROM chest and door checks below use separate starts.
 
-The extended basement controller input has SHA-256
+The extended basement controller input at commit `8ca837fa` had SHA-256
 `2e7c0a70279eeef464e6ab783567fafdfe38e2c2a0545c8d818c15e5a4d8a35a`.
 
-## Connected return attempt from the earned key
+## Original return attempt from the earned key
 
 The Java replay closes the B6 award dialog, swims west and returns south
 through BE and C6. It enters CD with an empty bomb bag, uses the Powerful
@@ -298,9 +298,7 @@ A round trip through C6 confirms that the pickup stays gone on CD re-entry.
 | 59249 | Stopped at D1's west shutter at (20,80), with two Wizrobes and zero bombs |
 
 The single blast defeats the middle two Wizrobes. The west shutter still
-has tiles $39/$3A, and held Left leaves Link in D1. This is the ammo blocker
-for this recording. The return through C4 and the arena rewards remain
-unverified in the connected session.
+has tiles $39/$3A, and held Left leaves Link in D1. This was the ammo blocker for the original recording.
 
 The fixed return input is `nightmare-return-java.tsv` with SHA-256
 `d707e9109af5e074c624ad3f0fd112a6704ad53c12f7380269b81293a7a4a9d3`.
@@ -308,6 +306,59 @@ The room sequence follows `MapLayout5` in `data/maps/layouts.asm`.
 The CD room stream places the pot at $17 and `IndoorsACDEntities`
 places the bomb beneath it. The D1 room stream defines the west shutter
 at $40 and `IndoorsAD1Entities` places the four Wizrobes.
+
+## Connected D1 clear, BD refill and CA shutter
+
+The revised C7 inputs replace four A presses with one idle frame each.
+The resulting fight places seven bombs instead of ten and clears both
+Dodongos on the same checkpoint frame. B7 originally supplied ten bombs
+from empty. A separate controller probe backtracked from C7 through BF to
+B7 after the Dodongos and found the floating pickup still absent. BF
+still had its bomb at (24,32), which the probe did not collect. The CC
+bomb at (40,80) remained under its pot during the return attempts. Link
+did collect the heart beneath the opposite pot.
+
+| Java frame | Checkpoint | Bombs |
+| ---: | --- | ---: |
+| 46167 | B7 floating pickup | 10 |
+| 49484 | Both C7 Dodongos defeated | 3 |
+| 51639 | B6 chest awards the Nightmare Key | 3 |
+| 55175 | CD arrival after one bomb was placed during the C6 inventory and water-lane sequence | 2 |
+| 56663 | Lifted the CD pot and collected its bomb | 3 |
+| 56970 | Returned to D1 with four Wizrobes | 3 |
+| 58126 | All four Wizrobes defeated after one miss and two blasts that each caught a pair | 0 |
+| 58507 | Crossed the west shutter into D0 | 0 |
+| 59284 | Collected the CC heart after lifting the east pot | 0 |
+| 61583 | Jumped with Roc's Feather to collect the BD floating refill | 10 |
+| 62680 | Reached CA from C3 with the Nightmare Key | 10 |
+| 62952 | Stopped at the closed CA east shutter at (140,110) with a quarter-heart | 10 |
+
+The dungeon layout and room streams give C6 exits to BE, CD and C7.
+There is no west doorway from C6 to C5. The replay takes D1 west to D0,
+returns north through the previously opened CC gate and bombed wall, then
+uses the Smasher warp round trip to cross C5 and reach BD. The BD basement
+stairs lead through DB and DA back to C3. Link takes C3's south exit to CA.
+The CA east shutter gates the route through CB to C4. On this replay the
+tractor and Zols made the quarter-heart approach fail. A further 100 Right
+frames ended at zero health in CA. The saved replay stops before those
+frames, with the earned Nightmare Key and ten bombs. It has yet to reach
+CB, C4 or Facade.
+
+The relevant ROM sources are `MapLayout5`, the room streams `IndoorsACA`
+and `IndoorsACB`, and the B7, BF, BD, CC and CD entity streams. BD's
+floating source at (72,64) grants ten bombs by the same variant rule as
+B7. D1's floating item has variant five and grants arrows.
+
+`FaceShrineRouteTest` replays these inputs from the existing staged
+entrance in one Java session. The revised input hashes use SHA-256.
+
+- `b4-basement-java.tsv` `96187981e11142fe4a550012873470aac2b8901872c7f954240cf3e39d36c40d`
+- `nightmare-ammo-java.tsv` `43a05e86337ac975bcd8521b7b78dee48392bf3ae1749d072b3b0185ef272276`
+
+The PyBoy verifier was rerun on English DX v1.0. It confirmed the staged
+B4 drop, the C6 key spend and controller route to the B6 award, and the
+separately staged C4-to-BC entry. There is no matching original-ROM
+recording for the revised C7 bomb budget or the CD–D1–BD–CA continuation.
 
 ## Staged B6 reward, C4 door and BC entry
 

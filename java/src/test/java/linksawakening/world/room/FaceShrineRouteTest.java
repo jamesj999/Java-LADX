@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4EarnsTheNightmareKeyAndReturnsToD1() throws Exception {
+    void entranceThroughB4EarnsTheNightmareKeyAndRefillsBeyondD1() throws Exception {
         replayEntrance(true);
     }
 
@@ -46,7 +46,7 @@ final class FaceShrineRouteTest {
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-return-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-basement-java.tsv")));
-            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/nightmare-return-java.tsv")));
+            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/nightmare-ammo-java.tsv")));
         }
         int carriedB4Keys = branchToB4 ? 1 : 0;
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
@@ -318,16 +318,18 @@ final class FaceShrineRouteTest {
                         long dodongos = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
                                 .filter(entity -> entity.type() == EntityRomConstants.ENTITY_DODONGO_SNAKE)
                                 .count();
-                        assertEquals(fields[2].equals("c7-dodongos") ? 2 : 0, dodongos);
+                        boolean cleared = fields[2].equals("c7-dodongos-cleared");
+                        assertEquals(cleared ? 0 : 2, dodongos);
+                        if (branchToB4) assertEquals(cleared ? 3 : 10, player.ammunition().bombCount());
                     }
                     case "c6-from-c7" -> assertEquals(0xC6, session.rooms().currentRoomId());
                     case "c6-hookshot-crossed" -> {
                         assertEquals(0xC6, session.rooms().currentRoomId());
                         assertEquals(
-                                branchToB4 ? 58 : 56,
+                                56,
                                 diagnostics.link().position().romEntityX());
                         assertEquals(
-                                branchToB4 ? 48 : 47,
+                                47,
                                 diagnostics.link().position().romEntityY());
                     }
                     case "c6-key-block" -> {
@@ -357,30 +359,52 @@ final class FaceShrineRouteTest {
                                 session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
                     }
                     case "return-be", "return-c6", "return-cd", "cd-bomb-picked-up",
-                            "cd-bomb-stays-collected", "return-d1", "d1-west-shutter-blocked" -> {
+                            "d1-return", "d1-wizrobes-cleared", "d0-return", "cc-return", "cc-heart",
+                            "c5-return", "bd-bomb-refill", "return-da", "return-c3", "ca-arrived",
+                            "ca-east-blocked" -> {
                         int room = switch (fields[2]) {
                             case "return-be" -> 0xBE;
                             case "return-c6" -> 0xC6;
-                            case "return-d1", "d1-west-shutter-blocked" -> 0xD1;
-                            default -> 0xCD;
+                            case "return-cd", "cd-bomb-picked-up" -> 0xCD;
+                            case "d1-return", "d1-wizrobes-cleared" -> 0xD1;
+                            case "d0-return" -> 0xD0;
+                            case "cc-return", "cc-heart" -> 0xCC;
+                            case "c5-return" -> 0xC5;
+                            case "bd-bomb-refill" -> 0xBD;
+                            case "return-da" -> 0xDA;
+                            case "return-c3" -> 0xC3;
+                            default -> 0xCA;
                         };
-                        assertEquals(room, session.rooms().currentRoomId());
+                        assertEquals(room, session.rooms().currentRoomId(), fields[2]);
                         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+                        int bombs = switch (fields[2]) {
+                            case "return-be", "return-c6", "cd-bomb-picked-up", "d1-return" -> 3;
+                            case "return-cd" -> 2;
+                            case "bd-bomb-refill", "return-da", "return-c3", "ca-arrived", "ca-east-blocked" -> 10;
+                            default -> 0;
+                        };
+                        assertEquals(bombs, player.ammunition().bombCount(), fields[2]);
                         var entities = session.rooms().requireActiveRoom().entities().loadedEntities();
                         switch (fields[2]) {
-                            case "cd-bomb-picked-up", "cd-bomb-stays-collected" -> {
-                                assertEquals(1, player.ammunition().bombCount());
-                                assertTrue(entities.stream()
-                                        .noneMatch(entity -> entity.type() == EntityRomConstants.ENTITY_DROPPABLE_BOMBS));
-                            }
-                            case "return-d1", "d1-west-shutter-blocked" -> {
-                                boolean arrived = fields[2].equals("return-d1");
-                                assertEquals(0x39, RoomNavigationFixture.objectAt(session, 0x40));
-                                assertEquals(0x3A, RoomNavigationFixture.objectAt(session, 0x50));
-                                assertEquals(arrived ? 1 : 0, player.ammunition().bombCount());
-                                assertEquals(arrived ? 4 : 2, entities.stream()
+                            case "cd-bomb-picked-up" -> assertTrue(entities.stream()
+                                    .noneMatch(entity -> entity.type() == EntityRomConstants.ENTITY_DROPPABLE_BOMBS));
+                            case "d1-return", "d1-wizrobes-cleared" -> {
+                                boolean arrived = fields[2].equals("d1-return");
+                                if (arrived) {
+                                    assertEquals(0x39, RoomNavigationFixture.objectAt(session, 0x40));
+                                    assertEquals(0x3A, RoomNavigationFixture.objectAt(session, 0x50));
+                                }
+                                assertEquals(arrived ? 4 : 0, entities.stream()
                                         .filter(entity -> entity.type() == EntityRomConstants.ENTITY_WIZROBE)
                                         .count());
+                            }
+                            case "bd-bomb-refill" -> assertTrue(entities.stream()
+                                    .noneMatch(entity -> entity.type() == 0x86));
+                            case "ca-east-blocked" -> {
+                                assertEquals(140, diagnostics.link().position().romEntityX());
+                                assertEquals(110, diagnostics.link().position().romEntityY());
+                                assertEquals(2, player.vitals().health());
+                                assertEquals(0x3B, RoomNavigationFixture.objectAt(session, 0x59));
                             }
                             default -> { }
                         }
