@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
 import linksawakening.state.EaglesTowerState;
+import linksawakening.state.InventoryItem;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityStatus;
@@ -27,7 +28,7 @@ final class EaglesTowerRouteTest {
     private static final Pattern CHORD = Pattern.compile("\\+");
 
     @Test
-    void entranceThroughFourthPillarNorthThrow() throws Exception {
+    void entranceThroughFourthPillarDetour() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -70,8 +71,9 @@ final class EaglesTowerRouteTest {
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
-                            case "west-stairs" -> 0x17;
-                            case "tiles-cleared" -> 0x13;
+                            case "west-stairs", "detour-west-stairs" -> 0x17;
+                            case "detour-hinox" -> 0x1B;
+                            case "tiles-cleared", "detour-tile-room", "return-tiles-approach" -> 0x13;
                             case "ball-room", "lift", "return", "gate-intact" -> 0x16;
                             default -> throw new IllegalArgumentException(line);
                         };
@@ -229,6 +231,10 @@ final class EaglesTowerRouteTest {
                                         && entity.x() == 89
                                         && entity.y() == 11));
                     }
+                    case "detour-hinox", "detour-west-stairs", "detour-tile-room", "return-tiles-approach" -> {
+                        assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
+                        assertEquals(2, diagnostics.playerState().vitals().health());
+                    }
                     case "fourth-ball-below" -> assertEquals(
                             new EaglesTowerState(0x1D, 51, 92, 3), rooms.dungeon().eaglesTower());
                     default -> {}
@@ -236,6 +242,11 @@ final class EaglesTowerRouteTest {
                 if (fields[2].equals("fourth-throw-position")) {
                     assertEquals(89, diagnostics.link().position().romEntityX());
                     assertEquals(79, diagnostics.link().position().romEntityY());
+                }
+                if (fields[2].equals("return-tiles-approach")) {
+                    assertEquals(140, diagnostics.link().position().romEntityX());
+                    assertEquals(109, diagnostics.link().position().romEntityY());
+                    assertEquals(InventoryItem.SHIELD.romValue(), diagnostics.playerState().inventory().itemA());
                 }
                 if (fields[2].equals("west-exit-blocked")) {
                     assertEquals(20, diagnostics.link().position().romEntityX());

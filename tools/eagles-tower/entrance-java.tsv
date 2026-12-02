@@ -422,3 +422,28 @@ left 30
 up 10 fourth-throw-position
 b 8
 none 90 fourth-ball-north
+
+# Detour via the Hinox room and approach the returning tile wave.
+down 38
+left 52
+up 29
+left 60
+none 55 detour-hinox
+left 8
+left+a 31
+up 124
+none 55 detour-west-stairs
+left 79
+up 93
+right 51
+up 80
+none 55 detour-tile-room
+start 4
+none 75
+a 4
+none 8
+start 4
+none 55
+down 6
+right 65
+up 3 return-tiles-approach

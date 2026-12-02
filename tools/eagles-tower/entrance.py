@@ -70,6 +70,12 @@ def replay(game):
             "third-route-carry-19": 0x19, "third-route-south-ball": 0x19, "third-pillar": 0x19,
             "fourth-carry-1d": 0x1D, "fourth-ball-below": 0x1D, "fourth-recovered": 0x1D,
             "fourth-carry-1c": 0x1C, "fourth-ball-north": 0x1C,
+            "detour-hinox": 0x1B, "detour-west-stairs": 0x17,
+            "detour-tile-room": 0x13, "return-tiles-cleared": 0x13,
+            "detour-room-14": 0x14, "upper-bomb-passage": 0x14,
+            "pillar-corridor": 0x18, "lower-bomb-passage": 0x18,
+            "north-ball-approach": 0x1C, "hookshot-fired": 0x1C,
+            "hookshot-no-latch": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
             assert memory[0xDBD0] == 1
@@ -132,6 +138,27 @@ def replay(game):
             assert ("0xa8", 51, 96, 5) in entities
         if label == "fourth-ball-north":
             assert ("0xa8", 83, 11, 5) in entities
+        if label.startswith("detour-") or label in {
+            "return-tiles-cleared", "upper-bomb-passage", "pillar-corridor",
+            "lower-bomb-passage", "north-ball-approach", "hookshot-fired", "hookshot-no-latch",
+        }:
+            assert memory[0xDB5A] == 2 and list(memory[0xDB6F:0xDB73]) == [0x1C, 83, 11, 3]
+        if label == "return-tiles-cleared":
+            assert memory[0xD75A] == 0x0B
+        if label in {"upper-bomb-passage", "lower-bomb-passage"}:
+            assert memory[0xD783] == 0x3D
+        if label in {"pillar-corridor", "lower-bomb-passage"}:
+            assert ("0xa7", 88, 80, 5) in entities
+        if label == "north-ball-approach":
+            assert memory[0xD713] == 0x3D
+            assert ("0xa8", 83, 11, 5) in entities
+        if label == "hookshot-fired":
+            assert ("0x3", 53, 48, 5) in entities
+        if label == "hookshot-no-latch":
+            assert (memory[0xFF98], memory[0xFF99]) == (44, 48)
+            assert memory[0xD739] == 0x0D  # Cell $28, the hidden chest.
+            assert all(kind != "0x3" for kind, _, _, _ in entities)
+            assert sum(kind == "0x90" and status == 5 for kind, _, _, status in entities) == 3
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 

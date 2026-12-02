@@ -233,3 +233,46 @@ recordings end at the successful north throw in $1C.
 - Original Java approach input SHA-256 `b6c4dfc59876667c7f6313aa297b53362b8f000773e35fbc7b0460f60571c187`
 - Extended Java input SHA-256 `f45dffcfff291757eeab986623feca0e2410138593ea27e855c15adc8cf7ac96`
 - ROM input SHA-256 `177cfed81566c8d00520362b7f732d6c1dd18ad0c9b5a5753deb622cd6a62af4`
+
+## Return through the bomb passages
+
+The recorded detour starts at the verified north throw in $1C. Link
+walks around the cards along the south floor, leaves west into $1B,
+jumps the pit near the Hinox and takes the north exit into $17. He
+loops around the west side of $17 and takes the revolving door north
+into $13.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Leave the ball parked and enter $1B | 18839 | 22628 |
+| Reach $17 via the north exit of $1B | 19057 | 22847 |
+| Return to $13 via the revolving door | 19415 | 23207 |
+| Shield approach at the southeast corner of $13 | 19639 | |
+| Returning tile wave clears | | 24861 |
+| Re-enter $14 | | 25000 |
+| Bomb opens the south wall in $14 | | 25480 |
+| Enter the west corridor of $18 with the pillar intact | | 25620 |
+| Bomb opens the south wall in $18 | | 25924 |
+| Re-enter $1C from the north | | 26064 |
+| Hookshot retracts without pulling Link across | | 26396 |
+
+The Java replay ends at (140,109) with the shield equipped and 2 health.
+In a probe, holding the shield for the next 1,450 frames exhausted
+Link's remaining health during the returning wave. The recorded test
+checks the live approach. The ROM cleared the wave with 2 health
+by shielding upward from (140,110). The probes establish a difference
+in outcome for these inputs. They leave the cause of the Java damage
+and whether another shield position succeeds open.
+
+The ROM opened the two passages at cell $72, first in $14 and then in
+$18. The passage at cell $02 in $1C leads to the west ledge. At (44,48),
+the eastward Hookshot launched and retracted without pulling Link.
+Cell $28 was still floor, with all three cards active below the
+barrier. The Three-of-a-Kind match handler at bank `06:49D4` checks
+all three stopped cards before resolving the reward. The detour needs
+the chest as a Hookshot anchor. The ball remained parked at (83,11)
+and the pillar count stayed at three. Ball recovery, the final strike
+and tower collapse remain unverified.
+
+- Java detour input SHA-256 `bbb16307629fa007cda6ee7b9e4e26643693f8c8da38a8cd03b2d9c6eb326d7d`
+- ROM detour input SHA-256 `76d50678239d725a392e59acd8497e30e9271f7fbc9e5be0eb1c133ffe9e6171`
