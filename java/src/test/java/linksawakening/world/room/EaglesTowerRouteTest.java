@@ -9,6 +9,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PUSHED_BLOCK;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -51,7 +52,16 @@ final class EaglesTowerRouteTest {
         replay("shield-after-collapse");
     }
 
+    @Test
+    void exteriorUnlockThroughEarnedRewardsAndLadderDescent() throws Exception {
+        replay("shield-after-collapse", true);
+    }
+
     private static void replay(String branch) throws Exception {
+        replay(branch, false);
+    }
+
+    private static void replay(String branch, boolean outsideStart) throws Exception {
         var directory = Path.of("../tools/eagles-tower");
         var inputs = new ArrayList<>(Files.readAllLines(directory.resolve("entrance-java.tsv")));
         if (branch.equals("mirror-shield")) {
@@ -84,7 +94,11 @@ final class EaglesTowerRouteTest {
             inputs.addAll(Files.readAllLines(directory.resolve("instrument-exit.tsv")));
         }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
-            stageEntrance(game);
+            if (outsideStart) {
+                playExteriorEntrance(game);
+            } else {
+                stage(game, new Warp(1, 6, 0x0E, 80, 124, -1));
+            }
             var diagnostics = game.diagnostics();
             var rooms = diagnostics.roomSession();
             assertEquals(0x0E, rooms.rooms().currentRoomId());
@@ -629,10 +643,68 @@ final class EaglesTowerRouteTest {
                     assertEquals(0xDC, RoomNavigationFixture.objectAt(rooms, 0x51));
                 }
             }
-            if (shieldAfterCollapse) {
+            if (outsideStart) {
+                verifyOpenMountainExit(game);
+            } else if (shieldAfterCollapse) {
                 verifyMountainExitBlocker(game);
             }
         }
+    }
+
+    private static void playExteriorEntrance(GameSession game) {
+        stage(game, new Warp(0, 0, 0x0E, 33, 90, -1));
+        var diagnostics = game.diagnostics();
+        var rooms = diagnostics.roomSession();
+        assertEquals(0, towerLayoutStatus(rooms));
+        assertEquals(0x74, RoomNavigationFixture.objectAt(rooms, 0x35));
+        hold(game, "up", 10);
+        hold(game, "none", 650);
+        assertEquals(RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED, towerLayoutStatus(rooms));
+        assertOpenTowerLadder(rooms);
+
+        hold(game, "down+right", 22);
+        hold(game, "right", 38);
+        hold(game, "up", 75);
+        hold(game, "none", 300);
+        assertTrue(diagnostics.headlessState().dialog());
+        hold(game, "a", 5);
+        // Finish at frame 1280 to match the phase of the byte-sized frame clock.
+        hold(game, "none", 180);
+        assertEquals(0, diagnostics.frameCounter());
+        assertFalse(diagnostics.headlessState().dialog());
+        assertEquals(Warp.CATEGORY_INDOOR, rooms.rooms().mapCategory());
+        assertEquals(6, rooms.rooms().mapId());
+        assertEquals(0x0E, rooms.rooms().currentRoomId());
+        assertEquals(80, diagnostics.headlessState().x());
+        assertEquals(124, diagnostics.headlessState().y());
+        assertEquals(RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED, towerLayoutStatus(rooms));
+    }
+
+    private static int towerLayoutStatus(RoomSession rooms) {
+        return rooms.dungeon().overworldRoomStatusSnapshot()[0x0E]
+                & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED;
+    }
+
+    private static void assertOpenTowerLadder(RoomSession rooms) {
+        assertEquals(0xE1, RoomNavigationFixture.objectAt(rooms, 0x25));
+        assertEquals(0x77, RoomNavigationFixture.objectAt(rooms, 0x35));
+        assertEquals(0x77, RoomNavigationFixture.objectAt(rooms, 0x45));
+    }
+
+    private static void verifyOpenMountainExit(GameSession game) {
+        var diagnostics = game.diagnostics();
+        var rooms = diagnostics.roomSession();
+        assertAtInstrumentLanding(game);
+        assertEquals(RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED, towerLayoutStatus(rooms));
+        assertOpenTowerLadder(rooms);
+        hold(game, "down", 38);
+        assertEquals(Warp.CATEGORY_OVERWORLD, rooms.rooms().mapCategory());
+        assertEquals(0x0E, rooms.rooms().currentRoomId());
+        assertEquals(88, diagnostics.headlessState().x());
+        assertEquals(88, diagnostics.headlessState().y());
+        assertEquals(2, diagnostics.playerState().equipmentLevels().shieldLevel());
+        assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+        assertTrue(diagnostics.headlessState().health() > 0);
     }
 
     private static void verifyMountainExitBlocker(GameSession game) {
@@ -690,7 +762,7 @@ final class EaglesTowerRouteTest {
         assertEquals(0x20, rooms.dungeon().indoorBRoomStatusSnapshot()[0x15] & 0x20);
     }
 
-    private static void stageEntrance(GameSession game) {
+    private static void stage(GameSession game, Warp destination) {
         game.initializeHeadlessNewGame();
         game.openingState().wakeUp(null);
         game.openingState().shield(null);
@@ -711,8 +783,8 @@ final class EaglesTowerRouteTest {
         player.ammunition().setBombCount(10);
         var session = diagnostics.roomSession();
         session.dungeon().restoreDungeonProgressFlags(new byte[] {3, 3, 3, 3, 3, 3, 0, 0});
-        session.transitions().loadWarpDestination(new Warp(1, 6, 0x0E, 80, 124, -1));
-        diagnostics.link().position().setRoomEntryRomPosition(80, 124);
+        session.transitions().loadWarpDestination(destination);
+        diagnostics.link().position().setRoomEntryRomPosition(destination.destX(), destination.destY());
         diagnostics.link().animation().setDirection(Direction.UP.javaIndex());
     }
 }

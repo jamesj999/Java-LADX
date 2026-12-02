@@ -646,3 +646,44 @@ parity unverified.
 Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
 from `java/` and `python tools/eagles-tower/entrance.py --cards --post-collapse --rom /path/to/azle.gbc`
 from the repository root.
+
+## Bird Key through the exterior ladder descent
+
+The joined Java replay on `e25bf3f7` stages Link in overworld room $0E at
+(33,90), at the east edge of the keyhole approach, with the Bird Key and
+the usual D7 starting inventory. The tower starts closed. Up uses the key
+at the keyhole and sets the persistent layout bit $10. The opening
+animation exposes door $E1 at cell $25 and ladder $77 at cells $35 and $45.
+Link walks around the foot of the tower, climbs the ladder, enters that
+door and dismisses the dungeon title. The exterior prefix waits until
+controller frame 1280 to align the byte-sized simulation clock with the
+existing dungeon recording at the (80,124) entrance landing.
+
+From there the replay uses the existing joined Mirror Shield and Organ
+inputs, including the recorded Continue inputs. The Organ warp returns
+Link to (88,50) in overworld $0E with the keyhole's layout bit still set.
+Holding Down for 38 frames takes Link across both ladder cells and onto
+the ground at (88,88), cell $55, with shield level 2, the Organ and all nine
+hearts. The replay stops as Link steps off the ladder. All inputs after
+the initial exterior staging run continuously in one Java session.
+
+| Checkpoint | Controller frame |
+| --- | ---: |
+| Opening animation settled | 660 |
+| Aligned dungeon entrance | 1280 |
+| Mirror Shield acquired | 32235 |
+| Organ awarded | 62069 |
+| Instrument warp settled | 63789 |
+| Stepped off the ladder | 63827 |
+
+The SHA-256 of the combined controller input is
+`058b853447e9f7474bbb2ddeb576900eb6474189daae5ffb1b0ec131a7961b9d`.
+The hash uses one `buttons frames` line per action, with a single space
+and LF terminators, including the exterior prefix and final Down input
+from the test. The replay used English DX v1.0 ROM SHA-256
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+The joined route was verified in Java. The previous closed-layout result
+is retained as evidence from the [historical inside-entrance setup](tal-tal-flame-shooter.md#connected-attempt-from-eagles-tower).
+
+From `java/`, run
+`./gradlew test --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent' -Pla.rom=/path/to/azle.gbc`.
