@@ -218,12 +218,75 @@ Use the same stock capture command above with the updated TSV. The stock
 Java capture completed all 2,726 checkpoints over 204,931 frames. The
 continuation starts with five hearts and six bombs and finishes with five
 hearts and four bombs. All inputs after fresh start are ordinary controller
-actions. This fresh Java route ends at the return from the Nightmare Key.
-The later small keys, Slime Eye and Sea Lily’s Bell have staged evidence
-only.
+actions. This recording ends at the return from the Nightmare Key.
 
 | SHA-256 | Java |
 | --- | --- |
 | Extended Boots suffix | `cd91328954c896bb4289576f70fd38b2a0c0127987456bbfc6efb2bb21dfa4da` |
 | Full controller input | `f258d5a30a127d7027c4f08ea416c553f22e19b53a9c7e8c66e41069b6930775` |
 | Full frame trace | `2952c2e5a4747e5e2cc1f71651036dc123cf3d0fb0ad75eb48fd5edd04619248` |
+
+## Fresh-file Zol key and Pairodd room
+
+Append the [post-Nightmare Key inputs](../../tools/key-cavern/fresh-post-nightmare-java.tsv)
+to the same fresh-file recording, using the stock Java capture and the same
+English DX v1.0 ROM. The first 204,931 frames match the previously verified
+return to $4A byte for byte. The continuation uses the earned sword and
+Power Bracelet. It adapts the staged route by circling the central platform
+in $4D to reach the last Zol, then clears $49 and enters $48 from the east.
+
+```sh
+{
+  cat "$out/java-boots.tsv"
+  sed '/^#/d' tools/key-cavern/fresh-post-nightmare-java.tsv
+} > "$out/java-post-nightmare.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-post-nightmare.tsv" -PopeningOutput="$out/java-post-nightmare")
+```
+
+| Elapsed frames | Room | Health | Small keys | Checkpoint |
+| ---: | :--- | ---: | ---: | --- |
+| 204931 | `02:4A` | 40 | 0 | Returned with the Nightmare Key at (94,67) |
+| 205666 | `02:4D` | 40 | 0 | Entered the five-Zol room |
+| 206468 | `02:4D` | 32 | 0 | All five Zols defeated and key on the floor at (40,60) |
+| 206539 | `02:4D` | 32 | 1 | Zol key collected |
+| 207603 | `02:49` | 28 | 1 | Enemies defeated, west shutter open |
+| 207758 | `02:48` | 28 | 1 | Entered the Pairodd room at (116,80) |
+| 208873 | `02:48` | 12 | 1 | Both hiding Zols defeated, two Pairodds active |
+
+| SHA-256 | Java |
+| --- | --- |
+| Post-Nightmare Key suffix with comments removed | `e3e50bd258824ae81417cc5e4db1940b458a8de9117dd7edf2d52fde15cd2983` |
+| Full controller input | `a533f3f16269b3643c2a511e95f38faf28bf4a3d45762c52fe1e4f74dd7134aa` |
+| Full frame trace | `d3668d4b6d30d22ef63a2adf6a1d8b25d6767eb6fd3f5a0fb81d570fa7198d4f` |
+
+The stock capture completed all 2,886 checkpoints. The next small key is
+blocked by the Pairodd fight in $48. The four key blocks, Slime Eye and
+Sea Lily’s Bell still have staged evidence only.
+
+To reproduce the fatal follow-up, append these rows to
+`java-post-nightmare.tsv` and capture into a separate output directory.
+The first Pairodd moves to (104,114). Advancing into sword range destroys
+it, but damage drains Link’s remaining health before the second Pairodd
+can be defeated. Stopping the approach at y=103 instead of y=112 let Link
+defeat the first Pairodd with four health units left in the exploratory
+replay. The surviving Pairodd’s projectile then caused another Game Over.
+
+```text
+left 20 0
+up 28 0
+none 20 0
+left+a 2 0
+right 22 0
+down 47 0
+none 4 0
+a* 78 0
+none 18 0
+```
+
+Stock capture reached checkpoint 2,895 at elapsed frame 209112 in $48
+with zero health, one small key, and one Pairodd still active. It reported
+`Route ended before Link continued`. The failed input SHA-256 is
+`becaa2b6331952a5059a119e345c415113236efd40a2f1a66798f4abd420186c`.
+The failed frame trace SHA-256 is
+`e118c9ac267094f6dd6cad06acb21379cd4c251b935a8641583a715e0556e2ed`.
