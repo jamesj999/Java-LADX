@@ -1,0 +1,271 @@
+# Append at frame 824307 after the fresh-file BE Small Key award.
+
+# Dismiss the key dialog and play Manbo’s Mambo to return to D4.
+none 130 0
+a 1 72
+a 1 60
+start 1 90
+up 1 4
+up 1 40
+a 1 40
+start 1 85
+a 1 650
+
+# Cross the Smasher warp and take the floating bomb refill in BD.
+start 1 90
+right 1 4
+start 1 60
+up 53 150
+right 16 0
+up+b 44 0
+left 16 0
+up 80 65
+up 47 0
+left 8 0
+b 24 20
+
+# Equip the Bracelet, move the stair statue, and cross DB and DA.
+start 1 90
+left 1 8
+a 1 8
+right 1 8
+a 1 8
+start 1 60
+left 21 0
+left+a 8 0
+right+a 35 2
+up+a 4 0
+left 27 70
+down 15 110
+down 22 0
+left 12 0
+left+b 30 0
+none 6 0
+left 12 0
+left+b 30 0
+down 6 0
+left+b 25 0
+right 15 0
+none 4 0
+left+b 30 0
+left 45 0
+none 65 0
+left+b 20 0
+up 35 0
+left 18 0
+up+left 30 0
+up+left 28 0
+up 60 0
+up+left 62 0
+up 65 0
+none 70 0
+
+# Wait behind the Shield for C3’s flying tiles, then head north.
+start 1 90
+right 1 2
+right 1 2
+b 1 8
+start 1 60
+right 1 0
+b 1299 0
+start 1 90
+b 1 8
+start 1 60
+down+right 8 0
+right 104 0
+up 40 75
+
+# Clear BB’s statue and pair the two BA horses.
+up 32 0
+up+b 30 0
+up 35 0
+left 49 0
+up 13 0
+up+a 8 0
+down+a 30 0
+down 16 0
+left 20 0
+left+a 1 0
+none 55 0
+left 110 0
+none 70 0
+left 57 0
+left+a 8 0
+right+a 30 0
+left+a 1 0
+none 90 0
+left 110 0
+none 70 0
+right 20 0
+down 16 0
+a 1 24
+left 1 0
+a 1 90
+up 16 0
+left 15 0
+a 1 24
+right 1 0
+a 1 160
+left 90 75
+left+a 8 0
+right+a 30 0
+left+a 1 90
+left 128 70
+
+# Take B9’s lower stairs and cross the DC and DD basement.
+right 17 0
+down 3 0
+down 55 0
+left 65 0
+up 20 0
+left 65 0
+down 20 0
+right 37 0
+down 7 0
+none 65 0
+right 35 0
+down 45 0
+right 100 0
+right+b 36 0
+right 100 0
+up 85 0
+right 65 0
+up 130 0
+right 30 0
+up 130 0
+right 95 0
+right+b 36 0
+right 80 0
+up 130 65
+
+# Play the Ballad of the Wind Fish in BF to reopen both shutters.
+start 1 90
+left 1 4
+up 1 40
+left 1 8
+a 1 40
+start 1 85
+a 1 260
+none 85 0
+
+# Equip bombs and take BF’s south shutter back into C7.
+start 1 90
+right 1 4
+a 1 8
+start 1 60
+left 4 0
+down 38 0
+left 12 0
+down 38 0
+left+b 72 0
+down 70 85
+
+# Feed the returning Dodongos, using the first fairy to recover health.
+left 8 0
+down 83 0
+left 4 0
+down 16 0
+a 1 0
+up 24 75
+down 36 0
+right 34 0
+right 4 0
+up 20 0
+a 1 0
+down 16 65
+right 12 0
+up 20 0
+none 18 0
+up+b 27 0
+up 12 0
+left 1 0
+a 1 0
+right 15 89
+up 8 0
+left 1 0
+a 1 0
+down 10 92
+down 18 0
+a 1 0
+up 10 125
+left 6 0
+a 1 0
+right 21 63
+left 21 18
+a 1 0
+right 24 120
+none 70 0
+left 38 0
+down 20 0
+left 1 0
+a 1 0
+right 22 110
+left 22 0
+a 1 0
+right 22 110
+left 22 0
+a 1 0
+right 22 135
+
+# Cross C7’s west exit and equip the Bracelet and Hookshot.
+left 16 0
+down 34 0
+left 50 70
+start 1 90
+left 1 4
+a 1 8
+down 1 4
+down 1 4
+b 1 8
+start 1 60
+
+# Hookshot from C6’s east ledge, then spend the BE key on the west block.
+left 9 0
+up 32 0
+left 3 0
+b 1 65
+up 110 0
+down 8 0
+left 45 0
+up 115 0
+none 20 0
+down 8 0
+left 28 0
+none 20 0
+down 13 0
+left 8 0
+up 15 0
+none 15 0
+left 8 0
+down 20 20
+left 32 0
+
+# Walk north through BE and enter B6 from the west corridor.
+left 12 0
+up 78 65
+up 145 65
+
+# Clear two pots from the approach and throw a third north at the chest.
+up 80 0
+a 3 0
+down+a 24 0
+none 1 0
+down 1 0
+a 1 0
+none 65 0
+up 35 0
+a 3 0
+down+a 24 0
+none 1 0
+down 1 0
+a 1 0
+none 65 0
+up 22 0
+right 32 0
+down 16 0
+a 3 0
+up+a 24 0
+down 18 0
+up 1 0
+a 1 0
+none 5 0

@@ -581,3 +581,65 @@ The English DX v1.0 ROM SHA-256 was
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
 - entrance-java.tsv SHA-256 `9c933ec245a718bdb91ecc8a83eddfa270f20540a6bf37d18a5b835cfb4b2573`
 - entrance-rom.tsv SHA-256 `b3c8c984aab9b84bb4d3210051eebe446cb10529ab9efb483cd9f5ec805762e7`
+
+## Fresh-file C6 key block and B6 Nightmare Key
+
+The [controller suffix](../../tools/key-cavern/fresh-face-shrine-nightmare-key-java.tsv)
+starts on the [fresh-file BE Small Key award](catfish-maw-route.md#fresh-file-c7-clear-and-be-small-key)
+at frame 824,307 with 18 bombs and 48 health. A direct return from BE
+put Link in C6's water lane, where the Hookshot stopped at the west ledge.
+The recorded route uses Manbo's Mambo in BE to return to D4 with the key.
+
+Link takes the Smasher warp to C5, jumps for the replenished BD bombs,
+and takes the basement through C3 to BB and BA. Landing both horse pieces
+upright opens BA. The B9 stairs lead to BF, where playing the Ballad of
+the Wind Fish clears the three Pols Voices and opens both shutters.
+The two Dodongos return on C7 re-entry. Link spends nine bombs, including
+three missed placements, and the fairies restore him to full health.
+
+From C7, Link Hookshots across C6 from (137,48) to (56,47). He spends
+the BE key at C6 cell `$11`, takes the west corridor north through BE,
+and enters B6 at (24,121). He clears two pots from the approach and
+throws a third north at the chest from (56,76). The replay stops on
+the frame the Nightmare Key flag changes to one.
+
+| Frame | Fresh Java checkpoint | Health | Bombs |
+| ---: | --- | ---: | ---: |
+| 824,307 | BE Small Key award at (104,42) | 48 | 18 |
+| 825,486 | Manbo's Mambo returns Link to D4 with the key | 44 | 18 |
+| 826,166 | BD floating bomb refill collected | 44 | 28 |
+| 830,397 | Both BA shutters open | 48 | 28 |
+| 833,024 | Ballad clears the BF Pols Voices and both shutters open | 28 | 28 |
+| 833,509 | Both Dodongos are active in C7 | 28 | 28 |
+| 835,229 | Both Dodongos are gone and both C7 shutters are open | 64 | 19 |
+| 835,694 | Hookshot reaches the west C6 platform at (56,47) | 64 | 19 |
+| 836,179 | C6 block changes from `$DE` to `$0D` and the Small Key count drops to zero | 64 | 19 |
+| 836,544 | B6 arrival at (24,121), chest `$23` still `$A0` | 60 | 19 |
+| 836,971 | Chest changes to `$A1` and awards the Nightmare Key | 60 | 19 |
+
+Set `be_key_route` to the complete input through frame 824,307,
+`ROM` to the local English DX v1.0 ROM, and `out` to a local output
+directory.
+
+```sh
+cat "$be_key_route" tools/key-cavern/fresh-face-shrine-nightmare-key-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The suffix adds 244 fixed controller commands over 12,664 frames.
+Stock `OpeningRouteCapture` completed 11,171 checkpoints and 836,971
+frames. The full input preserves the BE recording byte for byte, and
+the first 824,307 trace rows match the preceding stock capture. The
+stock trace matches the discovery trace through the award. Read-only
+discovery diagnostics supplied bomb counts and room object states.
+The [staged original-ROM check](../../tools/face-shrine/nightmare-key.py)
+covers the C6 block and B6 chest with separate inputs.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 824,307 | `e112bd31b3c6c9a4583ee3f8b95a103033e6584225d8d8c7b40a4318c6432f04` |
+| Stock Java trace prefix through frame 824,307 | `dea761adc5401f001ff1a6b9812c7036da082f27d420878ab95801bdb698cf09` |
+| B6 Nightmare Key input suffix | `f00e700e0f00160d04fa01c933f63101281bfa31ee5456a098b0d98c2cd82962` |
+| Full Java input | `97aa393ccbcac6bbc393d829b2819281985bf273bcfa18049ac9125174c1b2b6` |
+| Full stock Java trace | `f90aa12ecf422aa2fdf3c2517b498a9527a2b6e1957d5cd9ed30ea9e70fa204a` |
