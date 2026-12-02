@@ -1,0 +1,71 @@
+# Place the first three bombs during the reveal and advance the intro dialog.
+up 42
+a 1
+none 160 facade-hit-1
+a 1
+none 160 facade-hit-2
+a 1
+none 105
+b 1
+none 55
+b 1 facade-hit-3
+none 55
+none 35
+a 1
+none 50
+b 1
+none 40
+
+# Wait out Facade’s hiding phase and sidestep the tiles between bombs.
+b 1
+none 40
+none 140
+a 1
+none 65
+none 20
+right 27
+none 28 facade-hit-4
+left 30
+none 42
+right 23
+none 36
+left 12
+a 1
+left 28
+none 28
+right 43
+none 21
+left 25 facade-hit-5
+
+# Clear the death dialog and step away until the heart drops.
+none 80
+b 1
+none 80
+b 1
+none 80
+b 1
+none 80
+b 1
+none 80
+a 1
+none 80
+a 1
+none 80
+down 20
+none 360 facade-heart-drop
+
+# Collect the heart and walk north to the Coral Triangle.
+up 18
+none 65
+up 12
+none 160 facade-heart-collected
+left 3
+up 60
+none 65
+up 20
+none 65
+up 46
+none 100
+up 45
+none 65
+up 9 coral-triangle

@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4EarnsTheNightmareKeyAndReachesFacade() throws Exception {
+    void entranceThroughB4AwardsTheCoralTriangle() throws Exception {
         replayEntrance(true);
     }
 
@@ -48,6 +48,7 @@ final class FaceShrineRouteTest {
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-basement-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/nightmare-ammo-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/facade-arena-java.tsv")));
+            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/facade-fight-java.tsv")));
         }
         int carriedB4Keys = branchToB4 ? 1 : 0;
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
@@ -435,18 +436,57 @@ final class FaceShrineRouteTest {
                         assertEquals(opened ? 0x43 : 0xA4, RoomNavigationFixture.objectAt(session, 0x04));
                         assertEquals(opened ? 0x44 : 0xA5, RoomNavigationFixture.objectAt(session, 0x05));
                     }
-                    case "facade-arena" -> {
+                    case "facade-arena",
+                            "facade-hit-1",
+                            "facade-hit-2",
+                            "facade-hit-3",
+                            "facade-hit-4",
+                            "facade-hit-5" -> {
+                        int hits =
+                                switch (fields[2]) {
+                                    case "facade-hit-1" -> 1;
+                                    case "facade-hit-2" -> 2;
+                                    case "facade-hit-3" -> 3;
+                                    case "facade-hit-4" -> 4;
+                                    case "facade-hit-5" -> 5;
+                                    default -> 0;
+                                };
                         assertEquals(0xBC, session.rooms().currentRoomId());
                         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
                         assertEquals(2, player.vitals().health());
-                        assertEquals(9, player.ammunition().bombCount());
+                        assertEquals(9 - hits, player.ammunition().bombCount());
                         var facade = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
-                                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_FACADE)
+                                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_FACADE
+                                        && entity.sourceLoadOrder() >= 0)
                                 .findFirst()
                                 .orElseThrow();
-                        assertEquals(EntityStatus.ACTIVE, facade.status());
-                        assertEquals(18, RoomSessionInspection.loadedRoom(session)
-                                .entities().enemies().enemyHealth(facade.slot()));
+                        assertEquals(hits == 5 ? EntityStatus.DYING : EntityStatus.ACTIVE, facade.status());
+                        assertEquals(
+                                Math.max(0, 18 - 4 * hits),
+                                RoomSessionInspection.loadedRoom(session)
+                                        .entities()
+                                        .enemies()
+                                        .enemyHealth(facade.slot()));
+                    }
+                    case "facade-heart-drop" -> {
+                        assertEquals(0xBC, session.rooms().currentRoomId());
+                        assertEquals(8, player.vitals().maxHearts());
+                        assertTrue(session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_HEART_CONTAINER
+                                        && entity.x() == 80
+                                        && entity.y() == 72));
+                    }
+                    case "facade-heart-collected" -> {
+                        assertEquals(0xBC, session.rooms().currentRoomId());
+                        assertEquals(9, player.vitals().maxHearts());
+                        assertEquals(0xA0, RoomDebugFixture.of(session).indoorRoomStatusForTest(5, 0xBC) & 0xA0);
+                    }
+                    case "coral-triangle" -> {
+                        assertEquals(0xB5, session.rooms().currentRoomId());
+                        var room = RoomDebugFixture.of(session);
+                        assertEquals(0x90, room.indoorRoomStatusForTest(5, 0xB5) & 0x90);
+                        assertTrue(room.hasDungeonInstrumentForTest(5));
+                        assertEquals(0x105, diagnostics.dialogController().romDialogId());
                     }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(

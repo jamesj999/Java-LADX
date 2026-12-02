@@ -425,10 +425,45 @@ lined up. The completed recording uses the original branch with no BE
 detour or Continue.
 
 `FaceShrineRouteTest` verifies this single Java session from the staged
-D4 entrance through arena entry. Scope ends with Facade active before
-combat. The ROM comparison above uses separately staged room runs.
+D4 entrance through arena entry, then through the fight and award below.
+The ROM comparison above uses separately staged room runs.
 The continuation's SHA-256 is
 `be0e48ca97300b8715e69564b1601106bc640525895b77e1dc18891b7dbb4fdb`.
+
+## Connected Facade clear and Coral Triangle award
+
+The controller input continues from frame 65167 with Bombs on A and
+Roc's Feather on B. Link places the first three bombs at (80,70) during
+the reveal, advances the opening dialog, then spaces the final two blasts
+around Facade's hiding phase. After the fourth placement he steps sideways
+after each tile aims. An earlier trial moved north from (107,73) after the
+fourth hit and died with Facade at 2 HP. Moving left at that point avoided
+the tile from (120,112). The successful fight uses five bombs and retains
+the original quarter-heart through the heart drop. The BE heart detour and
+gameplay Continue were unnecessary.
+
+| Java frame | Checkpoint |
+| ---: | --- |
+| 65370 | First blast, 14 HP |
+| 65531 | Second blast, 10 HP |
+| 65694 | Third blast, 6 HP |
+| 66198 | Fourth blast, 2 HP |
+| 66487 | Fifth blast, 0 HP and Facade dying |
+| 67433 | Heart Container at (80,72) |
+| 67688 | Heart collected, nine maximum hearts and BC status $AC, including the visited and heart flags |
+| 67836 | North exit crosses into B5 |
+| 68166 | Coral Triangle awarded, B5 visited and instrument flags ($90) and dialog $105 |
+
+The replay stops when the instrument is awarded, with four bombs left.
+The staged original-ROM fight used health replenishment and different
+bomb timing. It establishes the five-hit damage sequence, heart drop and
+B5 award, as documented in [Face Shrine encounters](face-shrine-encounters.md).
+The reveal and hazard timing used to plan the Java inputs follows the
+state handlers in `code/entities/04_facade.asm`. The connected route
+was verified in Java from the existing D4 setup. No production mechanics
+changed.
+
+- `facade-fight-java.tsv` SHA-256 `6fc2b6e0302f0e645c43cd10bef6dfc9c91c6831f97ab975762a2b627933f170`
 
 ## Staged B6 reward, C4 door and BC entry
 
