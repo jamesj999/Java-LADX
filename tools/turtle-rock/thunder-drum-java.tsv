@@ -1,0 +1,279 @@
+# Continue from rod-nightmare-key in nightmare-key-java.tsv.
+b	8
+none	335
+a	8
+none	318
+b	45
+none	20
+b	25
+none	20
+a	20
+none	20
+
+# Backtrack through Cue Ball and the key-side ice to $50.
+down	70
+left	112
+down	68
+none	40
+down	85
+right	20
+right+b	36
+right	64
+up	12
+right	62
+none	38
+right	13
+none	10
+up	22
+right	6
+up	28
+up+b	44
+right	16
+up	38
+right	32
+down	13
+none	55
+start	8
+none	65
+a	2
+none	12
+start	8
+none	65
+up	64
+right+a	116
+none	35
+right	28
+none	38
+right+a	2
+none	35
+right+a	46
+right	7
+right+a	64
+right	30
+down	66
+none	55	rod-ice-return50
+
+# Equip the Hookshot for the eastern crossing, then re-equip the Rod.
+start	8
+none	65
+up	2
+none	12
+up	2
+none	12
+up	2
+none	12
+right	2
+none	12
+a	2
+none	12
+start	8
+none	65
+up	14
+a	47
+right+b	35
+down+b	24
+down	23
+right	38
+none	45	rod-boss-ice-approach
+right	14
+up	26
+right	70
+down	72
+right	76
+start	8
+none	65
+a	2
+none	12
+start	8
+none	65
+up	55
+none	50	rod-boss-ice63
+
+# Climb $63, melt the upper row and the drop to the west shelf.
+up	110
+up+b	48
+left	1
+a	3
+none	50
+up	13
+up+b	36
+left	1
+a	3
+none	35
+left	30
+up+a	2
+none	36
+b	10
+left+a+b	20
+none	25
+left	1
+b	16
+left+a+b	1
+b	16
+none	20
+left+b	40
+none	15
+left	7
+down+a	2
+none	18
+left	11
+left+a	4
+left	9	rod-boss-ice63-shelf
+left	65
+none	45	rod-boss-ice62
+
+# Clear the bottom corridor in $62 and jump west on the retained ice.
+left	12
+none	45
+down	59
+left+a	2
+none	45
+left	32
+up+a	2
+none	44
+right	33
+up+b	70
+left	17
+none	30	rod-boss-ice62-steps
+left+b	32
+none	10
+left	6
+b	4
+left	28
+none	10
+b	8
+left	22
+none	12
+left	10
+down	130
+none	45	rod-nightmare-door
+left	8
+up	83
+none	40	rod-hot-head-entry
+
+# Fire upward from the entrance and dismiss Hot Head’s final dialog.
+up	5
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	8	hot-head-shell-hit
+none	9
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	17
+a	2
+none	11	hot-head-core8
+none	6
+a	1	hot-head-core4
+a	1
+none	15	hot-head-defeated
+none	319
+a	8
+none	220
+a	8
+none	220
+a	8
+none	220
+a	8
+none	270
+a	8
+none	220
+a	8
+none	285	hot-head-heart-drop
+up	14
+none	260	hot-head-heart
+
+# Walk around the lava and collect the Thunder Drum in $30.
+right	56
+up	87
+left+b	43
+left	13
+up	85
+none	44	thunder-drum-room
+up	72
+none	65	thunder-drum

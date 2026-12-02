@@ -1084,7 +1084,7 @@ comments and blank rows.
 Reproduce from `java/` with the configured English DX v1.0 ROM.
 
 ```sh
-./gradlew test --tests '*TurtleRockVireTest.earnsTheNightmareKeyWithTheMagicRod'
+./gradlew test --tests '*TurtleRockVireTest.earnsTheNightmareKeyAndThunderDrumWithTheMagicRod'
 ```
 
 All 99 focused cases passed across `TurtleRockVireTest`,
@@ -1094,3 +1094,52 @@ regression completed all 22 checkpoints of `tools/opening/house-route.tsv`
 (SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`)
 and reached overworld $A2 at (88,82) with the shield and 24 health.
 The D8 comparison covers room state, key awards and route progression.
+
+## Connected Java Thunder Drum award
+
+The [Java inputs](../../tools/turtle-rock/thunder-drum-java.tsv) append
+directly to the unchanged Nightmare Key recording. Link dismisses the
+key dialog, backtracks through Cue Ball and the key-side ice to $50,
+then equips the Hookshot for the eastern exit. He re-equips the Rod for
+the ice in $63 and $62, opens the Nightmare door, defeats Hot Head and
+collects the Thunder Drum. The replay keeps the existing entrance staging
+and uses controller inputs throughout the continuation. It reaches the
+award without a Continue or a production game change.
+
+The comparison uses English DX v1.0 and the verified
+[ROM inputs](../../tools/turtle-rock/thunder-drum-rom.tsv). Frames are
+relative to each engine's Nightmare Key checkpoint.
+
+| Checkpoint | Java frame and state | ROM frame and state |
+| --- | --- | --- |
+| Nightmare Key in $32 | 0, (136,58), 20 health, item dialog still open | 0, (136,58), 48 health, item dialog closed |
+| Return to $50 | 2,449, (120,112), key retained | 1,712, same position and key |
+| Hookshot crossing to $51 | 2,891, (10,41) | 2,186, (11,44) |
+| $63 entry and west shelf | 3,414 / 3,997, lands on the left shelf at (46,64) | 2,761 / 3,266, descends toward the shelf at (48,66) |
+| $62 entry and ice steps | 4,107 / 4,498, bottom row $63–$67 melted, steps $33 and $44 retained | 3,373 / 3,764, same ice cells |
+| Nightmare door and Hot Head entry | 4,815 / 4,946, $3B north-door bit becomes $04, Hot Head starts at 255 HP | 4,163 / 4,294, same door bit and boss HP |
+| Shell hit, exposed core, final hit | 5,265 / 5,838 / 5,845 / 5,861, boss HP 251 → 8 → 4 → 0 | 4,660 / 5,268 / 5,270 / 5,287, same HP checkpoints |
+| Heart drop and collection | 7,663 / 7,937, room $34 sets bit $20, shutters open | 6,420 / 6,634, same bit and shutters |
+| $30 entry and award | 8,265 / 8,402, D8 instrument bit $02 first set at (80,58) | 6,962 / 7,230, $DB6C bit $02 verified at (80,58) during pickup |
+
+Both runs retain their starting health through the return and the fight.
+In $63, both clear the upper row $12–$16 and melt a vertical path through
+$23. Java delays steering left on the drop and melts $32 on the approach
+to the shelf. The timings in $62 preserve the two ice steps used by the
+ROM route. Java stays on the same firing line at (80,114) as the ROM and
+dismisses the death dialog one page at a time. The Heart Container restores
+both runs to 112 health. With the staged 14-heart start, the ROM records
+15 maximum hearts after the pickup and Java's vitals cap the total at 14.
+The comparison covers gameplay state and progression through the award.
+
+| Java recording | Input rows | Frames | Normalized SHA-256 |
+| --- | ---: | ---: | --- |
+| Thunder Drum suffix | 266 | 8,402 | `1a964e6cd1d69ce719b39d286c8cfde62fce27004be46e97476292eefb3a9ace` |
+| Joined route excluding entrance setup | 2,827 | 63,853 | `6b39b9632133a5a9b6031576f94f4c379306e7fb5dae4ab7f12b5f3745244400` |
+
+Both hashes include checkpoint labels and LF after each input row and
+omit comments and blank rows. All 50 focused Java tests passed across
+`TurtleRockVireTest`, `TurtleRockEncounterTest` and `MagicRodRuntimeTest`.
+The opening house replay passed all 22 checkpoints and ended in $A2
+at (88,82) with the shield and 24 health. The original-ROM comparison
+runs with `tools/turtle-rock/vire.py ROM --thunder-drum`.

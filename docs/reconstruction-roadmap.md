@@ -159,15 +159,15 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Tal Tal cave comparison](evidence/tal-tal-flame-shooter.md)
 - From the Turtle Rock entrance, controller runs in both engines defeat Vire in room
   `$57` and verify the clear on re-entry. [Vire replay](evidence/turtle-rock-encounters.md#vire-at-the-first-junction)
-- After earning the Magic Rod, the connected Java replay burns the returning
-  Vire, clears Hinox and reaches the torch room. Rod shots leave the torches
-  unlit in Java. The original-ROM replay earns that key, crosses the ice and
-  collects the Nightmare Key and Thunder Drum.
-  [Java checkpoints](evidence/turtle-rock-encounters.md#java-warp-route-through-vire-to-the-torch-room)
+- The connected Turtle Rock replays from staged entrances earn the Magic
+  Rod, light the torch room, and collect the Nightmare Key. Both return
+  through the ice passages, open the Nightmare door, defeat Hot Head and
+  collect the Thunder Drum.
+  [Java checkpoints](evidence/turtle-rock-encounters.md#connected-java-thunder-drum-award)
   [Original-ROM checkpoints](evidence/turtle-rock-encounters.md#continuous-rom-route-from-magic-rod-to-thunder-drum)
 - In Turtle Rock, connected Java and PyBoy controller replays defeat Blaino
   and activate the miniboss warp. Taking his late uppercut sends Link back to
-  entrance room `$5D`. Controlled Hot Head fights reach the heart reward.
+  entrance room `$5D`.
   [Fight checkpoints](evidence/turtle-rock-encounters.md#connected-java-blaino-defeat)
 - Marin teaches the Ballad in Mabe and Animal Village. After the Mabe lesson,
   a Java gameplay check carries the earned song to a staged Egg exterior with

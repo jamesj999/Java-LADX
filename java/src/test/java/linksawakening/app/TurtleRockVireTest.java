@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
@@ -25,7 +26,7 @@ final class TurtleRockVireTest {
     private enum PostRodRoute {
         NONE,
         WEST_WING,
-        TORCH_ROOM
+        THUNDER_DRUM
     }
 
     @Test
@@ -64,8 +65,8 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void earnsTheNightmareKeyWithTheMagicRod() throws Exception {
-        replay(true, true, false, true, PostRodRoute.TORCH_ROOM, "west-java.tsv");
+    void earnsTheNightmareKeyAndThunderDrumWithTheMagicRod() throws Exception {
+        replay(true, true, false, true, PostRodRoute.THUNDER_DRUM, "west-java.tsv");
     }
 
     @Test
@@ -634,12 +635,126 @@ final class TurtleRockVireTest {
                 case "rod-nightmare-key" -> {
                     assertEquals(0xA1, objects[base + 0x28]);
                     assertEquals(1, state.nightmareKey());
+                    replayThunderDrum(game, held);
                     return;
                 }
                 default -> {}
             }
         }
         throw new AssertionError("Missing Nightmare Key checkpoint");
+    }
+
+    private static void replayThunderDrum(GameSession game, List<String> held) throws Exception {
+        var diagnostics = game.diagnostics();
+        var dungeon = diagnostics.roomSession().dungeon();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/thunder-drum-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            String checkpoint = fields[2];
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            var state = diagnostics.headlessState();
+            int expectedRoom =
+                    switch (checkpoint) {
+                        case "rod-ice-return50" -> 0x50;
+                        case "rod-boss-ice-approach" -> 0x51;
+                        case "rod-boss-ice63", "rod-boss-ice63-shelf" -> 0x63;
+                        case "rod-boss-ice62", "rod-boss-ice62-steps" -> 0x62;
+                        case "rod-nightmare-door" -> 0x3B;
+                        case "rod-hot-head-entry",
+                                "hot-head-shell-hit",
+                                "hot-head-core8",
+                                "hot-head-core4",
+                                "hot-head-defeated",
+                                "hot-head-heart-drop",
+                                "hot-head-heart" -> 0x34;
+                        case "thunder-drum-room", "thunder-drum" -> 0x30;
+                        default -> throw new AssertionError(checkpoint);
+                    };
+            assertEquals(expectedRoom, room.roomId(), checkpoint);
+            assertEquals(7, room.mapId(), checkpoint);
+            assertEquals(1, state.nightmareKey(), checkpoint);
+            assertTrue(state.health() > 0, checkpoint);
+            int[] objects = room.roomObjectsArea();
+            int base = RoomConstants.ROOM_OBJECTS_BASE;
+            int drumFlag = dungeon.view().progressFlag(7) & 2;
+            var entities = room.entities().loadedEntities();
+            switch (checkpoint) {
+                case "rod-ice-return50" -> {
+                    assertEquals(120, state.x());
+                    assertEquals(112, state.y());
+                }
+                case "rod-boss-ice-approach" -> assertEquals(
+                        InventoryItem.HOOKSHOT.romValue(),
+                        diagnostics.playerState().inventory().itemA());
+                case "rod-boss-ice63-shelf" -> {
+                    for (int cell = 0x12; cell <= 0x16; cell++) assertEquals(0x04, objects[base + cell]);
+                    assertEquals(0x04, objects[base + 0x23]);
+                    assertEquals(0x04, objects[base + 0x32]);
+                    assertEquals(64, state.y());
+                }
+                case "rod-boss-ice62-steps" -> {
+                    for (int cell = 0x63; cell <= 0x67; cell++) assertEquals(0x04, objects[base + cell]);
+                    assertEquals(0x8A, objects[base + 0x33]);
+                    assertEquals(0x8A, objects[base + 0x44]);
+                }
+                case "rod-nightmare-door" -> {
+                    assertEquals(0xA4, objects[base + 4]);
+                    assertEquals(0xA5, objects[base + 5]);
+                    assertEquals(0, dungeon.indoorBRoomStatusSnapshot()[0x3B] & 4);
+                }
+                case "rod-hot-head-entry",
+                        "hot-head-shell-hit",
+                        "hot-head-core8",
+                        "hot-head-core4",
+                        "hot-head-defeated" -> {
+                    assertEquals(4, dungeon.indoorBRoomStatusSnapshot()[0x3B] & 4);
+                    var boss = entities.stream()
+                            .filter(e -> e.type() == EntityRomConstants.ENTITY_HOT_HEAD && e.sourceLoadOrder() >= 0)
+                            .findFirst()
+                            .orElseThrow();
+                    int hp =
+                            switch (checkpoint) {
+                                case "rod-hot-head-entry" -> 255;
+                                case "hot-head-shell-hit" -> 251;
+                                case "hot-head-core8" -> 8;
+                                case "hot-head-core4" -> 4;
+                                default -> 0;
+                            };
+                    assertEquals(hp, diagnostics.roomSession().entityState().entityHealth(boss.slot()), checkpoint);
+                    assertEquals(hp == 0 ? EntityStatus.DYING : EntityStatus.ACTIVE, boss.status(), checkpoint);
+                }
+                case "hot-head-heart-drop" -> {
+                    assertTrue(entities.stream()
+                            .noneMatch(
+                                    e -> e.type() == EntityRomConstants.ENTITY_HOT_HEAD && e.sourceLoadOrder() >= 0));
+                    assertTrue(entities.stream().anyMatch(e -> e.type() == EntityRomConstants.ENTITY_HEART_CONTAINER));
+                    assertEquals(0, dungeon.indoorBRoomStatusSnapshot()[0x34] & 0x20);
+                }
+                case "hot-head-heart" -> {
+                    assertTrue(entities.stream().noneMatch(e -> e.type() == EntityRomConstants.ENTITY_HEART_CONTAINER));
+                    assertEquals(0x20, dungeon.indoorBRoomStatusSnapshot()[0x34] & 0x20);
+                    assertEquals(0, room.shutterDoorMask());
+                    assertEquals(0x43, objects[base + 4]);
+                    assertEquals(0x44, objects[base + 5]);
+                    assertEquals(112, state.health());
+                }
+                case "thunder-drum-room" -> {
+                    assertTrue(entities.stream()
+                            .anyMatch(e -> e.type() == EntitySpriteHandlerCatalog.ENTITY_INSTRUMENT_OF_THE_SIRENS));
+                    assertEquals(0, drumFlag);
+                }
+                case "thunder-drum" -> {
+                    assertEquals(2, drumFlag);
+                    assertEquals(80, state.x());
+                    assertEquals(58, state.y());
+                    return;
+                }
+                default -> {}
+            }
+        }
+        throw new AssertionError("Missing Thunder Drum award checkpoint");
     }
 
     private static void replayRodReturn(GameSession game, List<String> held) throws Exception {
