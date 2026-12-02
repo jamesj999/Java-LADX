@@ -1,0 +1,224 @@
+# Close the Bird Key dialog and fly east out of the key chamber.
+a 4
+none 35
+down 16
+left 2
+a 70
+down 80
+right 230
+a 2
+none 60
+right 34
+none 70
+
+# Circle the pits in $7B and release above its south passage.
+left 1
+a 70
+right 85
+up 60
+left 55
+up 80
+right 168
+none 20
+down 175
+none 25
+left 62
+none 54
+down 65
+a 2
+none 59
+down 34
+none 69
+
+# Fly around the west and south sides of the block field in $7D.
+up 1
+a 70
+down 32
+none 54
+left 230
+none 54
+down 190
+none 54
+right 200
+none 59
+up 22
+none 59
+right 130
+none 54
+a 2
+none 64
+right 40
+none 69
+down 22
+right 40
+none 69
+
+# Walk around the $7E walls to the cave exit.
+right 14
+up 35
+right 72
+down 90
+none 69 cave-exit
+
+# Return east over the bridges, descend the long ladder, and swim to $F9.
+down 9
+right 70
+none 69
+right 160
+none 69
+up 19
+right 120
+none 69
+right 24
+down 155
+none 69
+right 270
+none 64
+left 5
+up 95
+none 69
+
+# Cross the water in $F9 and leave $FA on the eastern shelf of $1D.
+up 130
+right 200
+up 100
+none 64
+right 112
+up 125
+none 64
+right 45
+none 64
+right 52
+down 33
+right 43
+down 100
+right 13
+down 26
+none 69
+right 27
+down 95
+none 70 east-shelf
+
+# Cross $1E and climb to the lower cave entrance.
+down 15
+right 75
+none 64
+left 1
+a 70
+right 63
+none 31
+a 2
+none 64
+right 20
+up 160
+none 74
+
+# Take $80 east and use the rooster across the pits in $81 and $82.
+up 65
+right 18
+up 60
+right 32
+up 30
+right 125
+none 70
+left 9
+a 70
+right 325
+none 45
+a 2
+none 59
+right 34
+none 69
+left 1
+a 70
+right 125
+none 40
+down+right 86
+none 55
+left 33
+none 47
+a 2
+none 59
+
+# Cross west from $1F to the other cave door in $1E.
+down 45
+none 72
+left 68
+none 64
+left 12
+up 95
+none 70
+left 17
+up 29
+none 100
+
+# Follow $83 east to the stairs in $84, then fly through $85 and $86.
+up 25
+right 90
+none 70
+right 40
+down 23
+none 95
+down 8
+a 70
+right 225
+a 2
+none 59
+right 40
+none 70
+left 1
+a 70
+down 41
+none 45
+right 166
+none 60
+down 150
+
+# Release at the $87 seam. After the pit fall, lift at the respawn point.
+down+a 2
+down 32
+none 70
+right 3
+a 70
+down 190
+down 80 rooster-crossing
+a 2
+none 95
+
+# Reach the northeast cave door in $1F via the lower path.
+right 32
+up 75
+none 85
+left 8
+down 55
+none 70 upper-cave-exit
+down 28
+right 32
+up 115
+none 80
+
+# Take the upper corridor and stairs through $8D and $9A, then exit $8E.
+left 8
+up 65
+left 16
+up 130
+none 70
+down 24
+left 102
+none 70
+down 23
+left 30
+down 50
+none 80
+left 16
+down 50
+none 80
+down 13
+left 95
+none 70 tower-ridge
+
+# Go west from $0F and approach the rock beside the closed keyhole.
+left 95
+none 70
+left 110
+left 6

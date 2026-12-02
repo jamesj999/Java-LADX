@@ -148,7 +148,10 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   enter the grave, revive the rooster with the Frog’s Song and lift it.
   A separate run stages the rooster at the Tal Tal cave approach and
   follows the real door through to Bird Key pickup in Java and PyBoy.
-  [Mountain route evidence](evidence/eagles-tower-encounters.md#staged-room-17-approach-to-bird-key-pickup)
+  Both runs return to the eastern shelf of $1D. Java continues through
+  the mountain caves, opens Eagle’s Tower with the earned key and
+  enters D7 with the rooster follower flag retained.
+  [Mountain route evidence](evidence/eagles-tower-encounters.md#bird-key-cave-exit-through-eagles-tower-entry)
 - The connected Eagle’s Tower replays defeat Grim Creeper, open the
   Nightmare door, defeat Evil Eagle and collect the Organ of Evening Calm.
   The joined Java replay also collects the Mirror Shield after collapse and

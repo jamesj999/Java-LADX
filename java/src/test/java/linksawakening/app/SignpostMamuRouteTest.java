@@ -3,8 +3,13 @@ package linksawakening.app;
 import static linksawakening.world.room.RoomConstants.ROOM_OBJECTS_BASE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import linksawakening.state.FollowerFlags;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
@@ -24,7 +29,7 @@ final class SignpostMamuRouteTest {
     }
 
     @Test
-    void stagedRoosterRouteFromRoom17ToBirdKey() throws Exception {
+    void stagedRoosterRouteFromRoom17ToEaglesTower() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -135,7 +140,97 @@ final class SignpostMamuRouteTest {
             assertEquals(1, player.progression().birdKeyCount());
             assertEquals(0x10, h.d().roomSession().dungeon().indoorBRoomStatusSnapshot()[0x7A] & 0x10);
             assertTrue(h.d().roomSession().story().followerFlags().roosterFollowing());
+            returnToEaglesTower(h);
+            openAndEnterEaglesTower(h);
         }
+    }
+
+    private static void returnToEaglesTower(TradeSequenceHarness h) throws Exception {
+        var route = SignpostMamuRouteTest.class.getResourceAsStream("/rooster/bird-key-return.tsv");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                int frames = Integer.parseInt(fields[1]);
+                if (fields[0].equals("none")) h.frames(frames);
+                else walk(h, fields[0], frames);
+                if (fields.length == 2) continue;
+
+                assertEquals(1, h.d().playerState().progression().birdKeyCount());
+                assertTrue(h.d().roomSession().story().followerFlags().roosterFollowing());
+                assertNotNull(h.entity(0xD5));
+                switch (fields[2]) {
+                    case "cave-exit" -> assertRoutePosition(h, 0, 0x0A, 120, 112);
+                    case "east-shelf" -> assertRoutePosition(h, 0, 0x1D, 120, 80);
+                    case "rooster-crossing" -> {
+                        assertRoutePosition(h, 0x0A, 0x87, 92, 131);
+                        assertTrue(h.d().link().actions().isRoosterCarryActive());
+                    }
+                    case "upper-cave-exit" -> assertRoutePosition(h, 0, 0x1F, 88, 64);
+                    case "tower-ridge" -> assertRoutePosition(h, 0, 0x0F, 65, 97);
+                    default -> throw new AssertionError("Unknown route checkpoint: " + line);
+                }
+            }
+        }
+    }
+
+    private static void openAndEnterEaglesTower(TradeSequenceHarness h) {
+        var session = h.d().roomSession();
+        var rooms = session.rooms();
+        assertRoutePosition(h, 0, 0x0E, 36, 97);
+        assertEquals(Warp.CATEGORY_OVERWORLD, rooms.mapCategory());
+        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x0E] & 0x10);
+        var objects = rooms.requireActiveRoom().roomObjectsArea();
+        assertEquals(0x54, objects[ROOM_OBJECTS_BASE + 0x41]);
+        assertEquals(0x20, objects[ROOM_OBJECTS_BASE + 0x51]);
+        assertEquals(0x74, objects[ROOM_OBJECTS_BASE + 0x35]);
+
+        // Face left at the rock. Hold the Bracelet first, then pull right.
+        h.game.headlessButton("a", true);
+        h.frames(1);
+        h.game.headlessButton("right", true);
+        h.frames(8);
+        h.game.headlessButton("right", false);
+        h.game.headlessButton("a", false);
+        h.frames(26);
+        assertEquals(0x03, objects[ROOM_OBJECTS_BASE + 0x51]);
+        walk(h, "a", 5);
+        h.frames(65);
+        walk(h, "left", 12);
+        walk(h, "up", 25);
+        assertRoutePosition(h, 0, 0x0E, 24, 90);
+        h.frames(650);
+        assertEquals(0x10, session.dungeon().overworldRoomStatusSnapshot()[0x0E] & 0x10);
+        assertEquals(0xE1, objects[ROOM_OBJECTS_BASE + 0x25]);
+        assertEquals(0x77, objects[ROOM_OBJECTS_BASE + 0x35]);
+        assertEquals(0x77, objects[ROOM_OBJECTS_BASE + 0x45]);
+        assertEquals(1, h.d().playerState().progression().birdKeyCount());
+        assertTrue(session.story().followerFlags().roosterFollowing());
+        assertNotNull(h.entity(0xD5));
+
+        walk(h, "down+right", 22);
+        walk(h, "right", 47);
+        walk(h, "up", 75);
+        h.frames(300);
+        assertTrue(h.d().headlessState().dialog());
+        walk(h, "a", 5);
+        h.frames(180);
+        assertRoutePosition(h, 6, 0x0E, 80, 124);
+        assertEquals(Warp.CATEGORY_INDOOR, rooms.mapCategory());
+        assertFalse(h.d().headlessState().dialog());
+        assertTrue(h.d().playerState().vitals().health() > 0);
+        assertEquals(0x10, session.dungeon().overworldRoomStatusSnapshot()[0x0E] & 0x10);
+        assertEquals(1, h.d().playerState().progression().birdKeyCount());
+        // Source follower creation excludes D7, but the Organ pickup clears the flag.
+        assertTrue(session.story().followerFlags().roosterFollowing());
+        assertNull(h.entity(0xD5));
+    }
+
+    private static void assertRoutePosition(TradeSequenceHarness h, int map, int room, int x, int y) {
+        assertRoom(h, map, room);
+        assertEquals(x, h.d().link().position().romEntityX());
+        assertEquals(y, h.d().link().position().romEntityY());
     }
 
     private static void replay(boolean postTower) throws Exception {
@@ -666,9 +761,10 @@ final class SignpostMamuRouteTest {
     }
 
     private static void walk(TradeSequenceHarness h, String key, int frames) {
-        h.game.headlessButton(key, true);
+        var buttons = key.split("\\+", -1);
+        for (String button : buttons) h.game.headlessButton(button, true);
         h.frames(frames);
-        h.game.headlessButton(key, false);
+        for (String button : buttons) h.game.headlessButton(button, false);
         h.frames(1);
     }
 }

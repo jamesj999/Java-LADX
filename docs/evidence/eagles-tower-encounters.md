@@ -481,20 +481,70 @@ and holds Up longer on the resulting flight. PyBoy lifts from (104,112)
 after aligning from its (108,127) arrival. These are gameplay checkpoints
 with independent controller inputs.
 
-With the ROM configured, run from `java/`:
+The pickup-only driver at `22593dde` had SHA-256
+`118f5d67b412581e2ddabf753a0f79aec3890c9af864072a1c5b984513c321f8`.
+The English DX v1.0 ROM SHA-256 is
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+
+### Bird Key cave exit through Eagle’s Tower entry
+
+The [Java case](../../java/src/test/java/linksawakening/app/SignpostMamuRouteTest.java)
+continues from the same room $17 setup above. The
+[return recording](../../java/src/test/resources/rooster/bird-key-return.tsv)
+starts at the $7A pickup, flies back through $7B and $7D, and exits through
+$7E. Link goes east over the bridges, descends the $0C waterfall ladder,
+swims through $1C, and crosses $F9 and $FA to the eastern shelf of $1D.
+The [original-ROM driver](../../tools/rooster/bird-key-from-room-17.py)
+continues from its own $17 run through the same shelf with independent
+controller timings in PyBoy 2.8.1. Both runs retain the Bird Key and have
+an active rooster at the shelf. Each engine uses its existing $17 setup once.
+
+| Shared checkpoint | Java | Original ROM |
+| --- | --- | --- |
+| $7A key awarded | (74,59), 76 HP | (68,58), 36 HP |
+| $7E exit to overworld $0A | (120,112), 76 HP | (120,112), 36 HP |
+| $FA exit to overworld $1D | (120,80), 56 HP | (120,80), 24 HP |
+
+Java continues through $1E and caves $80–$82 to the upper $1F shelf,
+then takes the other $1E cave through $83–$87. It takes a pit hit at the
+$86→$87 seam and lifts the rooster as Link returns to the room’s arrival
+point. From the $87 exit in $1F, the northeast cave leads through $8C,
+$8D, $9A, and $8E to overworld $0F. Link reaches the tower in $0E from the east with
+4 HP and retains that health through entry.
+
+| Java tower checkpoint | Observation |
+| --- | --- |
+| Closed tower approach | At (36,97) beside rock $20 in cell $51, with layout bit $10 clear. |
+| Real Bird Keyhole | Pull the rock away with the Bracelet and push Up from (24,97) into $54 at cell $41. Link stops at (24,90) and room status gains $10. |
+| Opening settled | Cell $25 becomes door $E1 and cells $35 and $45 become ladder $77, as defined by [Overworld0EAlt](../../LADX-Disassembly/src/data/rooms/overworld_a.asm#L697). The Bird Key and the following rooster are present. |
+| D7 entry | Walk east, climb the ladder and dismiss the dungeon title. Link is indoors in map $06, room $0E, at (80,124), with the opened layout, Bird Key and follower flag retained. |
+
+The rooster flag stays set at entry while entity $D5 is absent from the
+dungeon. The original [follower loader](../../LADX-Disassembly/src/code/bank1.asm#L2052)
+skips indoor maps below $0A. The original
+[D7 instrument completion handler](../../LADX-Disassembly/src/code/entities/bank3.asm#L3504)
+clears `wIsRoosterFollowingLink` after the Organ pickup sequence. The Java
+recording stops at entry. The PyBoy comparison covers gameplay checkpoints
+through the $1D shelf. The Organ sequence and frame-by-frame comparison
+are outside this check.
+
+All 11 focused Java tests passed with the English DX v1.0 ROM. Run this
+command from `java/` with the ROM configured.
 
 ```sh
 ./gradlew test --tests '*SignpostMamuRouteTest' --tests '*RoosterRouteTest' \
   --tests '*BirdKeyEntranceTest'
 ```
 
-From the repository root:
+Run the original-ROM comparison from the repository root.
 
 ```sh
 python tools/rooster/bird-key-from-room-17.py /path/to/azle.gbc
 ```
 
-The driver SHA-256 is
-`118f5d67b412581e2ddabf753a0f79aec3890c9af864072a1c5b984513c321f8`.
-The English DX v1.0 ROM SHA-256 is
-`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+| File | SHA-256 |
+| --- | --- |
+| Java post-pickup mountain recording, 197 actions | `ffd18161e0e536006da3268344e70f253743624eda9a4702906bee89dc554cbe` |
+| Integrated Java test source, including $17 approach and tower inputs | `76484a8e5117a1e3299825f5bdcb0fb56216525aab7d56579ac1386c68d63f9a` |
+| Original-ROM driver through the $1D shelf | `abc9e091317f3ef58ccd9b2b953e0d6269f64768cbd5633feb494e0a1302158a` |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |

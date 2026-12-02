@@ -1,4 +1,4 @@
-"""Replay the staged room $17 approach to Bird Key pickup in English DX v1.0."""
+"""Replay Bird Key pickup and the return to the eastern mountain shelf in English DX v1.0."""
 import io
 import sys
 
@@ -188,6 +188,55 @@ def play(game):
     game.tick(110, False)
     assert memory[0xDB14] == 1 and memory[0xDA7A] & 0x10
     print("Bird Key awarded", position(), hex(memory[0xDA7A]))
+
+    def follow(steps, expected):
+        for button, frames, *settle in steps:
+            if button == "none":
+                game.tick(frames, False)
+            else:
+                hold(button, frames, *settle)
+        assert position() == expected, position()
+        assert memory[0xDB14] == 1 and memory[0xDB7B] == 1
+        assert any(memory[0xC280 + slot] and memory[0xC3A0 + slot] == 0xD5 for slot in range(16))
+        print("Return checkpoint", position(), "HP", memory[0xDB5A])
+
+    # Bring the rooster back over the pits and release before each room seam.
+    follow((
+        ("a", 4), ("down", 25), ("down", 14), ("none", 55),
+        ("left", 1), ("a", 70), ("right", 160), ("left", 8), ("a", 70),
+        ("down", 10), ("right", 125), ("left", 14), ("a", 70),
+        ("right", 120), ("down", 80), ("left", 28), ("down", 65), ("right", 220),
+        ("a", 2, 60), ("right", 34, 70),
+    ), (1, 0x0A, 0x7B, 11, 96))
+    follow((
+        ("left", 1), ("a", 70), ("right", 85), ("up", 60), ("left", 55), ("up", 80),
+        ("right", 168), ("none", 20), ("down", 175), ("none", 25),
+        ("left", 62, 55), ("down", 65), ("a", 2, 60), ("down", 34, 70),
+    ), (1, 0x0A, 0x7D, 100, 16))
+    follow((
+        ("up", 1), ("a", 70), ("down", 32, 55), ("left", 230, 55), ("down", 190, 55),
+        ("right", 200, 60), ("up", 22, 60), ("right", 130, 55), ("a", 2, 65),
+        ("right", 40, 70), ("down", 22), ("right", 40, 70),
+    ), (1, 0x0A, 0x7E, 11, 96))
+    follow((
+        ("right", 14), ("up", 35), ("right", 72), ("down", 90, 70),
+    ), (0, 0, 0x0A, 120, 112))
+
+    # Return east over the bridges, descend the waterfall ladder and swim to $F9.
+    follow((
+        ("down", 9), ("right", 70, 70), ("right", 160, 70), ("up", 19),
+        ("right", 120, 70), ("right", 17), ("down", 225, 70),
+        ("right", 270, 65), ("left", 5), ("up", 95, 70),
+    ), (1, 0x0A, 0xF9, 32, 124))
+    follow((
+        ("up", 130), ("right", 200), ("up", 100, 65), ("right", 112),
+        ("up", 125, 65), ("right", 45, 65),
+    ), (1, 0x0A, 0xFA, 11, 26))
+    follow((
+        ("right", 52), ("down", 33), ("right", 43), ("down", 100, 70),
+        ("right", 21), ("down", 60, 70), ("right", 12), ("down", 28, 70),
+    ), (0, 0, 0x1D, 120, 80))
+
 
 if __name__ == "__main__":
     game = PyBoy(sys.argv[1], window="null", sound_emulated=False, cgb=True,
