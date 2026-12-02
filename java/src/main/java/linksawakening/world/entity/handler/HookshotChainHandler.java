@@ -1,5 +1,6 @@
 package linksawakening.world.entity.handler;
 
+import static linksawakening.physics.PhysicsFlags.CAT_HOOKSHOTABLE;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOOKSHOT_CHAIN;
 import static linksawakening.world.entity.EntityRomConstants.OBJECT_HOOKSHOT_BRIDGE_PULL_DOWN;
 import static linksawakening.world.entity.EntityRomConstants.OBJECT_HOOKSHOT_BRIDGE_PULL_UP;
@@ -22,6 +23,8 @@ import linksawakening.world.entity.motion.HookshotChainMotion;
 
 /** ROM handler stages for HookshotChain. */
 final class HookshotChainHandler {
+    private static final int OBJECT_LIFTABLE_ROCK_OR_POT = 0x20;
+
     static void install(EntityHandlerRegistry registry) {
         registry.registerTick(
                 ENTITY_HOOKSHOT_CHAIN,
@@ -225,7 +228,9 @@ final class HookshotChainHandler {
             if (blocked) {
                 HookshotChainMotion.State stopped =
                         HookshotChainMotion.rollbackTo(step.state(), hookshotState.x(), hookshotState.y());
-                if (collisionResult.physicsFlag() == 0x60) {
+                // $03:7B33 sends liftable rocks and pots straight to the hookshot attachment path.
+                if (collisionResult.physicsFlag() == CAT_HOOKSHOTABLE
+                        || collisionResult.objectId() == OBJECT_LIFTABLE_ROCK_OR_POT) {
                     if (HookshotChainMotion.shouldUnloadForHookshotable(
                             step.state().transitionCountdown())) {
                         state.lifecycle().clearEntity(slotState.entity().slot());
