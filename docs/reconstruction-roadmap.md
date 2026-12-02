@@ -39,9 +39,9 @@ checkpoint 2229 and PyBoy at 2194.
 [Pothole Field and D3 entry](evidence/pothole-field-slime-key.md)
 [Castle route and checkpoints](evidence/kanalet-golden-leaves.md)
 
-The [fresh-file Java route](evidence/key-cavern-fresh-handoff.md#fresh-file-pairodd-key-and-northbound-return)
-continues through the Pegasus Boots, Nightmare Key, and the Zol and Pairodd
-small keys. Link then returns north through $44 to $40 with two small keys.
+The fresh-file Java route continues through all four key blocks, the
+Nightmare door, Slime Eye and the heart container. Stock capture ends
+at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key-cavern-fresh-handoff.md#fresh-file-sea-lilys-bell)
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -187,13 +187,10 @@ small keys. Link then returns north through $44 to $40 with two small keys.
 
 ## Pending
 
-- Continue the [fresh Key Cavern route](evidence/key-cavern-fresh-handoff.md#fresh-file-pairodd-key-and-northbound-return)
-  from $40 toward the remaining two small keys, the four key blocks and Sea Lily’s Bell.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
-- Normal-route D3 completion and the later dungeons remain
-  unverified and are not production-ready.
+- Fresh-file verification beyond the D3 Bell award remains open.
 
 ## How verification works
 

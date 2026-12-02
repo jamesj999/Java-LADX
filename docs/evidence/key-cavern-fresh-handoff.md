@@ -390,3 +390,58 @@ at the following positions.
 | Key block suffix | `230dcf14dd06648c8f5ea6f4e2d0264781403d9cc318cf09ef999c75b22f8143` |
 | Full controller input | `cb166749d238e3733c1775ea588b03dd5611285f29e57172c1409d9467c0bb02` |
 | Full frame trace | `79d2be2929d36144240c4ace1d158a74ebf959803d8ec378211f47538a01bf75` |
+
+## Fresh-file Sea Lily’s Bell
+
+The [Bell continuation](../../tools/key-cavern/fresh-bell-java.tsv) starts
+at frame 223201 on `605c25ca` with all four key blocks open and the
+Nightmare Key earned. It reuses the [staged Bell route](key-cavern-entrance-controls.md#java-route-recovery)
+through the side-view stairs and adapts the equipment swaps to the fresh
+file's inventory. Link rams the Thwomp with Pegasus Boots and uses the
+Boots and Roc’s Feather to cross the second side-view room.
+
+In $5C, Link kills two Pairodds with the sword, dashes onto the raised
+ledge, jumps for the floating refill and kills the last Pairodd with a
+westward dash. He crosses the western shutter, dashes past the Keese and
+opens the Nightmare door. Sword hits stretch Slime Eye, a Boots charge
+splits it, and sword strikes finish both halves. The heart container
+raises Link’s maximum from five to six hearts. The route ends at the
+Bell award dialog in $59. The suffix uses no Continues.
+
+| Elapsed frames | Room | Health | Checkpoint |
+| ---: | :--- | ---: | --- |
+| 223435 | `02:AA` | 20 | Side-view stairs entered |
+| 223988 | `02:AA` | 20 | Thwomp landed at (88,97) |
+| 224625 | `02:5C` | 20 | Pairodd chamber reached |
+| 226385 | `02:5C` | 40 | Pairodd shutter open |
+| 227348 | `02:5A` | 40 | Nightmare door crossed |
+| 228234 | `02:5A` | 28 | Two active Slime Eye halves |
+| 228977 | `02:5A` | 28 | Heart container present and both halves gone |
+| 229090 | `02:5A` | 28 | Heart container collected, six max hearts |
+| 229190 | `02:5A` | 48 | Healing complete |
+| 229560 | `02:59` | 48 | Sea Lily’s Bell award dialog |
+
+Rebuild `$out/java-key-blocks.tsv` as above. Append the Bell suffix from
+the repository root and run stock Java capture with the same English DX
+v1.0 ROM.
+
+```sh
+cat "$out/java-key-blocks.tsv" tools/key-cavern/fresh-bell-java.tsv > "$out/java-bell.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-bell.tsv" -PopeningOutput="$out/java-bell")
+```
+
+The stock capture runs 3,683 checkpoints over 229,560 frames. Its first
+223,201 trace rows match the prior fresh-file capture byte for byte.
+The stock checkpoint log confirms the boss, heart and Bell dialog, and a
+diagnostic run of the same controller inputs reads instrument 3 flags
+`$03` at the award. The ROM comparison is the existing staged PyBoy
+clear through the same dungeon milestones. The fresh file has different
+equipment placement, health and encounter timing, and its new controller
+suffix was verified in Java.
+
+| SHA-256 | Java |
+| --- | --- |
+| Bell suffix | `4ef793a02cf93a06f34f94c9cf3319824a46fd54e22689b9a562c01c08882b71` |
+| Full controller input | `2b238b09d227a6741e02a7abb8b4844df987a2d799030073148f092ce316370a` |
+| Full frame trace | `ea81772963a891192c587646fe732b3722a8a95a9439a6799f99917a949969de` |
