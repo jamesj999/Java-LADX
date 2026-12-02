@@ -1033,3 +1033,75 @@ replayed in the connected Java session.
 - The 458 command lines alone, with LF and a trailing LF, SHA-256 `175dfa9829f49fff9bd3f93f94f176b4cd666a7a4ee66d729826477a3e64bb51`
 - Staged Java `entrance-java.tsv`, SHA-256 `33d371914b167262b79bd32e42f5b679181b791d37dce0e611c04b9c12d03f3a`
 - Staged ROM `entrance-rom.tsv`, SHA-256 `ac97a52125114d4267fbe8a882e751f555719adad9b5d5bdd194e9463128d011`
+
+## Joined Face Shrine route from the Powerful Bracelet to B9
+
+The Java session continues from CE at (24,42) with eight health units
+and six bombs. The east pot's fairy restores 48 health units. Link
+lifts both CE statues, opens the C8 and C9 shutters with thrown
+statues, and crosses CF with the Pegasus Boots and Roc's Feather.
+The D5 crossing follows the lower edge of the conveyor lane to
+avoid the spike traps.
+
+In D1, the inventory path passes below the Ocarina slot to avoid
+opening its song menu. A bomb at (90,75) catches three Wizrobes.
+Link clears the last from the west and crosses CD and C6 to the BE
+Small Key chest. A normal Continue after the BE enemy hits restores
+40 health units at the entrance and retains the key. Link returns
+through D5 and D6, spends that key at the D0 north gate, and bombs
+the CC wall to enter C5.
+
+The earlier CD pot detour recovered one bomb. Its bomb and the
+Bracelet survived Continue, but the D1 Wizrobes returned when
+Link took the east route again. A separate direct crossing reached
+C6 with four health units and died at the BE entrance. Adjusting the
+D5 conveyor crossing preserved enough health to reach the chest.
+
+The English DX v1.0 results remain separately staged. The PyBoy
+entrance recording passed Smasher and reached C3. The BA probe
+confirmed both horse-piece outcomes. The key probe confirmed the
+local B4 key, Nightmare Key and Facade entrance checkpoints.
+
+| Frames after the Bracelet checkpoint | Room | Checkpoint |
+| ---: | --- | --- |
+| 1303 | CE | Fairy heals Link to 56 health units, with six bombs |
+| 2519 | C9 | Crossed the opened C8 shutter |
+| 3624 | CF | Dash-jumped to (136,93) |
+| 6554 | D6 | Flying-tile wave cleared |
+| 7398 | D1 | Entered with 52 health units and six bombs |
+| 8843 | D1 | All four Wizrobes cleared with two bombs left |
+| 12065 | BE | Small Key awarded |
+| 13194 | D4 | Continued with 40 health units, the key and two bombs |
+| 16307 | CC | Entered after spending the BE key |
+| 16787 | CC | Collected the heart under the east pot |
+| 17982 | C5 | Fourth ball hit takes Smasher to zero HP |
+| 18472 | C5 | Smasher's fairy heals Link to 60 health units |
+| 18875 | BD | Floating refill increases the bomb count from one to eleven |
+| 20000 | DB | Entered the basement from BD after lifting the statue |
+| 20302 | DA | Crossed DB after braking the second jump above the narrow platform |
+| 20690 | C3 | Arrived from DA with 56 health units and eleven bombs |
+| 22172 | C3 | Held the shield through the flying-tile wave |
+| 22426 | C3 | Collected the tile-wave key |
+| 22867 | C3 | Spent the key on the northeast block |
+| 23399 | BA | Crossed BB's statue-operated west shutter |
+| 28165 | BA | Both horse-piece shutters open after retries |
+| 28400 | B9 | Crossed BA's west shutter with 20 health units and eleven bombs |
+
+The successful Smasher sequence uses the east side of C5 and lands
+four ball hits with 12 health units throughout. Two earlier attempts
+ended after one or two hits. The DB retry brakes Link's leftward
+momentum to land at (54,48), then jumps to the west exit. The staged
+timing and a longer jump dropped Link below the ledge.
+
+The joined route to B4 remains blocked at BB's upper corridor.
+A branch from the C3 side tried walking and jumping northwest.
+Both stopped at (68,42) below the ledge, with four health units
+remaining after the second attempt. A second probe re-entered BA
+from B9 and found both shutters reset. The recorded milestone ends
+at the successful westward crossing, with zero Small Keys. The B4
+Small Key, B6 Nightmare Key and Coral Triangle remain outstanding
+for this joined session.
+
+The 640 controller inputs in `face-shrine-east.txt` have SHA-256
+`12258a97f3361a2a129743f847f5f0cba9d0aa0b1f6e86276c3b736cb078761c`
+when serialized as `buttons frames` with LF, including the final LF.

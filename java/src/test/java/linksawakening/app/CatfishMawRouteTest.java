@@ -789,6 +789,129 @@ final class CatfishMawRouteTest {
         assertEquals(6, player.ammunition().bombCount());
         assertEquals(8, h.d().headlessState().health());
         assertPriorVictories(session.dungeon().indoorARoomStatusSnapshot());
+        replayFaceShrineEastWing(h);
+    }
+
+    private static void replayFaceShrineEastWing(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-shrine-east.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "fairy" -> {
+                        assertRoutePosition(h, 5, 0xCE, 135, 21);
+                        assertEquals(56, player.vitals().health());
+                        assertEquals(6, player.ammunition().bombCount());
+                    }
+                    case "c8" -> assertRoutePosition(h, 5, 0xC8, 80, 111);
+                    case "c9" -> assertRoutePosition(h, 5, 0xC9, 23, 32);
+                    case "dash-jump" -> {
+                        assertRoutePosition(h, 5, 0xCF, 136, 93);
+                        assertEquals(InventoryItem.PEGASUS_BOOTS.romValue(), player.inventory().itemA());
+                        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
+                    }
+                    case "tiles" -> {
+                        assertEquals(0xD6, h.d().headlessState().room());
+                        assertNull(h.entity(0x9A));
+                    }
+                    case "d1" -> {
+                        assertRoutePosition(h, 5, 0xD1, 53, 79);
+                        assertEquals(6, player.ammunition().bombCount());
+                    }
+                    case "three-wizrobes" -> {
+                        assertEquals(1, session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .filter(entity -> entity.type() == 0x21)
+                                .count());
+                        assertEquals(4, player.ammunition().bombCount());
+                    }
+                    case "d1-clear" -> {
+                        assertEquals(0xD1, h.d().headlessState().room());
+                        assertNull(h.entity(0x21));
+                        assertEquals(2, player.ammunition().bombCount());
+                    }
+                    case "cd" -> assertRoutePosition(h, 5, 0xCD, 127, 68);
+                    case "c6" -> assertRoutePosition(h, 5, 0xC6, 46, 100);
+                    case "be-key" -> {
+                        assertRoutePosition(h, 5, 0xBE, 108, 42);
+                        assertEquals(1, h.d().headlessState().smallKeys());
+                    }
+                    case "continue" -> {
+                        assertRoutePosition(h, 5, 0xD4, 80, 124);
+                        assertEquals(40, player.vitals().health());
+                        assertEquals(2, player.ammunition().bombCount());
+                        assertEquals(1, h.d().headlessState().smallKeys());
+                    }
+                    case "cc" -> {
+                        assertEquals(0xCC, h.d().headlessState().room());
+                        assertEquals(0, h.d().headlessState().smallKeys());
+                    }
+                    case "cc-heart" -> {
+                        assertNull(h.entity(0x2D));
+                        assertEquals(31, player.vitals().health());
+                    }
+                    case "smasher" -> assertSmasherHealth(h, 8);
+                    case "first-hit" -> assertSmasherHealth(h, 6);
+                    case "second-hit" -> assertSmasherHealth(h, 4);
+                    case "third-hit" -> assertSmasherHealth(h, 2);
+                    case "fourth-hit" -> assertSmasherHealth(h, 0);
+                    case "smasher-fairy" -> {
+                        assertNull(h.entity(0x92));
+                        assertEquals(60, player.vitals().health());
+                    }
+                    case "bd" -> assertRoutePosition(h, 5, 0xBD, 80, 85);
+                    case "bomb-refill" -> {
+                        assertEquals(11, player.ammunition().bombCount());
+                        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+                        assertPriorVictories(session.dungeon().indoorARoomStatusSnapshot());
+                    }
+                    case "db" -> assertRoutePosition(h, 5, 0xDB, 136, 16);
+                    case "da" -> assertRoutePosition(h, 5, 0xDA, 148, 48);
+                    case "c3" -> assertRoutePosition(h, 5, 0xC3, 24, 32);
+                    case "tile-key" -> {
+                        assertEquals(0xC3, h.d().headlessState().room());
+                        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+                        assertNotNull(h.entity(0x30));
+                    }
+                    case "c3-key" -> {
+                        assertEquals(0xC3, h.d().headlessState().room());
+                        assertEquals(1, h.d().headlessState().smallKeys());
+                    }
+                    case "c3-block" -> {
+                        assertEquals(0xC3, h.d().headlessState().room());
+                        assertEquals(0, h.d().headlessState().smallKeys());
+                        assertEquals(0x0D, session.rooms().requireActiveRoom()
+                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x18]);
+                    }
+                    case "ba" -> assertRoutePosition(h, 5, 0xBA, 141, 64);
+                    case "horse-shutters" -> {
+                        assertEquals(0xBA, h.d().headlessState().room());
+                        var objects = session.rooms().requireActiveRoom().roomObjectsArea();
+                        assertEquals(0x09, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x30]);
+                        assertEquals(0x0B, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x39]);
+                    }
+                    case "b9" -> {
+                        assertRoutePosition(h, 5, 0xB9, 149, 63);
+                        assertEquals(20, player.vitals().health());
+                        assertEquals(11, player.ammunition().bombCount());
+                        assertEquals(0, h.d().headlessState().smallKeys());
+                    }
+                    default -> throw new IllegalArgumentException("Unknown Face Shrine checkpoint: " + fields[2]);
+                }
+            }
+        }
+    }
+
+    private static void assertSmasherHealth(TradeSequenceHarness h, int health) {
+        assertEquals(0xC5, h.d().headlessState().room());
+        var smasher = h.entity(0x92);
+        assertNotNull(smasher);
+        assertEquals(health, h.d().roomSession().entityState().entityHealth(smasher.slot()));
     }
 
     private static void playSecondKnightDash(TradeSequenceHarness h) {
