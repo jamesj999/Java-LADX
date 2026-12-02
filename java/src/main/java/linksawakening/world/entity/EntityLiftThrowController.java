@@ -493,7 +493,9 @@ public final class EntityLiftThrowController {
                 || entity.type() != EntityRomConstants.ENTITY_BOMB
                 || this.bombInteractions.readBombOrigin(entity.slot()) != 0
                 || this.bombInteractions.readBombCollisionGraceCountdown(entity.slot()) != 0
-                || !RoomEntityPickupRules.overlapsLink(entity, linkEntityX, linkEntityY)) {
+                || linkZ != 0
+                // EntityGetLiftedUp uses the bomb's visual position and small hitbox ($00:3AAA).
+                || !RoomEntityCombatRules.overlapsLink(entity, linkEntityX, linkEntityY, 8, 5, 8, 5)) {
             return false;
         }
         if (!this.playerCommands.beginLift(entity.slot(), romLinkDirection)) {

@@ -166,7 +166,7 @@ final class RoomEntityLiftThrowRuntimeTest {
     }
 
     @Test
-    void thrownBombAlsoPublishesDoorCollisionLikeTheGenericRomThrownHandler() {
+    void releasedBombDoesNotPublishGenericThrownDoorCollision() {
         RoomEntityRuntime runtime = runtimeWithEntity(EntityStatus.ACTIVE, 0x02);
         assertTrue(runtime.commands().beginLift(0, ThrownEntityMotion.ROM_DIRECTION_DOWN));
         int frame = 0;
@@ -190,8 +190,7 @@ final class RoomEntityLiftThrowRuntimeTest {
 
         runtime.tick(EntityTestFrames.frame(runtime, frame, 0, 0, () -> 0));
 
-        assertTrue(runtime.outbox().consumePendingThrownBackgroundCollisions().stream()
-                .anyMatch(event -> event.entityType() == 0x02 && event.objectId() == 0x3C));
+        assertTrue(runtime.outbox().consumePendingThrownBackgroundCollisions().isEmpty());
     }
 
     @Test

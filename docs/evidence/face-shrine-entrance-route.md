@@ -159,7 +159,7 @@ chest and both Nightmare Key flags.
 The Java B4 branch TSV SHA-256 is
 `bb6585a0bd01bcadd0367a4b25c565dc64e58a51e154b53fd7197466657ad4da`.
 
-## Controller return from BB and C0 crystal discrepancy
+## Controller return from BB through C0 to C1
 
 The Java B4 route continues from BB at (24,23) with one Small Key, Bombs
 and Roc's Feather equipped, and zero bombs. Controller inputs take the
@@ -172,21 +172,38 @@ This return uses the earned inventory and position throughout.
 |---:|---|
 | 17868 | Sword hit in B3 sets the switch state to 2 |
 | 19523 | Link enters C0 with the B4 key and switch state 2 |
-| 20820 | One thrown bomb is active near the C0 crystal |
-| 20932 | The explosion changes the switch state to 0 |
-| 20948 | The same explosion leaves the switch state back at 2 |
+| 20820 | One released bomb is active near the C0 crystal |
+| 20932 | The crystal remains at state 2 before the blast |
+| 20948 | The blast has changed the switch state to 0 |
+| 21039 | Link is in C1 at (10,80) with one Small Key and switch state 0 |
+| 21585 | Roc's Feather clears the C1 gaps and Link enters B9 at (124,121) |
+| 21751 | The B9 south alcove stops Link at (124,114), with the key still in hand |
 
-The second toggle leaves the raised blocks across the C1 return to the
-lower route. The focused Java replay ends in C0 with the B4 key still
-unspent. The existing B9 basement, Dodongo and closed C6 block recording
-continues to run separately.
+On baseline `8a0d0ace`, state was 0 at frame 20932 and 2 at frame 20948.
+The Java trace recorded a generic throw hit as the bomb passed (20,103),
+then a blast hit from (20,116). English DX group $22 resolves throw
+damage type $0B to 2 and bomb damage type $07 to 1. Both can set the
+$18 flash and $0A ignore-hits countdown through bank $03:$73B6. The generic
+projectile collision checks the target's ignore-hits timer. Bomb damage
+checks targets once at fuse $12 and uses the separate explosion collision
+routine at $03:$77D9, which checks hitbox flags directly.
+
+The release routine at $14:$53A3 keeps bombs active, resets the fuse to $A0
+and sets the thrown velocities. Java now does the same, so the bomb moves
+under its own handler and skips the generic thrown-object contact and room
+triggers. Bomb pickup uses the small hitbox at the bomb's visual position
+($03:$4E35 and $03:$6C72), which lets the airborne bomb move away when the
+throw button is held. The crystal still consumes each valid hit's flash
+and starts the room animation when idle.
 
 For the staged English DX v1.0 comparison, start in C0 with Link at
 (23,63), the Powerful Bracelet on A, Bombs on B, and switch state 2 at
 `$D6FB`. The following inputs place, lift and throw a single bomb and
 let it expire while Link stays in C0. The bomb reached (22,116).
-The switch changed to 0 on the final right input and stayed there through
-the 100 idle frames. In a second trial with the final right input extended
+A hook at $03:$71C0 recorded one damage call to the crystal at input
+frame 240, type $07, with zero prior ignore-hits frames. The timer was $09
+after the crystal handler ran that frame and reached zero at frame 249.
+The switch changed to 0 at frame 242 and stayed there through the 100 idle frames. In a second trial with the final right input extended
 to 85 frames, Link entered C1 with switch state 0.
 
 ```text
@@ -206,8 +223,14 @@ right 14
 none 100
 ```
 
+The south entrance to B9 does not give access to the basement stair on this
+branch. A staged ROM check from B9 at (124,121) with Roc's Feather and state 0
+also stopped at (124,114) after 50 frames of Up, 51 of Up+A and 65 of Left.
+Right leads into BA's lower lane. The connected B4 replay ends with the key
+unspent. The separate BA-to-C6 replay still reaches the closed key block.
+
 The Java return TSV SHA-256 is
-`0b41c6b1f1d38114b8f80608434c8543ea72b86736c78fd8a7e45fb8252ec312`.
+`502a407a6ecee7f93704e1a786d895934e283b8bab41f53e63f0c059e8ef6ff7`.
 
 ## Staged B6 reward and C4 door
 

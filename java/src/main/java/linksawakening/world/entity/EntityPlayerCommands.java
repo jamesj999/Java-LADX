@@ -148,6 +148,7 @@ public final class EntityPlayerCommands {
         }
         this.liftThrow.writeThrownDirection(slot, romDirection);
 
+        boolean bomb = entity.type() == EntityRomConstants.ENTITY_BOMB;
         boolean ball = entity.type() == EntityRomConstants.ENTITY_WRECKING_BALL;
         boolean statue = entity.type() == EntityRomConstants.ENTITY_LIFTABLE_STATUE;
         boolean horse = entity.type() == EntityRomConstants.ENTITY_HORSE_PIECE;
@@ -162,16 +163,20 @@ public final class EntityPlayerCommands {
             resolvedThrownEntityMotion.start(
                     slot, romDirection, entity.type(), this.physicsTables.readGroundInteractionSideScrolling());
         }
-        this.liftThrow.writeThrownMotionInitialized(slot, !ball && !horse);
+        if (bomb) {
+            // $14:53A3 releases bombs as ACTIVE with the thrown velocities.
+            // BombEntityHandler owns their motion and explosion from here.
+            this.bombInteractions.writePlacedBombMotionInitialized(slot, true);
+        }
+        this.liftThrow.writeThrownMotionInitialized(slot, !bomb && !ball && !horse);
         this.liftThrow.writeLiftedStateInitialized(slot, false);
         this.liftThrow.writeLiftedPhase(slot, 0);
         this.liftThrow.writeLiftedCarryState(0);
         this.liftThrow.writeLiftedEffectiveDirection(0);
         this.liftThrow.writeLiftedEntitySlot(-1);
-        this.physicsTables.writeEnemyTransitionCountdown(
-                slot, entity.type() == EntityRomConstants.ENTITY_BOMB ? BombMotion.INITIAL_COUNTDOWN : 0);
+        this.physicsTables.writeEnemyTransitionCountdown(slot, bomb ? BombMotion.INITIAL_COUNTDOWN : 0);
         this.slots.replace(
-                slot, withStatus(entity, ball || statue || horse ? EntityStatus.ACTIVE : EntityStatus.THROWN));
+                slot, withStatus(entity, bomb || ball || statue || horse ? EntityStatus.ACTIVE : EntityStatus.THROWN));
         return true;
     }
 

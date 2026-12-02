@@ -185,7 +185,7 @@ final class BombLiftThrowRuntimeTest {
         RoomEntity thrown = runtime.inspection().snapshot().slots().get(slot);
         assertEquals(slot, thrown.slot());
         assertEquals(0x02, thrown.type());
-        assertEquals(EntityStatus.THROWN, thrown.status());
+        assertEquals(EntityStatus.ACTIVE, thrown.status());
         assertEquals(ThrownEntityMotion.ROM_DIRECTION_RIGHT, runtime.commands().thrownDirection(slot));
         assertEquals(0xA0, runtime.enemies().transitionCountdown(slot));
         assertTrue(runtime.inspection().bombActive());
@@ -194,7 +194,7 @@ final class BombLiftThrowRuntimeTest {
         int zBeforeMotion = thrown.z();
         runtime.tick(EntityTestFrames.frame(runtime, 100, thrown.x(), thrown.y(), () -> 0));
         RoomEntity afterMotion = runtime.inspection().snapshot().slots().get(slot);
-        assertEquals(EntityStatus.THROWN, afterMotion.status());
+        assertEquals(EntityStatus.ACTIVE, afterMotion.status());
         assertEquals((xBeforeMotion + 1) & 0xFF, afterMotion.x());
         assertEquals((zBeforeMotion + 1) & 0xFF, afterMotion.z());
         assertNormalBombDefinition(afterMotion);
@@ -213,7 +213,7 @@ final class BombLiftThrowRuntimeTest {
 
         RoomEntity afterMotion = runtime.inspection().snapshot().slots().get(slot);
         assertEquals(slot, afterMotion.slot());
-        assertEquals(EntityStatus.THROWN, afterMotion.status());
+        assertEquals(EntityStatus.ACTIVE, afterMotion.status());
         assertEquals((thrown.x() + 1) & 0xFF, afterMotion.x());
         assertEquals((thrown.z() + 1) & 0xFF, afterMotion.z());
         assertNormalBombDefinition(afterMotion);
@@ -221,24 +221,13 @@ final class BombLiftThrowRuntimeTest {
 
     @Test
     void stunnedBombIgnoresBombButtonBeforeThePowerBraceletCheck() throws IOException {
-        RoomEntityRuntime runtime = bombRuntime();
-        int slot = runtime.spawns().spawnBomb(0x40, 0x50, 0, 0);
-        fullyLift(runtime, slot);
-        assertTrue(runtime.commands().throwLiftedEntity(ThrownEntityMotion.ROM_DIRECTION_RIGHT));
+        RoomEntityRuntime runtime = bombRuntime(EntityStatus.STUNNED);
+        int slot = 0;
         EntityRuntimeFixture.debug(runtime).setBombTransitionCountdownForTest(slot, 0xA0);
-
-        RoomEntityBackgroundCollision alwaysBlocked = (entity, direction, nextX, nextY) -> true;
-        int frame = 0;
-        while (runtime.inspection().snapshot().slots().get(slot).status() != EntityStatus.STUNNED && frame < 12) {
-            runtime.tick(EntityTestFrames.frame(runtime, frame++, 0, 0, () -> 0, alwaysBlocked));
-        }
-        assertEquals(
-                EntityStatus.STUNNED,
-                runtime.inspection().snapshot().slots().get(slot).status());
 
         RoomEntity stunned = runtime.inspection().snapshot().slots().get(slot);
         runtime.configuration().setBombButtonHeld(true);
-        runtime.tick(EntityTestFrames.frame(runtime, frame, stunned.x(), stunned.y(), () -> 0, alwaysBlocked));
+        runtime.tick(EntityTestFrames.frame(runtime, 0, stunned.x(), stunned.y(), () -> 0));
 
         RoomEntity afterButton = runtime.inspection().snapshot().slots().get(slot);
         assertEquals(slot, afterButton.slot());
@@ -248,20 +237,9 @@ final class BombLiftThrowRuntimeTest {
 
     @Test
     void stunnedBombLiftUsesPowerBraceletAfterThePostActiveTail() throws IOException {
-        RoomEntityRuntime runtime = bombRuntime();
-        int slot = runtime.spawns().spawnBomb(0x40, 0x50, 0, 0);
-        fullyLift(runtime, slot);
-        assertTrue(runtime.commands().throwLiftedEntity(ThrownEntityMotion.ROM_DIRECTION_RIGHT));
+        RoomEntityRuntime runtime = bombRuntime(EntityStatus.STUNNED);
+        int slot = 0;
         EntityRuntimeFixture.debug(runtime).setBombTransitionCountdownForTest(slot, 0xA0);
-
-        RoomEntityBackgroundCollision alwaysBlocked = (entity, direction, nextX, nextY) -> true;
-        int frame = 0;
-        while (runtime.inspection().snapshot().slots().get(slot).status() != EntityStatus.STUNNED && frame < 12) {
-            runtime.tick(EntityTestFrames.frame(runtime, frame++, 0, 0, () -> 0, alwaysBlocked));
-        }
-        assertEquals(
-                EntityStatus.STUNNED,
-                runtime.inspection().snapshot().slots().get(slot).status());
 
         RoomEntity stunned = runtime.inspection().snapshot().slots().get(slot);
         int expectedLiftedX = (stunned.x() + 0x10) & 0xFF;
@@ -271,7 +249,7 @@ final class BombLiftThrowRuntimeTest {
         runtime.configuration().setPowerBraceletButtonHeld(true);
         runtime.tick(EntityTestFrames.frame(
                 runtime,
-                frame,
+                0,
                 stunned.x(),
                 stunned.y(),
                 () -> 0,
@@ -302,27 +280,16 @@ final class BombLiftThrowRuntimeTest {
 
     @Test
     void stunnedBombPostActiveTailPersistsReturnedRecoilStateWithoutALift() throws IOException {
-        RoomEntityRuntime runtime = bombRuntime();
-        int slot = runtime.spawns().spawnBomb(0x40, 0x50, 0, 0);
-        fullyLift(runtime, slot);
-        assertTrue(runtime.commands().throwLiftedEntity(ThrownEntityMotion.ROM_DIRECTION_RIGHT));
+        RoomEntityRuntime runtime = bombRuntime(EntityStatus.STUNNED);
+        int slot = 0;
         EntityRuntimeFixture.debug(runtime).setBombTransitionCountdownForTest(slot, 0xA0);
-
-        RoomEntityBackgroundCollision alwaysBlocked = (entity, direction, nextX, nextY) -> true;
-        int frame = 0;
-        while (runtime.inspection().snapshot().slots().get(slot).status() != EntityStatus.STUNNED && frame < 12) {
-            runtime.tick(EntityTestFrames.frame(runtime, frame++, 0, 0, () -> 0, alwaysBlocked));
-        }
-        assertEquals(
-                EntityStatus.STUNNED,
-                runtime.inspection().snapshot().slots().get(slot).status());
 
         RoomEntity stunned = runtime.inspection().snapshot().slots().get(slot);
         EntityRuntimeFixture.debug(runtime).configureEnemyRecoilForTest(slot, stunned.x() + 0x10, stunned.y(), 0x10);
         EntityRuntimeFixture.debug(runtime).setEnemyIgnoreHitsCountdownForTest(slot, 0x02);
         runtime.tick(EntityTestFrames.frame(
                 runtime,
-                frame,
+                0,
                 stunned.x(),
                 stunned.y(),
                 () -> 0,
@@ -334,7 +301,7 @@ final class BombLiftThrowRuntimeTest {
 
         RoomEntity recoiled = runtime.inspection().snapshot().slots().get(slot);
         assertEquals((stunned.x() - 1) & 0xFF, recoiled.x());
-        assertEquals((stunned.y() - 1) & 0xFF, recoiled.y());
+        assertEquals(stunned.y(), recoiled.y());
         assertEquals(0x01, runtime.enemies().enemyIgnoreHitsCountdown(slot));
         assertEquals(slot, recoiled.slot());
         assertEquals(EntityStatus.STUNNED, recoiled.status());
@@ -394,7 +361,7 @@ final class BombLiftThrowRuntimeTest {
     }
 
     @Test
-    void thrownThenStunnedBombRunsFuseBeforeMotionAndUnloadsAfterExplosion() throws IOException {
+    void releasedBombRunsFuseBeforeMotionAndUnloadsAfterExplosion() throws IOException {
         RoomEntityRuntime runtime = bombRuntime();
         int slot = runtime.spawns().spawnBomb(0x40, 0x50, 0, 0);
         fullyLift(runtime, slot);
@@ -403,20 +370,17 @@ final class BombLiftThrowRuntimeTest {
 
         RoomEntityBackgroundCollision alwaysBlocked = (entity, direction, nextX, nextY) -> true;
         runtime.tick(EntityTestFrames.frame(runtime, 0, 0x40, 0x50, () -> 0, alwaysBlocked));
-        RoomEntity warningWhileThrown = runtime.inspection().snapshot().slots().get(slot);
-        assertEquals(EntityStatus.THROWN, warningWhileThrown.status());
-        assertEquals(0x5484, warningWhileThrown.spriteDefinition().address());
+        RoomEntity warning = runtime.inspection().snapshot().slots().get(slot);
+        assertEquals(EntityStatus.ACTIVE, warning.status());
+        assertEquals(0x5484, warning.spriteDefinition().address());
 
-        int stunnedFrame = 1;
-        while (runtime.inspection().snapshot().slots().get(slot).status() != EntityStatus.STUNNED
-                && stunnedFrame < 12) {
-            runtime.tick(EntityTestFrames.frame(runtime, stunnedFrame++, 0x40, 0x50, () -> 0, alwaysBlocked));
-        }
-        RoomEntity explosionWhileStunned =
-                runtime.inspection().snapshot().slots().get(slot);
-        assertEquals(EntityStatus.STUNNED, explosionWhileStunned.status());
-        assertEquals(0x6530, explosionWhileStunned.spriteDefinition().address());
-        assertEquals(3, explosionWhileStunned.spriteVariant());
+        runtime.tick(EntityTestFrames.frame(runtime, 1, 0x40, 0x50, () -> 0, alwaysBlocked));
+        RoomEntity explosion = runtime.inspection().snapshot().slots().get(slot);
+        assertEquals(EntityStatus.ACTIVE, explosion.status());
+        assertEquals(0x6530, explosion.spriteDefinition().address());
+        assertEquals(3, explosion.spriteVariant());
+        assertEquals(warning.x(), explosion.x());
+        assertEquals(warning.z(), explosion.z());
 
         for (int frame = 2;
                 frame < 40 && runtime.inspection().snapshot().slots().get(slot).loaded();
@@ -472,16 +436,34 @@ final class BombLiftThrowRuntimeTest {
     }
 
     private static RoomEntityRuntime bombRuntime() throws IOException {
+        return bombRuntime(EntityStatus.DISABLED);
+    }
+
+    private static RoomEntityRuntime bombRuntime(EntityStatus initialStatus) throws IOException {
         EntitySpriteHandlerCatalog catalog = new EntitySpriteHandlerCatalog(TestRoms.partial(loadRom()));
         List<RoomEntity> slots = new ArrayList<>();
         for (int slot = 0; slot < EntityRoomLoader.MAX_ENTITIES; slot++) {
             slots.add(RoomEntity.disabled(slot));
         }
-        return new RoomEntityRuntimeBuilder(new RoomEntitySnapshot(slots))
+        if (initialStatus == EntityStatus.STUNNED) {
+            slots.set(
+                    0,
+                    new RoomEntityBuilder()
+                            .type(0x02)
+                            .at(0x40, 0x50)
+                            .status(initialStatus)
+                            .spriteDefinition(catalog.forEntityType(0x02, EntityRoomLoader.RoomTable.OVERWORLD))
+                            .build());
+        }
+        var runtime = new RoomEntityRuntimeBuilder(new RoomEntitySnapshot(slots))
                 .indoorRoom(false)
                 .randomByteSupplier(null)
                 .spriteHandlers(catalog)
                 .build();
+        if (initialStatus == EntityStatus.STUNNED) {
+            runtime.inspection().combatTables().writeEnemyStunnedCountdown(0, 0xFF);
+        }
+        return runtime;
     }
 
     private static void assertNormalBombDefinition(RoomEntity entity) {

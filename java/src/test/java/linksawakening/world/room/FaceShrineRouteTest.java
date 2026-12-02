@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4ToTheC0CrystalReproduction() throws Exception {
+    void entranceThroughB4AndBackToB9WithTheKey() throws Exception {
         replayEntrance(true);
     }
 
@@ -249,7 +249,8 @@ final class FaceShrineRouteTest {
                         assertEquals(50, player.wallet().rupees());
                     }
                     case "b3-crystal-lowered", "c0-return" -> {
-                        assertEquals(fields[2].equals("b3-crystal-lowered") ? 0xB3 : 0xC0,
+                        assertEquals(
+                                fields[2].equals("b3-crystal-lowered") ? 0xB3 : 0xC0,
                                 session.rooms().currentRoomId());
                         assertEquals(2, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
                         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
@@ -257,18 +258,33 @@ final class FaceShrineRouteTest {
                     case "c0-bomb-thrown" -> {
                         assertEquals(0xC0, session.rooms().currentRoomId());
                         assertEquals(2, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
-                        long bombs = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                        var bombs = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
                                 .filter(entity -> entity.type() == EntityRomConstants.ENTITY_BOMB)
-                                .count();
-                        assertEquals(1, bombs);
+                                .toList();
+                        assertEquals(1, bombs.size());
+                        assertEquals(EntityStatus.ACTIVE, bombs.getFirst().status());
                         bombsAfterCrystalThrow = player.ammunition().bombCount();
                     }
-                    case "c0-crystal-first-toggle", "c0-crystal-second-toggle" -> {
+                    case "c0-crystal-before-blast", "c0-crystal-after-blast" -> {
                         assertEquals(0xC0, session.rooms().currentRoomId());
-                        // Characterize the observed replay blocker until bomb-triggered crystal handling is fixed.
-                        assertEquals(fields[2].equals("c0-crystal-first-toggle") ? 0 : 2,
+                        assertEquals(
+                                fields[2].equals("c0-crystal-before-blast") ? 2 : 0,
                                 RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
                         assertEquals(bombsAfterCrystalThrow, player.ammunition().bombCount());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "c1-key-return" -> {
+                        assertEquals(0xC1, session.rooms().currentRoomId());
+                        assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "b9-key-return", "b9-south-alcove" -> {
+                        assertEquals(0xB9, session.rooms().currentRoomId());
+                        assertEquals(124, diagnostics.link().position().romEntityX());
+                        assertEquals(
+                                fields[2].equals("b9-key-return") ? 121 : 114,
+                                diagnostics.link().position().romEntityY());
+                        assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
                         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
                     case "b9-from-ba" -> assertEquals(0xB9, session.rooms().currentRoomId());
