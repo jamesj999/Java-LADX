@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4AndTheBasementSpendsTheKeyInC6() throws Exception {
+    void entranceThroughB4AndTheBasementEarnsTheNightmareKey() throws Exception {
         replayEntrance(true);
     }
 
@@ -345,6 +345,15 @@ final class FaceShrineRouteTest {
                         assertEquals(0xC6, session.rooms().currentRoomId());
                         assertEquals(0x0D, RoomNavigationFixture.objectAt(session, 0x11));
                         assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "key-return-be" -> assertEquals(0xBE, session.rooms().currentRoomId());
+                    case "key-chest-room", "earned-nightmare-key" -> {
+                        boolean opened = fields[2].equals("earned-nightmare-key");
+                        assertEquals(0xB6, session.rooms().currentRoomId());
+                        assertEquals(opened ? 0xA1 : 0xA0, RoomNavigationFixture.objectAt(session, 0x23));
+                        assertEquals(
+                                opened ? 1 : 0,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
                     }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(

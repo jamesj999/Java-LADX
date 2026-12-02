@@ -102,7 +102,7 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   open the 50-rupee chest, earn the Powerful Bracelet, and defeat Smasher
   en route to $C3. Java continues through the flying-tile key and the $BB
   statue shutter, then opens the $BA shutters by landing both horse pieces
-  upright. A staged ROM replay verifies the same puzzle outcomes. [Face Shrine route](evidence/face-shrine-entrance-route.md)
+  upright. The connected Java route spends the B4 small key in C6 and earns the Nightmare Key from the B6 pot-triggered chest. [Face Shrine route](evidence/face-shrine-entrance-route.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive

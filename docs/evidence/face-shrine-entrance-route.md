@@ -259,12 +259,27 @@ B9 stairs.
 | 50494 | Tile $11 changed from $DE to $0D and the key count returned to zero |
 
 The Java replay uses fixed controller inputs after the D4 entrance setup
-and stops in C6 at the unlock. The ROM evidence for B4 pickup and C6 key
+through the C6 unlock. The ROM evidence for B4 pickup and C6 key
 spend remains the separate staged checks above. The connected continuation
 through BA, the basement, and the unlock was replayed in Java.
 
 - Current Java return TSV SHA-256 `481117ff0f9acaff8f8d93c0ceaea0da42e3c3426c1d0fc825037dc02cd57f59`
-- Java basement continuation TSV SHA-256 `6dcc9c8f954f931826d7404494617e05539658583b3547f8e0aca3112f1689a2`
+- Java basement continuation through the unlock (previous input) SHA-256 `6dcc9c8f954f931826d7404494617e05539658583b3547f8e0aca3112f1689a2`
+
+## Connected Nightmare Key in B6
+
+After spending the B4 key, Link is still at (36,32) in C6. Walking left
+12 frames lines him up with the north exit. He passes through BE and enters
+B6 at (24,121) by frame 50,859 with the chest closed. Using the inventory
+menu, he equips the Powerful Bracelet on A, clears two pots from the west
+approach, and throws a third north at the chest. At frame 51,639 the chest
+at cell $23 is open ($A1) and the Nightmare Key flag is 1. The same Java
+session runs from the staged Face Shrine entrance through the award. The
+original-ROM chest and door checks below use separate starts. The walk
+from the earned key to the C4 door remains open.
+
+The extended basement controller input has SHA-256
+`2e7c0a70279eeef464e6ab783567fafdfe38e2c2a0545c8d818c15e5a4d8a35a`.
 
 ## Staged B6 reward and C4 door
 

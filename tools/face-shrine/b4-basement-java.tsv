@@ -686,3 +686,43 @@ left 8
 down 20
 none 20 c6-key-block
 left 32 b4-key-spent
+
+# Walk north through the unlocked passage, then throw a pot at the B6 chest.
+left 12
+up 78
+none 65 key-return-be
+up 145
+none 65 key-chest-room
+up 80
+start 8
+none 90
+left 1
+none 1
+left 1
+none 1
+a 1
+none 8
+start 8
+none 60
+a 3
+down+a 24
+none 1
+down 1
+a 1
+none 65
+up 35
+a 3
+down+a 24
+none 1
+down 1
+a 1
+none 65
+up 22
+right 32
+down 16
+a 3
+up+a 24
+down 18
+up 1
+a 30
+none 150 earned-nightmare-key
