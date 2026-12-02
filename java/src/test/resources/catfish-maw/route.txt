@@ -1381,3 +1381,15 @@ right 55
 up 8
 right 75
 - 40
+right 73
+right+b 35
+right 95
+- 36
+down 18
+right 112
+up 12
+right 65
+up 65
+up 65
+right 30
+up 50

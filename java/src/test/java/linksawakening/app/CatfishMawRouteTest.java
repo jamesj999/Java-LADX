@@ -97,7 +97,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void carriesEarnedNightmareKeyThroughTheStarShutter() throws Exception {
+    void carriesEarnedNightmareKeyToTheUpperApproachKeyhole() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -348,15 +348,35 @@ final class CatfishMawRouteTest {
                                             .requireActiveRoom()
                                             .shutterDoorMask());
                         }
+                        case 1383 -> {
+                            var state = h.d().headlessState();
+                            assertEquals(0x8B, room);
+                            assertEquals(10, state.x());
+                            assertEquals(103, state.y());
+                            assertEquals(4, state.health());
+                        }
+                        case 1387 -> {
+                            assertEquals(0x8C, room);
+                            assertEquals(103, h.d().headlessState().y());
+                        }
+                        case 1392 -> assertEquals(0xA4, room);
+                        case 1393 -> {
+                            assertEquals(0x8C, room);
+                            assertEquals(120, h.d().headlessState().x());
+                            assertEquals(96, h.d().headlessState().y());
+                        }
                         default -> {}
                     }
                 }
             }
             var state = h.d().headlessState();
             assertEquals(0x04, state.map());
-            assertEquals(0x8B, state.room());
-            assertEquals(10, state.x());
-            assertEquals(103, state.y());
+            assertEquals(0x8C, state.room());
+            assertEquals(90, state.y());
+            assertEquals(0, state.smallKeys());
+            assertEquals(0x8C, h.d().dialogController().romDialogId());
+            var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+            assertEquals(0xDE, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
             assertEquals(4, state.health());
             assertEquals(1, state.nightmareKey());
             assertEquals(InventoryItem.HOOKSHOT.romValue(), player.inventory().itemA());

@@ -338,3 +338,54 @@ The independently staged $8B-to-$85 door entry above is the arena evidence.
 
 All 90 focused Hookshot, Catfish Maw, projectile collision and Final
 Nightmare tests passed with the English DX v1.0 ROM.
+
+## Upper approach through $8C
+
+The connected [Java replay](../../java/src/test/resources/catfish-maw/route.txt)
+now reaches the keyhole block in $8C with the Hookshot and Nightmare Key earned
+earlier in the same session. It has 1,395 commands and 55,329 input frames.
+SHA-256 is `db5ef371ab1196795e47865a0ff96c69f70ccb0ab21b48fa663a30ba878cd964`.
+
+| Command | Connected Java result |
+| --- | --- |
+| 1383–1387 | Link jumps past the Spark in the lower lane of $8B and continues east into $8C at (25,103) with four health units. |
+| 1388–1393 | Link follows the lower edge around the block, enters $A4 at (24,16), then climbs straight back to the $8C stair landing at (120,96). |
+| 1395 | Link reaches (135,90). Object $48 is still the $DE keyhole block, the Small Key count is zero, and dialog $8C opens. The Nightmare Key flag remains 1. |
+
+The room streams tie the east edge of $8B to $8C. The stairs in $8C lead to
+$A4, whose far end connects through $A5 to $94. The same stairs return Link
+to the east side of the $8C block. With a Small Key, northward contact opens
+that block. The Hookshot can then pull Link west from approximately (103,49)
+to the block on the far bank. Walking north before leaving west preserves
+the upper Y coordinate across the boundary into $8B. The northern door in
+$99 is also a shutter. The original ROM reports event $2C there, which waits
+for the horse-piece trigger even though the $99 actor list has no horse pieces.
+That probe left the north shutter closed.
+
+PyBoy used English DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`)
+and redirected the house exit to map $04, room $8B at (118,103).
+The setup equipped the Hookshot on A, gave Link 64 health, and initialized
+the current and persistent D5 Nightmare Key flags. In the first run, the
+Small Key count was zero. The first nine commands of the
+[ROM controls](../../tools/catfish-maw/upper-approach-rom-controls.txt) and
+then Up for 50 frames reached (137,90) in $8C with object $DE and dialog
+$8C. The two stair coordinates matched Java. The ROM settled at X=18
+on the initial $8C entry, compared with Java's X=25.
+
+A second ROM run initialized one Small Key in both dungeon item buffers
+and executed all 22 controls without further writes. It spent the key,
+replaced $DE with $0D, pulled Link to (25,45), returned to $8B at (138,29),
+set the north door status bit $04, and loaded Slime Eel ($5D) in $85.
+An independently staged Java run started at the $8C stair landing with
+both keys. It needed additional Up frames after consuming the Small Key.
+From (103,49), its Hookshot landed at (25,48), and its return entered
+$8B at (138,32). It opened the north door and loaded $5D in $85.
+
+The connected run's blocker is the unearned Small Key. An earlier branch
+at command 864 tried the $81 block puzzle before the fourth Master Stalfos
+fight. Sword swings from the west approach left the inward pushes blocked
+by crystals. Enemy contact reduced Link to four health before either push
+was completed. A separate branch from command 1091 tried to regain the
+north exit of $91 for the $8F chest and died before reaching it. Neither
+branch established a puzzle or collision defect. The connected replay
+ends at the keyhole, and the complete upper approach is staged evidence.
