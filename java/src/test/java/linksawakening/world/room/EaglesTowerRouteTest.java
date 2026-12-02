@@ -1,5 +1,6 @@
 package linksawakening.world.room;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_CRYSTAL_SWITCH;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
@@ -11,6 +12,7 @@ import java.nio.file.Path;
 import java.util.regex.Pattern;
 import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
+import linksawakening.state.EaglesTowerState;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityStatus;
@@ -24,7 +26,7 @@ final class EaglesTowerRouteTest {
     private static final Pattern CHORD = Pattern.compile("\\+");
 
     @Test
-    void entranceToFirstPillar() throws Exception {
+    void entranceToFirstFloorCrystal() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -46,7 +48,9 @@ final class EaglesTowerRouteTest {
                             case "like-like-room", "small-key" -> 0x10;
                             case "unlocked-door" -> 0x0C;
                             case "stairs", "carry" -> 0x1A;
-                            case "west-gate", "first-pillar", "west-exit-blocked" -> 0x15;
+                            case "west-gate", "first-pillar", "west-exit-blocked", "ball-across" -> 0x15;
+                            case "pit-landing" -> 0x07;
+                            case "switch-room", "crystal-hit" -> 0x08;
                             case "ball-room", "lift", "return", "gate-intact" -> 0x16;
                             default -> throw new IllegalArgumentException(line);
                         };
@@ -75,6 +79,28 @@ final class EaglesTowerRouteTest {
                         assertTrue(
                                 entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_BOTTOM));
                     }
+                    case "ball-across" -> {
+                        assertParkedBall(rooms);
+                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                && entity.status() == EntityStatus.ACTIVE
+                                && entity.x() == 38
+                                && entity.y() == 104));
+                    }
+                    case "pit-landing" -> {
+                        assertParkedBall(rooms);
+                        assertEquals(104, diagnostics.link().position().romEntityX());
+                        assertEquals(112, diagnostics.link().position().romEntityY());
+                    }
+                    case "switch-room", "crystal-hit" -> {
+                        assertParkedBall(rooms);
+                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_CRYSTAL_SWITCH
+                                && entity.status() == EntityStatus.ACTIVE
+                                && entity.x() == 72
+                                && entity.y() == 96));
+                        assertEquals(
+                                fields[2].equals("crystal-hit") ? 2 : 0,
+                                RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                    }
                     default -> {}
                 }
                 if (fields[2].equals("west-exit-blocked")) {
@@ -84,6 +110,11 @@ final class EaglesTowerRouteTest {
                 }
             }
         }
+    }
+
+    private static void assertParkedBall(RoomSession rooms) {
+        assertEquals(new EaglesTowerState(0x15, 38, 104, 1), rooms.dungeon().eaglesTower());
+        assertEquals(0x20, rooms.dungeon().indoorBRoomStatusSnapshot()[0x15] & 0x20);
     }
 
     private static void stageEntrance(GameSession game) {

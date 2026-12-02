@@ -163,3 +163,26 @@ b 31
 down 11
 left 56
 none 65 west-exit-blocked
+
+# Throw west across the pits, drop a floor and strike the crystal.
+right 115
+down 21
+none 9
+left 2
+none 2
+b 1
+none 75 ball-across
+down 70
+none 140 pit-landing
+up+a 62
+right 15
+right+a 19
+right 60
+none 60
+up+a 22
+up 24
+right 65
+none 59 switch-room
+right 56
+down 58
+down+a 18 crystal-hit

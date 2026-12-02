@@ -1,4 +1,4 @@
-# Eagle’s Tower entrance to the first pillar
+# Eagle’s Tower entrance to the first-floor crystal
 
 Both replays start at the production D7 entrance, map $06 room $0E at
 (80,124). The initial inventory includes the previous six instrument flags,
@@ -44,8 +44,8 @@ Link recovered the ball after the first pillar in both runs. Both stopped
 at (20,80) with the ball lifted and the raised crystal block $DC at cell
 $51 obstructing the west approach to $14. A separate Java attempt to
 approach the crystal in $1A from the north stopped at (135,64), short of
-the switch at (136,112). The Java replay stops at the raised blocks. The Mirror Shield, the other three
-pillars and tower collapse remain outside the connected replay. The
+the switch at (136,112). The Mirror Shield, the other three pillars and tower collapse remain outside
+the connected replay. The
 existing staged last-pillar and save/reopen tests still pass.
 
 Reproduce from the repository root with
@@ -54,7 +54,7 @@ From `java/`, run
 `./gradlew test --rerun --tests '*EaglesTowerRouteTest' --tests '*EaglesTowerGameplayTest' --tests '*EaglesTowerPuzzleTest' -Pla.rom=/path/to/azle.gbc`.
 
 - English DX v1.0 ROM SHA-256 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`
-- Java route SHA-256 `655993929142ed4bb106b97895bf1bf38dd14211bdbb6c7fdb69735d3710f5ae`
+- Java route through the west-exit checkpoint SHA-256 `655993929142ed4bb106b97895bf1bf38dd14211bdbb6c7fdb69735d3710f5ae`
 - Initial PyBoy route SHA-256 `5b84740f8eef5f4d5b6e167ae9f11dc598eb2047842883ee88b25ba801843c33`
 
 All 22 opening-house checkpoints completed. The opening route SHA-256 was
@@ -79,3 +79,18 @@ The state change matches the XOR at bank `00:1EF5`. The same PyBoy command
 above checks all four milestones. Extended input SHA-256
 `f85bd3c8ccc2f2720771eb3c0527ac724d05ba7fe770b9ba62fd0b9dc6752897`.
 The return to the ball and second pillar remain unverified.
+
+The extended Java replay continues in the same session from frame 6,607.
+It uses Java-specific timings to line up the same throw and approach the
+switch from the north. No engine change was needed.
+
+| Java frame | Room | Observed outcome |
+| ---: | --- | --- |
+| 6,832 | `$15` | The ball settled at (38,104) after the westward throw. |
+| 7,042 | `$07` | Link landed at (104,112) after dropping a floor. |
+| 7,428 | `$08` | Link entered the upper west opening at (16,49). The crystal was active at (72,96) with switch state `$00`. |
+| 7,560 | `$08` | Link struck downward from the pit approach and the switch state became `$02`. The ball remained in `$15` at (38,104) with one destroyed pillar. |
+
+From `java/`, run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`.
+Extended Java input SHA-256
+`bb02eabb4c5c44b8782f5a3c755cafbda0b417c585adf009dbc5509fe17c4c4e`.
