@@ -1,0 +1,44 @@
+# Branch from upper37 in blaino-rom.tsv. Equip the level-one sword before entering $3F.
+start	8
+none	65
+left	4
+none	8
+left	4
+none	8
+a	4
+none	8
+start	8
+none	65
+down	45
+right	60
+down	45
+none	50	blaino
+up+left+a+b	5
+down+right+a+b	12
+down+left+a+b	16
+right+a	8
+left+a	5
+down+right+b	5
+down+left+b	8
+left+a+b	16
+down+right+a	8
+right	16
+right+a	5	blaino-hp7
+down+left	16
+right+a+b	12
+left+a+b	12	blaino-hp6
+down+left	8
+up+a	16	blaino-hp5
+right+b	12
+left+a+b	16	blaino-hp4
+up	16
+left+a+b	5	blaino-hp3
+up+left+b	16
+down+right+a	16	blaino-hp2
+b	12
+right+a	16	blaino-hp1
+left+b	16
+down+right+a+b	8	blaino-hp0
+none	360	blaino-clear
+right	18
+up	80	rod-shutter

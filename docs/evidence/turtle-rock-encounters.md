@@ -641,3 +641,96 @@ the lower approach at (51,70), where contact depleted the remaining
 health before any sword hit landed. The committed input ends at the
 live $3F checkpoint. The connected defeat and Magic Rod pickup remain
 open.
+
+## Blaino defeat, Continue, and the Magic Rod switch
+
+The English DX v1.0 PyBoy replay branches at `upper37` to equip the
+level-one sword while keeping the Feather. It enters $3F at (44,19) with
+four health units. Each sword hit removes one HP. The following checkpoints
+are at the ends of input rows, after the hit has registered.
+
+| Blaino HP | Link X,Y | Link health |
+| ---: | --- | ---: |
+| 8 | (44,19) | 4 |
+| 7 | (71,64) | 4 |
+| 6 | (87,68) | 4 |
+| 5 | (87,70) | 4 |
+| 4 | (108,70) | 4 |
+| 3 | (103,59) | 4 |
+| 2 | (79,43) | 4 |
+| 1 | (86,43) | 4 |
+| 0 | (88,44) | 4 |
+
+After the death animation, actor $BE clears, status $DA3F changes from
+$84 to $A4, and the $61 dungeon warp reaches state 2. Walking north
+through the shutter at (104,0) enters $37 at (106,125). Cell $13 holds the
+closed chest $A0, and $46–$48 hold raised crystal blocks $DC. The Underworld
+2 chest table assigns $37 `CHEST_MAGIC_ROD`. The entrance stair lands on
+the other side of the room layout and the shutter leads to the chest
+approach. At the raised blocks, a Feather attempt from the right approach
+stops at (120,90).
+
+The separate ROM switch branch starts with two bombs added at dungeon
+setup. The equipment and health otherwise match the original replay.
+It diverges at `bothkeys` in $5A, bombs the hidden north wall and uses the
+second bomb from below the enclosed crystal in $52. The blast changes
+`wSwitchBlocksState` ($D6FB) from 0 to 2 at (72,107), with 16 health.
+The $5A lava puzzle resets on re-entry. A short Boots and Feather jump
+takes Link east from the north passage to (107,26), then he circles
+to the east of the moving block, refills the lava and returns to
+(41,58) with both keys and 16 health. The two staged bombs are spent.
+The subsequent manual continuation reached $45 and the upper $3E ledge
+with 24 health. The prior Gibdo fight inputs only reduced the two
+actors to 4 and 5 HP, leaving Link with 16 health at (85,65). That
+branch has yet to rejoin the Blaino defeat. The alternative west exit
+from $52 into $51 reached the east ledge of $50, where the tested
+crossings fell into lava. The $51 stair led to the ice blocks in $63.
+
+In a focused ROM chest probe, setting $D6FB to 2 after the defeat and
+before loading $37 let Link jump up through the eastern approach, then
+walk west along the top and open the chest from the south. At (55,39)
+cell $13 changed from $A0 to $A1 and item $07 appeared in the inventory.
+This verifies the chest and its approach under the lowered-block state.
+The continuous defeat replay and the continuous switch branch make no
+state writes after setup.
+
+The Java diagnostic takes the first ten ROM fight input rows after
+equipping the sword at the same $37 checkpoint. On row 9, Link and Blaino
+are at (49,37) and (79,40) in Java, compared with (54,64) and (75,52) in
+the ROM. On row 10 Java loses its last four health units at (44,35)
+with Blaino still at 8 HP, while the ROM reaches (70,64) with four health
+and lands the first hit on row 11. This is an input replay divergence
+with different spatial states at contact. The staged `TurtleRockEncounterTest`
+and PyBoy Blaino probes still reproduce eight one-point hits and the
+post-defeat warp. Bank $03:$7538–$7557 gates glove contact on invincibility
+and dispatches by attack type. These checks leave the cause of the
+earlier trajectory difference open.
+
+Java's normal **Continue** choice returns Link to $5D at (80,124) with
+80 health, the sword and the Feather. Walking north reaches $57 at
+(80,113) with the same health and a respawned Vire. A follow-up took the
+Feather route north to $4F with 72 health and tested its south approach
+and eastward crossing. The latter fell into lava. A connected Java
+defeat after Continue remains open. The ROM's game-over handler at
+$01:$430E resets the switch, so a retry must route the switch again if
+it was flipped before dying.
+
+Run the ROM branches with `/tmp/ladx-dungeon-py312/bin/python
+tools/turtle-rock/vire.py ROM --blaino-defeat` and `--rod-switch`.
+The focused Java checks were `TurtleRockEncounterTest` and
+`TurtleRockVireTest.replaysWithBowAndHookshotToBlaino`. The Java
+Continue file contains the headless diagnostic inputs through re-entry
+to $57 and replaces the rows after `upper37`.
+
+| Recording | Suffix SHA-256 | Joined input SHA-256 |
+| --- | --- | --- |
+| [ROM defeat](../../tools/turtle-rock/blaino-defeat-rom.tsv) | `c57560e72dfccd86616f40b8f4f6393512691167586ec6b9f76f7ddfada91384` | `0095c1c765b6446c2ef41e60807eafb366da07aab08d9907228cb50db9adaac8` |
+| [ROM switch](../../tools/turtle-rock/rod-switch-rom.tsv) | `ee706e84a1c1da2e6beffb7e7f350358b8561455f60b57a56546b6581ecd80a4` | `598ba1917e54efee4857ac72df09db6ae30772e152db1fab76331c0a4469cc15` |
+| [Java Continue diagnostic](../../tools/turtle-rock/blaino-continue-java.tsv) | `dc99074081c0abbbfb9385392661ca6067e17ae87138a288732ffb9b36f4f288` | `fc62f0e5904b5a725aee0b94ebdac9ccb46c18991860d132ad44bfccc90519c8` |
+
+The joined fight and Continue hashes use the west route through
+`room45`, then the refill, bomb wall, Gibdos, third key and the original
+Blaino route through `upper37` before the new suffix. The switch hash
+uses the west route through `bothkeys` followed by the switch suffix.
+All joined hashes omit comments and blank rows and use LF, including
+the last newline.

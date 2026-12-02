@@ -1,4 +1,4 @@
-"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino]"""
+"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino | --blaino-defeat | --rod-switch]"""
 import io
 import sys
 from pathlib import Path
@@ -7,7 +7,8 @@ from pyboy import PyBoy
 
 
 def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, third_key=False,
-            fourth_key=False, blaino=False):
+            fourth_key=False, blaino=False, blaino_defeat=False, rod_switch=False):
+    blaino |= blaino_defeat or rod_switch
     fourth_key |= blaino
     third_key |= fourth_key
     gibdos |= third_key
@@ -45,6 +46,9 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
             # Ordinary D8 equipment. This variant stages it before leaving the house.
             mem[0xDB05], mem[0xDB06], mem[0xDB45] = 6, 5, 0x20
         assert mem[0xDB4D] == 0
+        if rod_switch:
+            # Two bombs for the hidden entrance and the enclosed switch.
+            mem[0xDB4D] = 2
         mem[0xDB5A], mem[0xDB5B] = 112, 14
         game.button("down", 16)
         game.tick(120, False)
@@ -115,6 +119,12 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
         if fourth_key:
             name = "blaino-rom.tsv" if blaino else "fourth-key-rom.tsv"
             route += Path(__file__).with_name(name).read_text().splitlines()
+        if rod_switch:
+            end = next(i for i, row in enumerate(route) if row.endswith("\tbothkeys"))
+            route[end + 1:] = Path(__file__).with_name("rod-switch-rom.tsv").read_text().splitlines()
+        elif blaino_defeat:
+            end = next(i for i, row in enumerate(route) if row.endswith("\tupper37"))
+            route[end + 1:] = Path(__file__).with_name("blaino-defeat-rom.tsv").read_text().splitlines()
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -223,6 +233,22 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                 assert mem[0xFFF6] == 0x37 and mem[0xFFF9] == 0 and mem[0xDB5A] > 0
             elif checkpoint == ["blaino"]:
                 assert mem[0xFFF6] == 0x3F and slots(0xBE) and mem[0xDB5A] > 0
+            elif blaino_defeat and checkpoint and checkpoint[0].startswith("blaino-hp"):
+                boss, = slots(0xBE)
+                assert mem[0xFFF6] == 0x3F and mem[0xC360 + boss] == int(checkpoint[0][-1])
+                assert mem[0xDB5A] == 4
+            elif checkpoint == ["blaino-clear"]:
+                assert mem[0xFFF6] == 0x3F and not slots(0xBE)
+                assert mem[0xDA3F] & 0x20 and any(mem[0xC290 + i] in (1, 2) for i in slots(0x61))
+            elif checkpoint == ["rod-shutter"]:
+                assert mem[0xFFF6] == 0x37 and (mem[0xFF98], mem[0xFF99]) == (106, 125)
+                assert mem[0xD757:0xD75A] == [0xDC] * 3 and mem[0xD724] == 0xA0
+            elif checkpoint == ["crystal52"]:
+                assert mem[0xFFF6] == 0x52 and slots(0x66)
+                assert mem[0xD6FB] == 2 and mem[0xDB4D] == 0
+            elif checkpoint == ["switch-return"]:
+                assert mem[0xFFF6] == 0x5A and (mem[0xFF98], mem[0xFF99]) == (41, 58)
+                assert mem[0xD6FB] == 2 and mem[0xDBD0] == 2 and mem[0xDB5A] == 16
             elif checkpoint == ["room58"]:
                 assert mem[0xFFF6] == 0x58
             elif checkpoint == ["switch"]:
@@ -273,4 +299,6 @@ if __name__ == "__main__":
                 bomb_wall="--bomb-wall" in sys.argv[2:], gibdos="--gibdos" in sys.argv[2:],
                 third_key="--third-key" in sys.argv[2:],
                 fourth_key="--fourth-key" in sys.argv[2:],
-                blaino="--blaino" in sys.argv[2:])
+                blaino="--blaino" in sys.argv[2:],
+                blaino_defeat="--blaino-defeat" in sys.argv[2:],
+                rod_switch="--rod-switch" in sys.argv[2:])
