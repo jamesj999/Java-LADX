@@ -2770,3 +2770,44 @@ The linked original-ROM comparison uses the separately staged D7 route.
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.collectsMirrorShieldFromFundedEaglesTowerEntry')
 ```
+
+### Funded Mirror Shield through tower collapse
+
+The [controller suffix](../../java/src/test/resources/catfish-maw/eagles-tower-collapse.txt)
+starts at the open Mirror Shield chest in `$06:$1A (56,58)` from `4286183c`.
+It stays in the funded Java session and uses ordinary controller inputs,
+including Game Over Continues and Mambo returns to the entrance. The route
+uses the opened north door, timed west gate and first-floor crystal.
+After placing the ball north of the card-room barrier, Link matches the cards
+and returns through `$1B` and `$17` to keep the closed chest available for the
+Hookshot crossing.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 3,199 | Continues at the D7 entrance with 40 health and the Mirror Shield. |
+| 14,726 | First pillar down in `$15`. |
+| 46,305 | Second pillar down in `$14`. |
+| 47,910 | Third pillar down in `$19`. |
+| 58,503 | A closed chest appears in `$1C`, with the ball parked at (89,11). |
+| 63,229 | Fourth pillar down and the collapse cinematic active in `$18`. |
+| 63,791 | Gameplay resumes in `$06:$18 (84,112)`. All four pillar room bits and D7 collapse bit `$04` are set. |
+
+A Zol depleted Link’s last four health during the final pillar sequence.
+The recording stops at the committed collapse, before another Continue.
+The 1,323 commands use the English DX v1.0 ROM identified above. The
+annotated suffix SHA-256 is
+`66ae8633c5d57d3a395844407ae38371bb68f53593d72a2ae8933dc264fbecd4`.
+The two-column input SHA-256 is
+`73253a789a99454bacff15c6cd2f672a950e6acc7147583c6db3fe06685828a3`.
+
+PyBoy 2.8.1 passed the [staged D7 routes](eagles-tower-entrance-route.md)
+with `--mirror-shield` through the chest at frame 14,699 and `--cards` through
+four pillar breaks, nine collapse state checkpoints, and six quantized
+picture hashes. The staged cards run sets the collapse bit at frame 28,343.
+The connected route from the funded chest, including its Continues and
+Mambo returns, was exercised in Java.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.collapsesFundedEaglesTowerAfterMirrorShield')
+```
