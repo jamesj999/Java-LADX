@@ -1790,8 +1790,7 @@ The retained endpoint precedes the joined route's `left 113` command.
 That command wakes the Armos near (40,32). In the fresh discovery run,
 contact exhausted the remaining 12 health by trace index 718,952
 at (57,32), before reaching $BD. A discarded $BF approach also ended
-in fatal contact. Southern Face Shrine, the Face Key award and the D6
-entrance remain beyond the fresh endpoint.
+in fatal contact. This segment ends before the Southern Face Shrine.
 
 The staged ROM exit comparison reached the normal $D9 instrument exit and
 reverse-passage surface warp. The staged Knight replay reran on English DX
@@ -1888,6 +1887,83 @@ recorded the Knight health, Face Key count and dialog ID.
 | Face Key input suffix | `6f15e23f6f8d2cb77625d41fcda50b3331873c031c8fc58c7b13bc5adf36a3f9` |
 | Full input | `1df7279d6d43a9b65771871fe4c50c3e871d17588c8fc538eeb4195470b6bf8d` |
 | Full Java trace | `076d401e65cd6f82b19b14b824ec70e252f1437fb198439bfbb5ebc78c3de807` |
+
+### Fresh-file Face Shrine entrance
+
+This continuation starts at the earned Face Key award at frame 723,384.
+Link leaves the Southern Face Shrine with four health and uses three
+ordinary Continues on the return through the ruins. He equips the
+Hookshot to stun Armos in $AD, $BE and $BF, then swaps back to the Boots
+for the dash from $9F into $9E. At X=120 he pulls the rocks with the
+level-one Bracelet, defeats the lower $8E Bomber with a thrown rock, and
+collects its fairy. The water route through $8D carries him to $9D, where
+the Hookshot stuns the island Armos and Link takes the stairs into $F1.
+
+The level-one Bracelet, Boots, Flippers, Hookshot and Sword all carry
+forward from the fresh file. After crossing the $F0 gap with the
+Hookshot, Link climbs out into $9C. He approaches the keyhole at X=120
+in $8C, returns to $9C, and takes the separate doorway approach at X=56.
+The regular entrance warp loads $05:$D4 with 36 health and one bomb.
+
+Inside D6, Link equips his remaining bomb and Roc's Feather. A bomb
+placed at (72,70) detonates when all three Wizrobes are vulnerable,
+clearing $D3 and opening the north shutter. An earlier trial detonated
+while they were hidden. Link enters $CF, jumps up to the
+chest from the south, and collects its 50 rupees. The wallet rises from
+59 to 109, the $CF room status reaches $9C, and Link finishes with 36
+health and zero bombs.
+[Fresh D6 inputs](../../tools/key-cavern/fresh-face-shrine-entrance-java.tsv)
+
+| Input frames completed | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 723,384 | $16:$7F at (116,27), Face Key award dialog | 4 |
+| 723,985 | $00:$AC at (88,64), shrine exit | 4 |
+| 729,036 | Third Continue at $00:$AC, Face Key retained | 40 |
+| 730,948 | $00:$BF at (10,111), after the $BE crossing | 12 |
+| 731,784 | $00:$9E at (149,110), after the dash | 12 |
+| 732,926 | $00:$8E at (120,119), after the rock lane | 4 |
+| 734,085 | $00:$8D at (90,95), after collecting the fairy | 52 |
+| 734,376 | $00:$9D at (122,80), in the water | 52 |
+| 736,025 | $1F:$F1 at (136,96), after the Armos island stairs | 36 |
+| 736,609 | $1F:$F0 at (41,78), after the westward Hookshot pull | 36 |
+| 736,810 | $00:$9C at (88,16), after the ladder | 36 |
+| 737,483 | $00:$8C at (120,58), entrance raised | 36 |
+| 737,913 | $00:$8C at (56,63), doorway approach | 36 |
+| 737,998 | $05:$D4 at (80,124), entrance load settled | 36 |
+| 739,792 | $05:$D3 at (72,70), bomb placed | 36 |
+| 740,008 | $05:$D3 at (127,70), all three Wizrobes cleared | 36 |
+| 740,644 | $05:$CF at (122,74), chest collected and wallet at 109 rupees | 36 |
+
+The staged English DX v1.0 PyBoy verifier was rerun separately. Its shore
+start crosses $8E and $8D into $9D at (122,73) with 72 health. Its
+island start reaches $F1 at (136,96), hooks across $F0 to (40,79),
+and exits at $9C (88,16). The first $8C approach changes the room status
+from $80 to $B0, including the $10 unlock bit. The separate door approach
+reaches $05:$D4 at (80,93) with 48 health. The original-ROM starts stage
+the gear and key. [Staged approach verifier](../../tools/catfish-maw/face-shrine-approach.py)
+The ROM controls SHA-256 is
+`1b748253f2ea24d1d900948a02b339becdd1ce1746d6fe1161008ade8f93f7e8`.
+The earlier staged D6 replay also opens the $CF chest and counts up to
+50 rupees, at ROM frame 1,063. [D6 dungeon checkpoints](face-shrine-entrance-route.md)
+
+```sh
+cat "$fresh_face_key_route" tools/key-cavern/fresh-face-shrine-entrance-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/fresh-d6")
+```
+
+The stock `OpeningRouteCapture` completed 9,192 commands and 740,644
+input frames. The full input preserves the published Face Key recording
+byte for byte, and the first 723,384 stock trace rows match the prior
+stock trace byte for byte. The full trace also matches the discovery
+replay, whose read-only diagnostics checked the $8C status ($B0), Face
+Key count (1), D3 Wizrobe clear, $CF chest flag and wallet.
+
+| Recording | SHA-256 |
+| --- | --- |
+| D6 input suffix, 443 commands | `a39168cf9677f7106032c75db3dd6df7ac9d6e06177be19a855444bc1628e5b4` |
+| Full input | `0bd74932b19fb86e4e1453134de9a7dda1e3a76e8fa5b04e14dddd8a08861063` |
+| Full stock Java trace | `15fb8bdfe6d4b32b03a04b761fa70d2f749fcb931f2f61ed8d1d4e693d0f2970` |
 
 ## Joined instrument exit and rooster grave
 

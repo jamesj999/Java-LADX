@@ -184,9 +184,12 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 - In the Southern Face Shrine, twelve arrow hits defeat the Armos Knight. Java
   uses the earned Face Key to raise and enter D6 from staged northern approaches.
   [Shrine route and original-ROM comparison](evidence/face-shrine-encounters.md#southern-face-shrine-and-the-face-key)
-  The fresh-file Java replay crosses the ruins, defeats the Knight with
-  Pegasus Boots and sword spins, and ends at the Face Key award.
+  The fresh-file Java replay defeats the Knight with Pegasus Boots and
+  sword spins, takes the Face Key through the eastern shore and Hookshot
+  passage, raises the shrine, and enters D6. It clears the D3 Wizrobes and
+  collects the 50-rupee chest in CF.
   [Fresh Face Key replay](evidence/catfish-maw-route.md#fresh-file-face-key-pickup)
+  [Fresh D6 replay](evidence/catfish-maw-route.md#fresh-file-face-shrine-entrance)
 - One Java controller route connects the Knight fight, Face Key, both torches,
   mural and the owl outside. PyBoy confirms the mural picture and owl dialog.
   [Mural route and PyBoy checkpoints](evidence/face-shrine-encounters.md#reading-the-ancient-mural)
