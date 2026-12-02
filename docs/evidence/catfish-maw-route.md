@@ -1689,6 +1689,71 @@ Small Key consumption, the $8C block change from $DE to $0D and entry
 into $85. They use independent starting states. The fresh-file input
 history, trap timing, and fight probe are Java evidence.
 
+### Fresh-file Slime Eel clear and Wind Marimba
+
+The award route branches at the $B3 intro, after 699,992 input frames.
+The first 413 lines of the Small Key recording end at that checkpoint.
+The southwest probe remains in its original file. The new continuation
+adds 60 commands and 4,249 input frames. [Award inputs](../../tools/key-cavern/fresh-catfish-maw-slime-eel-award-java.tsv)
+
+```sh
+{
+  cat "$nightmare_key_route"
+  head -n 413 tools/key-cavern/fresh-catfish-maw-small-key-and-slime-eel-java.tsv
+  cat tools/key-cavern/fresh-catfish-maw-slime-eel-award-java.tsv
+} > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/slime-eel-award")
+```
+
+Link dismisses the intro and equips the sword on B, keeping the Hookshot
+on A. He waits at (140,73) for southeast head appearances. Following the
+earlier joined fight, the firing lane lets the chain retract far enough
+to bring the core into sword range. All three shots connect during the
+head's 16–47 countdown window and expose a real core. Each southward shot
+is followed by one-frame B taps with 24 released frames between taps to
+clear the swing and avoid the facing lock. For the second shot, Link waits
+ten extra frames at the wall and fires from X=120 to clear the tail, then
+steps left before striking. The tail catches him during retraction after the
+sixth hit. He recovers at the east wall with 12 health before the final
+pull. The continuation uses no Continue or healing before the boss heart.
+[Joined fight inputs](../../java/src/test/resources/catfish-maw/slime-eel-fight-route.txt)
+
+| Input frames completed | Fresh Java checkpoint |
+| ---: | --- |
+| 699,992 | $04:$85, Link at (80,113) with 16 health, intro $B3 and the Nightmare Key. |
+| 702,107 / 702,126 | Fires from (118,96) with the southeast head at (112,128), timer 40. The pull leaves the head at (112,105). |
+| 702,161 / 702,186 / 702,211 | First three hits take the head to 254, 253 and 252 HP. Link retains 16 health. |
+| 702,578 / 702,597 | Fires from (120,96) at timer 41. The pull again leaves the head at (112,105). |
+| 702,634 / 702,659 / 702,684 | Hits four through six take the new head to 254, 253 and 252 HP. |
+| 702,707 | Tail recoil displaces Link to (137,112) with 12 health. |
+| 702,878 / 702,897 | Fires from (118,96) at timer 37. The third pull leaves the head at (112,105). |
+| 702,932 / 702,957 | Seventh and eighth hits take the head to 254 and 253 HP. The eighth opens death dialog $B5. |
+| 703,862 | Boss heart collected in $85. Link has eight heart containers and 64 health, the room's $20 defeat bit is set, and both shutters are open. |
+| 704,075 | Enters instrument room $82 through the north exit. |
+| 704,241 | At (80,58) in $82 with 64 health, Wind Marimba dialog $104 open and dungeon 5 progress flag $02 set. |
+
+A temporary Java probe used normal controller input from a new file and
+read the head timer, HP, tail positions, dialog IDs and award flag. It
+skipped framebuffer composition during input discovery. The unmodified
+`OpeningRouteCapture` uses the normal frame loop and replays the route
+from a second new file through the award. Both use English DX v1.0
+(MD5 `07c211479386825042efb4ad31bb525f`). The stock trace matches the earlier
+`/tmp/d5-key-eel-local/stock-full` capture byte for byte through the
+699,992-frame branch checkpoint. The first different trace row is frame
+index 700,332, when the earlier run has already closed $B3. All 704,241
+rows in `java-trace.tsv` also match the discovery trace. The exact head
+timing and reward are fresh Java evidence. The earlier original-ROM
+comparison staged the room, equipment and local shot with independent
+starting states. [Staged ROM fight comparison](#connected-fight-replay-and-staged-rom-comparison)
+
+| Recording | SHA-256 |
+| --- | --- |
+| Award input suffix | `bf35505bc52c381369dd864e93028871e5353d90a3b91019ec1c4a01e46a657a` |
+| Full award input | `d4077453d5848ee0e28eb4881a8fe04c8e189d2aff7a6325d4aea4900d047075` |
+| Shared Java trace through 699,992 frames | `2f6454700b3cbbc6888a52b5ffd5646eee8ee83e6d35f3b7e0fb9a8ab3cd7fbe` |
+| Full award Java trace | `7972e622f4fefc564ea1b070796321ccb5ec6ea5d5691b39bf73271e3f148fe2` |
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)

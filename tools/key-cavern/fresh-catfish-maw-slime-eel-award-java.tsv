@@ -1,0 +1,75 @@
+# Branch at Slime Eel intro $B3, after 699,992 input frames.
+none 100 0
+b 1 30
+start 1 80
+b 1 4
+start 1 55
+
+# These inputs occur during the final dialog page. Keep the recorded wait before closing it.
+right 61 0
+up 40 0
+none 480 0
+
+# Close the intro, equip the sword on B and wait at the east wall.
+b 1 60
+start 1 55
+b 1 4
+start 1 55
+right 65 0
+up 40 0
+none 420 0
+none 328 0
+none 176 0
+
+# First southeast pull. Settle facing south before the Hookshot, then tap and release B.
+down 22 0
+left 22 0
+down 1 0
+none 9 0
+a 1 18
+down 10 0
+b 1 24
+b 1 24
+b 1 24
+b 1 24
+
+# Return to the east wall and wait through the southwest opening.
+right 22 0
+up 33 0
+none 58 0
+none 176 0
+
+# Second southeast pull. Use X=120 while the tail passes, then step left for the sword.
+down 22 10
+left 20 0
+down 1 0
+a 1 18
+left 2 0
+down 10 0
+b 1 24
+b 1 24
+b 1 24
+none 23 0
+
+# Recover from tail recoil and return for the third southeast opening.
+right 15 20
+up 39 0
+none 43 0
+down 22 0
+left 22 0
+down 1 9
+a 1 18
+down 10 0
+b 1 24
+b 1 24
+
+# Clear the death dialog, collect the heart and walk north to the Wind Marimba.
+none 100 0
+a 1 100
+a 1 100
+a 1 100
+a 1 501
+up 65 0
+left 38 0
+up 75 35
+up 76 90
