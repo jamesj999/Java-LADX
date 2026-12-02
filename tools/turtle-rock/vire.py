@@ -6,7 +6,7 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def capture(rom):
+def capture(rom, west=False):
     game = PyBoy(rom, window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     game.set_emulation_speed(0)
@@ -87,9 +87,10 @@ def capture(rom):
         assert mem[0xFFF6] == 0x57 and not slots(0xBD)
         print("Re-entered", hex(mem[0xFFF6]), "without Vire")
         game.button_release("up")
-        route = Path(__file__).with_name("east-rom.tsv").read_text().splitlines()
-        route.extend(Path(__file__).with_name("smasher-rom.tsv").read_text().splitlines())
-        route.extend(Path(__file__).with_name("rod-approach-rom.tsv").read_text().splitlines())
+        recordings = ("west-rom.tsv",) if west else (
+            "east-rom.tsv", "smasher-rom.tsv", "rod-approach-rom.tsv")
+        route = (row for name in recordings
+                 for row in Path(__file__).with_name(name).read_text().splitlines())
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -100,7 +101,25 @@ def capture(rom):
             game.tick(int(ticks), False)
             for key in keys:
                 game.button_release(key)
-            if checkpoint == ["room58"]:
+            if checkpoint == ["hinox"]:
+                assert mem[0xFFF6] == 0x4E and slots(0x89)
+            elif checkpoint == ["bones"]:
+                assert mem[0xFFF6] == 0x54 and not slots(0x81) and not slots(0x82)
+            elif checkpoint == ["westkey"]:
+                assert mem[0xFFF6] == 0x4C and mem[0xDBD0] == 1 and not slots(0x30)
+            elif checkpoint == ["westreturn"]:
+                assert mem[0xFFF6] == 0x5D and mem[0xDBD0] == 1
+            elif checkpoint == ["bothkeys"]:
+                assert mem[0xFFF6] == 0x5A and mem[0xDBD0] == 2 and not slots(0x30)
+            elif checkpoint == ["firstlock"]:
+                assert mem[0xFFF6] == 0x49 and mem[0xD737] == 0x0D and mem[0xDBD0] == 1
+            elif checkpoint == ["seconddoor"]:
+                assert mem[0xFFF6] == 0x4B and mem[0xD741] == 0x09 and mem[0xDBD0] == 0
+            elif checkpoint == ["room45"]:
+                assert mem[0xFFF6] == 0x45
+            elif checkpoint == ["westwall"]:
+                assert mem[0xFFF6] == 0x45 and mem[0xD751] == 0x49 and mem[0xDB4D] == 0
+            elif checkpoint == ["room58"]:
                 assert mem[0xFFF6] == 0x58
             elif checkpoint == ["switch"]:
                 assert mem[0xD723] == 0xAA and mem[0xD74A] == 0x0B
@@ -139,11 +158,11 @@ def capture(rom):
             elif checkpoint:
                 raise ValueError(row)
             if checkpoint:
-                print(checkpoint[0], hex(mem[0xFFF6]), mem[0xFF98], mem[0xFF99], "HP", mem[0xDB5A])
+                print(checkpoint[0], hex(mem[0xFFF6]), mem[0xFF98], mem[0xFF99], "HP", mem[0xDB5A], "keys", mem[0xDBD0])
     finally:
         game.stop(save=False)
 
 
 if __name__ == "__main__":
     with open(sys.argv[1], "rb") as rom:
-        capture(rom)
+        capture(rom, west="--west" in sys.argv[2:])

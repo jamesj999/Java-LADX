@@ -58,6 +58,7 @@ public final class RollingBonesMotion {
     private final int[] bossXAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] bossYAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] bossZAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
+    private final int[] barCollapseSteps = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] barState = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] barSpeedX = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] barAnimationVariant = new int[EntityRoomLoader.MAX_ENTITIES];
@@ -78,6 +79,7 @@ public final class RollingBonesMotion {
     }
 
     public void initializeBar(int slot) {
+        barCollapseSteps[slot] = 0;
         barState[slot] = BAR_STATE_RESTING;
         barSpeedX[slot] = 0;
         barAnimationVariant[slot] = 0;
@@ -171,6 +173,14 @@ public final class RollingBonesMotion {
 
     int bossState(int slot) {
         return bossState[slot];
+    }
+
+    public int advanceBarCollapse(int slot) {
+        return ++barCollapseSteps[slot];
+    }
+
+    public int barCollapseSteps(int slot) {
+        return barCollapseSteps[slot];
     }
 
     public int barState(int slot) {

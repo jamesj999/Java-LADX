@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.room.DungeonItemState;
@@ -16,80 +17,73 @@ import org.junit.jupiter.api.Test;
 final class TurtleRockVireTest {
     @Test
     void replaysFromTheEntranceThroughTheKeyholeBlock() throws Exception {
+        replay("east-java.tsv", "smasher-java.tsv", "rod-approach-java.tsv");
+    }
+
+    @Test
+    void collectsBothKeysAndOpensTheEastDoor() throws Exception {
+        replay("west-java.tsv");
+    }
+
+    private static void replay(String... recordings) throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
-            game.initializeHeadlessNewGame();
+            clearEntranceVire(game);
             var d = game.diagnostics();
-            var player = d.playerState();
-            player.inventory().setItemA(1);
-            player.inventory().setItemB(10);
-            player.equipmentLevels().setPowerBraceletLevel(2);
-            player.inventory().setSubscreenItems(new int[] {3, 8, 0, 0, 0, 0, 0, 0, 0, 0});
-            player.equipmentLevels().setSwordLevel(1);
-            player.vitals().setMaxHearts(14);
-            player.vitals().setHealth(112);
-            game.debugTeleport(new Warp(1, 7, 0x5D, 80, 64, -1));
-            game.headlessButton("up", true);
             var rooms = d.roomSession().rooms();
-            for (int i = 0; i < 240 && rooms.requireActiveRoom().roomId() == 0x5D; i++) game.headlessFrame();
-            assertEquals(0x57, rooms.requireActiveRoom().roomId());
-            boolean volley = false, split = false;
-            int hitPoints = 0;
-            int frame = 0;
-            for (; frame < 6000; frame++) {
-                var family = rooms.requireActiveRoom().entities().loadedEntities().stream()
-                        .filter(e -> e.type() == EntityRomConstants.ENTITY_VIRE)
-                        .toList();
-                if (family.isEmpty()) break;
-                int shots = 0, bats = 0;
-                for (var e : family) {
-                    int hp = d.roomSession().entityState().entityHealth(e.slot());
-                    if (hp == 0x4C) shots++;
-                    else if (e.slot() == 1 && hp <= 3 && (hp == 3 || hitPoints != 0)) hitPoints |= 1 << hp;
-                    else if (hp == 1) bats++;
-                }
-                volley |= shots == 2;
-                split |= bats == 2;
-                game.headlessButton("up", d.link().position().romEntityY() > 79);
-                game.headlessButton("a", frame > 400 && frame % 32 < 4);
-                game.headlessFrame();
+            var route = new ArrayList<String>();
+            for (String recording : recordings) {
+                route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock", recording)));
             }
-            assertTrue(volley);
-            assertTrue(split);
-            assertEquals(0b1110, hitPoints & 0b1110);
-            assertTrue(frame < 6000);
-            assertTrue(player.vitals().health() > 0);
-            game.headlessButton("a", false);
-            game.headlessButton("up", false);
-            for (int i = 0; i < 360 && rooms.requireActiveRoom().roomId() == 0x57; i++) {
-                int x = d.link().position().romEntityX();
-                game.headlessButton("left", x > 82);
-                game.headlessButton("right", x < 78);
-                game.headlessButton("down", x >= 78 && x <= 82);
-                game.headlessFrame();
-            }
-            assertEquals(0x5D, rooms.requireActiveRoom().roomId());
-            game.headlessButton("down", false);
-            game.headlessButton("left", false);
-            game.headlessButton("right", false);
-            game.headlessButton("up", true);
-            for (int i = 0; i < 240 && rooms.requireActiveRoom().roomId() == 0x5D; i++) game.headlessFrame();
-            assertEquals(0x57, rooms.requireActiveRoom().roomId());
-            assertTrue(rooms.requireActiveRoom().entities().loadedEntities().stream()
-                    .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_VIRE));
-            game.headlessButton("up", false);
-            var route = Files.readAllLines(Path.of("../tools/turtle-rock/east-java.tsv"));
-            route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/smasher-java.tsv")));
-            route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/rod-approach-java.tsv")));
             for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
                 String[] fields = row.split("\t", -1);
-                game.headlessButton(fields[0], true);
+                var buttons = fields[0].equals("none") ? new String[0] : fields[0].split("\\+");
+                for (String button : buttons) game.headlessButton(button, true);
                 int ticks = Integer.parseInt(fields[1]);
                 for (int i = 0; i < ticks; i++) game.headlessFrame();
-                game.headlessButton(fields[0], false);
+                for (String button : buttons) game.headlessButton(button, false);
                 if (fields.length == 2) continue;
                 var room = rooms.requireActiveRoom();
                 switch (fields[2]) {
+                    case "hinox" -> {
+                        assertEquals(0x4E, room.roomId());
+                        assertTrue(room.entities().loadedEntities().stream()
+                                .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_HINOX));
+                    }
+                    case "bones" -> {
+                        assertEquals(0x54, room.roomId());
+                        assertTrue(room.entities().loadedEntities().stream()
+                                .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_ROLLING_BONES
+                                        || e.type() == EntityRomConstants.ENTITY_ROLLING_BONES_BAR));
+                    }
+                    case "westkey" -> {
+                        assertEquals(0x4C, room.roomId());
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "westreturn" -> {
+                        assertEquals(0x5D, room.roomId());
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "bothkeys" -> {
+                        assertEquals(0x5A, room.roomId());
+                        assertEquals(2, d.headlessState().smallKeys());
+                    }
+                    case "firstlock" -> {
+                        assertEquals(0x49, room.roomId());
+                        assertEquals(0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x26]);
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "seconddoor" -> {
+                        assertEquals(0x4B, room.roomId());
+                        assertEquals(0x09, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x30]);
+                        assertEquals(0, d.headlessState().smallKeys());
+                    }
+                    case "room45" -> assertEquals(0x45, room.roomId());
+                    case "westwall" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(0x49, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
+                        assertEquals(0, d.playerState().ammunition().bombCount());
+                    }
                     case "room58" -> assertEquals(0x58, room.roomId());
                     case "switch" -> {
                         assertEquals(0xAA, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x12]);
@@ -156,5 +150,68 @@ final class TurtleRockVireTest {
                 }
             }
         }
+    }
+
+    private static void clearEntranceVire(GameSession game) {
+        game.initializeHeadlessNewGame();
+        var d = game.diagnostics();
+        var player = d.playerState();
+        player.inventory().setItemA(1);
+        player.inventory().setItemB(10);
+        player.equipmentLevels().setPowerBraceletLevel(2);
+        player.inventory().setSubscreenItems(new int[] {3, 8, 0, 0, 0, 0, 0, 0, 0, 0});
+        player.equipmentLevels().setSwordLevel(1);
+        player.vitals().setMaxHearts(14);
+        player.vitals().setHealth(112);
+        game.debugTeleport(new Warp(1, 7, 0x5D, 80, 64, -1));
+        game.headlessButton("up", true);
+        var rooms = d.roomSession().rooms();
+        for (int i = 0; i < 240 && rooms.requireActiveRoom().roomId() == 0x5D; i++) game.headlessFrame();
+        assertEquals(0x57, rooms.requireActiveRoom().roomId());
+        boolean volley = false, split = false;
+        int hitPoints = 0;
+        int frame = 0;
+        for (; frame < 6000; frame++) {
+            var family = rooms.requireActiveRoom().entities().loadedEntities().stream()
+                    .filter(e -> e.type() == EntityRomConstants.ENTITY_VIRE)
+                    .toList();
+            if (family.isEmpty()) break;
+            int shots = 0, bats = 0;
+            for (var e : family) {
+                int hp = d.roomSession().entityState().entityHealth(e.slot());
+                if (hp == 0x4C) shots++;
+                else if (e.slot() == 1 && hp <= 3 && (hp == 3 || hitPoints != 0)) hitPoints |= 1 << hp;
+                else if (hp == 1) bats++;
+            }
+            volley |= shots == 2;
+            split |= bats == 2;
+            game.headlessButton("up", d.link().position().romEntityY() > 79);
+            game.headlessButton("a", frame > 400 && frame % 32 < 4);
+            game.headlessFrame();
+        }
+        assertTrue(volley);
+        assertTrue(split);
+        assertEquals(0b1110, hitPoints & 0b1110);
+        assertTrue(frame < 6000);
+        assertTrue(player.vitals().health() > 0);
+        game.headlessButton("a", false);
+        game.headlessButton("up", false);
+        for (int i = 0; i < 360 && rooms.requireActiveRoom().roomId() == 0x57; i++) {
+            int x = d.link().position().romEntityX();
+            game.headlessButton("left", x > 82);
+            game.headlessButton("right", x < 78);
+            game.headlessButton("down", x >= 78 && x <= 82);
+            game.headlessFrame();
+        }
+        assertEquals(0x5D, rooms.requireActiveRoom().roomId());
+        game.headlessButton("down", false);
+        game.headlessButton("left", false);
+        game.headlessButton("right", false);
+        game.headlessButton("up", true);
+        for (int i = 0; i < 240 && rooms.requireActiveRoom().roomId() == 0x5D; i++) game.headlessFrame();
+        assertEquals(0x57, rooms.requireActiveRoom().roomId());
+        assertTrue(rooms.requireActiveRoom().entities().loadedEntities().stream()
+                .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_VIRE));
+        game.headlessButton("up", false);
     }
 }

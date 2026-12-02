@@ -209,8 +209,7 @@ respawn. A separate ordinary-controls branch after $5F went north from
 $5B into $53 and took its stairs to $69. Walking and jumping left at
 (83,48) hit the central wall. Down+Left reached the lower floor, where the
 attempted platform jumps yielded no crossing to $68. These observations
-cover the attempted approaches. Further key acquisition, Blaino and the
-Rod award remain open for the connected route.
+cover the attempted approaches on the original eastern branch.
 
 The replayed suffixes start immediately after the existing Stone Beak
 checkpoint. Route discovery used read-only positions and, in the ROM
@@ -222,3 +221,62 @@ Reproduce with `TurtleRockVireTest` and
 for [Java](../../tools/turtle-rock/rod-approach-java.tsv) and
 `b48e3aa509ef3e1cad04deae57fb7a37fd67dece42a8bb8487794f215f419e41`
 for [PyBoy](../../tools/turtle-rock/rod-approach-rom.tsv).
+
+## Western key and the east key door
+
+The western branch starts at the same first re-entry to $57 with the same
+equipment. It clears the snakes in $56, defeats Hinox in $4E, and uses the
+$4D moving block and Feather to reach $55. Killing Rolling Bones in $54
+opens the north shutter to $4C. The Indoors B room-event table gives $4C
+event $81, which drops a Small Key after the Vire and its bats are gone.
+The chest table lists other Small Keys in $3D, $40 and $46. The $46 chest
+uses event $65 and requires two lit torches. The connected branch uses the
+$4C drop and does not change the entrance equipment.
+
+Java previously left the Rolling Bones bar active after the body disappeared.
+The bar counted against the $54 kill-all event and blocked the north shutter.
+The ROM bar handler at $06:$6F03 waits while the body is dying, then runs
+six collapse steps at three-frame intervals. Its last step unloads the
+bar and records its cleared-entity bit. Java now follows that sequence.
+
+The return goes south from $54 to $5C and takes the tractor-device warp to
+$5D. Both inputs include a retry at the respawned entrance Vire with the
+western key retained by ordinary game-over controls. The branch then
+returns east through $58 and $59, skips the Zol chest in $59 on the
+successful crossing, and clears the $5A lava puzzle for the second key.
+It retraces the lower passage of $4F to $50. After the block at $49 and
+the east door at $4A, Link has spent both keys. Door contact at ROM Y=72
+opened the east door in both engines. Holding Right at Y=64 or 65 had
+left it shut even with a key.
+
+| Checkpoint | Java | English DX v1.0 | Small Keys |
+| --- | --- | --- | ---: |
+| Hinox in $4E | (82,128), 68 HP | (80,114), 44 HP | 0 |
+| Rolling Bones and bar gone in $54 | (111,51), 112 HP | (31,81), 60 HP | 0 |
+| Pick up the Vire key in $4C | (40,60), 60 HP | (39,61), 48 HP | 1 |
+| Tractor warp returns to $5D | (80,124), 52 HP | (80,124), 44 HP | 1 |
+| Pick up the lava-puzzle key in $5A | (42,58), 24 HP | (41,58), 16 HP | 2 |
+| Spend the key at $49 cell $26 | (102,46), 24 HP | (104,128), 12 HP | 1 |
+| Enter $4B through the opened door | (10,72), 48 HP | (11,73), 32 HP | 0 |
+| Take the north flip wall into $45 | (80,111), 40 HP | (80,111), 32 HP | 0 |
+| Reach the $45 west wall | (20,74), 32 HP | (20,74), 17 HP | 0 |
+
+The west boundary of $45 remains object $49 at cell $40, the hidden
+bombable left wall. Its matching wall is object $42 at $44 cell $49.
+Neither replay has bombs. A separate controls-only branch entered the
+$4B staircase at (88,80) and loaded $67 at (136,128) in both engines. Its
+map and warp records connect through $66 to $31 and the $35 Medicine
+chest. Blaino's only door is north from $3F to $37. The staircase to
+$37 connects through $65 and $64 to $43, so the tested $67 stairs do not
+bypass the bomb wall toward Blaino. The $49 north wall is also bombable,
+and the north shutter of $45 leads to the $3E key room with no east door
+to $3F. A connected bomb acquisition and entry to Blaino remain open.
+
+Run `TurtleRockVireTest` for both Java branches and
+`/tmp/ladx-dungeon-py312/bin/python tools/turtle-rock/vire.py ROM --west`
+for the original comparison. Every recorded frame after the existing
+entrance staging uses controller input. The suffix SHA-256 values are
+`bab7be9ef3e92d3a0773fc153d064b86ed2646bfb907ff294cbf80752373a19d`
+for [Java](../../tools/turtle-rock/west-java.tsv) and
+`17d6bc17b792b6a37aaaf70e3fb000e56f84c336bf505cb15602ed156f398e06`
+for [PyBoy](../../tools/turtle-rock/west-rom.tsv).

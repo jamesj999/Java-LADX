@@ -85,8 +85,33 @@ final class RollingBonesBarHandler {
                         .disableEntityWithoutPersistence(slotState.entity().slot());
                 return false;
             }
-            RollingBonesMotion.BarUpdate barUpdate = state.motion(RollingBonesMotion.class, RollingBonesMotion::new)
-                    .advanceBar(slotState.entity(), frameInput.frame(), frameInput.backgroundCollision());
+            var motion = state.motion(RollingBonesMotion.class, RollingBonesMotion::new);
+            var boss = state.roomInspection().firstLoadedEntityOfType(ENTITY_ROLLING_BONES);
+            if (boss == null) {
+                // $06:6F0E waits three ticks between each of the six collapse steps.
+                int slot = slotState.entity().slot();
+                if (state.slot().transitionCountdown(slot) == 0) {
+                    state.slot().setTransitionCountdown(slot, 3);
+                    if (motion.advanceBarCollapse(slot) == 6) {
+                        state.lifecycle()
+                                .requestPersistentClearMask(state.lifecycle().clearEntity(slot));
+                        return false;
+                    }
+                }
+                int step = motion.barCollapseSteps(slot);
+                slotState.updated(state.sprites()
+                        .present(
+                                slotState.entity(),
+                                state.sprites()
+                                        .forRollingBonesBar(
+                                                step, slotState.entity().y()),
+                                0));
+                presentationFlags.preserveRollingBonesPresentation(true);
+                return true;
+            }
+            if (boss.status() == EntityStatus.DYING) return false;
+            RollingBonesMotion.BarUpdate barUpdate =
+                    motion.advanceBar(slotState.entity(), frameInput.frame(), frameInput.backgroundCollision());
             slotState.updated(barUpdate.entity());
             {
                 slotState.updated(state.sprites()
