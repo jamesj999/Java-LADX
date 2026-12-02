@@ -33,7 +33,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void opensTheWestWallAndReachesTheGibdoRoom() throws Exception {
+    void spendsTheThirdKeyAndReachesTheSouthwestRoom() throws Exception {
         replay(true, true, "west-java.tsv");
     }
 
@@ -57,6 +57,7 @@ final class TurtleRockVireTest {
                 if (hasBombs) {
                     route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/bomb-wall-java.tsv")));
                     route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/gibdos-java.tsv")));
+                    route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/third-key-java.tsv")));
                 }
             }
             for (String row : route) {
@@ -160,6 +161,55 @@ final class TurtleRockVireTest {
                         if (fields[2].equals("ledge")) {
                             assertEquals(106, d.link().position().romEntityY());
                         }
+                    }
+                    case "upper3e" -> {
+                        assertEquals(0x3E, room.roomId());
+                        assertTrue(d.link().position().romEntityX() > 112);
+                        assertTrue(d.link().position().romEntityY() < 80);
+                    }
+                    case "sword" -> {
+                        assertEquals(
+                                InventoryItem.SWORD.romValue(),
+                                d.playerState().inventory().itemA());
+                        assertEquals(
+                                InventoryItem.ROCS_FEATHER.romValue(),
+                                d.playerState().inventory().itemB());
+                    }
+                    case "keydrop3e", "thirdkey" -> {
+                        assertEquals(0x3E, room.roomId());
+                        assertTrue(room.entities().loadedEntities().stream()
+                                .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_GIBDO));
+                        boolean collected = fields[2].equals("thirdkey");
+                        assertEquals(collected ? 1 : 0, d.headlessState().smallKeys());
+                        assertEquals(
+                                !collected,
+                                room.entities().loadedEntities().stream()
+                                        .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT));
+                    }
+                    case "reentry45" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(0x3E, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "returnblast1", "returnblast2" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x34]);
+                        assertEquals(
+                                fields[2].equals("returnblast1") ? 2 : 1,
+                                d.playerState().ammunition().bombCount());
+                    }
+                    case "keyed44", "spent44" -> {
+                        assertEquals(0x44, room.roomId());
+                        boolean spent = fields[2].equals("spent44");
+                        assertEquals(spent ? 0 : 1, d.headlessState().smallKeys());
+                        assertEquals(
+                                spent ? 0x0D : 0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x61]);
+                    }
+                    case "room43" -> {
+                        assertEquals(0x43, room.roomId());
+                        assertEquals(0, d.headlessState().smallKeys());
+                        assertEquals(0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x54]);
+                        assertTrue(d.playerState().vitals().health() > 0);
                     }
                     case "room58" -> assertEquals(0x58, room.roomId());
                     case "switch" -> {

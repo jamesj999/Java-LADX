@@ -90,8 +90,9 @@ tasks.register('runAudioBrowser', JavaExec) {
 }
 
 test {
-    // MainOpeningRouteTest reads button replay fixtures outside the Java project.
+    // ROM-backed replays read controller fixtures outside the Java project.
     inputs.files(fileTree('../tools/opening') { include '*-route.tsv' })
+    inputs.files(fileTree('../tools/turtle-rock') { include '*-java.tsv' })
     useJUnitPlatform()
 }
 

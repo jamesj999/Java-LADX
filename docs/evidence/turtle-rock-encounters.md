@@ -404,15 +404,15 @@ blocks cleared along this route. `IndoorsB3EEntities` places two $1F
 Gibdos above the row-$5 ledge in `IndoorsB3E`. The key-drop producer at
 $02:$5425 places the drop at (40,60).
 
-The reproduced blocker is access to the upper floor from the southern
-landing in $3E. On the ROM, walking north, a northward Feather jump and a
+The initial probes tried to reach the upper floor directly from the
+southern landing in $3E. On the ROM, walking north, a northward Feather jump and a
 charged Pegasus Boots plus Feather jump all stopped at Y=106. A separate
 ROM probe from the same entrance placed, lifted and threw a bomb north
 from (80,111). The bomb bounced back below the ledge. Neither Gibdo was
 defeated. The upper entrance at $3E cell $10 connects west to $3D, whose
 staircase leads to overworld $02. The $02 staircase and the upper
-entry from $3D remain unplayed from this start. The third key, the $44
-unlock, Blaino and the Magic Rod remain outstanding.
+entry from $3D remain unplayed from this start. The east-end route below
+continues to the third key and the $44 unlock.
 
 Reproduce with `TurtleRockVireTest` and
 `python tools/turtle-rock/vire.py ROM --gibdos`. The local English DX
@@ -460,8 +460,25 @@ The $44 return uses the upper lava crossing and the southwest walkable
 strip. The run stops in $43. Its stair at cell $64 leads to the side-view
 room $64 via `E2 07 64 18 10`. The key block on the stair approach
 remains in place. The exterior $02/$3D approach, $43 stairs, and Blaino
-are outside the connected recording. The Java replay still ends at the
-earlier southern ledge checkpoint.
+are outside the connected recording.
+
+The Java test preserves the controls through the southern ledge and
+continues with the same east-end approach. Java-specific sword and Feather
+inputs account for the Gibdos' positions and the $DF floor crumbling under
+Link. The route needs no production mechanic changes. It verifies both Gibdos
+gone with the key present, key pickup, and the open wall on returning to
+$45. The return bombs leave two and then one bomb in inventory, with $45
+cell $34 clear after the first blast. In $44, cell $61 changes from $DE
+to $0D as the key count goes to zero. Link enters $43 at (149,112) with
+its cell $54 key block intact.
+
+Reproduce in Java with `./gradlew test --tests '*TurtleRockVireTest'` from
+`java/` with the ROM configured. The
+[Java suffix](../../tools/turtle-rock/third-key-java.tsv) SHA-256 is
+`6063c3e3b608b151e5dcb60faaf3ba79bc55a2ebb263ce9193f9e5e739b3e368`.
+The joined Java rows after the initial Vire sequence, using the same
+normalization and recording order as the ROM replay below, have SHA-256
+`d96cfc245ab5e30de964b5f5bd457167e335a51b24d30a0351bdf89bc5de4fd8`.
 
 Reproduce with `/tmp/ladx-dungeon-py312/bin/python tools/turtle-rock/vire.py ROM --third-key`.
 The ROM MD5 is `07c211479386825042efb4ad31bb525f`. The
