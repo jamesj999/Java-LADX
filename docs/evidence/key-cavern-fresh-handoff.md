@@ -336,3 +336,57 @@ provide the comparison for the later dungeon route.
 | Pairodd suffix | `a988bb4fc54ab72bfe5c00f521309c6aed7e573f1b328592e3fc1f8feeb8e357` |
 | Full controller input | `7d83966d6fbdcea51146e03e5d83c0d1fb1a3679bc6c6ce3434743364c285350` |
 | Full frame trace | `1ea65f834fe882b95c2b10f4201864deaf65a5da728bb4f87c0468d7c6360cf5` |
+
+## Fresh-file Tractor key, Bombite key and four key blocks
+
+The [key block continuation](../../tools/key-cavern/fresh-key-blocks-java.tsv)
+extends the room $40 handoff on `bbaa95ec`. The Sword Moblin takes Link's
+remaining half heart. A normal **Continue** respawns Link at the Key Cavern
+entrance with 24 health, the two earned small keys and the Nightmare Key.
+Link takes the entrance's east door and uses the Pegasus Boots to reach
+the Tractor chest in $53.
+
+From $53, the controller route follows the
+[staged Bell route](key-cavern-entrance-controls.md#java-route-recovery)
+through $45, $46 and $47 to $43. The fresh run lights the Timer Bombites
+with the sword and crosses the room before their blasts. In $42, a bomb
+opens the west wall and kills the Moblin. Link collects the dropped heart
+on the way to $41. He lifts the fairy pot with the Power Bracelet while
+one Bouncing Bombite is still active. The fairy restores all five hearts
+before Link defeats the last Bombite and collects its key.
+
+Link returns through $42, clears the respawned Timer Bombites in $43 and
+follows the staged raised passage to spend all four keys. The recording
+ends in $4A at (44,40), beside the side stair approach, with 20 health and
+the Nightmare Key. It stops before entering the side-view room.
+
+Rebuild `$out/java-pairodd.tsv` with the preceding commands and append the
+suffix from the repository root. Use the same English DX v1.0 ROM and the
+stock fresh-file Java capture.
+
+```sh
+cat "$out/java-pairodd.tsv" tools/key-cavern/fresh-key-blocks-java.tsv > "$out/java-key-blocks.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-key-blocks.tsv" -PopeningOutput="$out/java-key-blocks")
+```
+
+The stock capture completed 3,167 checkpoints over 223,201 frames. The
+first 210,264 trace rows match the previous Pairodd capture byte for byte.
+The frame trace records both key pickups and four individual decrements
+at the following positions.
+
+| Elapsed frame | Room | Position | Small keys | Event |
+| ---: | :--- | :--- | ---: | --- |
+| 211726 | `02:53` | (140,58) | 3 | Tractor chest opened |
+| 219317 | `02:41` | (40,71) | 4 | Bouncing Bombite key collected |
+| 222696 | `02:49` | (142,58) | 3 | First key block opened |
+| 222845 | `02:45` | (142,106) | 2 | Second key block opened |
+| 223002 | `02:46` | (28,90) | 1 | Third key block opened |
+| 223193 | `02:4A` | (44,32) | 0 | Fourth key block opened |
+| 223201 | `02:4A` | (44,40) | 0 | Final checkpoint with 20 health and the Nightmare Key |
+
+| SHA-256 | Java |
+| --- | --- |
+| Key block suffix | `230dcf14dd06648c8f5ea6f4e2d0264781403d9cc318cf09ef999c75b22f8143` |
+| Full controller input | `cb166749d238e3733c1775ea588b03dd5611285f29e57172c1409d9467c0bb02` |
+| Full frame trace | `79d2be2929d36144240c4ace1d158a74ebf959803d8ec378211f47538a01bf75` |
