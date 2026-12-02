@@ -102,7 +102,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void collectsAndSpendsTheSmallKeyFromTheWesternRoute() throws Exception {
+    void reachesSlimeEelWithTheEarnedDungeonKeys() throws Exception {
         replayEntrance(true);
     }
 
@@ -427,23 +427,40 @@ final class CatfishMawRouteTest {
                         var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
                         assertEquals(0xDE, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
                     }
+                    case 310 -> {
+                        var state = h.d().headlessState();
+                        assertEquals(0x8C, state.room());
+                        assertEquals(135, state.x());
+                        assertEquals(78, state.y());
+                        assertEquals(0, state.smallKeys());
+                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        assertEquals(0x0D, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
+                    }
+                    case 318 -> {
+                        var state = h.d().headlessState();
+                        assertEquals(0x8B, state.room());
+                        assertEquals(138, state.x());
+                        assertEquals(32, state.y());
+                    }
                     default -> {}
                 }
             }
         }
         var state = h.d().headlessState();
         assertEquals(0x04, state.map());
-        assertEquals(0x8C, state.room());
-        assertEquals(135, state.x());
-        assertEquals(78, state.y());
+        assertEquals(0x85, state.room());
+        assertEquals(80, state.x());
+        assertEquals(113, state.y());
+        assertEquals(8, state.health());
         assertEquals(0, state.smallKeys());
-        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
-        assertEquals(0x0D, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
+        assertEquals(0xB3, h.d().dialogController().romDialogId());
+        assertNotNull(h.entity(0x5D));
         assertEquals(1, state.nightmareKey());
         assertEquals(InventoryItem.HOOKSHOT.romValue(), h.d().playerState().inventory().itemA());
         var status = h.d().roomSession().dungeon().indoorARoomStatusSnapshot();
         assertPriorVictories(status);
         assertEquals(0x10, status[0x80] & 0x10);
+        assertEquals(0x04, status[0x8B] & 0x04);
     }
 
     private static void play(TradeSequenceHarness h, String line) {

@@ -512,3 +512,54 @@ The branch has 310 commands and 9,895 input frames after the shared
 1,180 commands, for 58,034 input frames from the entrance. The branch
 SHA-256 is
 `a1ab8bcce37dd1809ab2ca0ede50763088fe138562112638684fd9bd3cf32e12`.
+
+## Connected Slime Eel approach
+
+On local develop `85dd125c`, the western branch retains the original 310
+commands byte for byte. The continuation follows the staged Java approach
+from the unlocked block. Up 46 and Left 31 reach (104,32), then Down 17 and
+Left 1 align the Hookshot at (103,49). The pull ends at (25,48).
+
+| Branch command | Java checkpoint |
+| --- | --- |
+| 318 | Enters $8B at (138,32) with eight health units. |
+| 321 | Opens the Nightmare door and enters $85 at (80,128). |
+| 324 | Reaches (80,113) with eight health units, Slime Eel ($5D) loaded and intro dialog $B3 open. The Nightmare Key and Hookshot are present, the Small Key count is zero, and $8B has north-door bit $04. |
+
+The connected branch has 324 commands and 10,369 input frames. Including
+the shared entrance prefix, the replay runs for 58,508 input frames.
+The branch SHA-256 is
+`a700f8ad000d8abb1af4f0dfe897275862213f547abc391b09bbdcd0d9d7d16f`.
+The ROM-backed `CatfishMawRouteTest` passed all four tests on English
+DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`).
+
+### Fight blocker
+
+Append the [timed Hookshot probe](../../tools/catfish-maw/slime-eel-hook-probe.txt)
+to branch command 324 to reproduce the battle attempt. Its 68 commands
+take 1,613 input frames and have SHA-256
+`aaf4c952a18e9fb7d64aa61e95cc10fb1bf7b26d2467d7b1d14c6a52bb1ed908`.
+The probe clears $B3, equips the sword on B and approaches from the southwest.
+At probe command 62, Down 2 leaves Link at (43,104), within five pixels
+horizontally of the southern head at (48,128), with its countdown at 59.
+On command 63, A launches the chain to (43,101) while the countdown is 58.
+The chain travels north to Y=26 and retracts. The southern head stays
+at (48,128) at 255 HP. Capturing the head and following with a sword strike
+remains the reproducible blocker for this line.
+
+- From probe command 56, waiting 300 frames at (48,102) costs four health
+  units. Right 9, Up 5 and Down 1 reach (48,108). During the next 124
+  idle frames the tail drains the remaining four units. After a further
+  356 idle frames, Start selects Continue and returns Link to $A1 with 40
+  health units, the Hookshot, the Nightmare Key and a zero Small Key count.
+- Replacing probe command 56 onward with Left 10, Up 60, Right 7 and Up 1
+  reaches (45,40). Four repetitions of A 1, idle 9, B 1 and idle 25
+  preserve all eight health units but run between the hookable head
+  appearances. That north approach ended without an exposed-core hit.
+
+The existing original-ROM comparison covers the staged upper approach into
+$85 (control SHA-256
+`d997375e124a2aadc2984376e33b620b1d81a65ba42e73468554d56cc78f4947`).
+The staged Java fight test and disassembly establish the vertical Hookshot
+and eight-hit core sequence. The controller probes above are Java-only.
+They reached neither the heart container nor the Wind Marimba.

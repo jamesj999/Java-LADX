@@ -308,3 +308,17 @@ up 65
 up 65
 right 30
 up 50
+up 46
+left 31
+down 17
+left 1
+a 1
+- 55
+up 16
+left 75
+- 40
+left 58
+up 32
+- 35
+up 32
+- 35
