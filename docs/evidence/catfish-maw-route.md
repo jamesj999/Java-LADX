@@ -1754,6 +1754,73 @@ starting states. [Staged ROM fight comparison](#connected-fight-replay-and-stage
 | Shared Java trace through 699,992 frames | `2f6454700b3cbbc6888a52b5ffd5646eee8ee83e6d35f3b7e0fb9a8ab3cd7fbe` |
 | Full award Java trace | `7972e622f4fefc564ea1b070796321ccb5ec6ea5d5691b39bf73271e3f148fe2` |
 
+### Fresh-file Wind Marimba exit and Southern Face Shrine ruins approach
+
+The fresh ruins inputs append 222 controller commands and 14,636 frames
+to the 704,241-frame Wind Marimba award recording. The first 23 commands
+close the award and hint dialogs, take the instrument warp to $D9 and
+return through the dive passage. [Fresh inputs](../../tools/key-cavern/fresh-southern-face-shrine-ruins-java.tsv), [joined route](../../java/src/test/resources/catfish-maw/southern-face-shrine-route.txt)
+
+The fresh file follows the joined route through $99, then takes different
+damage in $9A and $9B. A fatal lake attempt and controller-selected Continue are retained. The retry
+crosses $9B via its upper land lane, enters the water at X=88, and
+swims east through $9C and $9D before climbing onto the eastern shore.
+
+At $8E, the route equips the earned level-one Bracelet on A from slot 0.
+The cursor moves left and up together from slot 7, followed by two Up presses. This
+avoids opening the Ocarina's song menu at slot 3. The joined rock pulls
+carry over from that point with the sword on B. In $BF, Link wakes the
+first Armos, waits at (20,55) for it to move away, and crosses the south
+lane west into $BE.
+
+| Input frames completed | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 704,241 | $04:$82 at (80,58), Wind Marimba dialog open | 64 |
+| 706,665 | Instrument warp settles in $00:$D9 at (88,64) | 64 |
+| 706,858 | Reverse dive reaches $11:$C1 at (80,20) | 64 |
+| 707,830 | Surfaces outside Catfish's Maw in $00:$D9 at (40,96) | 64 |
+| 716,544 | Swims east into $00:$9D at (124,77) | 32 |
+| 717,104 | Eastern shore $00:$8E at (28,90) | 32 |
+| 717,619 | Clears the rock passage and reaches $00:$9E at (117,16) | 32 |
+| 718,329 | Enters $00:$BF at (50,26) | 12 |
+| 718,797 | Crosses west into $00:$BE at (52,112) | 12 |
+| 718,877 | Reaches the north crossing in $00:$BE at (52,32) | 12 |
+
+The retained endpoint precedes the joined route's `left 113` command.
+That command wakes the Armos near (40,32). In the fresh discovery run,
+contact exhausted the remaining 12 health by trace index 718,952
+at (57,32), before reaching $BD. A discarded $BF approach also ended
+in fatal contact. Southern Face Shrine, the Face Key award and the D6
+entrance remain beyond the fresh endpoint.
+
+The staged ROM exit comparison reached the normal $D9 instrument exit and
+reverse-passage surface warp. The staged Knight replay reran on English DX
+v1.0 with PyBoy 2.8.1. All six Boots attacks used damage type $01, with
+pre-hit HP 12, 10, 8, 6, 4 and 2. The staged run earned the Face Key at
+frame 5,916 with room status $9C and eight health units.
+[ROM exit comparison](#connected-instrument-exit-and-southern-face-shrine-entry), [Knight replay](../../tools/face-shrine/armos-knight-dash.py)
+
+The ROM Armos handler enables damage after the $30-tick wake interval.
+The fatal fresh crossing is a Java observation.
+[Armos statue handler](../../LADX-Disassembly/src/code/entities/06_armos_statue.asm)
+
+```sh
+cat "$marimba_award_route" tools/key-cavern/fresh-southern-face-shrine-ruins-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/fresh-ruins")
+```
+
+The stock `OpeningRouteCapture` replay started from a new file on
+`c285db56` and reached the retained endpoint in 8,554 commands. Its first
+704,241 trace rows match the previous stock award capture byte for byte.
+All 718,877 stock rows match the corresponding rows from input discovery.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Ruins input suffix | `fd9df0552201fa140880ab90ad6410e630df739b690fd22594a09793a9226b85` |
+| Full input | `e251d72317511c8b592a303dd0cbcd37da8a4cb1cf1a22c34932eb2e510f9673` |
+| Full Java trace | `e47107af01ec04808980baf9fdfebe9f72e0608a5c8a39404ef8ba0747786bc2` |
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)
