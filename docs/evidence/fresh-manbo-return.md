@@ -1,5 +1,55 @@
 # Fresh Manbo refusal to the rapids
 
+## Production warp selection and fresh replay
+
+The prototype selected the position-matched record for multi-warp
+overworld stairs. The production change uses the same ROM lookup for
+those stairs with the engine's existing tile coordinate conversion.
+A staircase whose tile has no decoded record stays armed. Indoor stairs
+use record zero, as the fade handler does at `$00:18B3`.
+
+The earlier divergence also occurred in `$2B`. The first D4 entrance
+already used the door at `$14` and reached `$03:$7A`. The key-drop replay
+later exited D4, walked right from (72,51), and triggered the staircase
+near (99,51). Stock Java sent it back to D4. The retimed
+[key-drop suffix](../../tools/key-cavern/fresh-angler-key-drop-java.tsv)
+walks Up through the door from (72,51), then walks right to X84 and
+waits for the existing entrance sequence. The rest of the route uses
+the recorded controls.
+
+PyBoy ran English DX v1.0 with the house exit redirected to stage
+`Overworld2BAlt` (status `$D82B = $90`). The ROM loaded both entrance
+positions, `14 26`, and both destination records. Ordinary movement
+after staging produced these arrivals:
+
+| Staged position | Input | First destination and spawn |
+|---|---|---|
+| (72,51), no Flippers | Up | `$03:$7A` at (80,124) |
+| (94,51), no Flippers | Right | `$1F:$E9` at (40,32) |
+| (104,67), Flippers | Up | `$1F:$E9` at (40,32) |
+
+Rebuild the full Surf Harp route using the retimed key-drop suffix,
+then append the Manbo approach and stair probe. The hashes in the
+earlier sections describe the historical recordings.
+
+| Retimed recording | SHA-256 |
+|---|---|
+| Surf Harp prefix | `dbf8d557277439f808c2302470c2b27b23229a2e65b10a54b1c6a753de866a2a` |
+| Through Manbo's refusal | `278ab4a492e38a62291da679f0b99b0714548c5e03efba900ae56154a6e031d0` |
+| Through the stair probe | `591b1c3dcf0ff14437c29d81ce89261aaf9749fb512e0660c5daecad085a1b25` |
+| Java frame trace | `2cfc1eb7405675ef1d56a63de1e185ec4f85c0219cfc8b7894103b99beaa7c33` |
+
+`OpeningRouteCapture` completed 6,337 checkpoints in 519,676 frames.
+It entered D4 at frames 369,039 and 371,071 and reached
+`$1F:$E9` at (40,32) on frame 507,555. Against the 506,208-frame
+stock refusal trace, exactly 243 rows differ, covering frames
+371,026–371,268 in the retimed D4 re-entry. The remaining shared
+rows, including the Surf Harp award and Manbo refusal, match byte
+for byte. The stair probe ends at (132,80) in `$38` with 40 health
+units and the earned inventory.
+
+## Historical probes on bfa41023
+
 The [river probe](../../tools/key-cavern/fresh-manbo-rapids-probe-java.tsv)
 continues the [fresh Manbo refusal](fresh-manbo-approach.md) on
 `f0fe6c7d`. Link leaves the cave by ordinary input and keeps his seven

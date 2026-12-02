@@ -1,5 +1,11 @@
 # Fresh-file Angler’s Tunnel through the key-drop event
 
+The key-drop recording now re-enters D4 through the actual door after
+the overworld warp selector correction. The checkpoints and hashes
+below record the earlier captures. See the
+[retimed fresh replay](fresh-manbo-return.md#production-warp-selection-and-fresh-replay)
+for its current verification.
+
 On develop `60fdf12b`, the fresh Java route earns the map and three chest
 keys, spends them on the approach to room `$69`, and triggers the key-drop
 event. The stock capture then crosses the flooded south passage to room

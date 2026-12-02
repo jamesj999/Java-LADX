@@ -73,6 +73,17 @@ final class AnglersTunnelEntranceTest {
             game.flows().saves().startSavedGame(reopened.readSlot(0));
             assertEquals(1, game.diagnostics().playerState().progression().anglerKeyCount());
             enterDrainedDungeon(game);
+
+            game.diagnostics().playerState().progression().setHasFlippers(true);
+            game.debugTeleport(new Warp(0, 0, 0x2B, 104, 67, -1));
+            var rooms = game.diagnostics().roomSession().rooms();
+            game.headlessButton("up", true);
+            for (int i = 0; i < 160 && rooms.currentRoomId() == 0x2B; i++) game.headlessFrame();
+            game.headlessButton("up", false);
+            assertEquals(0x1F, rooms.mapId());
+            assertEquals(0xE9, rooms.currentRoomId());
+            assertEquals(40, game.diagnostics().headlessState().x());
+            assertEquals(32, game.diagnostics().headlessState().y());
         }
     }
 

@@ -41,10 +41,9 @@ a 1 0
 none 30 0
 down 115 0
 up 9 0
-right 1 0
-a+right 34 0
-a+right+b 28 0
-right 110 0
+none 0 7
+up room=0x7a 0
+right x=84 78
 start 1 0
 none 60 0
 a 1 0

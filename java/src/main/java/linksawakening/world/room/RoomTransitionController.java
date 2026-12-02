@@ -367,8 +367,23 @@ final class RoomTransitionController implements RoomTransitions, RoomBoundaryOpe
                 || !loaded.room().hasWarps()) {
             return null;
         }
-        loaded.contents().puzzles().staircaseState(STAIRCASE_NONE);
-        return loaded.room().firstWarp();
+        ActiveRoom room = loaded.room();
+        Warp destination = room.firstWarp();
+        if (room.mapCategory() == Warp.CATEGORY_OVERWORLD && room.warps().size() > 1) {
+            // The shared fade selects the warp at Link's tile on the overworld ($00:18B5).
+            int tile = Warp.packTileLocation(linkEntityX - 8, linkEntityY - 16);
+            destination = null;
+            for (Warp warp : room.warps()) {
+                if (warp.tileLocation() == tile) {
+                    destination = warp;
+                    break;
+                }
+            }
+        }
+        if (destination != null) {
+            loaded.contents().puzzles().staircaseState(STAIRCASE_NONE);
+        }
+        return destination;
     }
 
     void configureStaircase(RoomRuntime loaded, int location) {
