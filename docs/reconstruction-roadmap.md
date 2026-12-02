@@ -147,6 +147,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   to revive and lift the rooster. It leaves the grave with the follower
   active and 58 rupees.
   [Funded revival evidence](evidence/catfish-maw-route.md#funded-lesson-through-the-mabe-grave-exit)
+  The Java suffix continues from that grave exit through the Tal Tal caves
+  and collects the Bird Key with the rooster still active.
+  [Funded Bird Key replay](evidence/catfish-maw-route.md#funded-grave-exit-through-the-bird-key)
 - From a prepared Mabe Village approach, Link can push the weathervane,
   enter the grave, revive the rooster with the Frog’s Song and lift it.
   A separate run stages the rooster at the Tal Tal cave approach and

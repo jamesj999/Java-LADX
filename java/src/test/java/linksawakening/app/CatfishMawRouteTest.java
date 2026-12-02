@@ -143,6 +143,11 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.MAMU_LESSON);
     }
 
+    @Test
+    void collectsBirdKeyAfterFundedCatfishMawRoosterRevival() throws Exception {
+        replayEntrance(RouteEnd.BIRD_KEY);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
@@ -152,7 +157,8 @@ final class CatfishMawRouteTest {
         MAMU_FUNDS,
         MAMU_FUNDS_EARNED,
         MAZE_SIGNS,
-        MAMU_LESSON
+        MAMU_LESSON,
+        BIRD_KEY
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -851,7 +857,8 @@ final class CatfishMawRouteTest {
                         if (end == RouteEnd.MAMU_FUNDS
                                 || end == RouteEnd.MAMU_FUNDS_EARNED
                                 || end == RouteEnd.MAZE_SIGNS
-                                || end == RouteEnd.MAMU_LESSON) {
+                                || end == RouteEnd.MAMU_LESSON
+                                || end == RouteEnd.BIRD_KEY) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1140,8 +1147,8 @@ final class CatfishMawRouteTest {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            if (end == RouteEnd.MAZE_SIGNS || end == RouteEnd.MAMU_LESSON) {
-                                boolean withLesson = end == RouteEnd.MAMU_LESSON;
+                            if (end == RouteEnd.MAZE_SIGNS || end == RouteEnd.MAMU_LESSON || end == RouteEnd.BIRD_KEY) {
+                                boolean withLesson = end != RouteEnd.MAZE_SIGNS;
                                 replayFundedMazeApproach(h, withLesson);
                                 replayFundedMazeCrossing(h, withLesson);
                                 SignpostMamuRouteTest.replayFirstFourSigns(h, "left");
@@ -1152,6 +1159,7 @@ final class CatfishMawRouteTest {
                                 if (withLesson) {
                                     SignpostMamuRouteTest.replayRemainingSignsAndLesson(h, true, 58, 3);
                                     replayFundedRevival(h);
+                                    if (end == RouteEnd.BIRD_KEY) replayFundedBirdKey(h);
                                 } else {
                                     assertEquals(8, player.vitals().health());
                                 }
@@ -1320,6 +1328,60 @@ final class CatfishMawRouteTest {
         assertRoutePosition(h, 0, 0x92, 88, 82);
         assertFalse(h.d().link().actions().isRoosterCarryActive());
         assertRevivedRooster(h);
+    }
+
+    private static void replayFundedBirdKey(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+        assertEquals(4, player.vitals().health());
+        assertEquals(0, player.progression().birdKeyCount());
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mabe-to-bird-key.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "pond" -> assertRoutePosition(h, 0, 0x45, 56, 96);
+                    case "pond-continue" -> {
+                        assertRoutePosition(h, 0, 0x45, 56, 96);
+                        assertEquals(40, player.vitals().health());
+                    }
+                    case "tal-tal-entry" -> assertRoutePosition(h, 0x0A, 0xB6, 80, 124);
+                    case "crystal-intact", "crystal-cut" -> {
+                        assertEquals(0x0A, session.rooms().mapId());
+                        assertEquals(0xB7, session.rooms().currentRoomId());
+                        int[] objects = session.rooms().requireActiveRoom().roomObjectsArea();
+                        int expected = fields[2].equals("crystal-intact") ? 0xDD : 0x0D;
+                        assertEquals(expected, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x25]);
+                    }
+                    case "east-shelf" -> assertRoutePosition(h, 0, 0x18, 136, 18);
+                    case "key-cave" -> assertRoutePosition(h, 0x0A, 0x7E, 96, 124);
+                    case "north-flight", "west-flight", "key-flight" -> {
+                        assertEquals(0x0A, session.rooms().mapId());
+                        assertTrue(h.d().link().actions().isRoosterCarryActive(), line);
+                        assertTrue(h.d().headlessState().z() > 0, line);
+                    }
+                    default -> throw new AssertionError("Unknown Bird Key checkpoint: " + line);
+                }
+                assertTrue(session.story().followerFlags().roosterFollowing(), line);
+                assertNotNull(h.entity(EntityRomConstants.ENTITY_ROOSTER), line);
+            }
+        }
+
+        assertRoutePosition(h, 0x0A, 0x7A, 74, 59);
+        assertTrue(h.showsDialog(0x0A5), () -> h.lastComparison);
+        assertEquals(1, player.progression().birdKeyCount());
+        assertEquals(0x10, session.dungeon().indoorBRoomStatusSnapshot()[0x7A] & 0x10);
+        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x2B] & 0x10);
+        assertEquals(58, player.wallet().rupees());
+        assertEquals(3, player.progression().ocarinaSongFlags());
+        assertTrue(player.vitals().health() > 0);
+        assertTrue(session.story().followerFlags().roosterFollowing());
+        assertNotNull(h.entity(EntityRomConstants.ENTITY_ROOSTER));
     }
 
     private static void assertRevivedRooster(TradeSequenceHarness h) {

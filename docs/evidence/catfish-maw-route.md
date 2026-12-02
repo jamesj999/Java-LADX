@@ -2652,3 +2652,44 @@ and grave status bit; Up and A lifted the rooster to height 21. A
 release and the south exit returned to `$92` with an active rooster
 and 58 rupees. The comparison covers those milestones. The forest leg
 runs in the connected Java replay.
+
+### Funded grave exit through the Bird Key
+
+The [onward controller suffix](../../java/src/test/resources/catfish-maw/mabe-to-bird-key.txt)
+joins the funded D5 replay at the grave exit in `$00:$92 (88,82)`
+from `79df691a`. Link has four health, 58 rupees, both songs and the
+revived rooster. He selects Mambo, flies north over the `$44` pits,
+and takes the upper approach through `$34–$36`. A Continue after
+enemy contact in `$25` restores 40 health at the pond. Link repeats
+the approach, equips the sword, and clears the rocks toward `$17`.
+A second Continue follows a failed flight through the `$B6` enemies.
+After re-entering the cave he takes the east walking lane at Y=74.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 3,853 | First Continue reaches `$45 (56,96)` with 40 health and the rooster. |
+| 8,327 | The `$17` door reaches `$0A:$B6 (80,124)` with 16 health. |
+| 10,750 | The sword changes the `$B7` crystal at cell `$25` from `$DD` to `$0D`. |
+| 12,914 | The Feather jump reaches the enclosed shelf via `$BB`. Link re-enters, dashes through `$BC` with the Boots, and reaches the eastern shelf at `$18 (136,18)`. |
+| 15,056 | Link swims past the active waterfall, climbs the `$1C` ladder, crosses the upper bridges and enters `$0A:$7E (96,124)` with eight health. |
+| 17,343 | After flying through `$7D`, `$7B` and `$7A`, Link receives the Bird Key at `$0A:$7A (74,59)`. The key count is one, the collection bit is set, and the rooster is active. The recording stops at the award dialog. |
+
+The 460 commands use ordinary inputs after the verified grave exit.
+The annotated suffix SHA-256 is
+`c6aa19548d63c405b1e0bba12266d54602eaf8fb653496fadb2b919729c38ca5`.
+The two-column input SHA-256 is
+`2a26277229a1bff3f9121b65137ea7a3e09cf40708f1f9a602979e06d8491489`.
+The English DX v1.0 ROM SHA-256 is
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+
+The [staged room-$17 driver](../../tools/rooster/bird-key-from-room-17.py)
+in PyBoy 2.8.1 reproduces the crystal cut, the two `$18` exits and the
+Bird Key award with the waterfall drained. Its separate `--undrained-bridges` run
+reproduces the swim to `$1C`, the ladder and the westbound arrival in
+`$0A`, then follows a different route. The Mabe departure, both
+Continues and the joined undrained route through the key are Java evidence.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.collectsBirdKeyAfterFundedCatfishMawRoosterRevival')
+```
