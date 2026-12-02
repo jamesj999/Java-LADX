@@ -81,10 +81,11 @@ final class EaglesTowerRouteTest {
                     }
                     case "ball-across" -> {
                         assertParkedBall(rooms);
-                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
-                                && entity.status() == EntityStatus.ACTIVE
-                                && entity.x() == 38
-                                && entity.y() == 104));
+                        assertTrue(entities.stream()
+                                .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                        && entity.status() == EntityStatus.ACTIVE
+                                        && entity.x() == 38
+                                        && entity.y() == 104));
                     }
                     case "pit-landing" -> {
                         assertParkedBall(rooms);
@@ -93,10 +94,11 @@ final class EaglesTowerRouteTest {
                     }
                     case "switch-room", "crystal-hit" -> {
                         assertParkedBall(rooms);
-                        assertTrue(entities.stream().anyMatch(entity -> entity.type() == ENTITY_CRYSTAL_SWITCH
-                                && entity.status() == EntityStatus.ACTIVE
-                                && entity.x() == 72
-                                && entity.y() == 96));
+                        assertTrue(entities.stream()
+                                .anyMatch(entity -> entity.type() == ENTITY_CRYSTAL_SWITCH
+                                        && entity.status() == EntityStatus.ACTIVE
+                                        && entity.x() == 72
+                                        && entity.y() == 96));
                         assertEquals(
                                 fields[2].equals("crystal-hit") ? 2 : 0,
                                 RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
