@@ -828,3 +828,48 @@ and pickup milestones, with different approaches and recovery inputs.
 
 All five ROM-backed `CatfishMawRouteTest` cases passed on the fixed replay
 with English DX v1.0.
+
+### Connected return through the ruins
+
+`face-key-ruins-exit.txt` starts on the Face Key award frame in
+`$16:$7F` at (116,26) with four health units. It closes dialog $0A4,
+walks south through $8F, and exits to overworld $AC. The recorded attempts
+use five ordinary Continues after deaths in the ruins. The last attempt
+takes $BC east to $BD, goes north into $AD to get around the statue wall,
+returns to $BD, and crosses $BE to $BF. It keeps the Face Key, Flippers,
+Hookshot and Wind Marimba. Boots stay on A and the sword stays on B.
+
+| Suffix frame | Command | Checkpoint |
+| ---: | ---: | --- |
+| 601 | 9 | $AC at (88,64), four health units |
+| 1951 | 33 | First Continue returns to $AC with 40 health units and the Face Key |
+| 12540 | 192 | $BF at (10,112), four health units |
+| 12643 | 195 | $BF at (18,73), still four health units after holding Up for 25 frames |
+
+At the endpoint, the north approach from the west lane stalls. In the
+follow-on probe, Right 34 reaches (28,73) and Up 113 leaves Link at
+(26,69) with zero health. Earlier attempts also tried the upper $BC
+corridor directly, and tried the upper and lower crossing lanes in $BE.
+The final $BE crossing wakes the first statue, backs off, and then
+crosses its lane while it is moving.
+
+The $BF ROM room and entity streams place three Armos, a Zol and a hiding
+Zol in the ruins. The Armos handler in
+`code/entities/06_armos_statue.asm` wakes on contact, waits $30 ticks, and
+then enables contact damage. A local PyBoy probe on English DX v1.0
+redirected the house exit to $BF at (10,112) with four health units,
+Sword on B and Boots on A. The Java endpoint inputs Right 14, B+Up 64,
+Up 25, Right 34 and Up 113 also ended at zero health in $BF on ROM, at
+(39,90). On that run the Armos at (56,96) woke during Right 34.
+The Java and ROM inputs started with different room histories. The local
+comparison establishes a fatal approach in both runs and leaves room
+behavior differences unresolved. No production mechanics changed.
+
+The northern water crossing, $8C keyhole and $05:$D4 entry remain open
+for this connected route. The separate keyhole and entry evidence is in
+[Face Shrine entrance](dungeon-puzzle-entities.md#face-shrine-entrance).
+
+- Return suffix SHA-256 `5136f0fe134a3723b91f7c6a2ebf3568e3833e1e98652a093da34cbe6bef6025`
+- Unchanged Southern Face Shrine input SHA-256 `b2482d035e0ebe5f414736af18f21b4bfafe33304de28a809ea8c460b99f4214`
+- Unchanged Knight finish input SHA-256 `887b1bcce0303e61c5ff848fc0b2948078443a7eb3c94b16d5d60483e801cffe`
+- English DX v1.0 ROM SHA-256 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`

@@ -637,6 +637,35 @@ final class CatfishMawRouteTest {
         assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
         assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
         assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
+
+        var ruinsExit = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-key-ruins-exit.txt");
+        assertNotNull(ruinsExit);
+        try (var reader = new BufferedReader(new InputStreamReader(ruinsExit, StandardCharsets.UTF_8))) {
+            int command = 0;
+            for (String line; (line = reader.readLine()) != null; ) {
+                play(h, line);
+                switch (++command) {
+                    case 9 -> assertRoutePosition(h, 0, 0xAC, 88, 64);
+                    case 33 -> {
+                        assertRoutePosition(h, 0, 0xAC, 88, 64);
+                        assertEquals(40, h.d().headlessState().health());
+                        assertEquals(1, player.progression().faceKeyCount());
+                    }
+                    case 192 -> assertRoutePosition(h, 0, 0xBF, 10, 112);
+                    default -> {}
+                }
+            }
+            assertEquals(195, command);
+        }
+        assertRoutePosition(h, 0, 0xBF, 18, 73);
+        assertEquals(4, h.d().headlessState().health());
+        assertEquals(1, player.progression().faceKeyCount());
+        assertTrue(player.progression().hasFlippers());
+        assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+        assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
+        assertEquals(InventoryItem.PEGASUS_BOOTS.romValue(), player.inventory().itemA());
+        assertEquals(InventoryItem.SWORD.romValue(), player.inventory().itemB());
+        assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
     }
 
     private static void playSecondKnightDash(TradeSequenceHarness h) {
