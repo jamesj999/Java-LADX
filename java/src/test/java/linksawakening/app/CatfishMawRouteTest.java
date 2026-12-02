@@ -134,8 +134,8 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void reachesSignpostMazeWithEarnedCatfishMawFunds() throws Exception {
-        replayEntrance(RouteEnd.SIGNPOST_MAZE);
+    void readsFirstFourMazeSignsWithEarnedCatfishMawFunds() throws Exception {
+        replayEntrance(RouteEnd.MAZE_SIGNS);
     }
 
     private enum RouteEnd {
@@ -146,7 +146,7 @@ final class CatfishMawRouteTest {
         ROOSTER_GRAVE,
         MAMU_FUNDS,
         MAMU_FUNDS_EARNED,
-        SIGNPOST_MAZE
+        MAZE_SIGNS
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -844,7 +844,7 @@ final class CatfishMawRouteTest {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
                         if (end == RouteEnd.MAMU_FUNDS
                                 || end == RouteEnd.MAMU_FUNDS_EARNED
-                                || end == RouteEnd.SIGNPOST_MAZE) {
+                                || end == RouteEnd.MAZE_SIGNS) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1133,7 +1133,16 @@ final class CatfishMawRouteTest {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            if (end == RouteEnd.SIGNPOST_MAZE) replayFundedMazeApproach(h);
+                            if (end == RouteEnd.MAZE_SIGNS) {
+                                replayFundedMazeApproach(h);
+                                replayFundedMazeCrossing(h);
+                                SignpostMamuRouteTest.replayFirstFourSigns(h, "left");
+                                assertEquals(358, player.wallet().rupees());
+                                assertEquals(2, player.progression().ocarinaSongFlags());
+                                assertEquals(1, player.progression().selectedSongIndex());
+                                assertRoutePosition(h, 0, 0xD4, 40, 106);
+                                assertEquals(8, player.vitals().health());
+                            }
                             return;
                         }
                     }
@@ -1221,6 +1230,37 @@ final class CatfishMawRouteTest {
             }
         }
         assertTrue(player.vitals().health() > 0);
+    }
+
+    private static void replayFundedMazeCrossing(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-maze-crossing.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "boots" -> assertEquals(
+                            InventoryItem.PEGASUS_BOOTS.romValue(),
+                            player.inventory().itemA());
+                    case "launch" -> assertRoutePosition(h, 0, 0xB4, 120, 48);
+                    case "south" -> assertRoutePosition(h, 0, 0xC4, 120, 20);
+                    case "hookshot" -> assertEquals(
+                            InventoryItem.HOOKSHOT.romValue(),
+                            player.inventory().itemA());
+                    case "first-sign" -> assertRoutePosition(h, 0, 0xC4, 88, 122);
+                    default -> throw new IllegalArgumentException("Unknown maze crossing checkpoint: " + fields[2]);
+                }
+                assertEquals(358, player.wallet().rupees());
+                assertTrue(player.vitals().health() > 0, fields[2]);
+                assertEquals(
+                        InventoryItem.ROCS_FEATHER.romValue(),
+                        player.inventory().itemB());
+            }
+        }
     }
 
     private static void assertFacadeHit(TradeSequenceHarness h, int hits) {

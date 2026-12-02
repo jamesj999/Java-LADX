@@ -1,0 +1,57 @@
+# From the funded $B4 checkpoint. Equip the earned Boots in A and keep Feather in B.
+start 1
+- 45
+down 1
+- 3
+down 1
+- 3
+down 1
+- 3
+down 1
+- 3
+down 1
+- 3
+up 1
+- 3
+up 1
+- 3
+up 1
+- 3
+a 1
+- 20
+start 1
+- 55 boots
+# Face south and charge in the east lane. Keep the Boots held during the jump.
+down 36
+a 35 launch
+a+b 1
+a 29
+- 65 south
+# Go around the ledges through $C5 and return west below the first sign.
+start 1
+- 45
+right 1
+- 3
+a 1
+- 20
+start 1
+- 55
+down 4
+right 24
+- 64
+right 9
+down 47
+left 33
+- 70
+left 3
+- 20
+# Put the Hookshot in A and turn back toward the first sign.
+start 1
+- 60
+right 1
+- 10
+a 1
+- 25
+start 1
+- 55 hookshot
+right 25 first-sign

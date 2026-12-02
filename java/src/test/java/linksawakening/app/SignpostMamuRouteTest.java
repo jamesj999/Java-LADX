@@ -166,46 +166,7 @@ final class SignpostMamuRouteTest {
             }
             // Start at the first sign with the traversal items already collected.
             game.debugTeleport(new Warp(0, 0, 0xC4, 88, 122, -1));
-            walk(h, "up", 2);
-            read(h, 0xAB);
-
-            x(h, 232);
-            faceSign(h, 122, 0xA9);
-
-            x(h, 248);
-            y(h, 240);
-            x(h, 232);
-            faceSign(h, 234, 0xAC);
-
-            // Hook the rock across the pit, then jump diagonally onto the grass below it.
-            x(h, 184);
-            y(h, 208);
-            x(h, 130);
-            y(h, 220);
-            walk(h, "left", 2);
-            walk(h, "a", 2);
-            h.frames(39);
-            h.game.headlessButton("down", true);
-            h.game.headlessButton("left", true);
-            walk(h, "b", 2);
-            h.frames(13);
-            h.game.headlessButton("down", false);
-            h.frames(18);
-            h.game.headlessButton("left", false);
-            h.frames(12);
-            assertTrue(coordinate(h, true) < 64, () -> h.d().headlessState().toString());
-
-            h.press("start");
-            h.frames(80);
-            h.press("b");
-            h.frames(4);
-            h.press("start");
-            h.frames(80);
-            assertEquals(
-                    InventoryItem.POWER_BRACELET.romValue(), player.inventory().itemB());
-            lift(h, "left", "right");
-            x(h, 40);
-            faceSign(h, 234, 0xAA);
+            replayFirstFourSigns(h);
             // Clear the landing rock so Link can line up the return shot.
             x(h, 56);
             lift(h, "up", "down");
@@ -325,6 +286,53 @@ final class SignpostMamuRouteTest {
             assertEquals(0, player.wallet().rupees());
             assertTrue(player.vitals().health() > 0);
         }
+    }
+
+    static void replayFirstFourSigns(TradeSequenceHarness h, String... braceletCursorMoves) {
+        var player = h.d().playerState();
+        walk(h, "up", 2);
+        read(h, 0xAB);
+
+        x(h, 232);
+        faceSign(h, 122, 0xA9);
+
+        x(h, 248);
+        y(h, 240);
+        x(h, 232);
+        faceSign(h, 234, 0xAC);
+
+        // Hook the rock across the pit, then jump diagonally onto the grass below it.
+        x(h, 184);
+        y(h, 208);
+        x(h, 130);
+        y(h, 220);
+        walk(h, "left", 2);
+        walk(h, "a", 2);
+        h.frames(39);
+        h.game.headlessButton("down", true);
+        h.game.headlessButton("left", true);
+        walk(h, "b", 2);
+        h.frames(13);
+        h.game.headlessButton("down", false);
+        h.frames(18);
+        h.game.headlessButton("left", false);
+        h.frames(12);
+        assertTrue(coordinate(h, true) < 64, () -> h.d().headlessState().toString());
+
+        h.press("start");
+        h.frames(80);
+        for (String direction : braceletCursorMoves) {
+            h.press(direction);
+            h.frames(20);
+        }
+        h.press("b");
+        h.frames(4);
+        h.press("start");
+        h.frames(80);
+        assertEquals(InventoryItem.POWER_BRACELET.romValue(), player.inventory().itemB());
+        lift(h, "left", "right");
+        x(h, 40);
+        faceSign(h, 234, 0xAA);
     }
 
     private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h, boolean postTower) {

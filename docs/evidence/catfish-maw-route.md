@@ -2162,16 +2162,68 @@ The original ROM also reproduced the northbound `$B4` Feather crossing
 from (111,85) to (124,46). These comparisons use independent starting
 states. The route from the funded D5 exit was replayed in Java.
 
-The recording ends on the north side of the pits in `$B4`. The first
-sign is in `$C4`. A southbound Feather probe from (124,43) reached
-(103,81), then returned to the north side after pit damage. A running
-Feather probe reached (120,81) and also fell back to the north side.
-The probes left the first sign unread and the wallet at 358. They
-establish the obstacle on this approach and leave the successful
-southbound input sequence open.
+The approach recording ends on the north side of the pits in `$B4`.
+The first southbound Feather probes landed short and returned north after
+pit damage. They left the first sign unread and the wallet at 358.
+
+### Southbound crossing and the first four signs
+
+The [new controller suffix](../../java/src/test/resources/catfish-maw/mamu-maze-crossing.txt)
+joins the approach at its final frame. The [B4 object stream](../../LADX-Disassembly/src/data/rooms/overworld_b.asm#L1479)
+places a hookable sign (`$D4`) at cell `$45`. It has no liftable rock
+(`$20`) across the pits. Staged southward Hookshot trials on the north
+side of that sign did not produce a usable crossing. The east lane near
+X=120 gave Link room to start charging on solid terrain and carry the
+Boots' speed into a Feather jump. Once south of the pits, Link enters
+`$C4`, goes around the ledges via `$C5`, and returns to the first sign
+from below with Hookshot and Feather equipped.
+
+| Crossing suffix frame | Java checkpoint | Position | Rupees |
+| ---: | --- | --- | ---: |
+| 155 | Boots equipped in `$B4` | (120,15) | 358 |
+| 226 | Charged launch in `$B4` | (120,48) | 358 |
+| 321 | South of the pits in `$C4` | (120,20) | 358 |
+| 901 | Below the first sign in `$C4` | (88,122) | 358 |
+
+The 53-command suffix has SHA-256
+`57205164fed61c3fbed93280ec52725c3a5bca53ba427f7fd922677b4e1afd01`.
+Its two-column `buttons frames` stream has SHA-256
+`ff08390eed987524c9330931dfbff961c316bdeaa1b613dc762fb14055d2e253`.
+The preceding approach recording retains its earlier hash.
+
+A separate PyBoy 2.9.0 run on English DX v1.0 redirected the opening-house
+exit to `$00:$B4`, cleared the room actors, and set Link to (120,42)
+facing south with 24 health, Boots on B and Feather on A. It held B
+for 36 frames before pressing A for one frame, continued holding B for
+26 more frames, idled for 18, held Down for 55 and idled for 70.
+No state was written after staging. The run reached (120,46) at launch,
+(120,104) after landing and `$00:$C4` at (120,15) without losing
+health. The five `frame room x y health` rows, including the intermediate
+frame 63 at (120,93), have SHA-256
+`9333d299f5bbf967ab8a5a9abfe37668582b5b00b26d72c45aec35b55117b7a6`.
+This probe covers the southbound pits and room transition. The funded Java
+replay retains the Moblin and uses the existing branch's health and inventory.
+
+The joined Java replay reads the first four signs in order. It checks the
+dialog text against the ROM, uses the Hookshot and Feather to cross west
+from `$D5`, then equips the earned Bracelet to clear the rock by sign four.
+
+| Sign | Room/cell | Dialog | Position after dismissal | Health |
+| ---: | --- | --- | --- | ---: |
+| 1 | `$C4/$65` | `$1AB` | (88,131) | 12 |
+| 2 | `$C5/$64` | `$1A9` | (72,122) | 12 |
+| 3 | `$D5/$54` | `$1AC` | (72,106) | 8 |
+| 4 | `$D4/$52` | `$1AA` | (40,106) | 8 |
+
+The joined checkpoint has 358 rupees, song flags `$02`, and Manbo's Mambo
+selected. At that health, the existing eastbound return over the `$D4`
+pit and a trial that turned west eight pixels farther north both ended
+with zero health before sign five. The funded replay ends after sign four.
+The separate staged Java tests still cover all fourteen signs and the
+paid lesson. The funded lesson and rooster revival remain open.
 
 ```sh
 (cd java && ./gradlew test -Pla.rom="$ROM" \
-  --tests '*CatfishMawRouteTest.reachesSignpostMazeWithEarnedCatfishMawFunds' \
+  --tests '*CatfishMawRouteTest.readsFirstFourMazeSignsWithEarnedCatfishMawFunds' \
   --tests '*SignpostMamuRouteTest')
 ```
