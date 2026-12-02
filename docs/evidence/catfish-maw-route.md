@@ -254,3 +254,45 @@ The $8B doorway reference above was recorded without a Nightmare Key and
 shows the locked-door dialog. Opening it with the earned key, defeating
 Slime Eel and collecting the heart and Wind Marimba remain unverified in
 this connected replay.
+
+## Slime Eel approach and Hookshot damage blocker
+
+Room $8A loads event $21, the kill-all trigger with the open-locked-doors
+effect. The ROM checks the live actor slots at $02:5FFC–602C. All three
+Stars ($9C) have options1 $00 and count toward the trigger. The Anti-Fairy
+($15) has the exclusion bit set and can be left alive. PyBoy confirmed a
+sword kill and a Hookshot kill in separate attempts. In a powder attempt,
+the Anti-Fairy went from active to burning to dying and then disappeared.
+English DX v1.0 gives this Anti-Fairy's powder hit result $FE (burn).
+
+The Hookshot is a material Java combat defect on this route. The ROM
+Hookshot handler ($18:7C54–7C62) runs the shared projectile damage
+check with attack type $06. For a Star, that selects two damage against
+one initial HP. Java's `collideHookshotWithEntities` handles Final
+Nightmare and Iron Masks and skips the Star even within the collision
+rectangle. This takes away a ranged kill with the item already on A
+when the connected replay reaches $8A with four health units.
+
+| Probe | Staging and input frames | Result |
+| --- | --- | --- |
+| PyBoy Hookshot | Redirect house exit to map $04, room $8A at (55,78), Hookshot on A. Hold Down 20 to leave the house, settle 85, then Up 1, A 1, wait 12 and 65. | One Star entered dying status by the 12-frame checkpoint and disappeared by the 65-frame checkpoint. Link retained 64 health. |
+| Java Hookshot | Debug warp to $04:$8A at (98,100), Hookshot on A and 64 health. Settle 30, then Up 1, A 1, wait 8 and 55. | At three frames after A the chain was at (98,87) and a Star at (101,87). All three Stars retained one HP at the end and both shutters stayed shut. Link finished with 60 health. |
+| PyBoy powder | Redirect house exit to $04:$8A at (91,42), powder on B with $20 BCD ammo. Hold Down 20 to leave the house, settle 85, then Down 1, B 1, wait 12, 110 and 45. | Anti-Fairy status changed from $05 to $03 to $01 to absent. All three Stars were still present and the shutters stayed closed. |
+| Key door in both engines | Independently stage $04:$8B at (80,54) with the D5 Nightmare Key flag set. PyBoy uses the house exit with Down 20 and settle 100. Java uses a debug warp and settle 30. Then Up 32, wait 35, Up 32, wait 35 in both. | The north door became $A4 and both entered $85 with Slime Eel ($5D) loaded. At the final checkpoint PyBoy was at (80,125) and Java at (80,127). |
+
+The north-heart detour branched after command 1354 of the connected Java
+replay, with the earned key and Hookshot and eight health units. Inputs
+were wait 55, Start 1, wait 35, twice (Left 1, wait 12), Left 1, wait 12,
+Up 1, wait 12, three times (Left 1, wait 16), B 1, Start 1, wait 35,
+Right 79, Up 10, Right 29, B 1, wait 16, Right 19, B 1, wait 12. B
+equipped the Power Bracelet via the menu and lifted the first north pot.
+After taking a hit near the Moblin at (92,30), Link reached (108,32) with
+four health units and died at (108,35) before reaching the heart at
+(136,32). The detour is separate from the committed live replay.
+
+The ROM-backed `CatfishMawRouteTest` passed all three cases on
+`bd38cf8b`. The connected run ends with the earned key and Hookshot in
+$8A. The staged comparison covers the individual interactions through
+arena entry. Clearing all three Stars in one run and connecting that
+clear to the door remain open. The Hookshot defect was diagnosed here
+and remains open.
