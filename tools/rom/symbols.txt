@@ -861,3 +861,7 @@ Data_019_556B
 
 VireEntityHandler
 EntityInitNoop
+
+# Vire status dispatch
+EntityBurningHandler
+EntityDeathHandler

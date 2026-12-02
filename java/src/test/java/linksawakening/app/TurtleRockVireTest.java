@@ -11,15 +11,23 @@ import java.util.List;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
+import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.motion.FloatingItemMotion;
 import linksawakening.world.entity.motion.WarpMotion;
 import linksawakening.world.room.DungeonItemState;
 import linksawakening.world.room.RoomConstants;
+import linksawakening.world.room.RoomSessionInspection;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
 final class TurtleRockVireTest {
+    private enum PostRodRoute {
+        NONE,
+        WEST_WING,
+        TORCH_ROOM
+    }
+
     @Test
     void replaysFromTheEntranceThroughTheKeyholeBlock() throws Exception {
         replay(false, false, "east-java.tsv", "smasher-java.tsv", "rod-approach-java.tsv");
@@ -52,7 +60,12 @@ final class TurtleRockVireTest {
 
     @Test
     void collectsTheMagicRodAndReturnsThroughTheWestWing() throws Exception {
-        replay(true, true, false, true, true, "west-java.tsv");
+        replay(true, true, false, true, PostRodRoute.WEST_WING, "west-java.tsv");
+    }
+
+    @Test
+    void burnsTheReturningVireAndReachesTheTorchRoom() throws Exception {
+        replay(true, true, false, true, PostRodRoute.TORCH_ROOM, "west-java.tsv");
     }
 
     @Test
@@ -91,7 +104,7 @@ final class TurtleRockVireTest {
     private static void replay(
             boolean bombRefill, boolean hasBombs, boolean fourthKey, boolean blaino, String... recordings)
             throws Exception {
-        replay(bombRefill, hasBombs, fourthKey, blaino, false, recordings);
+        replay(bombRefill, hasBombs, fourthKey, blaino, PostRodRoute.NONE, recordings);
     }
 
     private static void replay(
@@ -99,9 +112,10 @@ final class TurtleRockVireTest {
             boolean hasBombs,
             boolean fourthKey,
             boolean blaino,
-            boolean magicRod,
+            PostRodRoute postRod,
             String... recordings)
             throws Exception {
+        boolean magicRod = postRod != PostRodRoute.NONE;
         try (var game = new GameSession((pcm, rate) -> {})) {
             clearEntranceVire(game, hasBombs, blaino, magicRod ? 2 : 0);
             var d = game.diagnostics();
@@ -308,7 +322,7 @@ final class TurtleRockVireTest {
                     case "upper37" -> {
                         assertEquals(0x37, room.roomId());
                         replayBlainoFight(game);
-                        if (magicRod) replayRodCollection(game);
+                        if (magicRod) replayRodCollection(game, postRod);
                         return;
                     }
                     case "fourthchest" -> {
@@ -468,7 +482,7 @@ final class TurtleRockVireTest {
         }
     }
 
-    private static void replayRodCollection(GameSession game) throws Exception {
+    private static void replayRodCollection(GameSession game, PostRodRoute postRod) throws Exception {
         var diagnostics = game.diagnostics();
         var inventory = diagnostics.playerState().inventory();
         var previous = List.<String>of();
@@ -494,13 +508,61 @@ final class TurtleRockVireTest {
                     assertEquals(1, dungeon.dungeonProgressFlagsSnapshot()[7] & 1);
                     assertTrue(inventory.owns(InventoryItem.MAGIC_ROD.romValue()));
                     assertTrue(diagnostics.playerState().vitals().health() > 0);
-                    replayRodReturn(game, previous);
+                    if (postRod == PostRodRoute.WEST_WING) replayRodReturn(game, previous);
+                    else replayRodTorchRoom(game, previous);
                     return;
                 }
                 default -> throw new AssertionError(fields[2]);
             }
         }
         throw new AssertionError("Missing Magic Rod award checkpoint");
+    }
+
+    private static void replayRodTorchRoom(GameSession game, List<String> held) throws Exception {
+        var diagnostics = game.diagnostics();
+        var player = diagnostics.playerState();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/rod-torch-room-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            assertTrue(player.vitals().health() > 0, fields[2]);
+            switch (fields[2]) {
+                case "rod-warp" -> {
+                    assertEquals(0x5D, room.roomId());
+                    assertEquals(InventoryItem.MAGIC_ROD.romValue(), player.inventory().itemA());
+                }
+                case "vire-hit", "vire-cooldown-ended" -> {
+                    assertEquals(0x57, room.roomId());
+                    var vire = room.entities().slots().get(1);
+                    assertEquals(EntityRomConstants.ENTITY_VIRE, vire.type());
+                    assertEquals(EntityStatus.BURNING, vire.status());
+                    var enemies = RoomSessionInspection.enemies(diagnostics.roomSession());
+                    assertEquals(3, enemies.enemyHealth(vire.slot()));
+                    int cooldown = enemies.enemyIgnoreHitsCountdown(vire.slot());
+                    if (fields[2].equals("vire-hit")) assertTrue(cooldown > 0 && cooldown <= 10);
+                    else assertEquals(0, cooldown);
+                }
+                case "vire-cleared" -> {
+                    assertEquals(0x57, room.roomId());
+                    assertEquals(0, room.shutterDoorMask());
+                    assertTrue(room.entities().loadedEntities().stream()
+                            .noneMatch(entity -> entity.type() == EntityRomConstants.ENTITY_VIRE));
+                }
+                case "hinox-cleared" -> {
+                    assertEquals(0x4E, room.roomId());
+                    assertEquals(0, room.shutterDoorMask());
+                }
+                case "torch-room" -> {
+                    assertEquals(0x46, room.roomId());
+                    assertEquals(0, diagnostics.headlessState().smallKeys());
+                    return;
+                }
+                default -> throw new AssertionError(fields[2]);
+            }
+        }
+        throw new AssertionError("Missing torch room checkpoint");
     }
 
     private static void replayRodReturn(GameSession game, List<String> held) throws Exception {

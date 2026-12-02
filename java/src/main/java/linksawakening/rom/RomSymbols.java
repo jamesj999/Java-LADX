@@ -670,4 +670,6 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_556B = new RomAddress(0x19, 0x556B);
     public static final RomAddress VireEntityHandler = new RomAddress(0x18, 0x69FC);
     public static final RomAddress EntityInitNoop = new RomAddress(0x03, 0x4B56);
+    public static final RomAddress EntityBurningHandler = new RomAddress(0x03, 0x4C4C);
+    public static final RomAddress EntityDeathHandler = new RomAddress(0x03, 0x5518);
 }

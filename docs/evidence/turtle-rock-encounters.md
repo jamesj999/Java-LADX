@@ -933,8 +933,9 @@ The $51 staircase is on the opposite side of the partition at object $18.
 In $50, the lava and ledge also prevented access to the staircase at object
 $67 during the tested Feather and Boots approaches. The alternate Blaino
 warp returned to $5D and reached $57, where a respawned Vire held both
-side shutters through the tested Rod and sword attempts. These are route
-limits observed in Java. No gameplay defect was isolated.
+side shutters through the tested Rod and sword attempts. The
+[later warp route](#java-warp-route-through-vire-to-the-torch-room) fixes
+the Rod hit and follows the shutters to $46.
 
 The staged regression starts $60 at (134,44) with the Rod on A and Feather
 on B. A leftward jump and Rod shot clear three consecutive $8A ice objects
@@ -995,3 +996,60 @@ every input row, including the last.
 | --- | --- | --- |
 | [Nightmare Key](../../tools/turtle-rock/nightmare-key-rom.tsv) | `125c472dc8c9e9543b193fb92b3a926fe51d3baf0218ad854792cd6ee3eb3f2a` | `773097d9f80109641edc4b71006a9ac94a5bbc6d4033fb60fb0a8bfc9e72a68a` |
 | [Thunder Drum](../../tools/turtle-rock/thunder-drum-rom.tsv) | `5ba7f1b62dfd536634e906b81969c13a077f73e16af337f5b45561b4a0943505` | `bd36583e4b26c449ec9ddfa0665e79353cdefa147dc33c44dc88b3855dfd5d94` |
+
+## Java warp route through Vire to the torch room
+
+The [Java controller recording](../../tools/turtle-rock/rod-torch-room-java.tsv)
+continues from the same `magic-rod` checkpoint as the west-wing branch.
+Link takes Blaino's warp, equips the earned Rod and fights the respawned
+Vire. The route clears the north shutter in $56, defeats Hinox in $4E
+with two Rod hits and steers the $4D lava filler west and then north.
+The entrance setup is shared with the existing Java replay. From there
+the entire route runs on controller inputs.
+
+| Suffix frame | Room | Java checkpoint |
+| --- | --- | --- |
+| 1,977 | $5D | Blaino's warp returns Link to (80,72) with 52 health. Rod on A and Feather on B. |
+| 2,341 | $57 | A Rod shot puts the adult in BURNING at 3 HP with an active hit-ignore countdown. Link is at (81,99) with 52 health. |
+| 2,351 | $57 | The hit-ignore countdown has expired. The adult is still burning at 3 HP. |
+| 2,621 | $57 | Both side shutters have opened and no Vire entities remain. |
+| 4,818 | $4E | Hinox has died, the west shutter is open and Link has 36 health. |
+| 5,585 | $46 | Link enters at (80,115) with 36 health and zero small keys. |
+
+The normalized suffix SHA-256 is
+`39654c5e66a1af079919d7c189bdc7cd3fa706fed6a523f6d2fc5597e30f6dfc`.
+Appended to the Java recording through the Rod award, it totals 47,402
+frames with SHA-256
+`07001c40590a4d56b97782499fadc4c7e9dd4b6c2ce4673b38be2a2efebe6184`.
+Both hashes include checkpoint labels and LF after each input row
+and omit comments, blank rows and the shared entrance setup.
+
+The English DX v1.0 ROM uses Vire's group $00 with Rod damage type $0A
+to select damage result $FE at $03:478F. The projectile collision routine
+at $03:75A2 checks the target's flags and rejects a hit while the ignore
+countdown at $C410 is nonzero. The burn branch at $03:723A sets that
+countdown to $0A and the burn timer to $60. The original-ROM replay
+observed the adult at 3 HP with status $03, ignore timer $09 and burn
+timer $5F on the first observed burn frame. It went through status $01
+before clearing the room with no split bats. Java now admits Vire to
+the Rod collision check, keeps BURNING when another member of the Vire
+family updates, and dispatches the ROM burn and post-burn death handlers.
+
+The next Java blocker is the torch key in $46. After `torch-room`, the
+inputs `up 47`, `left+a 56`, `none 130`, `left 14`, `down 1`,
+`none 2`, `a 1`, and `none 38` fire down from (20,59). The shot
+reached (24,102) and stopped at the left torch while both torch objects
+stayed $AB. A separate east-side shot also left both unlit.
+The ROM handles this contact at $03:7CDF–$7D69, changing an unlit torch
+to $AC and advancing the torch event. Java's Rod object handling currently
+covers ice and overworld vegetation. The connected Java recording ends at
+$46 before earning the torch key, reaching the ice route or opening the
+Nightmare Key chest. The staged ice check above and the full original-ROM
+route remain separate evidence.
+
+Reproduce the connected Java branch from `java/` with the configured
+English DX v1.0 ROM:
+
+```sh
+./gradlew test --tests '*TurtleRockVireTest.burnsTheReturningVireAndReachesTheTorchRoom'
+```

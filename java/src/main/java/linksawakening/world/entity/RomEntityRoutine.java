@@ -161,6 +161,10 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
     }
 
     public boolean advance(EntityFrameExecution f) {
+        return advance(f, handler);
+    }
+
+    final boolean advance(EntityFrameExecution f, RomAddress entry) {
         if (!f.gates().handlerInteractive() || f.roomInspection().endingReached()) return false;
         frame = f;
         try {
@@ -180,7 +184,7 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
             write8(hActiveEntityState, read8(STATE + s));
             write8(hActiveEntitySpriteVariant, read8(VARIANT + s));
             run(RomSymbols.UpdateEntityTimers, s);
-            run(handler, s);
+            run(entry, s);
             publishSlots(f, s);
             publishEffects(f, s);
         } finally {
@@ -231,6 +235,12 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                 write8(HEALTH + i, f.slot().health(i));
                 write8(FLASH + i, f.slot().flashCountdown(i));
                 write8(IGNORE + i, f.slot().ignoreHits(i));
+                if (e.status() == EntityStatus.BURNING) {
+                    // A Java projectile initiated the ROM burn at $03:723A.
+                    write8(TIMER + i, f.slot().transitionCountdown(i));
+                    write8(PHYSICS + i, f.slot().physicsFlags(i));
+                    write8(OPTIONS + i, read8(OPTIONS + i) & 0xC2);
+                }
             } else {
                 write8(X + i, e.x());
                 write8(Y + i, e.y());
@@ -306,8 +316,13 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                         -1,
                         false);
             }
-            e = EntitySnapshots.withStatus(e, read8(STATUS + i) == 1 ? EntityStatus.DYING : EntityStatus.ACTIVE)
-                    .withPosition(read8(X + i), read8(Y + i));
+            EntityStatus status =
+                    switch (read8(STATUS + i)) {
+                        case 1 -> EntityStatus.DYING;
+                        case 3 -> EntityStatus.BURNING;
+                        default -> EntityStatus.ACTIVE;
+                    };
+            e = EntitySnapshots.withStatus(e, status).withPosition(read8(X + i), read8(Y + i));
             e = EntitySnapshots.withZ(e, read8(Z + i));
             if (active == i) e = withOam(e);
             f.replaceEntityInSlot(e);

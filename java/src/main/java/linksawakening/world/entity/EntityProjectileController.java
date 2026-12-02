@@ -358,7 +358,9 @@ public final class EntityProjectileController {
             if (!target.loaded()
                     || target.status().value() < EntityStatus.ACTIVE.value()
                     || (targetPhysics & EntityRomConstants.ENTITY_PHYSICS_GRABBABLE) != 0
-                    || !RoomEntityCombatRules.supportsEnemyCollision(target.type())
+                    // The projectile loop at $03:75A2 includes Vire by its collision flags.
+                    || (target.type() != EntityRomConstants.ENTITY_VIRE
+                            && !RoomEntityCombatRules.supportsEnemyCollision(target.type()))
                     || (targetPhysics & EntityRomConstants.ENTITY_PHYSICS_PROJECTILE_NOCLIP) != 0
                     || target.spriteVariant() < 0
                     || ((fireball.x() - target.x() + 0x0C) & 0xFF) >= 0x18

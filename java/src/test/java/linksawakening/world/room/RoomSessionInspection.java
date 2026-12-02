@@ -4,13 +4,18 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import linksawakening.world.entity.EntityEnemyInspection;
 
 /**
  * Finds composed owners for room fixtures without exposing a production wiring inventory.
  * Reflection is confined here: the facade intentionally exports roles, not its private dependency graph.
  */
-final class RoomSessionInspection {
+public final class RoomSessionInspection {
     private RoomSessionInspection() {}
+
+    public static EntityEnemyInspection enemies(RoomSession session) {
+        return loadedRoom(session).entities().enemies();
+    }
 
     static RoomRuntime loadedRoom(RoomSession session) {
         return component(session, LoadedRoomHandle.class).currentOrNull();
