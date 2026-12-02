@@ -142,8 +142,11 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   sign into the cave used matching inputs in Java and PyBoy.
   [Maze checkpoints](evidence/eagles-tower-encounters.md#signpost-maze-entrance-to-mamu)
 - Mamu teaches the Frog’s Song for 300 rupees in room `$11:$FB`.
-  A Java run played the earned song in the grave after a staged warp.
-  [Lesson and performance evidence](evidence/eagles-tower-encounters.md#learning-the-frogs-song-from-mamu)
+  The connected D5/D6 replay spends its earned rupees, plays Mambo to
+  reach the pond and uses the earned Powerful Bracelet and Frog’s Song
+  to revive and lift the rooster. It leaves the grave with the follower
+  active and 58 rupees.
+  [Funded revival evidence](evidence/catfish-maw-route.md#funded-lesson-through-the-mabe-grave-exit)
 - From a prepared Mabe Village approach, Link can push the weathervane,
   enter the grave, revive the rooster with the Frog’s Song and lift it.
   A separate run stages the rooster at the Tal Tal cave approach and

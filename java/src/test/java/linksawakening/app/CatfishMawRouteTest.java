@@ -139,7 +139,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void learnsFrogsSongWithEarnedCatfishMawFunds() throws Exception {
+    void revivesRoosterWithEarnedCatfishMawFunds() throws Exception {
         replayEntrance(RouteEnd.MAMU_LESSON);
     }
 
@@ -1151,6 +1151,7 @@ final class CatfishMawRouteTest {
                                 assertRoutePosition(h, 0, 0xD4, 40, 106);
                                 if (withLesson) {
                                     SignpostMamuRouteTest.replayRemainingSignsAndLesson(h, true, 58, 3);
+                                    replayFundedRevival(h);
                                 } else {
                                     assertEquals(8, player.vitals().health());
                                 }
@@ -1234,14 +1235,14 @@ final class CatfishMawRouteTest {
                 if (withLesson && approachFrame == 31_740) {
                     assertRoutePosition(h, 0, 0xA0, 108, 15);
                     assertEquals(16, player.vitals().health());
-                    replayMazeDetour(h, "mamu-maze-hearts.txt");
+                    replayRecordedControls(h, "mamu-maze-hearts.txt");
                     assertRoutePosition(h, 0, 0xA0, 108, 15);
                     assertEquals(40, player.vitals().health());
                     assertEquals(358, player.wallet().rupees());
                 }
                 if (withLesson && approachFrame == 39_542) {
                     assertRoutePosition(h, 0, 0xA4, 120, 15);
-                    replayMazeDetour(h, "mamu-maze-a4.txt");
+                    replayRecordedControls(h, "mamu-maze-a4.txt");
                     assertRoutePosition(h, 0, 0xB4, 120, 15);
                     assertEquals(36, player.vitals().health());
                     assertEquals(358, player.wallet().rupees());
@@ -1262,7 +1263,120 @@ final class CatfishMawRouteTest {
         assertTrue(player.vitals().health() > 0);
     }
 
-    private static void replayMazeDetour(TradeSequenceHarness h, String recording) throws Exception {
+    private static void replayFundedRevival(TradeSequenceHarness h) throws Exception {
+        SignpostMamuRouteTest.exitLesson(h);
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+
+        equipForRevival(h, InventoryItem.OCARINA, "a", 1, "left", "up");
+        h.press("a");
+        assertTrue(session.transitions().ocarinaPlaying());
+        h.frames(750);
+        assertRoutePosition(h, 0, 0x45, 56, 96);
+        assertEquals(58, player.wallet().rupees());
+        assertEquals(3, player.progression().ocarinaSongFlags());
+
+        // Match the traversal loadout of the recorded pond-to-Mabe leg.
+        equipForRevival(h, InventoryItem.ROCS_FEATHER, "b", -1, "right", "down");
+        equipForRevival(h, InventoryItem.POWER_BRACELET, "a", -1);
+        replayRecordedControls(h, "mamu-pond-to-mabe.txt");
+        assertRoutePosition(h, 0, 0x92, 20, 128);
+        assertEquals(58, player.wallet().rupees());
+        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+        replayGraveApproach(h);
+        assertRoutePosition(h, 0x1F, 0xE4, 88, 83);
+        assertEquals(0x20, session.dungeon().overworldRoomStatusSnapshot()[0x92] & 0x20);
+        assertNotNull(h.entity(0xDC));
+        assertFalse(session.story().followerFlags().roosterFollowing());
+
+        // Keep out of the revival bomb’s blast radius before playing.
+        play(h, "down 10");
+        h.frames(1);
+        play(h, "up 2");
+        h.frames(1);
+        equipForRevival(h, InventoryItem.OCARINA, "b", 2);
+        h.press("b");
+        assertTrue(session.transitions().ocarinaPlaying());
+        h.frames(1100);
+        assertTrue(h.showsDialog(0x16D), () -> h.lastComparison);
+        assertFalse(session.story().followerFlags().roosterFollowing());
+        h.finishDialog(0);
+        h.frames(45);
+        assertRevivedRooster(h);
+        assertEquals(0x20, session.dungeon().indoorARoomStatusSnapshot()[0xE4] & 0x20);
+
+        play(h, "up 12");
+        play(h, "- 1");
+        play(h, "a 110");
+        assertTrue(h.d().link().actions().isRoosterCarryActive(), () -> h.d().headlessState()
+                .toString());
+        assertTrue(h.d().headlessState().z() > 0);
+        play(h, "- 1");
+        h.press("a");
+        h.frames(50);
+        play(h, "down 222");
+        h.frames(70);
+        assertRoutePosition(h, 0, 0x92, 88, 82);
+        assertFalse(h.d().link().actions().isRoosterCarryActive());
+        assertRevivedRooster(h);
+    }
+
+    private static void assertRevivedRooster(TradeSequenceHarness h) {
+        var player = h.d().playerState();
+        assertEquals(58, player.wallet().rupees());
+        assertEquals(3, player.progression().ocarinaSongFlags());
+        assertEquals(2, player.progression().selectedSongIndex());
+        assertTrue(player.vitals().health() > 0);
+        assertTrue(h.d().roomSession().story().followerFlags().roosterFollowing());
+        var roosters = h.d().roomSession().rooms().requireActiveRoom().entities().loadedEntities().stream()
+                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_ROOSTER)
+                .toList();
+        assertEquals(1, roosters.size());
+        assertEquals(EntityStatus.ACTIVE, roosters.getFirst().status());
+        assertNull(h.entity(0xDC));
+    }
+
+    private static void replayGraveApproach(TradeSequenceHarness h) throws Exception {
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/rooster-grave.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            String line;
+            do {
+                line = reader.readLine();
+                assertNotNull(line, "Missing grave approach in rooster-grave.txt");
+            } while (!line.startsWith("# Approach and push the vane"));
+            while ((line = reader.readLine()) != null) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+            }
+        }
+    }
+
+    private static void equipForRevival(
+            TradeSequenceHarness h, InventoryItem item, String button, int song, String... directions) {
+        var player = h.d().playerState();
+        var inventory = player.inventory();
+        h.press("start");
+        h.frames(80);
+        for (String direction : directions) {
+            h.press(direction);
+            h.frames(20);
+        }
+        h.press(button);
+        h.frames(20);
+        if (song >= 0 && player.progression().selectedSongIndex() != song) {
+            h.press("right");
+            h.frames(20);
+        }
+        h.press("start");
+        h.frames(100);
+        assertEquals(item.romValue(), button.equals("a") ? inventory.itemA() : inventory.itemB());
+        if (song >= 0) assertEquals(song, player.progression().selectedSongIndex());
+    }
+
+    private static void replayRecordedControls(TradeSequenceHarness h, String recording) throws Exception {
         var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/" + recording);
         assertNotNull(route);
         try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {

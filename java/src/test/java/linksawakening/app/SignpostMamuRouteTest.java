@@ -454,10 +454,8 @@ final class SignpostMamuRouteTest {
         assertTrue(player.vitals().health() > 0);
     }
 
-    private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h, boolean postTower) {
-        var game = h.game;
+    static void exitLesson(TradeSequenceHarness h) {
         var session = h.d().roomSession();
-        var player = h.d().playerState();
         y(h, 110);
         x(h, 136);
         walk(h, "down", 30);
@@ -467,6 +465,12 @@ final class SignpostMamuRouteTest {
         assertEquals(0xD4, session.rooms().currentRoomId());
         assertEquals(136, h.d().link().position().romEntityX());
         assertEquals(48, h.d().link().position().romEntityY());
+    }
+
+    private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h, boolean postTower) {
+        var game = h.game;
+        var player = h.d().playerState();
+        exitLesson(h);
 
         // Leave the maze by its north approach and jump the entrance pits.
         waypoint(h, 0xD4, 104, 48);

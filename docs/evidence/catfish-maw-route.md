@@ -2529,7 +2529,54 @@ session from the joined D5 setup through the purchase.
 
 ```sh
 (cd java && ./gradlew test -Pla.rom="$ROM" \
-  --tests '*CatfishMawRouteTest.learnsFrogsSongWithEarnedCatfishMawFunds' \
+  --tests '*CatfishMawRouteTest.revivesRoosterWithEarnedCatfishMawFunds' \
   --tests '*CatfishMawRouteTest.readsFirstFourMazeSignsWithEarnedCatfishMawFunds' \
   --tests '*SignpostMamuRouteTest.carryFrogsSong*')
 ```
+
+### Funded lesson through the Mabe grave exit
+
+The connected replay leaves Mamu’s cave at `$00:$D4 (136,48)`. Link
+equips the Ocarina, selects the previously learned Mambo in the inventory
+popup, and plays it to reach `$00:$45 (56,96)` with 58 rupees and both
+song bits still set. He equips the earned Powerful Bracelet on A and
+Roc’s Feather on B for the forest approach.
+
+The [pond-to-Mabe recording](../../java/src/test/resources/catfish-maw/mamu-pond-to-mabe.txt)
+reuses the earlier pond approach through Tal Tal Heights. With eight
+health units on the return from Mamu, the unmodified forest recording
+stalls after enemy contact in `$42` and a Continue. The new recording
+uses that Continue to resume at the pond with 40 health and takes the
+southwest forest route through `$52 → $62 → $61 → $60 → $70 → $80 → $90`
+before rejoining the approach to Mabe from `$A2`. The wallet still holds
+58 rupees at `$00:$92 (20,128)`.
+
+The 106 commands cover 5,763 frames. The annotated file SHA-256 is
+`ec5f83d91fc32f2d38f44087c1b8571d00ce76620cae737e3f640865991a3f4a`.
+The two-column input stream SHA-256 is
+`faafa88816b88a8f2a9062ff834fa5f23a565a70b19546437664f72cc07054ac`.
+
+| Java checkpoint | Observation |
+| --- | --- |
+| Vane and stairs | The village status gains bit `$20`. Link reaches the dormant skeleton in `$1F:$E4 (88,83)`. |
+| Song and revival | Link steps back to (88,91) to avoid the revival bomb, selects the Frog’s Song in the popup and plays it on B. Dialog `$16D` precedes the follower flag. After dismissal the grave status gains bit `$20`, the skeleton is gone and one active rooster is present. |
+| Lift and exit | Up and the Bracelet lift the rooster at (88,79) with positive Link height. Link releases it, exits through `$F4` and returns to Mabe at (88,82) with an active rooster, both song bits, the Frog’s Song selected and all 58 rupees. |
+
+All Java travel, recovery, equipment changes and song playback use
+controller input after the original D5 setup. The route ends at the
+grave exit with four health units.
+
+The English DX v1.0 PyBoy comparison used two independent starts from
+a fresh file with the house exit redirected. At Mamu, the staged wallet
+held 358 rupees and the learned song mask was `$02`. The paid lesson
+left 58 rupees, song mask `$03` and selection index 2. After the ordinary
+exit to `$D4 (136,48)`, the probe selected Mambo in RAM and played B,
+reaching `$45 (56,96)`. The village probe staged (88,104), level-two
+Bracelet on A, Ocarina on B, song mask `$03`, Frog’s Song selected and
+58 rupees. Holding Up opened the vane and reached `$E4` on frame 274.
+After playing B, the spirit appeared on frame 186, the bomb on 898
+and the award dialog on 1058. Dialog dismissal set the follower flag
+and grave status bit; Up and A lifted the rooster to height 21. A
+release and the south exit returned to `$92` with an active rooster
+and 58 rupees. The comparison covers those milestones. The forest leg
+runs in the connected Java replay.

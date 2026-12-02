@@ -1,0 +1,116 @@
+# From Manbo's pond ($45 at 56,96) with the Bracelet on A and Feather on B.
+# Reuse the original forest approach through the Continue at low health.
+right 20
+up 39
+left 14
+left+a 4
+right+a 30
+a 1
+- 35
+left 115
+- 55
+left 24
+down 60
+left 97
+up 29
+left 55
+- 55
+left 45
+up 36
+left 122
+- 55
+left 29
+down 32
+left 32
+down 98
+up 9
+left+b 35
+- 30
+left 12
+down 120
+left+b 12
+
+# Realign at the pond and retrace the approach as far as $42.
+right 6
+- 1
+right 20
+up 39
+left 14
+left+a 4
+right+a 30
+a 1
+- 35
+left 115
+- 55
+left 24
+down 60
+left 97
+up 29
+left 55
+- 55
+left 45
+up 36
+left 122
+- 55
+left 29
+
+# Recover from recoil in $42, then cross into the southwest forest.
+down 36
+- 1
+left 55
+- 1
+down 17
+- 1
+down 350
+- 1
+left 350
+- 1
+left 96
+- 1
+down 295
+- 1
+left 176
+- 1
+up 56
+- 1
+left 178
+- 1
+down 219
+- 1
+right 14
+- 1
+down 213
+- 1
+
+# Clear the liftable rock at the north end of $90.
+down 350
+- 1
+down 350
+- 1
+down+a 8
+up+a 12
+- 25
+a 1
+- 30
+down 158
+- 1
+
+# Continue from $A0 through $A2 and align for the recorded vane approach.
+right 44
+- 1
+down 62
+- 1
+right 148
+- 1
+up 23
+- 1
+right 42
+- 1
+up 53
+- 1
+right 95
+- 1
+up 15
+- 1
+left 40
+- 1
