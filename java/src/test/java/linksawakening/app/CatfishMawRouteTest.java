@@ -97,7 +97,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void collectsHookshotAndReplaysTheReturnThroughRoom91() throws Exception {
+    void collectsHookshotAndReachesTheWaterHole() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -249,14 +249,27 @@ final class CatfishMawRouteTest {
                             assertEquals(40, player.vitals().health());
                             assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
                         }
+                        case 1075 -> {
+                            assertEquals(0x96, room);
+                            assertEquals(12, player.vitals().health());
+                        }
+                        case 1095 -> {
+                            assertEquals(0x90, room);
+                            assertEquals(12, player.vitals().health());
+                        }
+                        case 1105 -> assertEquals(0x8D, room);
                         default -> {}
                     }
                 }
             }
-            assertEquals(0x91, h.d().headlessState().room());
-            assertEquals(0, player.vitals().health());
-            assertEquals(0, h.d().headlessState().nightmareKey());
-            assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+            var state = h.d().headlessState();
+            assertEquals(0x04, state.map());
+            assertEquals(0x8D, state.room());
+            assertEquals(89, state.x());
+            assertEquals(83, state.y());
+            assertEquals(8, state.health());
+            assertEquals(0, state.nightmareKey());
+            assertEquals(InventoryItem.HOOKSHOT.romValue(), player.inventory().itemA());
             var status = dungeon.indoorARoomStatusSnapshot();
             assertPriorVictories(status);
             assertEquals(0x10, status[0x80] & 0x10);

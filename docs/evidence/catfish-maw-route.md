@@ -101,24 +101,29 @@ Both ROM-backed tests, `CatfishMawRouteTest` and `CatfishMawStalfosTest`, passed
 
 ## Return after the Hookshot
 
-The continuation preserves all 910 Hookshot commands byte for byte. The full
-Java replay contains 1,083 commands and 43,032 input frames. Its SHA-256 is
-`1c51b6a81a00e9cedbbef3387af286e8787288becf72b308b6483d4d5b075be7`.
+The Java replay preserves the first 1,057 commands from `79323059`, including
+all four Master Stalfos victories and the Hookshot pickup. The full replay
+contains 1,122 commands and 43,535 input frames, with SHA-256
+`efd42375659e658d68924e46806e0c34ed14295cead216ef1d7727c6e87aaf10`.
 
 | Command | Observed Java milestone |
 | --- | --- |
 | 925–931 | Returned east to $81 with half a heart, died, and selected Continue. Link restarted at $A1 with five hearts and the Hookshot. |
 | 965–973 | Reached $9A through $9F and $9D, lost the remaining health, and continued again. |
 | 1048–1051 | Cleared the north shutter in $9A and crossed through $95 to $96 with one heart. |
-| 1062–1063 | Exited north from $96 into $91 with half a heart. |
-| 1083 | Died in $91 at (44,58) after trying to pass the west side of its center obstacle. |
+| 1073–1075 | Used the Power Bracelet to lift the pot in $96 and collected its heart, reaching 12 health units. |
+| 1078–1095 | Entered $91 from the south, used the Feather to reach the west doorway, and entered $90 at (149,58) with 12 health units. |
+| 1096–1105 | Jumped past the east spike traps, took one hit from the Star, struck the Moblin while crossing the upper part of $90, and exited north to $8D at (34,108) with 8 health units. |
+| 1115–1122 | Equipped the earned Hookshot on A and swam to the dive location at (89,83), still with one heart and all four victory flags. |
 
-The connected attempt stopped on health and routing in $91. A staged ROM
-probe at $91 (44,66) with the Feather on B also stayed at X=44 after
-Right+B for 42 frames. In both runs the jump failed to cross the obstacle
-from that approach. The original ROM probe began with more health and
-stayed alive. The connected replay leaves the Nightmare Key and boss
-door approach outstanding.
+The old 1,083-command recording (SHA-256
+`1c51b6a81a00e9cedbbef3387af286e8787288becf72b308b6483d4d5b075be7`)
+ended with Link's death in $91 at (44,58). A staged ROM probe at $91 (44,66)
+with the Feather on B also stayed at X=44 after Right+B for 42 frames.
+The revised Java route takes the west door through $90. The final position
+is inside the dive trigger's ROM bounds at $02:507A–509F. The entrance
+recording ends before B is pressed. The separate water-hole replay below
+covers the dive and key pickup from its own starting position.
 
 ### Staged checks toward the key and door
 
@@ -182,4 +187,4 @@ existing pre-move position still selecting the object to rewrite.
 - [ROM controls](../../tools/catfish-maw/nightmare-key-rom-controls.txt) contain 21 commands and 1,454 frames. SHA-256 `be90b5e3d2c798a02ab089950090a4a621c46235374f12aef933446e8e0396b8`.
 - [Java controls](../../java/src/test/resources/catfish-maw/nightmare-key-route.txt) contain 25 commands and 2,206 frames. SHA-256 `b20e4e5ccdef10b96b93cdca0b9387b5f3a11c814e951ddbcd0509d5429c8e35`.
 - [PyBoy replay](../../tools/catfish-maw/nightmare-key.py) takes the local ROM path. Run `python tools/catfish-maw/nightmare-key.py /path/to/azle.gbc` from the project root.
-- The ROM-backed `CatfishMawRouteTest` and `HookshotBridgeRuntimeTest` cover the replay and bridge regression. The separate 1,083-command entrance replay retains the hash recorded above and still ends in `$91`.
+- The ROM-backed `CatfishMawRouteTest` and `HookshotBridgeRuntimeTest` cover the replay and bridge regression. The entrance replay above now reaches the dive location in `$8D`.
