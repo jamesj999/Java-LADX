@@ -51,6 +51,11 @@ final class TurtleRockVireTest {
     }
 
     @Test
+    void collectsTheMagicRodAfterOperatingTheCrystalAndDefeatingBlaino() throws Exception {
+        replay(true, true, false, true, true, "west-java.tsv");
+    }
+
+    @Test
     void upwardArrowAtTheStatueDropsItsKey() {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
@@ -86,8 +91,19 @@ final class TurtleRockVireTest {
     private static void replay(
             boolean bombRefill, boolean hasBombs, boolean fourthKey, boolean blaino, String... recordings)
             throws Exception {
+        replay(bombRefill, hasBombs, fourthKey, blaino, false, recordings);
+    }
+
+    private static void replay(
+            boolean bombRefill,
+            boolean hasBombs,
+            boolean fourthKey,
+            boolean blaino,
+            boolean magicRod,
+            String... recordings)
+            throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
-            clearEntranceVire(game, hasBombs, blaino);
+            clearEntranceVire(game, hasBombs, blaino, magicRod ? 2 : 0);
             var d = game.diagnostics();
             var rooms = d.roomSession().rooms();
             var route = new ArrayList<String>();
@@ -145,6 +161,7 @@ final class TurtleRockVireTest {
                     case "bothkeys" -> {
                         assertEquals(0x5A, room.roomId());
                         assertEquals(2, d.headlessState().smallKeys());
+                        if (magicRod) replayRodDetour(game);
                     }
                     case "firstlock" -> {
                         assertEquals(0x49, room.roomId());
@@ -291,6 +308,7 @@ final class TurtleRockVireTest {
                     case "upper37" -> {
                         assertEquals(0x37, room.roomId());
                         replayBlainoFight(game);
+                        if (magicRod) replayRodCollection(game);
                         return;
                     }
                     case "fourthchest" -> {
@@ -374,16 +392,7 @@ final class TurtleRockVireTest {
         for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/blaino-defeat-java.tsv"))) {
             if (row.startsWith("#") || row.isBlank()) continue;
             String[] fields = row.split("\t", -1);
-            var held = fields[0].equals("none") ? List.<String>of() : List.of(fields[0].split("\\+", -1));
-            for (String button : previous) {
-                if (!held.contains(button)) game.headlessButton(button, false);
-            }
-            for (String button : held) {
-                if (!previous.contains(button)) game.headlessButton(button, true);
-            }
-            previous = held;
-            int ticks = Integer.parseInt(fields[1]);
-            for (int i = 0; i < ticks; i++) game.headlessFrame();
+            previous = playHeldRow(game, fields, previous);
             if (fields.length == 2) continue;
 
             var room = diagnostics.roomSession().rooms().requireActiveRoom();
@@ -409,7 +418,7 @@ final class TurtleRockVireTest {
                         diagnostics.roomSession().entityState().entityHealth(0));
                 assertTrue(room.shutterDoorMask() != 0);
                 assertFalse(diagnostics.dialogController().isActive());
-                for (String button : held) game.headlessButton(button, false);
+                for (String button : previous) game.headlessButton(button, false);
                 previous = List.of();
             } else if (checkpoint.equals("warp")) {
                 assertEquals(0, expectedBossHealth);
@@ -430,7 +439,83 @@ final class TurtleRockVireTest {
         throw new AssertionError("Missing Blaino warp checkpoint");
     }
 
-    private static void clearEntranceVire(GameSession game, boolean hasBombs, boolean blaino) {
+    private static void replayRodDetour(GameSession game) throws Exception {
+        var diagnostics = game.diagnostics();
+        var player = diagnostics.playerState();
+        assertEquals(2, player.ammunition().bombCount());
+        assertFalse(player.inventory().owns(InventoryItem.MAGIC_ROD.romValue()));
+
+        var previous = List.<String>of();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/rod-switch-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            previous = playHeldRow(game, fields, previous);
+            if (fields.length == 2) continue;
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            switch (fields[2]) {
+                case "crystal52" -> {
+                    assertEquals(0x52, room.roomId());
+                    assertEquals(0, player.ammunition().bombCount());
+                    assertTrue(room.entities().loadedEntities().stream()
+                            .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_CRYSTAL_SWITCH));
+                }
+                case "switch-return" -> {
+                    assertEquals(0x5A, room.roomId());
+                    assertEquals(2, diagnostics.headlessState().smallKeys());
+                }
+                default -> throw new AssertionError(fields[2]);
+            }
+        }
+    }
+
+    private static void replayRodCollection(GameSession game) throws Exception {
+        var diagnostics = game.diagnostics();
+        var inventory = diagnostics.playerState().inventory();
+        var previous = List.<String>of();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/rod-collection-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            previous = playHeldRow(game, fields, previous);
+            if (fields.length == 2) continue;
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            assertEquals(0x37, room.roomId());
+            switch (fields[2]) {
+                case "rod-shutter" -> {
+                    assertEquals(0xA0, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x13]);
+                    assertEquals(0, room.shutterDoorMask());
+                    assertFalse(inventory.owns(InventoryItem.MAGIC_ROD.romValue()));
+                }
+                case "rod-barrier" -> assertEquals(
+                        59, diagnostics.link().position().romEntityY());
+                case "magic-rod" -> {
+                    assertEquals(0xA1, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x13]);
+                    var dungeon = diagnostics.roomSession().dungeon();
+                    assertEquals(0x10, dungeon.indoorBRoomStatusSnapshot()[0x37] & 0x10);
+                    assertEquals(1, dungeon.dungeonProgressFlagsSnapshot()[7] & 1);
+                    assertTrue(inventory.owns(InventoryItem.MAGIC_ROD.romValue()));
+                    assertTrue(diagnostics.playerState().vitals().health() > 0);
+                    return;
+                }
+                default -> throw new AssertionError(fields[2]);
+            }
+        }
+        throw new AssertionError("Missing Magic Rod award checkpoint");
+    }
+
+    private static List<String> playHeldRow(GameSession game, String[] fields, List<String> previous) {
+        var held = fields[0].equals("none") ? List.<String>of() : List.of(fields[0].split("\\+", -1));
+        for (String button : previous) {
+            if (!held.contains(button)) game.headlessButton(button, false);
+        }
+        for (String button : held) {
+            if (!previous.contains(button)) game.headlessButton(button, true);
+        }
+        int ticks = Integer.parseInt(fields[1]);
+        for (int i = 0; i < ticks; i++) game.headlessFrame();
+        return held;
+    }
+
+    private static void clearEntranceVire(GameSession game, boolean hasBombs, boolean blaino, int initialBombs) {
         game.initializeHeadlessNewGame();
         var d = game.diagnostics();
         var player = d.playerState();
@@ -454,6 +539,7 @@ final class TurtleRockVireTest {
         player.vitals().setMaxHearts(14);
         player.vitals().setHealth(112);
         assertEquals(0, player.ammunition().bombCount());
+        player.ammunition().setBombCount(initialBombs);
         game.debugTeleport(new Warp(1, 7, 0x5D, 80, 64, -1));
         game.headlessButton("up", true);
         var rooms = d.roomSession().rooms();

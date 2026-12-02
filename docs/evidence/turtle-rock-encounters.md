@@ -846,3 +846,54 @@ the dungeon progress flag and the visible warp entity. Run it and
 The joined hash uses the same Java prefix through `upper37` as the
 Continue diagnostic and includes the checkpoint labels. It omits comment
 and blank rows and uses LF, including the last newline.
+
+## Connected Java Magic Rod pickup
+
+The Java replay starts with the same representative D8 equipment as
+the ROM `--rod-switch` branch, including two bombs, a level-one sword,
+Feather, Shield, Powder, level-two Bracelet, Hookshot and Bow. After
+the existing entrance setup, the route uses controller inputs for
+movement, inventory swaps, bombs, combat and the chest interaction.
+
+| Checkpoint | Java observation |
+| --- | --- |
+| `bothkeys` | $5A at (42,58), two keys, two bombs, 24 health |
+| `crystal52` | $52 at (71,98), both bombs spent, switch state $02 in the diagnostic trace |
+| `switch-return` | $5A at (42,58), two keys, Powder and Feather equipped |
+| `warp` | $3F at (131,77), all eight sword hits registered, 4 health, Blaino removed and miniboss warp active |
+| `rod-shutter` | $37 at (106,107), shutter open and chest $A0, Rod absent from inventory |
+| `rod-barrier` | $37 at (120,59) after crossing the lowered $DC blocks |
+| `magic-rod` | $37 at (55,42), chest $A1, room status bit $10 set, Rod in inventory and Blaino progress bit still set |
+
+The first bomb opens the hidden doorway from $5A to $52. The second,
+planted facing north from (71,73), hits the enclosed crystal. On return
+to $5A the route refills the lava path, restores the inventory cursor and
+aligns the frame counter so the existing Gibdo and Blaino inputs can be
+reused. A trial without that alignment reached the Gibdo ledge but missed
+the key pickup. A separate run with the crystal unset reached the open
+$37 shutter after defeating Blaino and stopped against the raised blocks
+at (120,90) with the same crossing inputs. The late warp alternative
+reached $5D and healed Link, then encountered a respawned Vire in $57 with
+no bombs available in that recording. The completed route uses the
+early switch detour.
+
+The ROM `--rod-switch` replay was rerun with PyBoy under
+`/tmp/ladx-dungeon-py312/bin/python`. It reached the $37 chest at (55,41)
+with 28 health, switch state $02, chest $A1 and the Rod in inventory.
+The Java test covers the same progression through the award. The
+Java pickup has 52 health after collecting Blaino's dropped fairy.
+The replay is `TurtleRockVireTest.collectsTheMagicRodAfterOperatingTheCrystalAndDefeatingBlaino`
+and runs with the English DX v1.0 ROM configured.
+
+| Java recording | SHA-256 |
+| --- | --- |
+| [Switch detour](../../tools/turtle-rock/rod-switch-java.tsv) | `d467cf912642da698c4b726965141a240e0764cb646ad972394ffeabd4f0b7cc` |
+| [Chest collection](../../tools/turtle-rock/rod-collection-java.tsv) | `3f94290a444e51dbc63674613c15a99dce4e2f4b1e8192d7580d3c1d826c104e` |
+| Joined route through award | `4def33fefb866ec78fac894cfa98d82abf884c9db90f6ee06b323d7c7b788ee0` |
+
+The joined input hash inserts the switch detour after `bothkeys`,
+continues the west route through `room45`, then uses the refill, bomb
+wall, Gibdos, third-key and Blaino approach recordings through
+`upper37`, followed by the verified Java fight and the new chest
+suffix. The hash includes checkpoint labels and LF after each input row.
+It excludes comments, blank rows and the existing entrance setup.

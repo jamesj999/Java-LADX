@@ -1,0 +1,18 @@
+# Continue from warp in blaino-defeat-java.tsv after operating the $52 crystal.
+# Shared buttons stay held.
+right	44
+up	62
+none	30
+left	34
+up	75
+none	35	rod-shutter
+right	14
+none	3
+up+b	48	rod-barrier
+none	10
+up+b	42
+left	65
+down	16
+left	13
+up	1
+a	1	magic-rod
