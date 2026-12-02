@@ -2060,3 +2060,50 @@ python tools/catfish-maw/upper-chest.py "$ROM"
   --tests '*CatfishMawRouteTest.earnsMamuFundsThroughCatfishMawUpperSeam' \
   --tests '*CatfishMawRouteTest.carriesFaceShrineFundsToCatfishMawChestBarrier')
 ```
+
+### Funded route to the Signpost Maze entrance
+
+The [Java continuation](../../java/src/test/resources/catfish-maw/mamu-maze-approach.txt)
+starts at the funded `$D9` exit with 358 rupees and Manbo’s Mambo selected.
+It dives through `$11:$C1 → $C0` and surfaces outside the enclosure. In
+`$D8`, Link swims around the cliff to the low approach, goes north onto
+dry ground and plays Mambo. The route adapts the pond-to-Mabe inputs from
+[the grave approach](../../java/src/test/resources/catfish-maw/rooster-grave.txt),
+then heads east through `$93 → $94` and south through `$A4`. It includes a
+Continue after enemy contact on the lake shore and another on the forest
+approach. Both keep the earned rupees and equipment. The only staged state
+is the original D5 setup.
+
+| Suffix frame | Java checkpoint | Position | Health | Rupees |
+| ---: | --- | --- | ---: | ---: |
+| 2,394 | Dive passage `$11:$C1` | (80,89) | 28 | 358 |
+| 3,205 | Outside the enclosure in `$00:$D9` | (40,96) | 28 | 358 |
+| 16,014 | Manbo’s Pond `$00:$45` | (56,96) | 32 | 358 |
+| 32,376 | Mabe Village `$00:$92` | (20,128) | 16 | 358 |
+| 40,608 | Signpost Maze entrance `$00:$B4` | (120,15) | 12 | 358 |
+
+The 529-command recording has SHA-256
+`43d29fa73c526ee09dfa7f41308997b90c036ed69e3beedc57c9fe343c81668f`.
+The two-column `buttons frames` input stream has SHA-256
+`f78917dbeb58276a90a559eac5dae32f3a198979f42095fd26c7feb941429b04`.
+
+The earlier staged English DX v1.0 comparison covered the `$D9` dive and
+surface warp. The [Signpost Maze and Mamu evidence](eagles-tower-encounters.md#signpost-maze-entrance-to-mamu)
+covers the sign dialogs, stair trigger and lesson in separate staged probes.
+The original ROM also reproduced the northbound `$B4` Feather crossing
+from (111,85) to (124,46). These comparisons use independent starting
+states. The route from the funded D5 exit was replayed in Java.
+
+The recording ends on the north side of the pits in `$B4`. The first
+sign is in `$C4`. A southbound Feather probe from (124,43) reached
+(103,81), then returned to the north side after pit damage. A running
+Feather probe reached (120,81) and also fell back to the north side.
+The probes left the first sign unread and the wallet at 358. They
+establish the obstacle on this approach and leave the successful
+southbound input sequence open.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.reachesSignpostMazeWithEarnedCatfishMawFunds' \
+  --tests '*SignpostMamuRouteTest')
+```
