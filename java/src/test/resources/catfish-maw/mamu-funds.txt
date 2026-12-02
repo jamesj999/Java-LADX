@@ -1,0 +1,62 @@
+# Branch at the shared C8 checkpoint and open the east shutter with the statue.
+left 8
+up 8
+a 3
+a+down 24
+right 57
+up 64
+right 8
+a 1
+- 65
+up 20
+right 110
+- 60
+left 8
+down 5
+right 90
+- 65
+
+# Jump to the C9 chest, open it and let the wallet count up.
+right 110
+- 60
+right 32
+a 3
+a+left 24
+down 10
+right 28
+down+right+b 30
+down 23
+- 45
+right 12
+up 7
+a 1
+- 180
+a 1
+- 130
+a 1
+- 130 chest
+
+# Cross back through the west shutter and return to the C8 route junction.
+left 12
+down 6
+right 13
+down 31
+a 1
+- 65
+down 170
+- 60
+up 17
+left 10
+up 53
+left 50
+- 60
+up+left+b 32
+- 20
+up 20
+left 140
+- 65
+down 6
+left 75
+- 65
+down 79
+left 61

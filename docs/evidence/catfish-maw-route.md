@@ -1680,3 +1680,42 @@ at (80,64). This checks the vane gate, underground destination and actor
 against the ROM. The D5-to-Mabe journey and the checkpoint frames in
 the table are Java evidence. Revival needs the Frog’s Song, which
 the connected starting inventory did not have.
+
+## Face Shrine funds for Mamu
+
+The [C9 chest recording](../../java/src/test/resources/catfish-maw/mamu-funds.txt)
+branches from the shared D6 checkpoint at `$05:$C8`, (80,111), with 58 rupees
+and the Powerful Bracelet. It uses controller input to open the east shutter,
+cross the gap and open the C9 chest. At frame 1,423 Link is in `$05:$C9` at
+(120,58), the award dialog has closed, and the wallet has counted up to 158.
+The room's opened-chest bit is `$10`. At frame 2,534 Link has returned to
+`$05:$C8` at (80,111) with 158 rupees and Manbo's Mambo still learned.
+
+A separate Java probe fed the existing `face-shrine-key.txt` inputs from that
+funded C8 checkpoint. At the first `upper-bb` marker, Link was at the D6
+entrance `$05:$D4`, (79,124), with 40 health units and all 158 rupees.
+The marker expected `$05:$BB`, (18,24). The funded branch needs a new
+continuation from C8 before it can use the existing instrument and grave
+recordings. The lesson and rooster revival remain unverified on this branch.
+
+The 57-command recording spans 2,534 frames and has SHA-256
+`ae2f57e8db3ef8ba2a5030198c857250dc3c8a504838c3f8f3dd52e85303785e`.
+The unchanged grave recording still reaches the dormant rooster with 60 rupees.
+Its SHA-256 is `3c04d66ce48f482ff1fa4710934c7758bca9dbeb614d863233b24fc52b73a042`.
+
+The apparent overworld 200-rupee lead at room index `$FC` resolves to two
+different chest records. The Armos Maze entrance in overworld `$AE` leads
+to map `$11`, which selects Indoors B. A separate exploratory Java run started
+at (72,105) in `$AE` with Roc's Feather equipped, entered the stairs using
+ordinary controls, and opened the chest at `$11:$FC`. It displayed Secret
+Seashell dialog `$EF` and the wallet stayed at zero. The 200-rupee entry is in
+Indoors A, whose other 200-rupee entries are in D4 `$4E`, D5 `$A0` and D6
+`$B1`. A route to the D6 `$B1` reward remains open for investigation.
+
+Run the focused Java replays with an English DX v1.0 ROM.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.earnsMamuFundsFromFaceShrineChest' \
+  --tests '*CatfishMawRouteTest.reachesUndergroundRoosterAfterEarningCoralTriangle')
+```

@@ -123,12 +123,18 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.TAIL_CONTACT);
     }
 
+    @Test
+    void earnsMamuFundsFromFaceShrineChest() throws Exception {
+        replayEntrance(RouteEnd.MAMU_FUNDS);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
         FIGHT,
         CORAL_TRIANGLE,
-        ROOSTER_GRAVE
+        ROOSTER_GRAVE,
+        MAMU_FUNDS
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -824,6 +830,10 @@ final class CatfishMawRouteTest {
                     }
                     case "c8" -> {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
+                        if (end == RouteEnd.MAMU_FUNDS) {
+                            replayMamuFunds(h);
+                            return;
+                        }
                         if (end == RouteEnd.CORAL_TRIANGLE || end == RouteEnd.ROOSTER_GRAVE) {
                             replayFaceShrineKey(h);
                             if (end == RouteEnd.ROOSTER_GRAVE) replayRoosterGrave(h);
@@ -1023,11 +1033,38 @@ final class CatfishMawRouteTest {
             }
         }
         assertRoutePosition(h, 0x1F, 0xE4, 88, 85);
+        assertEquals(60, player.wallet().rupees());
         var skeleton = h.entity(0xDC);
         assertNotNull(skeleton);
         assertEquals(80, skeleton.x());
         assertEquals(64, skeleton.y());
         assertFalse(session.story().followerFlags().roosterFollowing());
+    }
+
+    private static void replayMamuFunds(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var dungeon = h.d().roomSession().dungeon();
+        assertEquals(58, player.wallet().rupees());
+        assertEquals(0, dungeon.indoorARoomStatusSnapshot()[0xC9] & 0x10);
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-funds.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 3) {
+                    assertEquals("chest", fields[2]);
+                    assertRoutePosition(h, 5, 0xC9, 120, 58);
+                    assertEquals(-1, h.d().dialogController().romDialogId());
+                }
+            }
+        }
+        assertRoutePosition(h, 5, 0xC8, 80, 111);
+        assertEquals(0x10, dungeon.indoorARoomStatusSnapshot()[0xC9] & 0x10);
+        assertEquals(158, player.wallet().rupees());
+        assertEquals(2, player.progression().ocarinaSongFlags());
     }
 
     private static void assertFacadeHit(TradeSequenceHarness h, int hits) {
