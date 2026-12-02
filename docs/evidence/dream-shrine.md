@@ -39,3 +39,37 @@ at 016, reads 013 and receives the Ballad at 014 with mask 4 and selection 0.
 Every input from the blocked shrine approach to the learned song is a
 controller input. The original-ROM comparisons sample the shrine and lesson
 separately. [Lesson timing and original-ROM setup](marin-ballad.md)
+
+## Fresh-file Ocarina and return to Mabe
+
+After Sea Lily’s Bell and the chef’s Pineapple, the shore recording passes
+through Mabe before recruiting Marin. The [Dream Shrine branch](../../tools/key-cavern/fresh-dream-ocarina-java.tsv)
+starts at the first westward entry into room $83 on that visit. Link has one
+heart, a sword, a Bracelet and Pegasus Boots earned during the fresh game.
+He comes back through $93 to approach the rock from the south, lifts it with
+the Bracelet, and sleeps in the bed. The first circuit attempt ends in Game
+Over in $BE. Continue returns him to $CE with five hearts and the Boots
+equipped on B. Charging the Boots before holding Right and then Down carries
+him past the northern and eastern mimics. In $CF he lines up at Y=112 and
+dashes west through the crystal. He opens the $BE chest, sees dialog $096
+and wakes up in Mabe carrying the Ocarina. A read-only inventory check
+after the exit found item $09 in backpack slot 6 (zero-based), with the sword
+on A and Boots on B. This branch ends before a song lesson.
+
+Reproduce using the full route through the Bell exit from the
+[fresh shore route](marin-walrus.md#fresh-java-travel-from-animal-village).
+Append the Honeycomb and Pineapple suffixes, followed by the shore suffix
+through its first `left room=0x83 4` line, inclusive. Append the 52 Dream
+Shrine commands and use `captureOpeningRoute` with `-PopeningAllowContinue=true`.
+The full input SHA-256 is
+`aff9d8daccfcb7e6e9fc4d1fb6974ccb07b6a4413bb42d26a3d070511494760f`.
+The suffix SHA-256 is
+`92fc305b12289570b9b049e123e00de3a0c7db57f6e94010aec72345ec46cde3`.
+Original-ROM comparisons above cover separately staged portions of the
+shrine. The fresh route uses Java from file creation with ordinary controls.
+
+Stock Java capture completed 3,953 checkpoints in 254,787 frames. The
+first 250,031 frame rows matched the prior recording through the $83
+handoff byte for byte. The full trace SHA-256 is
+`14167daca8ee37815a796720c62a5795afeefca88e8b128ec137f1aa17c75921`.
+On the final frame Link stood at (40,66) in $83 with six full hearts.
