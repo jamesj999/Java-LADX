@@ -2,7 +2,7 @@
 
 The Java replay starts at map `$04`, room `$A1` with a post-D4 inventory, eight hearts, flippers, medicine and Manbo's Mambo. All movement, equipment swaps, attacks and interactions after setup use controller input.
 
-The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 534 commands from `bbaa95ec` through the second Master Stalfos victory and the fireball room exit into `$8A`. That prefix records 17,667 input frames and has SHA-256 `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`. The extended replay defeats the third Master Stalfos in `$84`. It records 726 commands and 25,122 input frames and has SHA-256 `f8e815ab6f6b0c6b84049d4bf8545ff1efb103dd498bc291d09640999f751780`.
+The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 534 commands from `bbaa95ec` through the second Master Stalfos victory and the fireball room exit into `$8A`. That prefix records 17,667 input frames and has SHA-256 `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`. The 726-command prefix defeats the third Master Stalfos in `$84` at 25,122 input frames and has SHA-256 `f8e815ab6f6b0c6b84049d4bf8545ff1efb103dd498bc291d09640999f751780`. The full replay collects the Hookshot in `$80` in 910 commands and 33,533 input frames. Its SHA-256 is `ddfb3492c92432d90ec426d4cac20aa797bbf1826ebf18cf46858f0da5df9af7`.
 
 | Command | Observed Java milestone |
 | --- | --- |
@@ -59,7 +59,7 @@ The western ROM recording has SHA-256
 
 ## Third Master Stalfos
 
-Link turns back west from `$8A`. A fireball in `$89` takes the last half-heart, and the controller's Continue option restarts Link at the dungeon entrance with five hearts. The replay retains both earned encounter flags. It heads back north through `$A0 → $9F → $9D → $9A → $95 → $96`, then takes `$91 → $8E → $88 → $87 → $84`. The fourth encounter and Hookshot remain beyond this replay.
+Link turns back west from `$8A`. A fireball in `$89` takes the last half-heart, and the controller's Continue option restarts Link at the dungeon entrance with five hearts. The replay retains both earned encounter flags. It heads back north through `$A0 → $9F → $9D → $9A → $95 → $96`, then takes `$91 → $8E → $88 → $87 → $84`. The next section follows the replay from that third victory.
 
 | Command | Observed Java milestone |
 | --- | --- |
@@ -76,3 +76,25 @@ Link turns back west from `$8A`. A fireball in `$89` takes the last half-heart, 
 A staged PyBoy check on English DX v1.0 started at `$04:$8E` (74,125) with the Feather equipped. It used the same four commands as Java at 634–637, with no further state writes. Both engines landed at (74,90) after the first jump and reached `$88` at (74,122). Right for 11 frames moved Java to (85,122) and left the ROM at (74,122). This comparison verifies the north crossing from `$8E`. The continuation through `$88` and the third fight were replayed in Java.
 
 The ROM-backed `CatfishMawRouteTest`, `CatfishMawStalfosTest` and `MainOpeningRouteTest` each passed with English DX v1.0.
+
+## Fourth Master Stalfos and Hookshot
+
+From `$84`, Link goes south to `$87` and east to `$88`, where he dies. Continue restarts him at `$A1` with five hearts and all three earned encounter flags. He goes west through `$A0` to `$9F`, clears the enemies to open the west shutter, and takes the stairs in `$9E`. In the side-view passage he rides and jumps between the rising weights, crossing `$A9 → $A8` and climbing out into `$81`. He clears crystals with the sword and uses the Feather to reach the west doorway at Y=64.
+
+| Command | Observed Java milestone |
+| --- | --- |
+| 740, 743 | Died in `$88` and used Continue to return to `$A1` with 40 health units. The three prior rooms retained defeat bit `$20`. |
+| 815, 822 | Reached `$9E` through the west shutter of `$9F`, then descended into `$A9` at (136,16). |
+| 837, 847 | Crossed west into `$A8`, then climbed out into `$81` with 12 health units. |
+| 864–866 | Passed from `$81` at (20,64) into map `$04`, room `$80` at (149,64). Master Stalfos initialized with 192 HP. Link settled inside with four health units. |
+| 875 | Opened the fourth encounter dialog `$114` after crossing to the west side while the boss was airborne. |
+| 884–906 | Struck from the west, planted a bomb beside the collapsed boss and retreated west each time. Three sword strikes and three explosions defeated him. |
+| 910 | Collected the Hookshot near (101,64) with four health units. Inventory contained item `$06`, pickup dialog `$93` was open and room `$80` carried completion bit `$10`. |
+
+`MapLayout4` and the indoor object streams give `$80` its single east entrance from `$81`. The warp records in `IndoorsA9E` and `IndoorsAA8` anchor the two ends of the passage. Dungeon event `$21` at `14:409F` opens the shutter after the enemies are cleared. The Master Stalfos initialization at `03:48C7–48EE` checks mask `$30` in each prior room before the fourth fight. The route earns bit `$20` in all three. Dialog selection at `07:6B1D–6B32` uses `$114` in the fourth room, and the drop handler at `03:648F` dispatches the Hookshot award for `$80`.
+
+An east-side attempt reached the intro and died when Master Stalfos swung. A west-side attempt landed the first bomb and died after advancing into the boss's recoil path. In the successful run, retreating to X=55 let the boss settle back at X=72 before the next sword strike.
+
+The connected fourth leg and pickup were verified in Java against English DX v1.0 ROM data. The earlier PyBoy comparisons cover the `$91` switch, the second encounter through its first bomb hit, the western fireball crossing and the `$8E → $88` jump. The new input sequence from `$84` onward has no matching emulator replay. The staged `CatfishMawStalfosTest` separately verifies the fourth encounter's flag gate and reward event. This run ends at pickup, before Hookshot use or the dungeon boss.
+
+Both ROM-backed tests, `CatfishMawRouteTest` and `CatfishMawStalfosTest`, passed for this replay.

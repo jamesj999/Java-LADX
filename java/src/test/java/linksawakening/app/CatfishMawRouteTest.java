@@ -1,6 +1,7 @@
 package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,14 +9,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
 final class CatfishMawRouteTest {
     @Test
-    void defeatsThirdMasterStalfosAfterCrossingFireballRoom() throws Exception {
+    void collectsHookshotAfterAllFourMasterStalfosEncounters() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -110,17 +113,69 @@ final class CatfishMawRouteTest {
                         }
                         case 698 -> assertEquals(0x112, h.d().dialogController().romDialogId());
                         case 722 -> assertEquals(0x113, h.d().dialogController().romDialogId());
+                        case 726 -> {
+                            assertEquals(0x84, room);
+                            assertNull(h.entity(0x5F));
+                            assertEquals(8, player.vitals().health());
+                            assertPriorVictories(dungeon.indoorARoomStatusSnapshot());
+                        }
+                        case 740 -> {
+                            assertEquals(0x88, room);
+                            assertEquals(0, player.vitals().health());
+                        }
+                        case 743 -> {
+                            assertEquals(0xA1, room);
+                            assertEquals(40, player.vitals().health());
+                            assertPriorVictories(dungeon.indoorARoomStatusSnapshot());
+                        }
+                        case 815 -> assertEquals(0x9E, room);
+                        case 822 -> assertEquals(0xA9, room);
+                        case 837 -> assertEquals(0xA8, room);
+                        case 847, 864 -> assertEquals(0x81, room);
+                        case 865 -> assertEquals(0x80, room);
+                        case 866, 884, 890, 891, 899, 900 -> {
+                            assertEquals(0x80, room);
+                            var boss = h.entity(0x5F);
+                            assertNotNull(boss);
+                            int expectedHealth =
+                                    switch (command) {
+                                        case 866 -> 192;
+                                        case 884 -> 191;
+                                        case 890 -> 127;
+                                        case 891 -> 126;
+                                        case 899 -> 62;
+                                        default -> 61;
+                                    };
+                            assertEquals(
+                                    expectedHealth,
+                                    h.d().roomSession().entityState().entityHealth(boss.slot()));
+                        }
+                        case 875 -> assertEquals(0x114, h.d().dialogController().romDialogId());
+                        case 906 -> {
+                            var boss = h.entity(0x5F);
+                            assertNotNull(boss);
+                            assertEquals(EntityStatus.DYING, boss.status());
+                            assertFalse(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+                        }
                         default -> {}
                     }
                 }
             }
-            assertEquals(0x84, h.d().roomSession().rooms().currentRoomId());
+            assertEquals(0x04, h.d().headlessState().map());
+            assertEquals(0x80, h.d().roomSession().rooms().currentRoomId());
             assertNull(h.entity(0x5F));
-            assertEquals(8, player.vitals().health());
-            var status = h.d().roomSession().dungeon().indoorARoomStatusSnapshot();
-            for (int room : new int[] {0x95, 0x92, 0x84}) {
-                assertEquals(0x20, status[room] & 0x20);
-            }
+            assertEquals(4, player.vitals().health());
+            assertEquals(0x93, h.d().dialogController().romDialogId());
+            assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+            var status = dungeon.indoorARoomStatusSnapshot();
+            assertPriorVictories(status);
+            assertEquals(0x10, status[0x80] & 0x10);
+        }
+    }
+
+    private static void assertPriorVictories(byte[] status) {
+        for (int room : new int[] {0x95, 0x92, 0x84}) {
+            assertEquals(0x20, status[room] & 0x20);
         }
     }
 }
