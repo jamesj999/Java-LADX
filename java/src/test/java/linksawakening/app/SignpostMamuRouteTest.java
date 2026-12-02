@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import linksawakening.state.FollowerFlags;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.transition.Warp;
@@ -20,6 +21,121 @@ final class SignpostMamuRouteTest {
     @Test
     void carryFrogsSongThroughMountainCavesWithPostTowerEquipment() throws Exception {
         replay(true);
+    }
+
+    @Test
+    void stagedRoosterRouteFromRoom17ToBirdKey() throws Exception {
+        var h = TradeSequenceHarness.newGame();
+        try (var game = h.game) {
+            var player = h.d().playerState();
+            player.inventory().setItemA(InventoryItem.SWORD.romValue());
+            player.inventory().setItemB(InventoryItem.ROCS_FEATHER.romValue());
+            player.inventory().setSubscreenItems(new int[10]);
+            player.inventory().giveInventoryItem(InventoryItem.PEGASUS_BOOTS.romValue());
+            player.inventory().giveInventoryItem(InventoryItem.POWER_BRACELET.romValue());
+            player.equipmentLevels().setSwordLevel(1);
+            player.equipmentLevels().setPowerBraceletLevel(2);
+            player.vitals().setMaxHearts(14);
+            player.vitals().setHealth(112);
+            player.progression().setHasFlippers(true);
+            var overworld = new byte[0x100];
+            overworld[0x2B] = 0x10;
+            h.d().roomSession()
+                    .story()
+                    .restoreRoomStatuses(overworld, new byte[0x100], new byte[0x100], new byte[0x20]);
+            h.d().roomSession().story().restoreFollowers(new FollowerFlags(true, 0, false, false), 2, 56, 64);
+            game.debugTeleport(new Warp(0, 0, 0x17, 56, 64, -1));
+            assertTrue(h.entity(0xD5) != null);
+            approachMountainCrystal(h, false);
+            crossMountainCaves(h, true);
+            // Re-enter the shelf exit to line up the eastbound Boots dash.
+            walk(h, "up", 40);
+            h.frames(100);
+            assertRoom(h, 0x0A, 0xBB);
+            equip(h, InventoryItem.PEGASUS_BOOTS, "b");
+            y(h, 107);
+            walk(h, "right", 1);
+            walk(h, "b", 80);
+            h.frames(65);
+            assertRoom(h, 0x0A, 0xBC);
+            walk(h, "right", 1);
+            walk(h, "b", 47);
+            x(h, 41);
+            walk(h, "down", 30);
+            h.frames(100);
+            assertRoom(h, 0, 0x18);
+            assertEquals(136, h.d().link().position().romEntityX());
+            // Swim east to the long ladder, then return west on the upper bridges.
+            waypoint(h, 0x18, 136, 58);
+            waypoint(h, 0x19, 40, 58);
+            waypoint(h, 0x19, 40, 89);
+            waypoint(h, 0x1A, 120, 89);
+            waypoint(h, 0x1A, 120, 98);
+            waypoint(h, 0x1B, 128, 98);
+            waypoint(h, 0x1C, 56, 98);
+            walk(h, "up", 220);
+            h.frames(70);
+            assertRoom(h, 0, 0x0C);
+            waypoint(h, 0x0C, 56, 101);
+            waypoint(h, 0x0B, 148, 102);
+            walk(h, "left", 50);
+            waypoint(h, 0x0A, 148, 112);
+            h.frames(70);
+            assertRoom(h, 0, 0x0A);
+            waypoint(h, 0x0A, 148, 120);
+            waypoint(h, 0x0A, 120, 120);
+            walk(h, "up", 24);
+            h.frames(100);
+            assertRoom(h, 0x0A, 0x7E);
+            y(h, 60);
+            x(h, 24);
+            y(h, 85);
+            walk(h, "left", 50);
+            h.frames(70);
+            assertRoom(h, 0x0A, 0x7D);
+            equip(h, InventoryItem.POWER_BRACELET, "a", "right");
+            walk(h, "a", 110);
+            assertTrue(h.d().link().actions().isRoosterCarryActive());
+            // Fly around the block field to the north passage.
+            walk(h, "left", 100);
+            walk(h, "down", 45);
+            walk(h, "left", 150);
+            walk(h, "up", 190);
+            walk(h, "right", 180);
+            walk(h, "a", 2);
+            h.frames(60);
+            walk(h, "up", 40);
+            h.frames(75);
+            assertRoom(h, 0x0A, 0x7B);
+            y(h, 112);
+            x(h, 104);
+            h.frames(40);
+            // Face the rooster at the south arrival edge before lifting it again.
+            walk(h, "down", 7);
+            var rooster = h.entity(0xD5);
+            walk(h, "a", 110);
+            assertTrue(
+                    h.d().link().actions().isRoosterCarryActive(),
+                    () -> h.d().headlessState() + " rooster before lift " + rooster);
+            walk(h, "up", 90);
+            walk(h, "left", 85);
+            walk(h, "down", 46);
+            walk(h, "left", 95);
+            walk(h, "a", 2);
+            walk(h, "left", 34);
+            h.frames(64);
+            assertRoom(h, 0x0A, 0x7A);
+            walk(h, "down", 8);
+            walk(h, "a", 60);
+            assertTrue(h.d().link().actions().isRoosterCarryActive());
+            walk(h, "left", 156);
+            walk(h, "a", 2);
+            walk(h, "up", 100);
+            h.frames(110);
+            assertEquals(1, player.progression().birdKeyCount());
+            assertEquals(0x10, h.d().roomSession().dungeon().indoorBRoomStatusSnapshot()[0x7A] & 0x10);
+            assertTrue(h.d().roomSession().story().followerFlags().roosterFollowing());
+        }
     }
 
     private static void replay(boolean postTower) throws Exception {
@@ -199,7 +315,8 @@ final class SignpostMamuRouteTest {
 
             travelFromLessonToMountainCrystal(h, postTower);
             if (postTower) {
-                crossMountainCaves(h);
+                crossMountainCaves(h, false);
+                verifyShelfLimits(h);
             } else {
                 verifyCrystalStopsFeatherJump(h);
             }
@@ -336,6 +453,11 @@ final class SignpostMamuRouteTest {
         waypoint(h, 0x17, 88, 64);
         lift(h, "left", "right");
         waypoint(h, 0x17, 56, 64);
+        approachMountainCrystal(h, postTower);
+    }
+
+    private static void approachMountainCrystal(TradeSequenceHarness h, boolean equipSword) {
+        var session = h.d().roomSession();
         walk(h, "up", 30);
         h.frames(100);
         assertEquals(0x0A, session.rooms().mapId(), () -> h.d().headlessState().toString());
@@ -344,7 +466,7 @@ final class SignpostMamuRouteTest {
         walk(h, "right", 145);
         h.frames(65);
         assertEquals(0xB7, session.rooms().currentRoomId());
-        if (postTower) equip(h, InventoryItem.SWORD, "a", "left", "down");
+        if (equipSword) equip(h, InventoryItem.SWORD, "a", "left", "down");
         x(h, 40);
         walk(h, "up", 60);
         walk(h, "right", 45);
@@ -362,13 +484,12 @@ final class SignpostMamuRouteTest {
         assertCrystalIntact(h);
     }
 
-    private static void crossMountainCaves(TradeSequenceHarness h) {
+    private static void crossMountainCaves(TradeSequenceHarness h, boolean withRooster) {
         var room = h.d().roomSession().rooms().requireActiveRoom();
         h.press("a");
         h.frames(24);
-        assertEquals(
-                0x0D, room.roomObjectsArea()[ROOM_OBJECTS_BASE + 0x25],
-                () -> h.d().headlessState().toString());
+        assertEquals(0x0D, room.roomObjectsArea()[ROOM_OBJECTS_BASE + 0x25], () -> h.d().headlessState()
+                .toString());
         // Push the blocks east and south to reach the staircase into B8.
         walk(h, "right", 110);
         walk(h, "down", 110);
@@ -380,16 +501,22 @@ final class SignpostMamuRouteTest {
         assertRoom(h, 0x0A, 0xB9);
         walk(h, "right", 60);
         h.frames(60);
-        walk(h, "down", 20);
-        h.frames(60);
-        walk(h, "right", 80);
-        h.frames(60);
+        if (withRooster) {
+            x(h, 104);
+            walk(h, "down", 35);
+            h.frames(65);
+        } else {
+            walk(h, "down", 20);
+            h.frames(60);
+            walk(h, "right", 80);
+            h.frames(60);
+        }
         assertRoom(h, 0x0A, 0xBA);
         walk(h, "right", 45);
         h.frames(60);
         assertRoom(h, 0x0A, 0xBB);
         // The lower lip of the pit is narrow. Jump diagonally onto the exit floor.
-        equip(h, InventoryItem.ROCS_FEATHER, "b");
+        if (!withRooster) equip(h, InventoryItem.ROCS_FEATHER, "b");
         y(h, 80);
         x(h, 36);
         y(h, 93);
@@ -407,8 +534,10 @@ final class SignpostMamuRouteTest {
         assertRoom(h, 0, 0x18);
         assertEquals(104, h.d().link().position().romEntityX());
         assertEquals(18, h.d().link().position().romEntityY());
+    }
 
-        // Test the direct exits from this shelf. The C8 obstacle and cliff bound it.
+    private static void verifyShelfLimits(TradeSequenceHarness h) {
+        // The C8 obstacle and cliff bound the shelf.
         walk(h, "down", 40);
         walk(h, "right", 145);
         assertRoom(h, 0, 0x18);

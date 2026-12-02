@@ -429,8 +429,8 @@ $B6 into $B7. In $B7 the $DD crystal at cell $25 requires a sword slash
 on the documented passage. The earlier sword-equipped cave recording
 takes $B8, $B9, $BA and $BB, then exits onto the enclosed $18 shelf. The
 room tables also place an alternate $BC exit at (136,18), east of the
-shelf obstruction. The link from this approach to the Bird Key remains
-unverified. The Bird Key cave entrance itself is $0A's cell $67 door,
+shelf obstruction. The link was unverified in the Mabe recording. The Bird Key
+cave entrance itself is $0A's cell $67 door,
 which warps to $0A:$7E at (96,124). `MapLayout10` places $7D west of
 $7E, $7B north of $7D, and the key room $7A west of $7B. The staged
 flight reference above covers the last crossing and award.
@@ -446,3 +446,55 @@ again cleared the $B7 crystal with the sword and returned from $BB to
 (104,18) in $18. Its east, west and south shelf limits were X=108, X=68
 and Y=64. It starts at the $17 door with sword and Feather and supplies
 an independent cave reference for the route beyond the connected checkpoint.
+
+### Staged room $17 approach to Bird Key pickup
+
+The [Java case](../../java/src/test/java/linksawakening/app/SignpostMamuRouteTest.java)
+and [original-ROM controller driver](../../tools/rooster/bird-key-from-room-17.py)
+each start once in overworld $17 at (56,64). The setup supplies an active
+rooster, level-one sword on A, Roc's Feather on B, Pegasus Boots and the
+level-two Power Bracelet in the subscreen, and Flippers. The Angler's
+Tunnel waterfall is already drained (overworld $2B status bit $10, which
+selects `Overworld1BAlt`). Java starts at 112 health and PyBoy at 72.
+PyBoy redirects the house exit during bootstrap to load the production
+$17 room. All movement, equipment swaps, damage, room transitions,
+flights and the pickup after that setup come from controller inputs.
+The Mabe revival branches still run with their original equipment and
+recordings. They are separate from this $17-to-pickup run.
+
+| Checkpoint | Observed in Java and PyBoy |
+| --- | --- |
+| $17 cell $23 → $0A:$B6 | The real $E1 entrance lands at (80,124). |
+| $B7 cell $25 | The sword changes the crystal from $DD to $0D. The block passage leads to $B8, then $B9, $BA and $BB. |
+| $BB → $18 → $BB → $BC | The Feather jump takes the shelf exit at (104,18). Up re-enters $BB. A charged Boots dash crosses east and a second dash clears the obstacle inside $BC. |
+| $BC → $18 | The room exit lands at (136,18), east of the shelf's $C8 barrier. `IndoorsBBC` supplies that warp. |
+| $18 → $19 → $1A → $1B → $1C → $0C → $0B → $0A | Swim east, climb the $E0 ladder in $1C through the south seam of $0C, then cross west by the bridges. |
+| $0A cell $67 → $0A:$7E | Approach the eastern cave door from below and enter at (96,124). |
+| $7E → $7D → $7B → $7A | Walk around the $7E walls, equip the Bracelet through the subscreen, and fly around the $7D block field to the north passage. Release before scrolling into $7B. Lift again for the two final crossings. |
+| $7A | Bird Key count becomes one and indoor-B room status gains bit $10. PyBoy ends at (68,58) with status $90. |
+
+The cave adjacency follows `MapLayout10`. Both runs use the Signpost
+approach to the $B7 crystal. Enemy movement and input timing differ
+between engines. In Java, after entering $7B and lining up at (104,112),
+the rooster is near (107,128). Link steps back toward it before lifting
+and holds Up longer on the resulting flight. PyBoy lifts from (104,112)
+after aligning from its (108,127) arrival. These are gameplay checkpoints
+with independent controller inputs.
+
+With the ROM configured, run from `java/`:
+
+```sh
+./gradlew test --tests '*SignpostMamuRouteTest' --tests '*RoosterRouteTest' \
+  --tests '*BirdKeyEntranceTest'
+```
+
+From the repository root:
+
+```sh
+python tools/rooster/bird-key-from-room-17.py /path/to/azle.gbc
+```
+
+The driver SHA-256 is
+`118f5d67b412581e2ddabf753a0f79aec3890c9af864072a1c5b984513c321f8`.
+The English DX v1.0 ROM SHA-256 is
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.

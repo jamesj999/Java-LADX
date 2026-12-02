@@ -146,7 +146,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Lesson and performance evidence](evidence/eagles-tower-encounters.md#learning-the-frogs-song-from-mamu)
 - From a prepared Mabe Village approach, Link can push the weathervane,
   enter the grave, revive the rooster with the Frog’s Song and lift it.
-  A separate two-room flight reaches the Bird Key. [Rooster route evidence](evidence/eagles-tower-encounters.md#rooster-flight-to-the-bird-key)
+  A separate run stages the rooster at the Tal Tal cave approach and
+  follows the real door through to Bird Key pickup in Java and PyBoy.
+  [Mountain route evidence](evidence/eagles-tower-encounters.md#staged-room-17-approach-to-bird-key-pickup)
 - The connected Eagle’s Tower replays defeat Grim Creeper, open the
   Nightmare door, defeat Evil Eagle and collect the Organ of Evening Calm.
   The joined Java replay also collects the Mirror Shield after collapse and
