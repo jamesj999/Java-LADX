@@ -65,7 +65,6 @@ final class HookshotChainHandler {
         private linksawakening.world.entity.motion.HookshotChainMotion.Position nextPosition;
         // Absent before initialization or while this reusable execution scratch is inactive.
         private linksawakening.world.entity.motion.HookshotChainMotion.Step step;
-        private boolean unmasked;
         // Absent before initialization or while this reusable execution scratch is inactive.
         private linksawakening.world.entity.EntityBackgroundCollisionResult collisionResult;
         private boolean blocked;
@@ -166,9 +165,9 @@ final class HookshotChainHandler {
             // $7C59 checks enemies before background interaction. The
             // collision pass may clear the timer, but this pass still
             // follows the already-selected outgoing handler branch.
-            unmasked = state.projectiles()
+            boolean hitEntity = state.projectiles()
                     .collideHookshotWithEntities(slotState.entity(), step.state(), frameInput.frame());
-            if (unmasked) {
+            if (hitEntity) {
                 step = new HookshotChainMotion.Step(
                         HookshotChainMotion.completeWallPoke(step.state()),
                         step.collided(),
@@ -299,7 +298,6 @@ final class HookshotChainHandler {
             hookshotState = null;
             nextPosition = null;
             step = null;
-            unmasked = false;
             collisionResult = EntityBackgroundCollisionResult.NONE;
             blocked = false;
             completedResult = false;

@@ -296,3 +296,45 @@ $8A. The staged comparison covers the individual interactions through
 arena entry. Clearing all three Stars in one run and connecting that
 clear to the door remain open. The Hookshot defect was diagnosed here
 and remains open.
+
+## Hookshot correction and connected Star clear
+
+The Java Hookshot now applies attack type $06 through the shared projectile
+damage path at the collision point corresponding to ROM $18:7C54–62.
+Ordinary damage clears the chain timer as at $03:779A. The frontal Iron
+Mask response still removes the mask, and the Final Nightmare projectile
+gate still applies. The first shot in the connected Java replay puts one Star
+into dying status at command 1372.
+The independent Java debug-warp reproduction did not register a dying Star
+at its expected checkpoint. The regression assertion uses the input sequence
+that produces the observed hit in the connected route.
+
+The first corrected run of the old inputs failed at command 1180 in $A2
+because the Hookshot had killed both Bloopers before Link could take the
+hit that led to Continue. The updated [connected Java replay](../../java/src/test/resources/catfish-maw/route.txt)
+waits for one frame at commands 1170, 1174 and 1176 in place of those shots.
+A surviving Blooper takes Link's last four health units, then Continue at
+command 1180 returns him to $A1 with 40 health and the earned key and Hookshot.
+
+| Command | Connected Java result |
+| --- | --- |
+| 1366 | Entered $8A at (10,103) with eight health and both shutters closed. |
+| 1371–1379 | One eastward Hookshot from (113,112) and two northward shots from (77,111) killed the three Stars. The Anti-Fairy dealt four damage after the first shot. |
+| 1380 | Both shutters opened after the Stars disappeared. The Anti-Fairy was still active. |
+| 1383 | Entered and settled in $8B at (10,103) with four health units, Hookshot on A and the earned Nightmare Key. |
+
+The updated replay has 1,383 commands and 54,673 input frames. SHA-256
+`44163ee08d918ade142434b58083a1f0a22f815242a47772c0f58cbd0d5c7e13`.
+Health after route setup came from gameplay and Continue.
+
+In $8B, continuing north from (80,103) stopped at (80,90), where the
+clockwise Spark took the remaining health during a Hookshot attempt. In a
+fresh connected run, Right 73 and Right+B 35 jumped past the Spark and
+reached (118,103) with four health. Up 70 and a northward Hookshot did not
+cross the interior ledge. From (142,103), Up+B 32 also left Link on its
+south side. The connected run reached the lower passage of $8B. Its
+connection to the higher Nightmare Key door approach remains unresolved.
+The independently staged $8B-to-$85 door entry above is the arena evidence.
+
+All 90 focused Hookshot, Catfish Maw, projectile collision and Final
+Nightmare tests passed with the English DX v1.0 ROM.

@@ -279,6 +279,7 @@ public final class EntityRomConstants {
     public static final int BOMBER_THROW_JINGLE_ID = 0x08;
     static final int LIFTED_THROW_JINGLE_ID = 0x08;
     static final int DAMAGE_TYPE_ARROW = 0x05;
+    static final int DAMAGE_TYPE_HOOKSHOT = 0x06;
     static final int DAMAGE_TYPE_BOOMERANG = 0x08;
     static final int DAMAGE_TYPE_MAGIC_ROD = 0x0A;
     static final int DAMAGE_TYPE_MAGIC_POWDER = 0x09;

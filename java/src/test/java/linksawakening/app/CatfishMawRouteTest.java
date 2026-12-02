@@ -97,7 +97,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void carriesEarnedNightmareKeyThroughTheWesternPassage() throws Exception {
+    void carriesEarnedNightmareKeyThroughTheStarShutter() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -315,16 +315,48 @@ final class CatfishMawRouteTest {
                             assertEquals(24, state.x());
                             assertEquals(32, state.y());
                         }
+                        case 1366 -> {
+                            var state = h.d().headlessState();
+                            assertEquals(0x8A, room);
+                            assertEquals(10, state.x());
+                            assertEquals(103, state.y());
+                            assertEquals(8, state.health());
+                            assertEquals(
+                                    0x0C,
+                                    h.d().roomSession()
+                                            .rooms()
+                                            .requireActiveRoom()
+                                            .shutterDoorMask());
+                        }
+                        case 1372 -> {
+                            assertEquals(0x8A, room);
+                            var entities = h.d().roomSession().rooms().requireActiveRoom().entities();
+                            assertEquals(
+                                    1,
+                                    entities.loadedEntities().stream()
+                                            .filter(e -> e.type() == 0x9C && e.status() == EntityStatus.DYING)
+                                            .count());
+                        }
+                        case 1380 -> {
+                            assertEquals(0x8A, room);
+                            assertNull(h.entity(0x9C));
+                            assertNotNull(h.entity(0x15));
+                            assertEquals(
+                                    0,
+                                    h.d().roomSession()
+                                            .rooms()
+                                            .requireActiveRoom()
+                                            .shutterDoorMask());
+                        }
                         default -> {}
                     }
                 }
             }
             var state = h.d().headlessState();
             assertEquals(0x04, state.map());
-            assertEquals(0x8A, state.room());
+            assertEquals(0x8B, state.room());
             assertEquals(10, state.x());
             assertEquals(103, state.y());
-            assertEquals(0x0C, h.d().roomSession().rooms().requireActiveRoom().shutterDoorMask());
             assertEquals(4, state.health());
             assertEquals(1, state.nightmareKey());
             assertEquals(InventoryItem.HOOKSHOT.romValue(), player.inventory().itemA());

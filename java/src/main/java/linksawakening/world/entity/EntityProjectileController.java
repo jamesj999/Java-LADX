@@ -539,7 +539,7 @@ public final class EntityProjectileController {
 
     public boolean collideHookshotWithEntities(
             RoomEntity hookshot, HookshotChainMotion.State hookshotState, int frame) {
-        boolean unmasked = false;
+        boolean collided = false;
         int sourceSlot = hookshot.slot();
         // $7C39 moves WRAM, but $7C59's shared hit test still reads the
         // hActiveEntity coordinates cached at the beginning of this pass.
@@ -562,22 +562,32 @@ public final class EntityProjectileController {
                 continue;
             }
 
-            if (target.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE) {
-                if (!blocksProjectile(target, hookshot)) {
-                    applyPlayerProjectileDamage(target, 0x06, hookshotState.speedX(), hookshotState.speedY());
-                }
-                unmasked = true; // HookshotChainPokeWall after an entity collision.
+            // The shared check gives these targets special responses before ordinary damage.
+            if (target.type() == EntityRomConstants.ENTITY_BOUNCING_BOMBITE
+                    || (this.physicsTables.readEnemyPhysicsFlags(targetSlot)
+                                    & EntityRomConstants.ENTITY_PHYSICS_GRABBABLE)
+                            != 0) {
+                continue;
+            }
+            if (blocksProjectile(target, hookshot)) {
+                collided = true;
+                continue;
+            }
+
+            if (!ironMaskBlocksProjectile(target, hookshotState.direction())) {
+                // $18:7C54–62 selects Hookshot damage. $03:7710 and $03:779A
+                // apply the hit and clear the outgoing chain's timer.
+                applyPlayerProjectileDamage(
+                        target,
+                        EntityRomConstants.DAMAGE_TYPE_HOOKSHOT,
+                        hookshotState.speedX(),
+                        hookshotState.speedY());
+                collided = true;
                 continue;
             }
 
             var roamingEnemyMotion = this.motions.get(RoamingEnemyMotion.class, RoamingEnemyMotion::new);
             var unmaskedIronMaskMotion = this.motions.get(UnmaskedIronMaskMotion.class, UnmaskedIronMaskMotion::new);
-            if (target.type() != EntityRomConstants.ENTITY_IRON_MASK
-                    || ((roamingEnemyMotion.direction(targetSlot) ^ 0x01) != hookshotState.direction())
-                    || unmaskedIronMaskMotion.maskRemovalState(targetSlot) != 0) {
-                continue;
-            }
-
             unmaskedIronMaskMotion.setMaskRemovalState(targetSlot, 1);
             unmaskedIronMaskMotion.initializeFromMasked(
                     targetSlot,
@@ -586,9 +596,9 @@ public final class EntityProjectileController {
                     roamingEnemyMotion.speedY(targetSlot));
             this.entityPlayerSpawns.spawnIronMasksMask(
                     hookshotState.x(), hookshotState.y(), hookshot.spriteVariant() & 0x01, sourceSlot);
-            unmasked = true;
+            collided = true;
         }
-        return unmasked;
+        return collided;
     }
 
     void applyPlayerArrowDamage(RoomEntity arrow, RoomEntity target) {
