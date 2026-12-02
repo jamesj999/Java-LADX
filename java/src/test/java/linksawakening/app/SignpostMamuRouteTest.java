@@ -1,5 +1,6 @@
 package linksawakening.app;
 
+import static linksawakening.world.room.RoomConstants.ROOM_OBJECTS_BASE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class SignpostMamuRouteTest {
     @Test
-    void walkTheMazeAndLearnFrogsSong() throws Exception {
+    void carryFrogsSongFromSignpostMazeToTalTalMountain() throws Exception {
         var h = TradeSequenceHarness.start();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -172,7 +173,166 @@ final class SignpostMamuRouteTest {
             assertTrue(session.transitions().ocarinaPlaying());
             h.frames(300);
             assertFalse(session.transitions().ocarinaPlaying());
+
+            travelFromLessonToMountainCrystal(h);
+            assertEquals(5, player.progression().ocarinaSongFlags());
+            assertEquals(2, player.progression().selectedSongIndex());
+            assertEquals(0, player.wallet().rupees());
+            assertTrue(player.vitals().health() > 0);
         }
+    }
+
+    private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h) {
+        var game = h.game;
+        var session = h.d().roomSession();
+        var player = h.d().playerState();
+        y(h, 110);
+        x(h, 136);
+        walk(h, "down", 30);
+        h.frames(100);
+        assertEquals(Warp.CATEGORY_OVERWORLD, session.rooms().mapCategory(), () -> h.d().headlessState()
+                .toString());
+        assertEquals(0xD4, session.rooms().currentRoomId());
+        assertEquals(136, h.d().link().position().romEntityX());
+        assertEquals(48, h.d().link().position().romEntityY());
+
+        // Leave the maze by its north approach and jump the entrance pits.
+        waypoint(h, 0xD4, 104, 48);
+        waypoint(h, 0xD4, 104, 32);
+        waypoint(h, 0xD4, 56, 32);
+        waypoint(h, 0xC4, 56, 80);
+        waypoint(h, 0xC4, 72, 80);
+        waypoint(h, 0xB4, 72, 112);
+        h.press("start");
+        h.frames(80);
+        h.press("left");
+        h.frames(40);
+        h.press("a");
+        h.frames(40);
+        h.press("start");
+        h.frames(80);
+        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemA());
+        waypoint(h, 0xB4, 111, 85);
+        game.headlessButton("up", true);
+        game.headlessButton("right", true);
+        h.press("a");
+        h.frames(12);
+        game.headlessButton("right", false);
+        h.frames(28);
+        game.headlessButton("up", false);
+        h.frames(16);
+        waypoint(h, 0xA4, 120, 96);
+        waypoint(h, 0xA4, 88, 96);
+        waypoint(h, 0xA4, 88, 32);
+        waypoint(h, 0xA4, 120, 32);
+        waypoint(h, 0x94, 120, 112);
+        waypoint(h, 0x94, 120, 48);
+        h.press("start");
+        h.frames(80);
+        h.press("right");
+        h.frames(40);
+        h.press("b");
+        h.frames(40);
+        h.press("start");
+        h.frames(80);
+        assertEquals(InventoryItem.POWER_BRACELET.romValue(), player.inventory().itemB());
+
+        for (int col : new int[] {104, 88}) {
+            waypoint(h, 0x94, col, 48);
+            lift(h, "left", "right");
+        }
+        for (int col : new int[] {104, 88, 72}) {
+            waypoint(h, 0x93, col, 48);
+            lift(h, "left", "right");
+        }
+        waypoint(h, 0x92, 24, 48);
+
+        // Rejoin the forest and Tal Tal Heights approach used by the Ballad-to-D4 replay.
+        waypoint(h, 0xA2, 24, 26);
+        waypoint(h, 0xA1, 120, 26);
+        waypoint(h, 0xA1, 120, 72);
+        waypoint(h, 0xA1, 88, 72);
+        waypoint(h, 0xA1, 88, 90);
+        waypoint(h, 0xA0, 148, 90);
+        waypoint(h, 0xA0, 148, 28);
+        waypoint(h, 0xA0, 104, 28);
+        waypoint(h, 0x90, 104, 62);
+        lift(h, "up", "down");
+        waypoint(h, 0x80, 104, 120);
+        if (h.runUntilDialog(90)) h.finishDialog(0);
+        waypoint(h, 0x70, 104, 64);
+        waypoint(h, 0x60, 104, 32);
+        waypoint(h, 0x61, 88, 32);
+        waypoint(h, 0x61, 88, 88);
+        waypoint(h, 0x62, 56, 88);
+        waypoint(h, 0x52, 56, 64);
+        waypoint(h, 0x52, 88, 64);
+        waypoint(h, 0x42, 88, 88);
+        waypoint(h, 0x42, 120, 88);
+        waypoint(h, 0x42, 120, 56);
+        waypoint(h, 0x43, 104, 56);
+        waypoint(h, 0x43, 104, 96);
+        waypoint(h, 0x44, 24, 96);
+        waypoint(h, 0x44, 24, 80);
+        jump(h, "right", 32);
+        walk(h, "right", 8);
+        if (h.runUntilDialog(60)) h.finishDialog(0);
+        waypoint(h, 0x44, 72, 80);
+        waypoint(h, 0x44, 72, 64);
+        jump(h, "up", 32);
+        waypoint(h, 0x34, 72, 112);
+        waypoint(h, 0x34, 88, 96);
+        waypoint(h, 0x34, 120, 96);
+        waypoint(h, 0x34, 120, 80);
+        waypoint(h, 0x35, 24, 80);
+        waypoint(h, 0x35, 24, 96);
+        waypoint(h, 0x35, 40, 96);
+        waypoint(h, 0x35, 40, 112);
+        waypoint(h, 0x35, 123, 112);
+        waypoint(h, 0x35, 123, 92);
+        waypoint(h, 0x36, 136, 92);
+        waypoint(h, 0x26, 136, 91);
+        waypoint(h, 0x26, 55, 91);
+        waypoint(h, 0x26, 55, 106);
+        waypoint(h, 0x25, 56, 106);
+        waypoint(h, 0x25, 56, 80);
+        lift(h, "up", "down");
+        waypoint(h, 0x25, 56, 64);
+        lift(h, "up", "down");
+        waypoint(h, 0x25, 56, 28);
+        waypoint(h, 0x25, 136, 28);
+        waypoint(h, 0x25, 136, 40);
+        waypoint(h, 0x26, 136, 40);
+        waypoint(h, 0x27, 88, 40);
+        waypoint(h, 0x17, 88, 75);
+        waypoint(h, 0x17, 88, 64);
+        lift(h, "left", "right");
+        waypoint(h, 0x17, 56, 64);
+        walk(h, "up", 30);
+        h.frames(100);
+        assertEquals(0x0A, session.rooms().mapId(), () -> h.d().headlessState().toString());
+        assertEquals(0xB6, session.rooms().currentRoomId());
+        y(h, 74);
+        walk(h, "right", 145);
+        h.frames(65);
+        assertEquals(0xB7, session.rooms().currentRoomId());
+        x(h, 40);
+        walk(h, "up", 60);
+        walk(h, "right", 45);
+        x(h, 72);
+        y(h, 42);
+        walk(h, "right", 5);
+        assertCrystalIntact(h);
+        // The crystal at the east edge of this ledge stops the Feather jump.
+        jump(h, "right", 28);
+        assertEquals(0xB7, session.rooms().currentRoomId());
+        assertTrue(coordinate(h, true) < 88, () -> h.d().headlessState().toString());
+        assertCrystalIntact(h);
+    }
+
+    private static void assertCrystalIntact(TradeSequenceHarness h) {
+        var room = h.d().roomSession().rooms().requireActiveRoom();
+        assertEquals(0xDD, room.roomObjectsArea()[ROOM_OBJECTS_BASE + 0x25]);
     }
 
     private static void expect(TradeSequenceHarness h, int dialog, int frames) {
@@ -194,6 +354,14 @@ final class SignpostMamuRouteTest {
         assertFalse(h.d().link().actions().isCarryingLiftedObject());
     }
 
+    private static void jump(TradeSequenceHarness h, String direction, int frames) {
+        h.game.headlessButton(direction, true);
+        h.press("a");
+        h.frames(frames - 1);
+        h.game.headlessButton(direction, false);
+        h.frames(1);
+    }
+
     private static void faceSign(TradeSequenceHarness h, int y, int dialog) {
         y(h, y + 3);
         walk(h, "up", 3);
@@ -205,6 +373,11 @@ final class SignpostMamuRouteTest {
         assertTrue(h.showsDialog(0x100 + dialog), () -> h.d().headlessState() + " " + h.lastComparison);
         h.finishDialog(0);
         h.frames(20);
+    }
+
+    private static void waypoint(TradeSequenceHarness h, int room, int targetX, int targetY) {
+        x(h, targetX + 160 * ((room & 15) - 4));
+        y(h, targetY + 128 * ((room >> 4) - 12));
     }
 
     private static void x(TradeSequenceHarness h, int target) {
@@ -231,10 +404,13 @@ final class SignpostMamuRouteTest {
                 () -> key + " to " + target + " from " + start + " " + h.d().headlessState());
     }
 
-    // Waypoints use one coordinate space across the four overworld rooms.
+    // Overworld waypoints use one coordinate space across room seams.
     private static int coordinate(TradeSequenceHarness h, boolean horizontal) {
         int room = h.d().roomSession().rooms().currentRoomId();
         var position = h.d().link().position();
+        if (h.d().roomSession().rooms().mapCategory() != Warp.CATEGORY_OVERWORLD) {
+            return horizontal ? position.romEntityX() : position.romEntityY();
+        }
         return horizontal
                 ? position.romEntityX() + 160 * ((room & 15) - 4)
                 : position.romEntityY() + 128 * ((room >> 4) - 12);

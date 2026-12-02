@@ -245,3 +245,46 @@ route, framebuffer output and sound timing remain unverified.
 The 22 opening replay frames and the trace matched the previous Java
 baseline byte for byte. The trace SHA-256 was
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+### Paid lesson to the Tal Tal Mountain crystal
+
+The connected [Signpost replay](../../java/src/test/java/linksawakening/app/SignpostMamuRouteTest.java)
+now leaves Mamu by the south stairs, landing in overworld `$D4 (136,48)`.
+Link takes the north maze exit, jumps the pits in `$B4`, lifts the obstacles
+on the road through `$94` and `$93`, and joins the existing
+[Ballad-to-D4 approach](angler-key-waterfall.md#fresh-java-route-from-marins-ballad-to-d4)
+through the forest and Tal Tal Heights. He takes the cave door in `$17`
+to `$0A:$B6` and walks east into `$B7`. The paid lesson leaves zero rupees,
+song mask `$05` and selection 2 through the final checkpoint. The starting
+inventory is the Hookshot, Feather, Bracelet and Ocarina.
+
+PyBoy reproduced the paid exit from a staged lesson and the same `$B4`
+jump from (111,85) to (124,46). `IndoorsBFB` defines the exit to `$D4`.
+In a separate probe, walking into the `$17` door reached `$0A:$B6 (80,124)`.
+A stationary jump followed by Right and a moving Feather jump both left
+Link west of the crystal at cell `$25` in `$B7`. From the same ROM
+checkpoint, supplying a sword and pressing A changed the cell from `$DD`
+to `$0D` and let Link walk east to X=92. The indoor sword branch at
+`$00:161A–163A` explicitly handles object `$DD`. The Java replay ends at
+this crystal with the Feather and Bracelet equipped.
+
+The warp alternative also requires prior travel. In a fresh ROM probe
+where only `$95` had been visited, stepping into its warp returned Link to
+`$95 (104,112)`. The destination lookup at `$19:5DC1–5DCD` skips
+unvisited rooms, including `$01` at Turtle Rock. The joined replay stops
+at the mountain crystal. The sleeping entrance and the paid reload remain
+covered by the separate [entrance checks](tal-tal-flame-shooter.md#paid-frogs-song-and-turtle-rock-across-sessions).
+
+| SHA-256 scope | Digest |
+| --- | --- |
+| Java executable route source | `dd894f6b417a7780c74de7fe3985bb8e469abced0a1f6205976585f043ab6f51` |
+| PyBoy probe transcript | `aec8daf1ee30d89fa74033d4b6600bc622c91e8791dd8e7f1b2231877e010848` |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
+
+From `java/` with the ROM configured, run the focused checks.
+
+```sh
+./gradlew test --tests '*SignpostMamuRouteTest' --tests '*MamuLessonTest' \
+  --tests '*TurtleRockEntranceTest' \
+  --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent'
+```
