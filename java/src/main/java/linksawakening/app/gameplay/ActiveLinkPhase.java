@@ -14,6 +14,7 @@ import linksawakening.entity.Link;
 import linksawakening.equipment.EquipmentController;
 import linksawakening.equipment.Sword;
 import linksawakening.state.Direction;
+import linksawakening.state.InventoryItem;
 import linksawakening.state.PlayerState;
 import linksawakening.state.PowerUp;
 import linksawakening.vfx.TransientVfxSystem;
@@ -291,6 +292,13 @@ public final class ActiveLinkPhase {
                             Direction.fromJavaOrUnknown(
                                     this.playerLink.animation().direction()),
                             this.playerLink.position().romCollisionType());
+            rooms.doors()
+                    .tryPushCemeteryTombstone(
+                            collisionProbeX,
+                            collisionProbeY,
+                            Direction.fromJavaOrUnknown(playerLink.animation().direction()),
+                            playerLink.position().romCollisionType(),
+                            playerState.inventory().owns(InventoryItem.POWER_BRACELET.romValue()));
             rooms.doors()
                     .tryInteractWithIndoorBlock(
                             collisionProbeX,

@@ -13,6 +13,8 @@ public interface RoomDoors {
 
     boolean tryPushIndoorBlock(int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType);
 
+    void tryPushCemeteryTombstone(int probeX, int probeY, Direction facing, int collisionType, boolean ownsBracelet);
+
     boolean tryLiftObject(
             int x, int y, Direction direction, boolean held, int buttons, boolean power, int level, boolean anyPowerUp);
 

@@ -679,4 +679,8 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress EntityInitNoop = new RomAddress(0x03, 0x4B56);
     public static final RomAddress EntityBurningHandler = new RomAddress(0x03, 0x4C4C);
     public static final RomAddress EntityDeathHandler = new RomAddress(0x03, 0x5518);
+    public static final RomAddress Data_002_73A3 = new RomAddress(0x02, 0x73A3);
+    public static final RomAddress Data_002_73A8 = new RomAddress(0x02, 0x73A8);
+    public static final RomAddress TombStonesSequence = new RomAddress(0x20, 0x4980);
+    public static final RomAddress Unknown010SpriteVariants = new RomAddress(0x03, 0x5245);
 }

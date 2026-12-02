@@ -872,3 +872,9 @@ EntityInitNoop
 # Vire status dispatch
 EntityBurningHandler
 EntityDeathHandler
+
+# Color Dungeon cemetery entrance
+Data_002_73A3
+Data_002_73A8
+TombStonesSequence
+Unknown010SpriteVariants

@@ -63,6 +63,20 @@ final class RoomPuzzleState {
         private int indoorKeyDoorLocation = -1;
         private boolean indoorBossDoorOpening;
         private int pushBlockContactTicks;
+        private int cemeteryStonesInOrder;
+
+        int cemeteryStonesInOrder() {
+            return cemeteryStonesInOrder;
+        }
+
+        void cemeteryStonesInOrder(int count) {
+            cemeteryStonesInOrder = count;
+        }
+
+        boolean cemeteryStairsOpen() {
+            return cemeteryStonesInOrder == RoomSessionRules.CEMETERY_SEQUENCE_LENGTH;
+        }
+
         private int indoorPotPullFrames;
         private int pushedBlockMotionFrames;
         private int pushedBlockSourceLocation = -1;

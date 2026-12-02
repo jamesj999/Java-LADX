@@ -75,6 +75,23 @@ final class RoomTilemapBuilder {
                         RoomConstants.ROOM_OBJECTS_BASE + row * RoomConstants.ROOM_OBJECT_ROW_STRIDE + 5];
             }
         }
+        if (roomId == RoomSessionRules.ROOM_OW_COLOR_DUNGEON_ENTRANCE) {
+            // The static GBC overlay uses $C4 for the unpushed stones ($C5 in room objects).
+            // Use the new object for grass, stairs and relocated stones before decoding tiles and attributes.
+            for (int row = 0; row < RoomConstants.OBJECTS_PER_COLUMN; row++) {
+                for (int col = 0; col < RoomConstants.OBJECTS_PER_ROW; col++) {
+                    int cell = row * RoomConstants.OBJECTS_PER_ROW + col;
+                    int object = roomObjectsArea[
+                            RoomConstants.ROOM_OBJECTS_BASE + row * RoomConstants.ROOM_OBJECT_ROW_STRIDE + col];
+                    if (object == RoomSessionRules.CEMETERY_SETTLED_TOMBSTONE
+                            || object == RoomSessionRules.CEMETERY_STAIRS
+                            || (object == RoomSessionRules.CEMETERY_GRASS
+                                    && overlay[cell] == RoomSessionRules.CEMETERY_SETTLED_TOMBSTONE)) {
+                        overlay[cell] = object;
+                    }
+                }
+            }
+        }
         return buildFromOverlay(roomId, roomObjectsArea, overlay);
     }
 

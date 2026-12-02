@@ -208,7 +208,8 @@ final class RoomPuzzleController {
                             loaded.contents().puzzles().pushedBlockEntitySlot(), linkEntityX, linkEntityY);
         }
         loaded.entities().commands().movePushedBlock(loaded.contents().puzzles().pushedBlockEntitySlot(), x, y);
-        if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS) {
+        if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS
+                || RoomSessionRules.isColorDungeonCemetery(loaded.room())) {
             dependencies.entityFrame().worldLinkMotionBlockPending(true);
         }
         loaded.room().replaceEntities(loaded.entities().inspection().view());
@@ -594,7 +595,9 @@ final class RoomPuzzleController {
         int destinationIndex =
                 RoomConstants.ROOM_OBJECTS_BASE + loaded.contents().puzzles().pushedBlockDestinationLocation();
         if (destinationIndex >= 0 && destinationIndex < loaded.room().roomObjectsArea().length) {
-            loaded.room().roomObjectsArea()[destinationIndex] = OBJECT_SETTLED_PUSHED_BLOCK;
+            loaded.room().roomObjectsArea()[destinationIndex] = RoomSessionRules.isColorDungeonCemetery(loaded.room())
+                    ? RoomSessionRules.CEMETERY_SETTLED_TOMBSTONE
+                    : OBJECT_SETTLED_PUSHED_BLOCK;
         }
         dependencies.roomTileRedraw().refreshActiveRoomTilemap(loaded.contents());
         dependencies.overworldCollision().setRoom(loaded.room().roomObjectsArea());

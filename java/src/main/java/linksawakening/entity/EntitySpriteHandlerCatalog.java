@@ -2,6 +2,7 @@ package linksawakening.entity;
 
 import java.util.List;
 import linksawakening.rom.Rom;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityRoomLoader;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.event.MoldormSegmentPosition;
@@ -394,6 +395,11 @@ public final class EntitySpriteHandlerCatalog {
     }
 
     public EntitySpriteDefinition forEntityType(int entityType, EntityRoomLoader.RoomTable roomTable, int mapId) {
+        if (entityType == 0x06 && roomTable == EntityRoomLoader.RoomTable.OVERWORLD && mapId == 0x77) {
+            // PushedBlockEntityHandler selects the cemetery's tombstone pair ($03:525A).
+            var table = RomSymbols.Unknown010SpriteVariants;
+            return decoder.decodePair(entityType, table.bank(), table.address(), 1, 0);
+        }
         EntitySpriteRecipe recipe = registrations.lookup(entityType, roomTable, mapId);
         return switch (recipe.kind()) {
             case PAIR, SINGLE, RECTANGLE -> decoder.decode(recipe);

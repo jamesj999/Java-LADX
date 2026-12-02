@@ -364,7 +364,9 @@ final class RoomTransitionController implements RoomTransitions, RoomBoundaryOpe
                         linkEntityX, loaded.contents().puzzles().staircaseX(), 0x05, 0x0A)
                 || !RoomInteractionGeometry.withinUnsignedByteRange(
                         linkEntityY, loaded.contents().puzzles().staircaseY(), 0x05, 0x0A)
-                || !loaded.room().hasWarps()) {
+                || !loaded.room().hasWarps()
+                || (RoomSessionRules.isColorDungeonCemetery(loaded.room())
+                        && !loaded.contents().puzzles().cemeteryStairsOpen())) {
             return null;
         }
         ActiveRoom room = loaded.room();

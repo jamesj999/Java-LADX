@@ -94,6 +94,10 @@ final class RoomObjectParser {
         applyChestStatus();
         applyOverworldLayoutStatus();
         applyOverworldBombableCaveDoorStatus();
+        if (roomId == RoomSessionRules.ROOM_OW_COLOR_DUNGEON_ENTRANCE && doorPositions.size() > 4) {
+            // ConfigureDoorWarpData ($00:33A8) wraps the fifth tombstone's position to slot zero.
+            doorPositions.set(0, doorPositions.get(4));
+        }
         assignDoorPositionsToWarps();
         return new RoomObjectParseResult(this.roomObjectsArea, this.warps, 0, this.staircaseLocation);
     }

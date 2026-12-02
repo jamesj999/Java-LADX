@@ -119,6 +119,7 @@ final class RoomTransientState {
         // ResetRoomVariables ($20:4CA3-4CE3) does not clear wC1C9 or
         // hLinkRoomPosition/hLinkFinalRoomPosition; transitions retain them.
         contents.puzzles().pushBlockContactTicks(0);
+        contents.puzzles().cemeteryStonesInOrder(0);
         contents.puzzles().indoorPotPullFrames(0);
         contents.puzzles().pushedBlockMotionFrames(0);
         contents.puzzles().pushedBlockSourceLocation(-1);

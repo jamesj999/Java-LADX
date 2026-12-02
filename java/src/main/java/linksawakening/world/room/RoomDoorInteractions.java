@@ -373,6 +373,85 @@ final class RoomDoorInteractions implements RoomDoors {
             return true;
         }
         loaded.contents().puzzles().pushBlockContactTicks(0);
+        startPushedBlock(loaded, touchedLocation, direction, false);
+        return true;
+    }
+
+    @Override
+    public void tryPushCemeteryTombstone(
+            int probeX, int probeY, Direction facing, int collisionType, boolean ownsBracelet) {
+        RoomRuntime loaded = rooms.currentOrNull();
+        if (loaded == null || !RoomSessionRules.isColorDungeonCemetery(loaded.room())) return;
+        var puzzle = loaded.contents().puzzles();
+        int direction = RoomInteractionGeometry.keyDoorDirectionIndex(facing);
+        if (puzzle.pushedBlockMotionFrames() != 0 || direction < 0) {
+            puzzle.pushBlockContactTicks(0);
+            return;
+        }
+
+        var collision = dependencies.overworldCollision();
+        // A fractional step can leave Java's integer probe one pixel short of contact.
+        // Keep accumulated contacts while Link is still next to a stone.
+        if ((collisionType & RoomInteractionGeometry.keyDoorCollisionBit(direction)) == 0) {
+            probeX += facing == Direction.RIGHT ? 1 : facing == Direction.LEFT ? -1 : 0;
+            probeY += facing == Direction.DOWN ? 1 : facing == Direction.UP ? -1 : 0;
+            for (int[] point : RoomInteractionGeometry.keyDoorCollisionPoints(probeX, probeY, direction)) {
+                if (collision.objectIdAtPoint(point[0], point[1]) == RoomSessionRules.CEMETERY_TOMBSTONE) return;
+            }
+            puzzle.pushBlockContactTicks(0);
+            return;
+        }
+
+        // English DX v1.0 checks hLinkPositionX/Y before backing out the blocked step ($02:73C3).
+        int position = ((probeY + 16) & 0xF0) | (((probeX + 8) >> 4) & 0x0F);
+        var rom = dependencies.romData();
+        int approach = 0;
+        for (; approach < RoomSessionRules.CEMETERY_SEQUENCE_LENGTH; approach++) {
+            if (rom.u8(RomSymbols.Data_002_73A3.plus(approach)) == position
+                    && rom.u8(RomSymbols.Data_002_73A8.plus(approach)) == facing.romIndex()) break;
+        }
+        if (approach == RoomSessionRules.CEMETERY_SEQUENCE_LENGTH) return;
+
+        for (int[] point : RoomInteractionGeometry.keyDoorCollisionPoints(probeX, probeY, direction)) {
+            if (collision.objectIdAtPoint(point[0], point[1]) != RoomSessionRules.CEMETERY_TOMBSTONE) {
+                if (collision.objectPhysicsFlagAtPoint(point[0], point[1]) == PhysicsFlags.NONE) {
+                    puzzle.pushBlockContactTicks(0);
+                }
+                continue;
+            }
+            var followers = dependencies.followers().followingNpcState();
+            if (approach == RoomSessionRules.CEMETERY_SEQUENCE_LENGTH - 1
+                    && (!ownsBracelet
+                            || followers.marinFollowing()
+                            || followers.ghostFollowingState() != 0
+                            || followers.roosterFollowing()
+                            || (dependencies.followers().bowWowState() & 0x7F) != 0)) {
+                dependencies
+                        .entityRuntimeState()
+                        .outbox()
+                        .pendingRoomDialogRequests()
+                        .add(new DialogRequest(2, 0x53));
+                return;
+            }
+            if (puzzle.postIncrementPushBlockContactTicks() + 1 < PUSH_BLOCK_CONTACT_TICKS) continue;
+            puzzle.pushBlockContactTicks(0);
+            int location = (point[1] & 0xF0) | (point[0] >>> 4);
+
+            // $02:7440 attempts the spawn before checking the order. The pushed
+            // entity selects its floor on initialization, after the order check.
+            int count = puzzle.cemeteryStonesInOrder();
+            if (!puzzle.cemeteryStairsOpen() && location == rom.u8(RomSymbols.TombStonesSequence.plus(count))) {
+                puzzle.cemeteryStonesInOrder(count + 1);
+                if (puzzle.cemeteryStairsOpen()) {
+                    dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.PUZZLE_SOLVED);
+                }
+            }
+            startPushedBlock(loaded, location, direction, true);
+            return;
+        }
+    }
+
+    private void startPushedBlock(RoomRuntime loaded, int touchedLocation, int direction, boolean cemetery) {
         int destination = touchedLocation
                 + switch (direction) {
                     case 0 -> -0x10;
@@ -391,17 +470,23 @@ final class RoomDoorInteractions implements RoomDoors {
                 && destinationPhysics != PhysicsFlags.NORMAL_PIT
                 && destinationPhysics != PhysicsFlags.PIT_WARP
                 && PhysicsFlags.blocksWalking(destinationPhysics)) {
-            return true;
+            return;
         }
         int sourceX = ((touchedLocation & 0x0F) << 4) + 0x08;
         int sourceY = (touchedLocation & 0xF0) + 0x10;
         int spawnedSlot = loaded.entities().spawns().spawnPushedBlock(sourceX, sourceY);
         if (spawnedSlot < 0) {
-            return true;
+            return;
         }
         // EntityInitPushedBlock $03:5198-519A, after collision/allocation succeed.
         dependencies.entityFrame().colorShellSoundSink().play(GameplaySoundEvent.BLOCK_PUSH);
-        if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS) {
+        if (cemetery) {
+            loaded.room().roomObjectsArea()[sourceIndex] = loaded.contents()
+                            .puzzles()
+                            .cemeteryStairsOpen()
+                    ? RoomSessionRules.CEMETERY_STAIRS
+                    : RoomSessionRules.CEMETERY_GRASS;
+        } else if (loaded.room().roomId() == RoomSessionRules.ROOM_PUSH_BLOCK_REVEALS_STAIRS) {
             loaded.room().roomObjectsArea()[sourceIndex] = RoomSessionRules.OBJECT_STAIRS_DOWN;
         } else {
             loaded.room().roomObjectsArea()[sourceIndex] = OBJECT_FLOOR_OD;
@@ -416,8 +501,6 @@ final class RoomDoorInteractions implements RoomDoors {
         dependencies.overworldCollision().setGbcOverlay(null);
 
         loaded.room().replaceEntities(loaded.entities().inspection().view());
-
-        return true;
     }
 
     boolean tryLiftIndoorObject(
@@ -493,6 +576,7 @@ final class RoomDoorInteractions implements RoomDoors {
 
     boolean tryInteractWithIndoorBlock(
             RoomRuntime loaded, int linkPixelX, int linkPixelY, Direction linkDirection, int collisionType) {
+        if (RoomSessionRules.isColorDungeonCemetery(loaded.room())) return false;
         if (this.tryPushIndoorBlock(loaded, linkPixelX, linkPixelY, linkDirection, collisionType)) {
             return true;
         }
@@ -629,7 +713,9 @@ final class RoomDoorInteractions implements RoomDoors {
 
         dependencies.roomState().overworldRoomStatus()[roomId] |= (byte) ROOM_STATUS_EVENT_1;
         if (roomId == RoomSessionRules.ROOM_OW_FACE_SHRINE_ENTRANCE) {
-            contents.puzzles().dungeonOpening(new FaceShrineOpening(rooms.currentOrNull().entities().spawns()));
+            contents.puzzles()
+                    .dungeonOpening(new FaceShrineOpening(
+                            rooms.currentOrNull().entities().spawns()));
         } else if (roomId == RoomSessionRules.ROOM_OW_EAGLES_TOWER_ENTRANCE) {
             contents.puzzles().dungeonOpening(new EaglesTowerOpening());
         } else if (roomId == RoomSessionRules.ROOM_OW_ANGLERS_TUNNEL_ENTRANCE) {

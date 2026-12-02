@@ -1,6 +1,7 @@
 package linksawakening.world.room;
 
 import linksawakening.world.entity.EntityRomConstants;
+import linksawakening.world.transition.Warp;
 
 /** Immutable ROM-shaped room interaction constants. */
 final class RoomSessionRules {
@@ -57,6 +58,17 @@ final class RoomSessionRules {
     static final int ROOM_OW_EAGLES_TOWER_ENTRANCE = 0x0E;
     static final int ROOM_OW_FACE_SHRINE_ENTRANCE = 0x8C;
     static final int ROOM_OW_KEY_CAVERN_ENTRANCE = 0xB5;
+    static final int ROOM_OW_COLOR_DUNGEON_ENTRANCE = 0x77;
+    static final int CEMETERY_TOMBSTONE = 0xC5;
+    static final int CEMETERY_SETTLED_TOMBSTONE = 0xC4;
+    static final int CEMETERY_GRASS = 0x03;
+    static final int CEMETERY_STAIRS = 0xC6;
+    static final int CEMETERY_SEQUENCE_LENGTH = 5;
+
+    static boolean isColorDungeonCemetery(ActiveRoom room) {
+        return room.mapCategory() == Warp.CATEGORY_OVERWORLD && room.roomId() == ROOM_OW_COLOR_DUNGEON_ENTRANCE;
+    }
+
     static final int ROOM_OW_MYSTERIOUS_WOODS_LOST = 0x63;
     static final int ENTITY_TARIN = EntityRomConstants.ENTITY_TARIN;
     static final int ENTITY_OWL_EVENT = 0x41;
