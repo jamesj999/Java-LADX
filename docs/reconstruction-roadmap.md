@@ -134,7 +134,7 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   A separate two-room flight reaches the Bird Key. [Rooster route evidence](evidence/eagles-tower-encounters.md#rooster-flight-to-the-bird-key)
 - In Eagle’s Tower, defeating one full Grim Creeper bat wave opens the
   shutters. A controlled Evil Eagle defeat drops the heart and opens
-  the route from the rooftop to the Coral Triangle. Both fights used
+  the route from the rooftop to the Organ of Evening Calm. Both fights used
   assisted positioning. [Encounter checkpoints](evidence/eagles-tower-encounters.md)
 - On the approach to Turtle Rock, the raised Mirror Shield splits the cave
   flames and lets Link reach the cave exit with full health. Both engines

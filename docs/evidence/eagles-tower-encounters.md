@@ -20,7 +20,7 @@ PyBoy ran in CGB mode from fresh SRAM. The driver redirected the house exit warp
 
 `EaglesTowerEncounterTest` enters the production ROM rooms using debug teleport. It aims Link, supplies health, advances dialogs and sends B-button edges through the headless game session. Both fights use the normal sword, collision, entity and reward paths. The bat session withholds attacks through the first wave, observes all six spawn sites, then defeats the next wave. The shutters reopened at driver frame 1864 and the cleared room suppressed the miniboss on re-entry.
 
-The rooftop session observed feather slots and every HP value from 12 through 0. The falling heart raised maximum health from three hearts to four at driver frame 6055. The test checks both room flags and sends Down and Up from positioned checkpoints through E8 → F8 → 2E → 2C. It verifies that the shutter opens and the Coral Triangle sets dungeon instrument bit 1. These frame counts describe different input scripts and entry timing.
+The rooftop session observed feather slots and every HP value from 12 through 0. The falling heart raised maximum health from three hearts to four at driver frame 6055. The test checks both room flags and sends Down and Up from positioned checkpoints through E8 → F8 → 2E → 2C. It verifies that the shutter opens and the Organ of Evening Calm sets dungeon instrument bit 1. These frame counts describe different input scripts and entry timing.
 
 The opening-house regression completed 22 checkpoints, ending in overworld A2 at (88,82) with shield level 1 and 24 health. Route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
