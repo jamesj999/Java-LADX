@@ -1,0 +1,158 @@
+# Continue from dethl-sixth-hit in final-nightmare-java.tsv on the same file.
+
+# Face up below Dethl. Jump the arm sweep and shoot while the eye is open.
+up	1
+none	38
+a	1
+none	163
+a	1
+none	49
+b	1
+none	25
+b	1
+none	25
+b	1
+none	6	dethl-ninth-hit
+none	44
+a	1
+none	145
+a	1
+none	70
+b	1
+none	27
+b	1
+none	25
+b	1
+none	6	dethl-twelfth-hit
+none	14
+a	1
+none	32
+a	1
+none	113
+a	1
+none	40
+a	1
+none	40
+b	1
+none	25
+b	1
+none	25
+b	1
+none	8	dethl-fifteenth-hit
+none	3
+a	1
+none	52
+a	1
+none	92
+a	1
+none	64
+a	1
+none	4
+b	1
+none	4	dethl-sixteenth-hit
+
+# Dismiss the defeat and stairs dialogs, then walk onto the stairs.
+none	1	defeat-dialog
+none	82
+a	1
+none	95
+a	1
+none	95
+a	1
+none	47
+a	1
+none	11
+a	1
+none	343	stairs-dialog
+none	76
+a	1
+none	95
+a	1
+none	35
+a	1
+none	7
+left	55	stairs-lined-up
+up	41
+none	123	credits-handoff
+
+# Advance the Owl and Wind Fish dialogs, then wait through the credits.
+none	878	ending-dialog-cf
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	59
+a	1
+none	492	ending-dialog-d0
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	83
+a	1
+none	47
+a	1
+none	291	ending-dialog-d2
+none	80
+a	1
+none	83
+a	1
+none	3268	credits-white
+none	4322	staff-roll
+none	8723	the-end

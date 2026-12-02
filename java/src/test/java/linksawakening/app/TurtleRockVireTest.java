@@ -3,12 +3,15 @@ package linksawakening.app;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import linksawakening.app.screen.EndingScreen;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.OcarinaSong;
@@ -73,7 +76,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void takesTheEggMazeIntoFinalNightmareAfterTurtleRock() throws Exception {
+    void reachesTheEndAfterTurtleRockAndFinalNightmare() throws Exception {
         replay(true, true, false, true, PostRodRoute.WIND_FISH_EGG, "west-java.tsv");
     }
 
@@ -977,13 +980,83 @@ final class TurtleRockVireTest {
                 case "dethl-sixth-hit" -> {
                     assertEquals(10, player.ammunition().arrowCount());
                     assertEquals(249, session.entityState().entityHealth(0));
+                    assertEquals(12, player.vitals().health());
                     assertEquals(deathsAtEggEntry, player.progression().deathCount());
+                    replayDethlEnding(game, held, deathsAtEggEntry);
                     return;
                 }
                 default -> throw new AssertionError(checkpoint);
             }
         }
         throw new AssertionError("Missing Dethl checkpoint");
+    }
+
+    private static void replayDethlEnding(GameSession game, List<String> held, int deathsAtEggEntry) throws Exception {
+        var diagnostics = game.diagnostics();
+        var session = diagnostics.roomSession();
+        var player = diagnostics.playerState();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/dethl-ending-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            String checkpoint = fields[2];
+            assertTrue(player.vitals().health() > 0, checkpoint);
+            assertEquals(deathsAtEggEntry, player.progression().deathCount(), checkpoint);
+            switch (checkpoint) {
+                case "dethl-ninth-hit" -> assertDethlHits(game, 9);
+                case "dethl-twelfth-hit" -> assertDethlHits(game, 12);
+                case "dethl-fifteenth-hit" -> assertDethlHits(game, 15);
+                case "dethl-sixteenth-hit" -> {
+                    assertDethlHits(game, 16);
+                    assertEquals(4, player.vitals().health());
+                }
+                case "defeat-dialog" -> assertEquals(
+                        0xF6, diagnostics.dialogController().romDialogId());
+                case "stairs-dialog" -> assertEquals(
+                        0xD7, diagnostics.dialogController().romDialogId());
+                case "stairs-lined-up" -> assertEquals(
+                        80, diagnostics.headlessState().x());
+                default -> {
+                    var ending = assertInstanceOf(
+                            EndingScreen.class, game.state().screens().currentScreen());
+                    switch (checkpoint) {
+                        case "credits-handoff" -> {
+                            assertTrue(session.entities().endingReached());
+                            assertEquals(0, ending.subtype());
+                            assertEquals(0, ending.subscene());
+                            assertEquals(80, diagnostics.headlessState().x());
+                            assertEquals(18, diagnostics.headlessState().y());
+                        }
+                        case "ending-dialog-cf" -> assertEquals(0xCF, ending.dialogId());
+                        case "ending-dialog-d0" -> assertEquals(0xD0, ending.dialogId());
+                        case "ending-dialog-d2" -> assertEquals(0xD2, ending.dialogId());
+                        case "credits-white" -> {
+                            assertEquals(3, ending.subtype());
+                            assertEquals(0, ending.subscene());
+                        }
+                        case "staff-roll" -> assertEquals(8, ending.subtype());
+                        case "the-end" -> {
+                            assertEquals(1, deathsAtEggEntry);
+                            assertEquals(9, ending.subtype());
+                            assertEquals(1, ending.subscene());
+                            assertEquals(
+                                    1921524723,
+                                    Arrays.hashCode(game.services().visual().indexedDisplayBuffer()));
+                            return;
+                        }
+                        default -> throw new AssertionError(checkpoint);
+                    }
+                }
+            }
+        }
+        throw new AssertionError("Missing THE END checkpoint");
+    }
+
+    private static void assertDethlHits(GameSession game, int hits) {
+        var diagnostics = game.diagnostics();
+        assertEquals(16 - hits, diagnostics.playerState().ammunition().arrowCount());
+        assertEquals(255 - hits, diagnostics.roomSession().entityState().entityHealth(0));
     }
 
     private static void replayRodReturn(GameSession game, List<String> held) throws Exception {

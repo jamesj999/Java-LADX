@@ -206,9 +206,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   the arrows read in the library after reopening a save.
   [Maze and pit checkpoints](evidence/final-nightmare.md#open-egg-to-the-nightmare-arena)
 - The [Final Nightmare encounter](evidence/final-nightmare.md) runs in the Egg arena.
-  The connected D8 route opens the Egg, solves the maze, defeats five shadows
-  and lands six arrows on Dethl using controller input.
-  [Connected fight checkpoints](evidence/final-nightmare.md#connected-turtle-rock-route-through-dethl)
+  The connected D8 controller route opens the Egg, solves the maze, defeats
+  all six shadows, climbs the stairs and reaches THE END.
+  [Connected ending checkpoints](evidence/final-nightmare.md#dethl-defeat-through-the-end)
   The isolated Java encounter check clears all six shadows and reaches the stairs.
   PyBoy checkpoints cover the pit warp, transformations, stairs and credits handoff.
   The [playable Egg ending](evidence/egg-ending.md) runs from the stairs through the

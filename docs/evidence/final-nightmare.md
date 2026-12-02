@@ -62,11 +62,10 @@ The opening house replay completed 22 checkpoints, ending in overworld
 room $A2 at (88,82) with shield 1 and health 24. Input SHA-256 was
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
-Remaining evidence gaps include the connected clear from Dethl through the
-credits, frame-aligned sprite placement and palettes, hardware OAM priority,
-RNG timing, contact damage and audio comparison. Alternate weapon responses
-beyond the demonstrated route have source coverage but lack individual
-emulator comparisons.
+Remaining evidence gaps include frame-aligned sprite placement and palettes,
+hardware OAM priority, RNG timing, contact damage and audio comparison.
+Alternate weapon responses beyond the demonstrated route have source coverage
+but lack individual emulator comparisons.
 
 ## Open Egg to the Nightmare arena
 
@@ -143,12 +142,9 @@ left, left, up, right, right, up, left, up. The first seven exits reload
 | 14,667 | Six upward arrows brought Dethl to 249 HP. Ten arrows remained. | 12 |
 
 Dethl loses one HP per arrow on this ROM and starts the defeat dialog below
-240 HP. The route has exactly enough arrows if all sixteen connect. Continuing
-the same attempt along the lower-right wall exhausted Link's remaining health
-at frame 14,884. The committed recording stops after the sixth hit with
-Link alive. The Bow and Feather were equipped through the inventory and no
-purchase was needed to reach this checkpoint. The file carried five rupees,
-below the ten-rupee arrow price, and the attempt used no refill or Continue.
+240 HP. The Bow and Feather were equipped through the inventory. The file
+carried five rupees, below the ten-rupee arrow price. The attempt has exactly
+enough arrows if all sixteen connect.
 
 | Java inputs | Rows | Frames | Normalized SHA-256 |
 | --- | ---: | ---: | --- |
@@ -164,3 +160,55 @@ reproduced all four maze patterns and the staged transformations through the
 ending handoff using ROM SHA-256
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
 The PyBoy probe scopes are the opened Egg and the staged arena, respectively.
+
+## Dethl defeat through THE END
+
+Append the [ending inputs](../../tools/turtle-rock/dethl-ending-java.tsv) at
+the six-hit checkpoint. Tap Up to face the eye and stay at (135,95), aligned
+with Dethl as it hovers at (135,63–64). Jump with the Feather as the arm
+sweep approaches. The ten upward arrows land across four eye openings in
+groups of three, three, three and one. Link takes one arm hit while landing
+between the ninth and tenth arrows and finishes with four health. The replay
+starts at the documented D8 setup and uses controller input from there.
+
+The eye's private countdown selects sprite variant 3 and clears hitbox bit 7
+while the eye is open at bank $15:$6F11–6F30. The projectile gate at
+$03:$7640–765D checks variant 2, the up direction for arrows. The arm collision
+at $15:$72DC–72FF tests the arm position and skips damage while Link is in the
+air. At $15:$6E66–6E79, HP below $F0 triggers dialog $0F6. After dialog
+$0D7, Link walks left to X=80 and up onto the stairs. The climb writes credits
+mode $01 and subtype $00 at $15:$4692–4698.
+
+| Frame after Egg entry | Checkpoint | Dethl HP | Arrows | Link health |
+| ---: | --- | ---: | ---: | ---: |
+| 14,979 | Ninth hit | 246 | 7 | 12 |
+| 15,301 | Twelfth hit | 243 | 4 | 4 |
+| 15,605 | Fifteenth hit | 240 | 1 | 4 |
+| 15,829 | Sixteenth hit | 239 | 0 | 4 |
+| 15,830 | Defeat dialog $0F6 | | | 4 |
+| 16,508 | Stairs dialog $0D7 | | | 4 |
+| 16,943 | Credits handoff at (80,18), subtype/subscene 0/0 | | | 4 |
+| 17,821 / 19,717 / 21,484 | Owl and Wind Fish dialogs $0CF, $0D0, $0D2 | | | 4 |
+| 24,917 | White handoff at 3/0 | | | 4 |
+| 29,239 | Staff roll at subtype 8 | | | 4 |
+| 37,962 | THE END at 9/1 | | | 4 |
+
+The file enters the Egg with one recorded death and retains that count through
+the ending. Bank $17:$6FFD–7002 holds the nonzero-death branch at 9/1. The
+terminal framebuffer's Java `Arrays.hashCode` is `1921524723`, the same as
+the isolated nonzero-death ending check.
+
+| Java inputs | Rows | Frames | Normalized SHA-256 |
+| --- | ---: | ---: | --- |
+| Six-hit checkpoint through THE END | 151 | 23,295 | `23dd2286f3010da72454f1ec937fc17b6d07dfd4993914c24741cd9d59386122` |
+| Egg entry through THE END | 1,575 | 37,962 | `5bf335b6d3879c28e6c1061fb891628a65b27ab10c983d1fb571d67f9fa64d64` |
+| Joined from D8 through THE END | 4,519 | 110,226 | `c9ecd630d2b7d6906b7986a420fcd0c8be0118631c20df5c23c41b9d0427a7d1` |
+
+The English DX v1.0 PyBoy 2.8.1 checkpoint probe reproduced the staged Dethl
+defeat threshold, stairs at (80,48), and credits mode/subtype 1/0 at Link
+Y=$12. The [ending evidence](egg-ending.md#sea-staff-roll-and-final-display)
+compares the nonzero-death 9/1 display against a separate original-ROM credits
+setup. The connected controller input stream was replayed in Java.
+The opening-house regression completed 22 checkpoints at (88,82) in room
+$A2 with shield 1 and 24 health. Its Java trace reproduced SHA-256
+`58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.

@@ -1196,8 +1196,8 @@ cancellation and the eight-instrument performance, live shell opening,
 persisted opening bit and entrance to `$08:$70`. The existing maze probe
 also reached the arena through all four clue variants from its own
 already-open Egg setup. The connected Java recording continues from room
-`$70` through the maze and into the Final Nightmare fight. The ROM checks
-establish the D8 exit and Egg behavior from their respective setups.
+`$70` through the maze, Final Nightmare fight and credits to THE END. The ROM
+checks establish the D8 exit and Egg behavior from their respective setups.
 [Connected fight inputs and checkpoints](final-nightmare.md#connected-turtle-rock-route-through-dethl)
 [ROM Egg performance](egg-song.md)
 [ROM maze driver](../../tools/final-nightmare/egg-maze.py)
