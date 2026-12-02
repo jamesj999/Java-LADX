@@ -1475,3 +1475,41 @@ cat "$entrance_route" \
 | Shared Java trace through fourth arena entry | `503a6c14073d4187fd79e89eebabc092794574f82ae3a67c7de6989e483b7f16` |
 | Shared Java trace through intro dismissal | `e73b682b97186d4e5a33449dbe60c29b346ffe132d520cf6e896446935eb2dd3` |
 | Full Java trace | `b2210c11aba67e84bc9acf7105cf5009107b173ede927f9b7f1be7fdde638e2f` |
+
+## Joined Facade fight and Coral Triangle
+
+The [Facade recording](../../java/src/test/resources/catfish-maw/face-shrine-facade.txt)
+continues the same D5-started session from BC at (80,128) with 20 health
+units and 15 bombs. Bombs are on A and Roc's Feather is on B. Holding Up
+immediately after entry left Link near the south edge and the bombs missed.
+Waiting 65 frames for the transition, then holding Up for 40 frames, reaches
+(80,75) in time for three hits during the reveal. The fourth placement
+follows the opening dialog and is timed so the blast reaches Facade as it
+reappears. For the last hit, Link places the bomb at (60,75) and retreats
+along the south side. The five placements leave ten bombs.
+
+| Frames in continuation | Frames after the Bracelet checkpoint | Checkpoint |
+|---:|---:|---|
+| 65 | 80476 | BC transition settled and Facade at 18 HP |
+| 266 | 80677 | First hit, 14 HP |
+| 427 | 80838 | Second hit, 10 HP |
+| 590 | 81001 | Third hit, 6 HP |
+| 1260 | 81671 | Fourth hit, 2 HP |
+| 1548 | 81959 | Fifth hit, 0 HP and Facade dying |
+| 2434 | 82845 | Heart Container at (80,72), Link at four health units |
+| 2633 | 83044 | Heart collected, ten maximum hearts and BC clear and heart flags set |
+| 2718 | 83129 | B5 entered, instrument bit still clear |
+| 2948 | 83359 | Coral Triangle awarded, B5 visited and instrument flags set, dialog `$105` |
+
+The 57 commands have SHA-256
+`86e707d817caa53060a19610216c53131e033cc0769c030fd72ea6788bf005e2` in
+`buttons frames` serialization. The annotated recording has SHA-256
+`c1abd6ea9258286bc75369dca300cae1f9f9d5f36cba2384d62b72b67cc55426`.
+
+The focused Java replay checks the earned Hookshot, Powerful Bracelet and
+remaining bombs at the award. The earlier [D6-only Java replay](face-shrine-entrance-route.md#connected-facade-clear-and-coral-triangle-award)
+starts from a staged Face Shrine entrance and informed the bomb and dialog
+timing. The [original-ROM comparison](face-shrine-encounters.md) used a
+separately staged fight with health replenishment. It covers the five-hit
+damage sequence, heart drop and instrument award. The joined D5-to-D6
+inputs and timing were verified in Java only.

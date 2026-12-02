@@ -1,0 +1,64 @@
+# Finish the BC transition, then place three bombs during the reveal.
+- 65 arena-ready
+up 40
+a 1
+- 160 facade-hit-1
+a 1
+- 160 facade-hit-2
+a 1
+- 105
+b 1
+- 55
+b 1 facade-hit-3
+- 55
+- 35
+a 1
+- 50
+b 1
+- 40
+b 1
+- 40
+- 140
+a 1
+- 165
+
+# Bomb Facade as it reappears and sidestep the tiles.
+a 1
+- 85
+right 27
+- 28 facade-hit-4
+left 30
+- 42
+right 23
+- 36
+left 12
+a 1
+left 28
+- 28
+down 30
+right 45
+- 13 facade-hit-5
+
+# Clear Facade's defeat dialog and wait for the heart.
+- 80
+b 1
+- 80
+b 1
+- 80
+b 1
+- 80
+b 1
+- 80
+a 1
+- 80
+a 1
+- 400 facade-heart-drop
+
+# Collect the heart and take the north exit.
+up 39
+- 160 facade-heart-collected
+right 5
+up 80 b5-entered
+- 65
+up 77
+- 88 coral-triangle

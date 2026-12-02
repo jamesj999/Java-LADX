@@ -109,8 +109,8 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void earnsFaceShrineNightmareKeyFromCatfishMawEntrance() throws Exception {
-        replayEntrance(RouteEnd.FACE_SHRINE_NIGHTMARE_KEY);
+    void earnsCoralTriangleFromCatfishMawEntrance() throws Exception {
+        replayEntrance(RouteEnd.CORAL_TRIANGLE);
     }
 
     @Test
@@ -122,7 +122,7 @@ final class CatfishMawRouteTest {
         KEYHOLE,
         TAIL_CONTACT,
         FIGHT,
-        FACE_SHRINE_NIGHTMARE_KEY
+        CORAL_TRIANGLE
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -818,7 +818,7 @@ final class CatfishMawRouteTest {
                     }
                     case "c8" -> {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
-                        if (end == RouteEnd.FACE_SHRINE_NIGHTMARE_KEY) {
+                        if (end == RouteEnd.CORAL_TRIANGLE) {
                             replayFaceShrineKey(h);
                             return;
                         }
@@ -923,9 +923,75 @@ final class CatfishMawRouteTest {
     private static void replayFaceShrineKey(TradeSequenceHarness h) throws Exception {
         replayFaceShrineBranch(h, "face-shrine-key.txt");
         replayFaceShrineBranch(h, "face-shrine-nightmare-door.txt");
+        replayFacade(h);
+    }
+
+    private static void replayFacade(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var session = h.d().roomSession();
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-shrine-facade.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "arena-ready" -> assertFacadeHit(h, 0);
+                    case "facade-hit-1" -> assertFacadeHit(h, 1);
+                    case "facade-hit-2" -> assertFacadeHit(h, 2);
+                    case "facade-hit-3" -> assertFacadeHit(h, 3);
+                    case "facade-hit-4" -> assertFacadeHit(h, 4);
+                    case "facade-hit-5" -> assertFacadeHit(h, 5);
+                    case "facade-heart-drop" -> {
+                        assertEquals(0xBC, h.d().headlessState().room());
+                        assertNull(h.entity(EntityRomConstants.ENTITY_FACADE));
+                        assertEquals(9, player.vitals().maxHearts());
+                        var heart = h.entity(EntityRomConstants.ENTITY_HEART_CONTAINER);
+                        assertNotNull(heart);
+                        assertEquals(80, heart.x());
+                        assertEquals(72, heart.y());
+                    }
+                    case "facade-heart-collected" -> {
+                        assertEquals(0xBC, h.d().headlessState().room());
+                        assertNull(h.entity(EntityRomConstants.ENTITY_HEART_CONTAINER));
+                        assertEquals(10, player.vitals().maxHearts());
+                        assertEquals(0xA0, session.dungeon().indoorARoomStatusSnapshot()[0xBC] & 0xA0);
+                    }
+                    case "b5-entered" -> {
+                        assertEquals(0xB5, h.d().headlessState().room());
+                        assertEquals(0, session.dungeon().view().progressFlag(5) & 0x02);
+                    }
+                    case "coral-triangle" -> {
+                        assertEquals(0xB5, h.d().headlessState().room());
+                        assertEquals(0x90, session.dungeon().indoorARoomStatusSnapshot()[0xB5] & 0x90);
+                        assertEquals(0x02, session.dungeon().view().progressFlag(5) & 0x02);
+                        assertEquals(0x105, h.d().dialogController().romDialogId());
+                        assertEquals(10, player.ammunition().bombCount());
+                        assertEquals(2, player.equipmentLevels().powerBraceletLevel());
+                        assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+                    }
+                    default -> throw new IllegalArgumentException("Unknown Facade checkpoint: " + fields[2]);
+                }
+            }
+        }
+    }
+
+    private static void assertFacadeHit(TradeSequenceHarness h, int hits) {
+        assertEquals(5, h.d().headlessState().map());
+        assertEquals(0xBC, h.d().headlessState().room());
+        var facade = h.entity(EntityRomConstants.ENTITY_FACADE);
+        assertNotNull(facade);
+        assertTrue(facade.sourceLoadOrder() >= 0);
+        assertEquals(hits == 5 ? EntityStatus.DYING : EntityStatus.ACTIVE, facade.status());
+        assertEquals(
+                Math.max(0, 18 - 4 * hits), h.d().roomSession().entityState().entityHealth(facade.slot()));
+        assertEquals(15 - hits, h.d().playerState().ammunition().bombCount());
     }
 
     private static void replayFaceShrineBranch(TradeSequenceHarness h, String recording) throws Exception {
+        var session = h.d().roomSession();
         var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/" + recording);
         assertNotNull(route);
         try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
@@ -1011,8 +1077,17 @@ final class CatfishMawRouteTest {
                         assertEquals(opened ? 0x44 : 0xA5, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x05]);
                     }
                     case "bc-entered" -> {
-                        assertEquals(0xBC, state.room());
+                        assertRoutePosition(h, 5, 0xBC, 80, 128);
                         assertEquals(1, state.nightmareKey());
+                        assertEquals(20, state.health());
+                        var player = h.d().playerState();
+                        assertEquals(
+                                InventoryItem.BOMBS.romValue(),
+                                player.inventory().itemA());
+                        assertEquals(
+                                InventoryItem.ROCS_FEATHER.romValue(),
+                                player.inventory().itemB());
+                        assertEquals(0, session.dungeon().view().progressFlag(5) & 0x02);
                         assertNotNull(h.entity(EntityRomConstants.ENTITY_FACADE));
                     }
                     default -> throw new IllegalArgumentException("Unknown Face Shrine checkpoint: " + fields[2]);
