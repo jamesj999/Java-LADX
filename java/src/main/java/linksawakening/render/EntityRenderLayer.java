@@ -2,6 +2,7 @@ package linksawakening.render;
 
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD_FROG;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOT_HEAD;
 
 import linksawakening.dialog.DialogController;
 import linksawakening.entity.EntitySpriteDefinition;
@@ -241,21 +242,23 @@ final class EntityRenderLayer implements HardwareRenderLayer {
         EntitySpriteTileSnapshot tiles = entities.spriteTiles();
         if (!renderingDeath && definition.supported() && entities.spriteSelection() != null) {
             EntitySpriteDefinition overlay = activeSprites.overlay(entity.type());
-            if (overlay != null) {
-                // FloatingItemEntityHandler renders the two-entry
-                // rectangle after its main display list. Its tile and
-                // attribute bytes remain in the ROM-backed definition.
+            boolean hotHead = entity.type() == ENTITY_HOT_HEAD;
+            // $05:672A draws lava foam at ground Y for body poses with Z outside 1..8.
+            boolean drawFoam = entity.sourceLoadOrder() >= 0
+                    && entity.spriteVariant() >= 0
+                    && (entity.z() == 0 || entity.z() >= 9);
+            if (overlay != null && (!hotHead || drawFoam)) {
                 painter.renderEntity(
                         context,
                         entity,
                         overlay,
-                        (frameCounter & 0x08) != 0 ? 1 : 0,
+                        hotHead ? 0 : (frameCounter >>> 3) & 1,
                         palettes,
                         tiles,
                         offset.x(),
                         offset.y(),
                         entities.sideScrolling(),
-                        entities.visualYOffset(entity.slot()));
+                        entities.visualYOffset(entity.slot()) + (hotHead ? entity.z() : 0));
             }
         }
         if (entity.status() == EntityStatus.BURNING && entities.spriteSelection() != null) {

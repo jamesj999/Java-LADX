@@ -12,7 +12,7 @@ import linksawakening.world.entity.event.EntityCombatEvent.SoundChannel;
 /** HotHeadEntityHandler, bank $05. The shell counts flashes inside the lava region. */
 public final class HotHeadController {
     private final Rom rom;
-    private final EntitySpriteDefinition shell, core, drops;
+    private final EntitySpriteDefinition shell, core, drops, fragments;
     private DungeonBossFrame.Motion speed;
     private int state, qualifyingHits, zSub, vz;
     private boolean dying;
@@ -36,13 +36,21 @@ public final class HotHeadController {
         core = catalog.decodeRectangle(ENTITY_HOT_HEAD, a.bank(), a.address(), 5, 4, 0);
         a = RomSymbols.HotHead1SpriteVariants;
         drops = catalog.decodePair(ENTITY_HOT_HEAD, a.bank(), a.address(), 4, 0);
+        a = RomSymbols.HotHead2SpriteVariants;
+        fragments = catalog.decodePair(ENTITY_HOT_HEAD, a.bank(), a.address(), 2, 0);
     }
 
     public boolean advance(EntityFrameExecution f) {
         RoomEntity e = f.slotFrame().entity();
         int s = e.slot(), timer = f.slot().transitionCountdown(s);
         if (e.sourceLoadOrder() < 0) {
-            if (f.gates().handlerInteractive()) advanceDrop(f, e, timer);
+            if (e.spriteDefinition() == core) {
+                // The splash renderer selects its pose directly from the countdown.
+                if (timer == 0) f.lifecycle().disableEntityWithoutPersistence(s);
+                else f.replaceEntity(e.withSpriteVariant(timer < 10 ? 3 : 4));
+            } else if (f.gates().handlerInteractive()) {
+                advanceDrop(f, e, timer);
+            }
             return false;
         }
         if (e.status() == EntityStatus.INIT) {
@@ -93,6 +101,7 @@ public final class HotHeadController {
                 speed.setSpeed(rom.s8(RomSymbols.Data_005_6398.plus(i)), rom.s8(RomSymbols.Data_005_63A0.plus(i)));
                 vz = 24;
                 state = 1;
+                spawnSplashOverlay(f, e);
                 f.events().sound(s, e.type(), SoundChannel.WAVE, 0x16);
             }
             case 1 -> {
@@ -109,7 +118,8 @@ public final class HotHeadController {
                         zSub &= 15;
                         state = 0;
                         f.slot().setTransitionCountdown(s, 64);
-                        splash(f, e);
+                        spawnLavaDrops(f, e);
+                        spawnSplashOverlay(f, e);
                         f.events().sound(s, e.type(), SoundChannel.JINGLE, 0x32);
                     }
                 }
@@ -128,6 +138,10 @@ public final class HotHeadController {
                 }
             }
             case 3 -> {
+                if (timer == 64) {
+                    f.events().sound(s, e.type(), SoundChannel.NOISE, 0x29);
+                    spawnFragments(f, e);
+                }
                 if (timer == 0) {
                     state = 1;
                     f.slot().setHealth(s, 8);
@@ -147,7 +161,34 @@ public final class HotHeadController {
         return false;
     }
 
-    private void splash(EntityFrameExecution f, RoomEntity e) {
+    private void spawnSplashOverlay(EntityFrameExecution f, RoomEntity e) {
+        int slot = DungeonBossFrame.spawn(f, 15, e.type(), e.x(), e.y(), core, 4, 0xC4, 0);
+        if (slot >= 0) f.slot().setTransitionCountdown(slot, 20);
+    }
+
+    private void spawnFragments(EntityFrameExecution f, RoomEntity e) {
+        // The ROM indexes the adjacent $657A/$657C bytes with 2 and then 1.
+        for (int i = 2; i >= 1; i--) {
+            int slot = DungeonBossFrame.spawn(
+                    f,
+                    15,
+                    e.type(),
+                    e.x() + rom.s8(RomSymbols.Data_005_657A.plus(i)),
+                    e.y(),
+                    fragments,
+                    i - 1,
+                    0xC2,
+                    0);
+            if (slot < 0) break;
+            dropMotion[slot] = new DungeonBossFrame.Motion();
+            dropMotion[slot].setSpeed(rom.s8(RomSymbols.Data_005_657C.plus(i)), 4);
+            dropZ[slot] = e.z() << 4;
+            dropVz[slot] = 8;
+            f.slots().replace(slot, EntitySnapshots.withZ(f.slots().get(slot), e.z()));
+        }
+    }
+
+    private void spawnLavaDrops(EntityFrameExecution f, RoomEntity e) {
         for (int i = 3; i >= 0; i--) {
             int s = DungeonBossFrame.spawn(
                     f,
@@ -169,6 +210,7 @@ public final class HotHeadController {
 
     private void advanceDrop(EntityFrameExecution f, RoomEntity e, int timer) {
         int s = e.slot();
+        boolean fragment = e.spriteDefinition() == fragments;
         if (dropZ[s] < 0) {
             if (timer == 0) f.lifecycle().disableEntityWithoutPersistence(s);
             else f.replaceEntity(e.withSpriteVariant(2 + ((timer >> 3) & 1)));
@@ -176,8 +218,15 @@ public final class HotHeadController {
         }
         e = dropMotion[s].move(e);
         dropZ[s] += dropVz[s]--;
-        if (dropZ[s] < 0) f.slot().setTransitionCountdown(s, 15);
+        if (dropZ[s] < 0) {
+            f.slot().setTransitionCountdown(s, 15);
+            if (fragment) {
+                f.slot().setPhysicsFlags(s, 0x42);
+                f.replaceEntity(EntitySnapshots.withDefinition(EntitySnapshots.withZ(e, 0), drops, -1));
+                return;
+            }
+        }
         f.replaceEntity(EntitySnapshots.withZ(e, Math.max(0, dropZ[s] >> 4))
-                .withSpriteVariant((f.inputs().frame() >> 3) & 1));
+                .withSpriteVariant(fragment ? e.spriteVariant() : (f.inputs().frame() >> 3) & 1));
     }
 }

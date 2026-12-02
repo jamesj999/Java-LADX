@@ -582,6 +582,10 @@ Data_005_6605
 Data_005_6609
 Data_005_660D
 HotHead1SpriteVariants
+Data_005_657A
+Data_005_657C
+Data_005_66F5
+HotHead2SpriteVariants
 Data_018_65DF
 Data_018_6619
 Data_018_662E

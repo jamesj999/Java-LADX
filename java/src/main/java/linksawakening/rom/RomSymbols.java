@@ -439,6 +439,10 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_005_6609 = new RomAddress(0x05, 0x6609);
     public static final RomAddress Data_005_660D = new RomAddress(0x05, 0x660D);
     public static final RomAddress HotHead1SpriteVariants = new RomAddress(0x05, 0x6788);
+    public static final RomAddress Data_005_657A = new RomAddress(0x05, 0x657A);
+    public static final RomAddress Data_005_657C = new RomAddress(0x05, 0x657C);
+    public static final RomAddress Data_005_66F5 = new RomAddress(0x05, 0x66F5);
+    public static final RomAddress HotHead2SpriteVariants = new RomAddress(0x05, 0x67E2);
     public static final RomAddress Data_018_65DF = new RomAddress(0x18, 0x65DF);
     public static final RomAddress Data_018_6619 = new RomAddress(0x18, 0x6619);
     public static final RomAddress Data_018_662E = new RomAddress(0x18, 0x662E);

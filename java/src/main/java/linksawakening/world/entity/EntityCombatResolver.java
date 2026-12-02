@@ -1285,12 +1285,18 @@ public final class EntityCombatResolver {
                     || slot.runtime.combatTables.readEnemyIgnoreHitsCountdown(slot.entity.slot()) != 0) return false;
             if (applyWeaponClash(slot, shield.x(), shield.y(), 8, 6, shield.direction())) return false;
         }
-        if (slot.entity.type() == EntityRomConstants.ENTITY_HOT_HEAD
-                && slot.entity.sourceLoadOrder() >= 0
-                && !slot.runtime
+        if (slot.entity.type() == EntityRomConstants.ENTITY_HOT_HEAD) {
+            if (slot.entity.sourceLoadOrder() >= 0) {
+                if (!slot.runtime
                         .motions
                         .get(HotHeadController.Contact.class, HotHeadController.Contact::new)
                         .active()) return false;
+            } else if ((slot.runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot())
+                            & EntityRomConstants.ENTITY_PHYSICS_HARMLESS)
+                    != 0) {
+                return false;
+            }
+        }
         if (slot.entity.type() == EntityRomConstants.ENTITY_BLAINO) {
             var glove = slot.runtime.motions.get(BlainoController.Glove.class, BlainoController.Glove::new);
             if (glove.launched() || !slot.inputs.linkInteractive()) return false;

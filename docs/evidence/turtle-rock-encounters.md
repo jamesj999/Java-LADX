@@ -13,9 +13,31 @@ The shell counts hits only at flash countdown 8 while moving over the qualifying
 
 The comparisons used PyBoy with an empty in-memory save. After normal file-menu entry the probe redirected the opening house exit to each fight room. It supplied equipment, restored Link's health and positioned him for attacks. For the complete Hot Head phase trace it held the boss XY inside the lava region and pressed the rod button on a 28-frame cadence. It preserved the boss HP, state, timers and height. For the knockout it placed Link at the extended glove and cleared collision immunity. Java supplied rod launch origins, sword boxes or glove contact coordinates to the loaded room. Sample indices are local to each probe.
 
-The controls-only route through Turtle Rock, exact fight RNG and per-frame trajectory alignment remain unverified. Fight framebuffer comparisons are open, including Hot Head's shadow, splash overlay and shell fragments, and Blaino's dazed-Link presentation. The separate Java opening-house replay reached room A2 with the shield. Its 22 checkpoint images matched the existing local Java capture for route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+The controls-only route through Turtle Rock, exact fight RNG and per-frame trajectory alignment remain unverified. Fight framebuffer comparisons are open, including Hot Head's lava effects and Blaino's dazed-Link presentation. The separate Java opening-house replay reached room A2 with the shield. Its 22 checkpoint images matched the existing local Java capture for route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
 Disassembly entry points are `HotHeadEntityHandler`, `BlainoEntityHandler`, bank 03's glove collision at 73EB, `LinkMotionUnknownHandler` in bank 02, `AnimateBossAgony_18` and `DropHeartContainer_05`. The ROM-backed regression is `TurtleRockEncounterTest`.
+
+## Hot Head lava and shell effects
+
+The staged English DX v1.0 PyBoy capture used the house-exit redirect and
+rod cadence above, with the disassembly at `b68a5de1`. It sampled entity
+slots and OAM. Coordinates are entity origins except where marked OAM.
+
+| Checkpoint | Original ROM | Java |
+| --- | --- | --- |
+| Takeoff | Sample 357 creates a private-state 1 splash at (88,48,0) with countdown 20. The splash handler picks display lists 6 and 5 across the countdown-10 boundary. | The room regression sees both ground-level splash poses from the same ROM rectangle table, indexed locally as 4 and 3. |
+| Airborne foam and landing | Sample 377 has the boss at Z 18 and tile `$26` at ground OAM Y 82. At 407 the boss lands at (79,72) and creates one splash and four moving drops. | The renderer places the four-entry `$26` list at ground Y + 10 when body Z is zero or at least 9. Landing keeps the four drops and adds the same timed splash. |
+| Shell crack | Sample 4988 spawns two fragments at X 71 and 87 relative to the pre-update boss X 79, with Y 72 and Z 7. At 5014 the fragments switch to the landing handler with countdown 15. | The room regression checks both ROM pair variants at parent X ± 8 and inherited Y/Z. The controller spawns them at countdown 64 with break sound `$29`, then uses the existing drop landing animation and cleanup. |
+| Exposed core and reward | The exposed core takes two 4-point hits. The heart appears at (80,112,112). | The regression checks 8 core HP, two 4-point hits, one collectible heart, opened shutters and boss suppression on re-entry. |
+
+Bank `$05` handlers `$63A8` and `$6444` call `$65D9` for the
+splash overlay. The splash uses the last two records of `Data_005_66A5`.
+The body foam comes from `Data_005_66F5`. The shell break handler calls
+`$657F` for the two fragments, which use `HotHead2SpriteVariants`.
+Its X-offset lookup deliberately spans the adjacent `$657A/$657C` data.
+The Java comparison checks state and decoded display lists. It does not
+compare framebuffers, match the original shake and frame timing, or cover
+the separate transient splash trail from the moving lava phase.
 
 ## Waking the entrance head
 

@@ -8,6 +8,7 @@ import linksawakening.equipment.ItemRegistry;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;
 import linksawakening.physics.OverworldCollision;
+import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
 import linksawakening.state.PlayerState;
 import linksawakening.testing.RequiresRom;
@@ -31,6 +32,7 @@ final class TurtleRockEncounterTest {
         var slots = room.entities().slots();
         assertEquals(ENTITY_HOT_HEAD, slots.get(0).type());
         boolean shellBreak = false, lavaDrops = false;
+        boolean splashFirstPose = false, splashSecondPose = false, shellFragments = false;
         int lastHealth = 255, coreHits = 0;
         for (int i = 0; i < 12000; i++) {
             var e = room.entities().slots().get(0);
@@ -45,10 +47,43 @@ final class TurtleRockEncounterTest {
                 coreHits++;
             }
             lastHealth = health;
-            lavaDrops |= room.entities().loadedEntities().stream()
-                    .anyMatch(d -> d.type() == ENTITY_HOT_HEAD && d.sourceLoadOrder() < 0);
+            var effects = room.entities().loadedEntities().stream()
+                    .filter(d -> d.type() == ENTITY_HOT_HEAD && d.sourceLoadOrder() < 0)
+                    .toList();
+            lavaDrops |= effects.stream()
+                    .anyMatch(d -> d.spriteDefinition().address() == RomSymbols.HotHead1SpriteVariants.address());
+            splashFirstPose |= effects.stream()
+                    .anyMatch(d -> d.spriteDefinition().address() == RomSymbols.Data_005_66A5.address()
+                            && d.spriteVariant() == 4
+                            && d.z() == 0);
+            splashSecondPose |= effects.stream()
+                    .anyMatch(d -> d.spriteDefinition().address() == RomSymbols.Data_005_66A5.address()
+                            && d.spriteVariant() == 3
+                            && d.z() == 0);
+            if (!shellFragments) {
+                var fragments = effects.stream()
+                        .filter(d -> d.spriteDefinition().address() == RomSymbols.HotHead2SpriteVariants.address())
+                        .toList();
+                if (!fragments.isEmpty()) {
+                    assertEquals(2, fragments.size());
+                    var left = fragments.get(0);
+                    var right = fragments.get(1);
+                    var parent = room.entities().slots().get(0);
+                    assertEquals(0, left.spriteVariant());
+                    assertEquals(1, right.spriteVariant());
+                    assertEquals(parent.x() - 8, left.x());
+                    assertEquals(parent.x() + 8, right.x());
+                    assertEquals(parent.y(), left.y());
+                    assertEquals(parent.y(), right.y());
+                    assertEquals(parent.z(), left.z());
+                    assertEquals(parent.z(), right.z());
+                    shellFragments = true;
+                }
+            }
         }
         assertTrue(lavaDrops);
+        assertTrue(splashFirstPose && splashSecondPose);
+        assertTrue(shellFragments);
         assertTrue(shellBreak, "last HP " + lastHealth);
         assertEquals(2, coreHits);
         var hearts = room.entities().loadedEntities().stream()

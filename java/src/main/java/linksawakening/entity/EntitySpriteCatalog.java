@@ -1,5 +1,6 @@
 package linksawakening.entity;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOT_HEAD;
 import static linksawakening.world.entity.EntityRoomLoader.RoomTable.COLOR_DUNGEON;
 import static linksawakening.world.entity.EntityRoomLoader.RoomTable.INDOORS_A;
 import static linksawakening.world.entity.EntityRoomLoader.RoomTable.INDOORS_B;
@@ -151,7 +152,12 @@ public final class EntitySpriteCatalog {
             sheetValues[slot] = romData.u8(RomAddress.fromOffset(sheetOffset + slot));
         }
         EntitySpriteDefinition floatingOverlay = entitySpriteHandlerCatalog.forFloatingItemOverlay();
+        var foam = RomSymbols.Data_005_66F5;
         return new EntitySpriteSelection(roomTable, roomId, groupIndex, sheetValues, true, palettes)
+                .withSpriteOverlay(
+                        ENTITY_HOT_HEAD,
+                        entitySpriteHandlerCatalog.decodeRectangle(
+                                ENTITY_HOT_HEAD, foam.bank(), foam.address(), 1, 4, 0))
                 .withSpriteOverlay(0x86, floatingOverlay)
                 .withSpriteOverlay(0xE5, floatingOverlay)
                 .withBurningSpriteDefinition(entitySpriteHandlerCatalog.forBurningEntity())
