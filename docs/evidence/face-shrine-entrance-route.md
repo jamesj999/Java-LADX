@@ -706,3 +706,76 @@ verification scope.
 | Coral Triangle input suffix | `34f43d6048f3f3f8d1a0a7543e92209e617a31253486f8e31720af363f1627d7` |
 | Full Java input | `795ac238e6535a28a7feaba45c4adf3055234988f0e9d78dcaea0b550027231f` |
 | Full stock Java trace | `4299832eb21740457c341498d01837437911aa1f764265c8a6a81ec78b82d0d7` |
+
+## Fresh-file Coral Triangle exit and paid Frog’s Song lesson
+
+The controller suffix starts at the Coral Triangle pickup in `e466432a`
+with 111 rupees, 72 health, the Ballad of the Wind Fish and Manbo’s Mambo. The instrument dialogs and cutscene
+take Link to overworld `$00:$8C` at (56,64). Link re-enters Face Shrine
+and reprises the Smasher warp and lower B9 basement approach to BF.
+Playing the Ballad clears the Pols Voices. Link takes the north door,
+lifts the pots along the alternating block rows in B7, and enters B1.
+[Controller suffix](../../tools/key-cavern/fresh-mamu-java.tsv)
+
+The earlier funding evidence records 100 rupees in C9 and verifies the
+200-rupee Catfish’s Maw chest via the upper seam. Both chest flags were clear in the fresh file. C9
+alone would leave Link 89 rupees short. The B1 chest was also unopened
+and its ROM-table reward was enough by itself. Link opened it from
+(40,58) without changing the crystal switch. The chest bit changed
+from clear to set and the wallet settled at 311.
+[Joined-route funding evidence](catfish-maw-route.md#face-shrine-funds-for-mamu)
+
+Link uses Manbo’s Mambo from B1 and walks out through the shrine entrance.
+An outdoor performance returns him to Manbo’s Pond. He crosses Ukuku
+Prairie to A4 and joins the funded Maze approach,
+including the Boots and Feather jump south over B4’s pits. The first Maze
+attempt ends after sign three when the D4 pit crossing and the north-side
+detour exhaust Link’s health. A normal Continue brings him back to the pond
+with 40 health and all 311 rupees. On the second pass, a Hookshot pull
+followed by a southward Feather jump and a left turn lands Link below the
+pits on the west side of D4. Link reads the rest of the signs in order and
+uses the sword to clear Zols, collecting three dropped rupees along the way.
+[Joined-route Maze evidence](catfish-maw-route.md#heart-detour-and-the-funded-lesson)
+
+| Frame | Fresh Java checkpoint | Health | Rupees |
+| ---: | --- | ---: | ---: |
+| 849,624 | Coral Triangle pickup in B5 | 72 | 111 |
+| 852,323 | Normal instrument exit to `$00:$8C` (56,64) | 72 | 111 |
+| 861,492 | Ballad clears BF and opens both shutters | 52 | 111 |
+| 862,068 | North door from BF enters B7 | 52 | 111 |
+| 863,163 | B1 arrival via B7 | 36 | 111 |
+| 863,783 | B1 chest award settled, chest bit `$10` set | 36 | 311 |
+| 866,279 | Manbo’s Pond after leaving Face Shrine | 36 | 311 |
+| 872,565 | Normal Continue at the pond after the first Maze attempt | 40 | 311 |
+| 877,684 | Hookshot and Feather land west of the D4 pits at (52,112) | 28 | 311 |
+| 882,512 | Fourteenth sign gives the success dialog | 8 | 314 |
+| 882,960 | Revealed stairs lead to Mamu’s room `$11:$FB` | 8 | 314 |
+| 884,133 | Paid the 300-rupee lesson fee | 8 | 14 |
+| 886,549 | All three songs learned, Frog’s Song selected at index 2 | 8 | 14 |
+
+The replay stops on Mamu’s farewell dialog `$E0` after the learned mask
+changes from `$06` to `$07`.
+
+Set `coral_route` to the full Java input through frame 849,624, `ROM` to the
+local English DX v1.0 ROM and `out` to a local output directory.
+
+```sh
+cat "$coral_route" tools/key-cavern/fresh-mamu-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The suffix adds 587 fixed controller commands over 36,925 frames. Stock
+`OpeningRouteCapture` completed 12,031 checkpoints and 886,549 frames.
+The full input and the first 849,624 stock trace rows match the Coral
+Triangle input and trace byte for byte. The full stock trace matches the
+discovery trace. The wallet, chest bit and Ocarina flags were read from
+the live discovery session. Verification covers this Java replay.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 849,624 | `795ac238e6535a28a7feaba45c4adf3055234988f0e9d78dcaea0b550027231f` |
+| Stock Java trace prefix through frame 849,624 | `4299832eb21740457c341498d01837437911aa1f764265c8a6a81ec78b82d0d7` |
+| Mamu input suffix | `c3d5886a9b24c6e1282f02165ee6f3cdea09e15b91be4677e44e5e37371df448` |
+| Full Java input | `a34dbb802b2c6f3019e6982fc682b245d22a465ef42c26ec30f7593eff382df5` |
+| Full stock Java trace | `049cd6a5195758501337ab97172c0a5f8ee1e3e47ecd7e6dee65eeb9268a162a` |
