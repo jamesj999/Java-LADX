@@ -298,12 +298,58 @@ Reproduce with `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to
 from `java/` and `/tmp/ladx-dungeon-py312/bin/python tools/eagles-tower/entrance.py --cards --rom /path/to/azle.gbc`
 from the repository root. The original detours are retained as
 `detour-java.tsv` and `detour-rom.tsv`. Each is replayed from the common
-entrance prefix, alongside the new card-chest route. The chest replay
-ends after re-entry. Hookshot traversal and ball recovery remain open.
+entrance prefix, alongside the card-chest route. The original card-chest
+recordings ended after re-entry.
 
-SHA-256 of the bytewise concatenation of each `entrance-*.tsv` and its
-corresponding `cards-*.tsv`. The ROM hash identifies the replay input ROM.
+SHA-256 of the bytewise concatenation through the closed-chest re-entry
+checkpoint. The ROM hash identifies the replay input ROM.
 
 - Java `5b3f3c088f50e26998111e52d5555b1e914410b283831926b09b333b331164db`
 - English DX v1.0 `63eb51f76ee6eec9b2709d1689c2dfc90e46db3b3774f7bd8d985ab9b73ed69a`
 - English DX v1.0 ROM `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`
+
+## Fourth pillar and tower collapse
+
+The Java and English DX v1.0 replays continue from their existing closed-chest
+re-entry checkpoint. Link rejoins the detour via $1B and $17, shields through
+the returning wave in $13, then bombs the south passages of $14 and $18.
+He enters $1C on the west ledge with the chest still closed. The Hookshot
+pulls him from (44,48) to (119,47) in both runs. Link approaches the ball
+through the center of the north wall opening and presses the Bracelet
+after getting close. The ROM reads the newly pressed button for the lift
+at bank `07:60EF`, so holding B throughout the approach missed the lift.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Return to $13 | 20412 | 24171 |
+| Returning tile wave clears | 22102 | 25866 |
+| Re-enter $14 | 22246 | 26014 |
+| Bomb opens the south passage in $14 | 22605 | 26442 |
+| Enter the west corridor of $18 | 22745 | 26582 |
+| Bomb opens the south passage in $18 | 23009 | 26886 |
+| Reach the north approach in $1C with the closed chest | 23149 | 27026 |
+| Hookshot reaches the east ledge | 23443 | 27322 |
+| Lift the parked ball in $1C | 23521 | 27400 |
+| Carry it into $18 | 23641 | 27520 |
+| Verify all four pillars and the collapse flag | 24299 | 28528 |
+
+Java's shared shield collision skipped Anti-Fairies. The ROM's branch at
+`03:6F71` reverses the velocity axis facing the shield. Java now applies
+that response. The unchanged Java entrance inputs reached the parked-ball
+checkpoint with 18 health after the fix, up from the previously recorded 2.
+A pre-fix card continuation at the southeast approach also depleted its
+remaining 2 health during the wave. The route checks require Link to be
+alive because the original value was an observed health count. The
+checkpoints still verify the exact parked ball state, pillar count, and room
+status. Full combat and damage parity remain open.
+
+Both final throws start facing north at x=84 in $18, at y=112 in Java and
+y=113 in the ROM. The replays end with four destroyed pillars, the $20 bit in
+rooms $14, $15, $18 and $19, and bit $04 in the D7 progress flags. Each replay
+uses controller inputs in a single session after entrance staging. The
+replay ends in $18 after the collapse flag is set.
+
+SHA-256 of the bytewise concatenation of the complete entrance and card inputs.
+
+- Java `aaf87a709ed5a1e2d5db6052e6bf9d99efdba892e2d3f9170a1112c124055c65`
+- English DX v1.0 `c2d32e9031ef23e2cefbed2249d790841aa86af6f96f74f196f1d223382be715`

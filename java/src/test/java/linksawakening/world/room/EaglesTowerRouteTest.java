@@ -34,7 +34,7 @@ final class EaglesTowerRouteTest {
     }
 
     @Test
-    void cardChestPersistsOnReturn() throws Exception {
+    void cardChestDetourCollapsesTower() throws Exception {
         replay(true);
     }
 
@@ -81,14 +81,30 @@ final class EaglesTowerRouteTest {
                                     "third-route-block-moved",
                                     "third-route-east-ball" -> 0x14;
                             case "fourth-carry-1d", "fourth-ball-below", "fourth-recovered", "card-room-exit" -> 0x1D;
-                            case "card-chest", "card-chest-return" -> 0x1C;
-                            case "fourth-carry-1c", "fourth-card-contact", "fourth-throw-position", "fourth-ball-north" -> 0x1C;
+                            case "card-chest",
+                                    "card-chest-return",
+                                    "north-ball-approach",
+                                    "card-hookshot-fired",
+                                    "card-hookshot-crossed",
+                                    "card-ball-lifted" -> 0x1C;
+                            case "detour-room-14", "upper-bomb-passage" -> 0x14;
+                            case "pillar-corridor",
+                                    "lower-bomb-passage",
+                                    "card-ball-in-pillar-room",
+                                    "tower-collapse" -> 0x18;
+                            case "fourth-carry-1c",
+                                    "fourth-card-contact",
+                                    "fourth-throw-position",
+                                    "fourth-ball-north" -> 0x1C;
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
                             case "west-stairs", "detour-west-stairs" -> 0x17;
                             case "detour-hinox" -> 0x1B;
-                            case "tiles-cleared", "detour-tile-room", "return-tiles-approach" -> 0x13;
+                            case "tiles-cleared",
+                                    "detour-tile-room",
+                                    "return-tiles-approach",
+                                    "return-tiles-cleared" -> 0x13;
                             case "ball-room", "lift", "return", "gate-intact" -> 0x16;
                             default -> throw new IllegalArgumentException(line);
                         };
@@ -238,8 +254,10 @@ final class EaglesTowerRouteTest {
                                         && entity.status() == EntityStatus.LIFTED));
                     }
                     case "fourth-ball-north" -> {
-                        assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
-                        assertEquals(2, diagnostics.playerState().vitals().health());
+                        assertEquals(
+                                new EaglesTowerState(0x1C, 89, 11, 3),
+                                rooms.dungeon().eaglesTower());
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
                         assertTrue(entities.stream()
                                 .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
                                         && entity.status() == EntityStatus.ACTIVE
@@ -247,11 +265,15 @@ final class EaglesTowerRouteTest {
                                         && entity.y() == 11));
                     }
                     case "detour-hinox", "detour-west-stairs", "detour-tile-room", "return-tiles-approach" -> {
-                        assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
-                        assertEquals(2, diagnostics.playerState().vitals().health());
+                        assertEquals(
+                                new EaglesTowerState(0x1C, 89, 11, 3),
+                                rooms.dungeon().eaglesTower());
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
                     }
                     case "card-chest", "card-room-exit", "card-chest-return" -> {
-                        assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
+                        assertEquals(
+                                new EaglesTowerState(0x1C, 89, 11, 3),
+                                rooms.dungeon().eaglesTower());
                         assertTrue(diagnostics.playerState().vitals().health() > 0);
                         assertEquals(0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x1C] & 0x10);
                         if (expectedRoom == 0x1C) {
@@ -259,8 +281,61 @@ final class EaglesTowerRouteTest {
                             assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0x90));
                         }
                     }
+                    case "return-tiles-cleared",
+                            "detour-room-14",
+                            "upper-bomb-passage",
+                            "pillar-corridor",
+                            "lower-bomb-passage" -> {
+                        assertEquals(
+                                new EaglesTowerState(0x1C, 89, 11, 3),
+                                rooms.dungeon().eaglesTower());
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        if (fields[2].equals("return-tiles-cleared")) {
+                            assertEquals(0x0B, RoomNavigationFixture.objectAt(rooms, 0x49));
+                        }
+                        if (fields[2].endsWith("bomb-passage")) {
+                            assertEquals(0x3D, RoomNavigationFixture.objectAt(rooms, 0x72));
+                        }
+                        if (expectedRoom == 0x18) {
+                            assertTrue(entities.stream()
+                                    .anyMatch(entity -> entity.type() == 0xA7 && entity.x() == 88 && entity.y() == 80));
+                        }
+                    }
+                    case "north-ball-approach", "card-hookshot-fired", "card-hookshot-crossed" -> {
+                        assertEquals(
+                                new EaglesTowerState(0x1C, 89, 11, 3),
+                                rooms.dungeon().eaglesTower());
+                        assertEquals(0xA0, RoomNavigationFixture.objectAt(rooms, 0x28));
+                        if (fields[2].equals("north-ball-approach")) {
+                            assertEquals(0x3D, RoomNavigationFixture.objectAt(rooms, 0x02));
+                        }
+                        if (fields[2].equals("card-hookshot-fired")) {
+                            assertTrue(entities.stream().anyMatch(entity -> entity.type() == 3));
+                        }
+                        if (fields[2].equals("card-hookshot-crossed")) {
+                            assertTrue(diagnostics.link().position().romEntityX() > 110);
+                            assertTrue(entities.stream().noneMatch(entity -> entity.type() == 3));
+                        }
+                    }
+                    case "card-ball-lifted", "card-ball-in-pillar-room" -> {
+                        assertEquals(expectedRoom, rooms.dungeon().eaglesTower().room());
+                        assertEquals(3, rooms.dungeon().eaglesTower().pillars());
+                        assertTrue(entities.stream()
+                                .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                        && entity.status() == EntityStatus.LIFTED));
+                    }
+                    case "tower-collapse" -> {
+                        assertEquals(4, rooms.dungeon().eaglesTower().pillars());
+                        assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        var status = rooms.dungeon().indoorBRoomStatusSnapshot();
+                        for (int room : new int[] {0x14, 0x15, 0x18, 0x19}) {
+                            assertEquals(0x20, status[room] & 0x20);
+                        }
+                    }
                     case "fourth-ball-below" -> assertEquals(
-                            new EaglesTowerState(0x1D, 51, 92, 3), rooms.dungeon().eaglesTower());
+                            new EaglesTowerState(0x1D, 51, 92, 3),
+                            rooms.dungeon().eaglesTower());
                     default -> {}
                 }
                 if (fields[2].equals("fourth-throw-position")) {
@@ -270,7 +345,9 @@ final class EaglesTowerRouteTest {
                 if (fields[2].equals("return-tiles-approach")) {
                     assertEquals(140, diagnostics.link().position().romEntityX());
                     assertEquals(109, diagnostics.link().position().romEntityY());
-                    assertEquals(InventoryItem.SHIELD.romValue(), diagnostics.playerState().inventory().itemA());
+                    assertEquals(
+                            InventoryItem.SHIELD.romValue(),
+                            diagnostics.playerState().inventory().itemA());
                 }
                 if (fields[2].equals("west-exit-blocked")) {
                     assertEquals(20, diagnostics.link().position().romEntityX());

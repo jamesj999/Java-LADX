@@ -83,7 +83,9 @@ def replay(game, cards=False):
             "detour-room-14": 0x14, "upper-bomb-passage": 0x14,
             "pillar-corridor": 0x18, "lower-bomb-passage": 0x18,
             "north-ball-approach": 0x1C, "hookshot-fired": 0x1C,
-            "hookshot-no-latch": 0x1C,
+            "hookshot-no-latch": 0x1C, "card-hookshot-fired": 0x1C,
+            "card-hookshot-crossed": 0x1C, "card-ball-lifted": 0x1C,
+            "card-ball-in-pillar-room": 0x18, "tower-collapse": 0x18,
             "card-chest": 0x1C, "card-room-exit": 0x1D, "card-chest-return": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -151,7 +153,11 @@ def replay(game, cards=False):
             "return-tiles-cleared", "upper-bomb-passage", "pillar-corridor",
             "lower-bomb-passage", "north-ball-approach", "hookshot-fired", "hookshot-no-latch",
         }:
-            assert memory[0xDB5A] == 2 and list(memory[0xDB6F:0xDB73]) == [0x1C, 83, 11, 3]
+            assert list(memory[0xDB6F:0xDB73]) == [0x1C, 83, 11, 3]
+            if cards:
+                assert memory[0xDB5A] > 0
+            else:
+                assert memory[0xDB5A] == 2
         if label == "return-tiles-cleared":
             assert memory[0xD75A] == 0x0B
         if label in {"upper-bomb-passage", "lower-bomb-passage"}:
@@ -174,6 +180,21 @@ def replay(game, cards=False):
             if room == 0x1C:
                 assert memory[0xD739] == 0xA0
                 assert all(kind != "0x90" for kind, _, _, _ in entities)
+        if cards and label in {"north-ball-approach", "card-hookshot-fired", "card-hookshot-crossed"}:
+            assert memory[0xD739] == 0xA0
+            assert ("0xa8", 83, 11, 5) in entities
+        if label == "card-hookshot-fired":
+            assert (memory[0xFF98], memory[0xFF99]) == (44, 48)
+            assert ("0x3", 56, 48, 5) in entities
+        if label == "card-hookshot-crossed":
+            assert (memory[0xFF98], memory[0xFF99]) == (119, 47)
+            assert all(kind != "0x3" for kind, _, _, _ in entities)
+        if label in {"card-ball-lifted", "card-ball-in-pillar-room"}:
+            assert memory[0xDB6F] == room and memory[0xDB72] == 3
+            assert any(kind == "0xa8" and status == 7 for kind, _, _, status in entities)
+        if label == "tower-collapse":
+            assert memory[0xDB5A] > 0 and memory[0xDB72] == 4 and memory[0xDB6B] & 4
+            assert all(memory[0xDA00 + destroyed] & 0x20 for destroyed in (0x14, 0x15, 0x18, 0x19))
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 

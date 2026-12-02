@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import linksawakening.world.entity.SlimeEyeController.SlimeEyeCombatFrame;
 import linksawakening.world.entity.event.EntityCombatEvent;
+import linksawakening.world.entity.motion.AntiFairyMotion;
 import linksawakening.world.entity.motion.ArmosMotion;
 import linksawakening.world.entity.motion.BeetleSpawnerMotion;
 import linksawakening.world.entity.motion.BombiteMotion;
@@ -709,6 +710,7 @@ public final class EntityCombatResolver {
                         && type != EntityRomConstants.ENTITY_LEEVER
                         && type != EntityRomConstants.ENTITY_HARDHAT_BEETLE
                         && type != EntityRomConstants.ENTITY_FACADE
+                        && type != EntityRomConstants.ENTITY_ANTI_FAIRY
                         && type != EntityRomConstants.ENTITY_SPIKED_BEETLE)
                 || runtime.swordHitTarget == slot.entity.slot() + 1
                 || !frame.linkInteractive()
@@ -749,6 +751,11 @@ public final class EntityCombatResolver {
             // $03:6F8E sets the collision byte. Only the flight state tests it after contact.
             if (runtime.physicsTables.readEnemyTransitionCountdown(index) == 0)
                 runtime.combatTables.writeEnemyFlashCountdown(index, 2);
+        } else if (type == EntityRomConstants.ENTITY_ANTI_FAIRY) {
+            // $03:6F71 reverses the axis facing the shield without starting enemy recoil.
+            runtime.motions
+                    .get(AntiFairyMotion.class, AntiFairyMotion::new)
+                    .reverseForShield(index, attack.romDirection());
         } else if (type != EntityRomConstants.ENTITY_SPIKED_BEETLE) {
             runtime.contactLinkX[index] = frame.linkEntityX();
             runtime.contactLinkY[index] = frame.linkEntityY();

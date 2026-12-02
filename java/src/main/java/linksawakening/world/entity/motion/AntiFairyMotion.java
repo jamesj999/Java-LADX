@@ -58,6 +58,14 @@ public final class AntiFairyMotion {
         return EntitySnapshots.withMotion(entity, x, y, variant, entity.entityFlipAttribute(), entity.z(), -1, false);
     }
 
+    public void reverseForShield(int slot, int romDirection) {
+        if ((romDirection & 2) == 0) {
+            speedX[slot] = negateByte(speedX[slot]);
+        } else {
+            speedY[slot] = negateByte(speedY[slot]);
+        }
+    }
+
     public void clear(int slot) {
         reset(slot);
         initialized[slot] = false;

@@ -33,3 +33,85 @@ right 180
 none 55 card-room-exit
 left 65
 none 55 card-chest-return
+
+# Detour from the earned chest through the Hinox and revolving door.
+start 4
+none 55
+a 4
+none 8
+start 4
+none 55
+left 50
+down 38
+left 52
+up 29
+left 60
+none 55 detour-hinox
+left+a 44
+up 120
+none 55 detour-west-stairs
+left 82
+up 90
+right 53
+up 80
+none 55 detour-tile-room
+start 4
+none 55
+up 4
+none 12
+up 4
+none 12
+a 4
+none 12
+start 4
+none 55
+down 6
+right 65
+up 3
+a 1455 return-tiles-cleared
+up 23
+right 70
+none 55 detour-room-14
+start 4
+none 55
+left 4
+none 12
+a 4
+none 12
+start 4
+none 65
+right 29
+down 30
+a 4
+up 25
+none 180 upper-bomb-passage
+down 85
+none 55 pillar-corridor
+down 95
+a 4
+up 25
+none 180 lower-bomb-passage
+down 85
+none 55 north-ball-approach
+
+# Use the closed chest as the anchor, then carry the ball through the north exit.
+start 4
+none 55
+down 4
+none 12
+a 4
+none 12
+start 4
+none 65
+down 28
+right 4
+a 4 card-hookshot-fired
+none 100 card-hookshot-crossed
+up 30
+left 36
+up 11
+b 1 card-ball-lifted
+up 65
+none 55 card-ball-in-pillar-room
+b 8
+none 1000 tower-collapse
