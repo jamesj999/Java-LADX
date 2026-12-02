@@ -280,3 +280,51 @@ entrance staging uses controller input. The suffix SHA-256 values are
 for [Java](../../tools/turtle-rock/west-java.tsv) and
 `17d6bc17b792b6a37aaaf70e3fb000e56f84c336bf505cb15602ed156f398e06`
 for [PyBoy](../../tools/turtle-rock/west-rom.tsv).
+
+## Two-key route to the floating bomb refill
+
+The new branch follows the western recording through both key pickups,
+both expenditures and the flip wall into $45. It branches at the existing
+`room45` checkpoint so the original zero-ammunition west-wall replay
+remains intact. The branch walks east from (80,111), then makes two Feather
+jumps north along the east side to collect the floating item at (136,64).
+The $45 entity stream places $86 at row 3, column 8. The initialization at
+$03:$49F4 selects variant 2 from the loaded entity origin. The pickup
+dispatch at $06:$7B95 selects `FloatingBombsHandler` at $06:$7BD0.
+The $58 floating item instead selects variant 1, which grants powder.
+
+| Checkpoint | Java | English DX v1.0 |
+| --- | --- | --- |
+| Entry to $45, two keys spent | (80,111), 0 bombs | (80,111), 0 bombs |
+| First jump lands beside the eastern blocks | (140,76), 0 bombs | (139,76), 0 bombs |
+| Second jump collects variant 2 | (140,58), 10 bombs | (139,64), BCD $10 bombs |
+| Open the subscreen | 10 bombs, Bombs slot absent, west wall $49 | BCD $10 bombs, item $02 absent from all 12 slots, west wall $49 |
+
+The ROM's 12-frame second jump reached Y=64 in Java without collecting
+the item. Extending the Java hold to 18 frames collected it. This
+comparison checks the pickup and inventory outcomes at each engine's
+recorded checkpoint. Exact collision-frame alignment remains open.
+
+The reproducible blocker is the missing Bombs inventory item in the staged
+file. The refill caps and writes `wBombCount` and returns. It never calls
+`GiveInventoryItem`. The Mabe shop's 10-rupee purchase at $04:$7AAE and
+the ordinary $38 pickup at $03:$6385 both grant inventory item $02.
+Overworld $91 places a $38 pickup at row 2, column 2.
+Neither inventory-granting source was reached on this recording. An
+ordinary-controls detour from `westreturn` exited to overworld $10,
+confirmed re-entry to $5D on a separate run, and reached (17,67) in $11
+when heading east toward an external source. The $4B staircase detour from
+`seconddoor` climbed the right ladder in $67 at X=136. Walking, jumping
+left and jumping diagonally up-left from (136,44) ended above the lava at
+X=98 or X=80 without reaching $66. The $35 refill beyond those stairs
+also uses the ammunition-only handler. See the preceding section for
+the route topology beyond the $45 west wall. Blaino and the Magic Rod
+remain beyond this checkpoint.
+
+Run `TurtleRockVireTest` and `python tools/turtle-rock/vire.py ROM --bomb-refill`.
+Both recordings use the existing entrance staging and ordinary controls
+afterward. The new input SHA-256 values are
+`1b3100f2e1c2bafa5972ead9c15e9ee8111fded0fa1bff90d0d6cefd4280759f`
+for [Java](../../tools/turtle-rock/bomb-refill-java.tsv) and
+`d780924c1d66f6e6c46223c160d1622c0773c3f7cacf1bf10b0aa0d126bee3e6`
+for [PyBoy](../../tools/turtle-rock/bomb-refill-rom.tsv).

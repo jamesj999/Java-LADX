@@ -1,13 +1,16 @@
 package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
+import linksawakening.world.entity.motion.FloatingItemMotion;
 import linksawakening.world.room.DungeonItemState;
 import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
@@ -17,15 +20,20 @@ import org.junit.jupiter.api.Test;
 final class TurtleRockVireTest {
     @Test
     void replaysFromTheEntranceThroughTheKeyholeBlock() throws Exception {
-        replay("east-java.tsv", "smasher-java.tsv", "rod-approach-java.tsv");
+        replay(false, "east-java.tsv", "smasher-java.tsv", "rod-approach-java.tsv");
     }
 
     @Test
     void collectsBothKeysAndOpensTheEastDoor() throws Exception {
-        replay("west-java.tsv");
+        replay(false, "west-java.tsv");
     }
 
-    private static void replay(String... recordings) throws Exception {
+    @Test
+    void collectsTheFloatingBombRefillWithNoBombInventoryItem() throws Exception {
+        replay(true, "west-java.tsv");
+    }
+
+    private static void replay(boolean bombRefill, String... recordings) throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             clearEntranceVire(game);
             var d = game.diagnostics();
@@ -33,6 +41,12 @@ final class TurtleRockVireTest {
             var route = new ArrayList<String>();
             for (String recording : recordings) {
                 route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock", recording)));
+            }
+            if (bombRefill) {
+                String checkpoint = route.stream().filter(row -> row.endsWith("\troom45")).findFirst().orElseThrow();
+                int end = route.indexOf(checkpoint);
+                route.subList(end + 1, route.size()).clear();
+                route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/bomb-refill-java.tsv")));
             }
             for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
@@ -83,6 +97,14 @@ final class TurtleRockVireTest {
                         assertEquals(0x45, room.roomId());
                         assertEquals(0x49, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
                         assertEquals(0, d.playerState().ammunition().bombCount());
+                    }
+                    case "refill", "refillmenu" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(10, d.playerState().ammunition().bombCount());
+                        assertFalse(d.playerState().inventory().owns(InventoryItem.BOMBS.romValue()));
+                        assertTrue(room.entities().loadedEntities().stream()
+                                .noneMatch(e -> e.type() == FloatingItemMotion.ENTITY_FLOATING_ITEM));
+                        assertEquals(0x49, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
                     }
                     case "room58" -> assertEquals(0x58, room.roomId());
                     case "switch" -> {

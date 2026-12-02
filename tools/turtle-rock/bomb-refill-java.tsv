@@ -1,0 +1,8 @@
+# Continue from room45 in the two-key route.
+right+a	24
+right+a+b	36
+up+b	35
+none	2
+up+b	18	refill
+start	1
+none	60	refillmenu

@@ -6,7 +6,7 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def capture(rom, west=False):
+def capture(rom, west=False, bomb_refill=False):
     game = PyBoy(rom, window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     game.set_emulation_speed(0)
@@ -87,10 +87,13 @@ def capture(rom, west=False):
         assert mem[0xFFF6] == 0x57 and not slots(0xBD)
         print("Re-entered", hex(mem[0xFFF6]), "without Vire")
         game.button_release("up")
-        recordings = ("west-rom.tsv",) if west else (
+        recordings = ("west-rom.tsv",) if west or bomb_refill else (
             "east-rom.tsv", "smasher-rom.tsv", "rod-approach-rom.tsv")
-        route = (row for name in recordings
-                 for row in Path(__file__).with_name(name).read_text().splitlines())
+        route = [row for name in recordings
+                 for row in Path(__file__).with_name(name).read_text().splitlines()]
+        if bomb_refill:
+            end = next(i for i, row in enumerate(route) if row.endswith("\troom45"))
+            route[end + 1:] = Path(__file__).with_name("bomb-refill-rom.tsv").read_text().splitlines()
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -119,6 +122,10 @@ def capture(rom, west=False):
                 assert mem[0xFFF6] == 0x45
             elif checkpoint == ["westwall"]:
                 assert mem[0xFFF6] == 0x45 and mem[0xD751] == 0x49 and mem[0xDB4D] == 0
+            elif checkpoint in (["refill"], ["refillmenu"]):
+                assert mem[0xFFF6] == 0x45 and mem[0xDB4D] == 0x10
+                assert mem[0xD751] == 0x49 and not slots(0x86)
+                assert 2 not in [mem[0xDB00 + i] for i in range(12)]
             elif checkpoint == ["room58"]:
                 assert mem[0xFFF6] == 0x58
             elif checkpoint == ["switch"]:
@@ -165,4 +172,4 @@ def capture(rom, west=False):
 
 if __name__ == "__main__":
     with open(sys.argv[1], "rb") as rom:
-        capture(rom, west="--west" in sys.argv[2:])
+        capture(rom, west="--west" in sys.argv[2:], bomb_refill="--bomb-refill" in sys.argv[2:])
