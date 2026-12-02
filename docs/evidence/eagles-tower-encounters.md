@@ -525,8 +525,10 @@ skips indoor maps below $0A. The original
 [D7 instrument completion handler](../../LADX-Disassembly/src/code/entities/bank3.asm#L3504)
 clears `wIsRoosterFollowingLink` after the Organ pickup sequence. The Java
 recording stops at entry. The PyBoy comparison covers gameplay checkpoints
-through the $1D shelf. The Organ sequence and frame-by-frame comparison
-are outside this check.
+through the $1D shelf. The
+[separate D7 follower check](eagles-tower-entrance-route.md#rooster-departure-at-the-organ)
+stages that follower flag at the D7 approach and follows it through the Organ,
+the overworld return and re-entry, and a Java save and reload.
 
 All 11 focused Java tests passed with the English DX v1.0 ROM. Run this
 command from `java/` with the ROM configured.

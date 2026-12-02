@@ -725,6 +725,66 @@ is retained as evidence from the [historical inside-entrance setup](tal-tal-flam
 From `java/`, run
 `./gradlew test --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent' -Pla.rom=/path/to/azle.gbc`.
 
+## Rooster departure at the Organ
+
+The Java and PyBoy checks use the existing D7 inputs with the rooster flag
+set once at setup. Java stages the Bird Key and rooster at the closed tower
+in overworld $0E, then opens it and enters using the existing exterior prefix.
+PyBoy stages the flag and opened layout at the existing indoor entrance
+checkpoint. These setups represent the state at the end of the
+[$17 Bird Key route](eagles-tower-encounters.md#bird-key-cave-exit-through-eagles-tower-entry).
+The D7 recordings keep their existing controller timings.
+
+The follower flag remains set at the instrument room entrance, in the
+Organ award dialog $106, and in the hint dialog $156. Neither engine loads
+rooster entity $D5 in the dungeon. PyBoy 2.8.1 hits the original write at
+[`AfterSirensInstrumentD7` ($03:5E25)](../../LADX-Disassembly/src/code/entities/bank3.asm#L3504)
+after the hint closes, with the Organ awarded and Link still in room $2C.
+Java on `7a5746d2` fails at this boundary because the flag is still set when
+the Organ entity unloads. The D7 instrument completion event now clears it
+on that frame, before the warp loads overworld $0E.
+
+Both runs land at (88,50) with the flag clear and no rooster, then use the
+ladder and real entrance to re-enter D7 with the Organ retained and the flag
+still clear. The Java test also writes progress at the overworld landing
+through the save coordinator, reopens the file, and restores it into a new
+session. It verifies the clear flag, absence of the follower, and all eight
+dungeon progress bytes.
+
+| Checkpoint | Rooster flag | Java frame | PyBoy frame |
+| --- | --- | ---: | ---: |
+| Instrument room $2C | Set | 61126 | 51913 |
+| Organ award dialog $106 | Set | 61301 | 52098 |
+| Hint dialog $156 | Set | 62773 | 53570 |
+| Pickup completes in $2C | Clear | 62868 | 53672 |
+| Overworld $0E, warp settled | Clear | 63021 | 53818 |
+| Tower re-entry $06:$0E | Clear | 63634 | 54431 |
+
+Frames are relative to the staged D7 entrance. The Java count starts after
+the existing 1280-frame exterior prefix.
+
+The input hashes cover the existing dungeon TSV bytes joined in replay
+order through the Organ warp. The Java hash excludes the exterior prefix.
+Both hashes exclude the re-entry inputs `down 38`, `none 250`, `up 75`,
+`none 250`.
+
+| Replay | SHA-256 |
+| --- | --- |
+| Java | `3690d760b3a0c4d4dd004af4590bdf7f46db1c1d834f7f740347a34f489aa682` |
+| English DX v1.0, PyBoy 2.8.1 | `e32bb1bb4c3399cffcd369bdaffd9629587266597e2e74e71a50854f45cb39cc` |
+
+Run the Java check from `java/` and the PyBoy check from the repository root.
+The comparison covers the follower and reward events with separately timed
+dungeon inputs and save persistence in Java. All 52 focused Java tests passed
+across the D7 and Bird Key routes, instrument rewards, and save round trips.
+PyBoy 2.9.0 diverged at the existing Small Key checkpoint even with the
+original setup, so the comparison uses 2.8.1.
+
+```sh
+./gradlew test --tests '*EaglesTowerRouteTest.organCompletionEndsRoosterEscortBeforeWarpAndPersists' -Pla.rom=/path/to/azle.gbc
+python tools/eagles-tower/entrance.py --cards --post-collapse --rooster --rom /path/to/azle.gbc
+```
+
 ## First-pillar impact presentation
 
 A staged English DX v1.0 PyBoy run of `entrance-rom.tsv` reached the room

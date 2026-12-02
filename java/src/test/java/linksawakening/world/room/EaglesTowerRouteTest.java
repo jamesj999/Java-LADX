@@ -1,5 +1,6 @@
 package linksawakening.world.room;
 
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_INSTRUMENT_OF_THE_SIRENS;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_CRYSTAL_SWITCH;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_EVIL_EAGLE;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_GRIM_CREEPER;
@@ -7,8 +8,10 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_HINOX;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_PUSHED_BLOCK;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_ROOSTER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -25,8 +28,10 @@ import linksawakening.app.SessionTestAccess;
 import linksawakening.app.screen.GameplayScreen;
 import linksawakening.app.screen.RoomPictureScreen;
 import linksawakening.rom.RomSymbols;
+import linksawakening.save.SaveRamStore;
 import linksawakening.state.Direction;
 import linksawakening.state.EaglesTowerState;
+import linksawakening.state.FollowerFlags;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
@@ -35,6 +40,7 @@ import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 @RequiresRom
 final class EaglesTowerRouteTest {
@@ -66,6 +72,11 @@ final class EaglesTowerRouteTest {
         replay("shield-after-collapse", true);
     }
 
+    @Test
+    void organCompletionEndsRoosterEscortBeforeWarpAndPersists(@TempDir Path directory) throws Exception {
+        replay("shield-after-collapse", true, directory.resolve("d7.sav"));
+    }
+
     private static boolean roomPillar(RoomEntity entity) {
         return entity.type() == 0xA7 && entity.sourceLoadOrder() >= 0;
     }
@@ -75,6 +86,10 @@ final class EaglesTowerRouteTest {
     }
 
     private static void replay(String branch, boolean outsideStart) throws Exception {
+        replay(branch, outsideStart, null);
+    }
+
+    private static void replay(String branch, boolean outsideStart, Path followerSave) throws Exception {
         var directory = Path.of("../tools/eagles-tower");
         var inputs = new ArrayList<>(Files.readAllLines(directory.resolve("entrance-java.tsv")));
         if (branch.equals("mirror-shield")) {
@@ -108,13 +123,16 @@ final class EaglesTowerRouteTest {
         }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             if (outsideStart) {
-                playExteriorEntrance(game);
+                playExteriorEntrance(game, followerSave != null);
             } else {
-                stage(game, new Warp(1, 6, 0x0E, 80, 124, -1));
+                stage(game, new Warp(1, 6, 0x0E, 80, 124, -1), false);
             }
             var diagnostics = game.diagnostics();
             var rooms = diagnostics.roomSession();
             assertEquals(0x0E, rooms.rooms().currentRoomId());
+            if (followerSave != null) assertRoosterState(rooms, true);
+            int organSlot = -1;
+            int replayFrame = 0;
             boolean mirrorShieldCollected = false;
             for (String line : inputs) {
                 if (line.isBlank() || line.startsWith("#")) continue;
@@ -132,6 +150,21 @@ final class EaglesTowerRouteTest {
                 } else {
                     for (int i = 0; i < frames; i++) {
                         game.headlessFrame();
+                        if (organSlot >= 0) {
+                            int slot = organSlot;
+                            boolean organPresent =
+                                    rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                            .anyMatch(entity -> entity.slot() == slot
+                                                    && entity.type() == ENTITY_INSTRUMENT_OF_THE_SIRENS);
+                            assertRoosterState(rooms, organPresent);
+                            if (!organPresent) {
+                                assertEquals(Warp.CATEGORY_INDOOR, rooms.rooms().mapCategory());
+                                assertEquals(0x2C, rooms.rooms().currentRoomId());
+                                assertFalse(diagnostics.dialogController().isActive());
+                                System.out.printf("D7 Organ completion at replay frame %d%n", replayFrame + i + 1);
+                                organSlot = -1;
+                            }
+                        }
                         if (!inspectImpact) continue;
                         for (var entity :
                                 rooms.rooms().requireActiveRoom().entities().loadedEntities()) {
@@ -164,6 +197,7 @@ final class EaglesTowerRouteTest {
                     assertTrue(flyingRubble, "pillar rubble starts above the floor");
                 }
                 for (String button : buttons) game.headlessButton(button, false);
+                replayFrame += frames;
                 if (fields.length == 2) continue;
 
                 int expectedRoom =
@@ -318,16 +352,27 @@ final class EaglesTowerRouteTest {
                     }
                     case "roof-return-passage" -> assertEquals(
                             0, rooms.rooms().requireActiveRoom().shutterDoorMask());
-                    case "roof-instrument-room" -> assertEquals(
-                            0, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+                    case "roof-instrument-room" -> {
+                        assertEquals(0, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+                        if (followerSave != null) assertRoosterState(rooms, true);
+                    }
                     case "roof-organ" -> {
                         assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
                         assertTrue(diagnostics.dialogController().isActive());
                         assertEquals(0x106, diagnostics.dialogController().romDialogId());
+                        if (followerSave != null) {
+                            assertRoosterState(rooms, true);
+                            organSlot = entities.stream()
+                                    .filter(entity -> entity.type() == ENTITY_INSTRUMENT_OF_THE_SIRENS)
+                                    .findFirst()
+                                    .orElseThrow()
+                                    .slot();
+                        }
                     }
                     case "roof-instrument-hint" -> {
                         assertTrue(diagnostics.dialogController().isActive());
                         assertEquals(0x156, diagnostics.dialogController().romDialogId());
+                        if (followerSave != null) assertRoosterState(rooms, true);
                     }
                     case "roof-instrument-exit" -> {
                         assertEquals(Warp.CATEGORY_OVERWORLD, rooms.rooms().mapCategory());
@@ -336,6 +381,10 @@ final class EaglesTowerRouteTest {
                         assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
                         assertEquals(9, diagnostics.playerState().vitals().maxHearts());
                         assertTrue(diagnostics.headlessState().health() > 0);
+                        if (followerSave != null) {
+                            assertEquals(-1, organSlot);
+                            assertRoosterState(rooms, false);
+                        }
                     }
                     case "mirror-shield-fall" -> assertEquals(
                             2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
@@ -696,13 +745,51 @@ final class EaglesTowerRouteTest {
                     assertEquals(0xDC, RoomNavigationFixture.objectAt(rooms, 0x51));
                 }
             }
-            if (outsideStart) {
+            if (followerSave != null) {
+                verifySavedFollowerProgress(game, followerSave);
+                hold(game, "down", 38);
+                hold(game, "none", 250);
+                assertRoosterState(rooms, false);
+                hold(game, "up", 75);
+                hold(game, "none", 250);
+                assertEquals(Warp.CATEGORY_INDOOR, rooms.rooms().mapCategory());
+                assertEquals(6, rooms.rooms().mapId());
+                assertEquals(0x0E, rooms.rooms().currentRoomId());
+                assertRoosterState(rooms, false);
+                assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+            } else if (outsideStart) {
                 verifyOpenMountainExit(game);
                 verifyTalTalCrossing(game, directory);
                 verifyTurtleRockApproach(game, directory);
             } else if (shieldAfterCollapse) {
                 verifyMountainExitBlocker(game);
             }
+        }
+    }
+
+    private static void assertRoosterState(RoomSession rooms, boolean following) {
+        assertEquals(following, rooms.story().followerFlags().roosterFollowing(), "rooster follower flag");
+        assertTrue(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                .noneMatch(entity -> entity.type() == ENTITY_ROOSTER));
+    }
+
+    private static void verifySavedFollowerProgress(GameSession game, Path path) throws Exception {
+        var context = SessionTestAccess.context(game);
+        var store = SaveRamStore.open(path);
+        store.createNewGame(0, new int[] {1, 0, 0, 0, 0});
+        context.runtime().saves().saveRamStore = store;
+        context.state().screens().selectSaveSlot(0);
+        game.flows().saves().saveCurrentPlayerState();
+
+        var saved = SaveRamStore.open(path).readSlot(0);
+        assertFalse(saved.followerFlags().roosterFollowing());
+        assertArrayEquals(new byte[] {3, 3, 3, 3, 3, 3, 7, 0}, saved.dungeonProgressFlags());
+        try (var reloaded = new GameSession()) {
+            reloaded.initializeHeadlessIntro();
+            reloaded.flows().saves().startSavedGame(saved);
+            var rooms = reloaded.diagnostics().roomSession();
+            assertRoosterState(rooms, false);
+            assertArrayEquals(saved.dungeonProgressFlags(), rooms.dungeon().dungeonProgressFlagsSnapshot());
         }
     }
 
@@ -849,8 +936,8 @@ final class EaglesTowerRouteTest {
         }
     }
 
-    private static void playExteriorEntrance(GameSession game) {
-        stage(game, new Warp(0, 0, 0x0E, 33, 90, -1));
+    private static void playExteriorEntrance(GameSession game, boolean roosterFollowing) {
+        stage(game, new Warp(0, 0, 0x0E, 33, 90, -1), roosterFollowing);
         var diagnostics = game.diagnostics();
         var rooms = diagnostics.roomSession();
         assertEquals(0, towerLayoutStatus(rooms));
@@ -859,6 +946,11 @@ final class EaglesTowerRouteTest {
         hold(game, "none", 650);
         assertEquals(RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED, towerLayoutStatus(rooms));
         assertOpenTowerLadder(rooms);
+        if (roosterFollowing) {
+            assertTrue(rooms.story().followerFlags().roosterFollowing());
+            assertTrue(rooms.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .anyMatch(entity -> entity.type() == ENTITY_ROOSTER));
+        }
 
         hold(game, "down+right", 22);
         hold(game, "right", 38);
@@ -1010,7 +1102,7 @@ final class EaglesTowerRouteTest {
         assertEquals(0x20, rooms.dungeon().indoorBRoomStatusSnapshot()[0x15] & 0x20);
     }
 
-    private static void stage(GameSession game, Warp destination) {
+    private static void stage(GameSession game, Warp destination, boolean roosterFollowing) {
         game.initializeHeadlessNewGame();
         game.openingState().wakeUp(null);
         game.openingState().shield(null);
@@ -1031,6 +1123,15 @@ final class EaglesTowerRouteTest {
         player.ammunition().setBombCount(10);
         var session = diagnostics.roomSession();
         session.dungeon().restoreDungeonProgressFlags(new byte[] {3, 3, 3, 3, 3, 3, 0, 0});
+        if (roosterFollowing) {
+            // Represent the follower state brought to the tower by the Bird Key route.
+            session.story()
+                    .restoreFollowers(
+                            new FollowerFlags(true, 0, false, false),
+                            player.equipmentLevels().powerBraceletLevel(),
+                            destination.destX(),
+                            destination.destY());
+        }
         session.transitions().loadWarpDestination(destination);
         diagnostics.link().position().setRoomEntryRomPosition(destination.destX(), destination.destY());
         diagnostics.link().animation().setDirection(Direction.UP.javaIndex());

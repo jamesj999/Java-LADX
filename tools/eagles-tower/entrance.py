@@ -8,7 +8,7 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def stage_entrance(game):
+def stage_entrance(game, rooster=False):
     game.set_emulation_speed(0)
     game.tick(3800)
     game.button("start", 8)
@@ -34,6 +34,10 @@ def stage_entrance(game):
     game.button("down", 40)
     game.tick(310)
     assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (6, 0x0E, 80, 124)
+    if rooster:
+        # Represent arrival from the Bird Key route, which opened the tower.
+        memory[0xDB7B] = 1
+        memory[0xD80E] |= 0x10
 
 
 def route_inputs(cards, post_collapse=False, mirror_shield=False):
@@ -85,9 +89,16 @@ def verify_collapse(game, frame, duration):
     assert verified == checkpoints.keys()
 
 
-def replay(game, cards=False, post_collapse=False, mirror_shield=False):
+def assert_rooster_state(memory, following):
+    assert memory[0xDB7B] == following
+    assert not any(memory[0xC280 + slot] and memory[0xC3A0 + slot] == 0xD5 for slot in range(16))
+
+
+def replay(game, cards=False, post_collapse=False, mirror_shield=False, rooster=False):
     memory = game.memory
     frame = 0
+    if rooster:
+        assert_rooster_state(memory, True)
     for line in route_inputs(cards, post_collapse, mirror_shield):
         if not line.strip() or line.startswith("#"):
             continue
@@ -332,6 +343,8 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
             assert not memory[0xDBA5] and not memory[0xC19F]
             assert (memory[0xFF98], memory[0xFF99]) == (88, 50)
             assert memory[0xDB44] == 1 and memory[0xDB6B] & 7 == 7 and memory[0xDB5B] == 9
+        if rooster:
+            assert_rooster_state(memory, label != "roof-instrument-exit")
         if label.startswith("mirror-shield-"):
             assert memory[0xD6FB] == 2 and memory[0xDB5A] > 0
             if label != "mirror-shield-fall":
@@ -345,21 +358,55 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
               list(memory[0xDB6F:0xDB73]), entities)
 
 
+def verify_rooster_lifecycle(game):
+    memory = game.memory
+    stage_entrance(game, rooster=True)
+    entrance_frame = game.frame_count
+    clear_frames = []
+
+    def on_rooster_clear(_):
+        # $03:5E25 is the write at the end of SirensInstrumentState2Handler.
+        assert (memory[0xDB7B], memory[0xDBA5], memory[0xFFF7], memory[0xFFF6]) == (1, 1, 6, 0x2C)
+        assert memory[0xDB6B] & 2 and not memory[0xC19F]
+        clear_frames.append(game.frame_count - entrance_frame + 1)
+
+    game.hook_register(3, 0x5E25, on_rooster_clear, None)
+    replay(game, cards=True, post_collapse=True, rooster=True)
+    assert len(clear_frames) == 1
+    print(clear_frames[0], "rooster-clear in $2C")
+
+    for button, duration in (("down", 38), ("up", 75)):
+        game.button_press(button)
+        game.tick(duration)
+        game.button_release(button)
+        game.tick(250)
+        assert_rooster_state(memory, False)
+    assert (memory[0xDBA5], memory[0xFFF7], memory[0xFFF6]) == (1, 6, 0x0E)
+    assert memory[0xDB6B] & 2
+    print(game.frame_count - entrance_frame, "tower re-entry")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True, type=Path)
     parser.add_argument("--cards", action="store_true", help="branch after parking the ball and match the cards")
     parser.add_argument("--post-collapse", action="store_true", help="continue after the cards branch collapses the tower")
     parser.add_argument("--mirror-shield", action="store_true", help="branch after the first-floor switch to collect the Mirror Shield")
+    parser.add_argument("--rooster", action="store_true", help="stage the rooster flag and verify the Organ clears it")
     args = parser.parse_args()
     if args.mirror_shield and (args.cards or args.post_collapse):
         parser.error("--mirror-shield selects a separate entrance branch")
     if args.post_collapse and not args.cards:
         parser.error("--post-collapse requires --cards")
+    if args.rooster and not args.post_collapse:
+        parser.error("--rooster requires --cards --post-collapse")
     game = PyBoy(str(args.rom), window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     try:
-        stage_entrance(game)
-        replay(game, cards=args.cards, post_collapse=args.post_collapse, mirror_shield=args.mirror_shield)
+        if args.rooster:
+            verify_rooster_lifecycle(game)
+        else:
+            stage_entrance(game)
+            replay(game, cards=args.cards, post_collapse=args.post_collapse, mirror_shield=args.mirror_shield)
     finally:
         game.stop(save=False)

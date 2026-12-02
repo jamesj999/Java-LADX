@@ -91,6 +91,12 @@ final class RoomEntityRewards {
                         .afterFourthInstrument(
                                 dependencies.roomState().dungeonProgressFlags()[3] & 255,
                                 followers.playerBraceletLevel()));
+            } else if (completion.mapId() == 0x06) {
+                // AfterSirensInstrumentD7 ($03:5E24), as the pickup ends and queues the exit warp.
+                var followers = dependencies.followers();
+                var state = followers.followingNpcState().withRoosterFollowing(false);
+                followers.followingNpcState(state);
+                loaded.entities().configuration().setFollowingNpcState(state);
             }
         }
     }
