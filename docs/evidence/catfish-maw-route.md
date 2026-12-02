@@ -389,3 +389,64 @@ was completed. A separate branch from command 1091 tried to regain the
 north exit of $91 for the $8F chest and died before reaching it. Neither
 branch established a puzzle or collision defect. The connected replay
 ends at the keyhole, and the complete upper approach is staged evidence.
+
+## Small Key route investigation
+
+The connected route still reaches the locked $8C block at command 1395.
+The replay and its earlier milestones retain the SHA-256 above.
+All three cases of `CatfishMawRouteTest` passed with English DX v1.0 on
+develop `4465d8ed`.
+
+The interrupted Java probe prints `key` from `nightmareKey()` and `keys`
+from `smallKeys()`. In particular, `key1 keys 0` means that Link owns
+the Nightmare Key and has zero Small Keys. Neither recovered attempt
+recorded a Small Key award.
+
+| Java probe | Start after command | Checkpoint | SHA-256 |
+| --- | ---: | --- | --- |
+| [Approach toward $97](../../tools/catfish-maw/small-key-97-approach-probe.txt) | 1180 | The recovered run ends in $9A at (92,102), with 12 health, a closed shutter and zero Small Keys. | `517ed401d0a70198991ead385cfa5126b83e64828721cb35c87e32dc7e775935` |
+| [$81 north-side attempt](../../tools/catfish-maw/small-key-81-probe.txt) | 847 | Link cuts the crystal at cell $23 and reaches (56,48) with eight health. A 35-frame downward push leaves the block at $33 unchanged. The inward push puzzle and its reward remain unresolved. | `022061ff65180d451e926fcfd10bc4c9eae18f6baa7892655569e307e21bfeaa` |
+| [$8C to $A4 detour](../../tools/catfish-maw/small-key-a4-probe.txt) | 1395 | Link enters $A4, descends to (104,94) and moves east. The Goomba's contact takes the last four health units at (104,112) before Link reaches $A5. | `5920334940cef2a399d2f8e1331fa7511f30254be5c4f6c2994248449834c927` |
+
+Each file contains a branch of ordinary input commands following the named
+prefix of the connected replay. The $8F alternative from command 633 used
+Up+B 35, Up 28, Up+B 35, Up 8, Right+A 12, Right+B 35 and Right 40.
+It finished in $8E at (92,19), reaching neither the east doorway nor the
+$8F chest. These checkpoints establish the limits of the attempted paths.
+
+PyBoy with English DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`)
+reproduced the locked-block checkpoint using the first nine upper-approach
+ROM commands followed by Up 50. Java reaches (135,90) and the ROM
+(137,90). Both have object $DE at cell $48, zero Small Keys, Nightmare
+Key flag 1 and dialog $8C.
+
+A separate original-ROM staging redirected the house exit to map $04,
+room $97 at (56,76) with 64 health and zero keys. After Down 20 and a
+100-frame wait to settle the entry, the [chest controls](../../tools/catfish-maw/small-key-97-rom-controls.txt)
+reach (56,58), open the chest at cell $23 ($A0 to $A1), increment the
+Small Key count from zero to one, and display dialog $AA. The Nightmare
+Key flag stays zero. Control SHA-256 is
+`cbb0e6c023442546304c99982485fc1b6781499490918baaed470250db4b32ec`.
+
+The original-ROM run staged with both keys also reproduced Small Key
+consumption in $8C ($DE to $0D), north-door status bit $04 in $8B and
+Slime Eel ($5D) loaded in $85 at the final wait. It used the existing
+upper-approach ROM controls, SHA-256
+`d997375e124a2aadc2984376e33b620b1d81a65ba42e73468554d56cc78f4947`.
+The $97 chest and arena checks begin from separate staged states.
+
+The [timed $94 detour](../../tools/catfish-maw/small-key-94-probe.txt)
+also branches after command 1395. Waiting 120 frames in $A4 lets the
+Goomba move west before Link drops. A second Feather jump at the east
+wall crosses into $A5, and Up+B catches its east ladder to $94 at
+(120,32). The final ten commands test several southward approaches to
+the ledge. Link finishes at (20,48) with four health units and zero
+Small Keys. SHA-256 is
+`b2ba62f968655fe468bf2dabbc20a848412741126a8e290fcdb1608ed7458cd4`.
+
+With the house exit redirected to $04:$94 at (120,32), PyBoy ran those
+same ten commands with the Feather and Hookshot equipped. Enemy contact
+and intermediate positions differed. Both runs ended at (20,48) above
+the ledge, and the ROM still reported event $2B. The connected blocker
+is access to a Small Key source. The tunnel detour now reaches $94
+alive, where the tested southward approaches leave Link above the ledge.
