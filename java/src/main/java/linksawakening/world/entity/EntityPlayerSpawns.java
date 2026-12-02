@@ -494,13 +494,18 @@ public final class EntityPlayerSpawns {
 
     public int spawnMagicPowderSprinkle(int linkEntityX, int linkEntityY, int linkEntityZ, int romDirection) {
         EntitySlotValidation.validateRomDirection(romDirection);
+        int[] xOffsets = {0x0E, -0x0E, 0x00, 0x00};
+        int[] yOffsets = {0x00, 0x00, -0x0C, 0x0C};
+        return spawnMagicPowderEffect(
+                linkEntityX + xOffsets[romDirection], linkEntityY + yOffsets[romDirection], linkEntityZ);
+    }
+
+    int spawnMagicPowderEffect(int x, int y, int z) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
         if (freeSlot < 0) {
             return -1;
         }
 
-        int[] xOffsets = {0x0E, -0x0E, 0x00, 0x00};
-        int[] yOffsets = {0x00, 0x00, -0x0C, 0x0C};
         EntitySpriteDefinition definition =
                 this.slotProperties.spriteDefinitionFor(EntityRomConstants.ENTITY_MAGIC_POWDER_SPRINKLE);
         int variant = definition.supported() ? definition.initialVariant() : -1;
@@ -508,14 +513,14 @@ public final class EntityPlayerSpawns {
                 freeSlot,
                 -1,
                 EntityRomConstants.ENTITY_MAGIC_POWDER_SPRINKLE,
-                (linkEntityX + xOffsets[romDirection]) & 0xFF,
-                (linkEntityY + yOffsets[romDirection]) & 0xFF,
+                x & 0xFF,
+                y & 0xFF,
                 EntityStatus.ACTIVE,
                 definition,
                 variant,
                 0,
                 0,
-                linkEntityZ & 0xFF,
+                z & 0xFF,
                 -1,
                 false);
         this.slots.replace(freeSlot, sprinkle);

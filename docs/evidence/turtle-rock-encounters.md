@@ -1035,21 +1035,62 @@ before clearing the room with no split bats. Java now admits Vire to
 the Rod collision check, keeps BURNING when another member of the Vire
 family updates, and dispatches the ROM burn and post-burn death handlers.
 
-The next Java blocker is the torch key in $46. After `torch-room`, the
-inputs `up 47`, `left+a 56`, `none 130`, `left 14`, `down 1`,
-`none 2`, `a 1`, and `none 38` fire down from (20,59). The shot
-reached (24,102) and stopped at the left torch while both torch objects
-stayed $AB. A separate east-side shot also left both unlit.
-The ROM handles this contact at $03:7CDF–$7D69, changing an unlit torch
-to $AC and advancing the torch event. Java's Rod object handling currently
-covers ice and overworld vegetation. The connected Java recording ends at
-$46 before earning the torch key, reaching the ice route or opening the
-Nightmare Key chest. The staged ice check above and the full original-ROM
-route remain separate evidence.
+Before Rod contact was ported, the down-facing shot from (20,59) reached
+(24,102) and stopped at the left torch. Both objects remained $AB. A
+separate shot on the east side also left both unlit.
 
-Reproduce the connected Java branch from `java/` with the configured
-English DX v1.0 ROM:
+## Java torch key and Nightmare Key
+
+The Rod contact at $03:7CDF–$7D69 spawns a state-one powder effect in a
+free entity slot and sets its slow countdown to $80. The shared torch
+mutation changes $AB to $AC, increments the room trigger and starts the
+GBC palette transition. The fireball continues through the torch. Lit
+torches and contacts gated by a palette or room transition bypass the
+wall check. If the entity slots are full, contact falls through to
+ordinary collision without lighting the torch. The indoor $AC tile
+lookup matches the four redraw bytes at $03:69A2 in column order.
+
+The [Java continuation](../../tools/turtle-rock/nightmare-key-java.tsv)
+starts at `torch-room` and keeps the existing dungeon entrance staging
+and all preceding checkpoints. Link earns both keys from the normal
+chests using controller inputs. The key-side route follows the
+[original ROM recording](../../tools/turtle-rock/nightmare-key-rom.tsv)
+through $50 → $61 → $60 → $39. The same $32 filler directions clear the
+floor puzzle and reveal the Nightmare Key chest. The original-ROM
+Nightmare Key replay was rerun on English DX v1.0 and again set $DBCF to
+1 at (136,58).
+
+| Continuation frame | Room | Java checkpoint |
+| --- | --- | --- |
+| 289 | $46 | Left torch $AC, right torch $AB, chest hidden |
+| 481 | $46 | Both torches $AC, chest revealed, zero small keys |
+| 590 | $46 | Opened chest $A1, one small key, 28 health |
+| 2,928 / 3,903 / 4,314 | $50 / $61 / $60 | Enter each room with one small key |
+| 4,390 | $60 | Cells $43–$46 melted to $04, cells $53–$56 remain $8A |
+| 4,828 | $39 | Arrive from the ice passage with one small key |
+| 5,203 | $38 | Spend the small key entering Cue Ball, 20 health |
+| 6,587 | $38 | Cue Ball defeated, shutters open, 20 health |
+| 7,813 | $32 | Floor filler reveals the chest, Nightmare Key flag clear |
+| 8,049 | $32 | Opened chest $A1, Nightmare Key flag 1 at (136,58), 20 health |
+
+The continuation has 267 input rows. Its normalized SHA-256 is
+`52b5b11d79f24c3f44da408cce563d6f926565f6100a57395cba6aae51113f9e`.
+The joined route, excluding the shared entrance staging, has 55,451
+frames across 2,561 rows and SHA-256
+`a67e228e2c0dfeec776d8bd73866db595c16a1dc45c99dadec356393e72dee5e`.
+Both include checkpoint labels and LF after each input row and omit
+comments and blank rows.
+
+Reproduce from `java/` with the configured English DX v1.0 ROM.
 
 ```sh
-./gradlew test --tests '*TurtleRockVireTest.burnsTheReturningVireAndReachesTheTorchRoom'
+./gradlew test --tests '*TurtleRockVireTest.earnsTheNightmareKeyWithTheMagicRod'
 ```
+
+All 99 focused cases passed across `TurtleRockVireTest`,
+`TurtleRockEncounterTest`, `MagicRodRuntimeTest`,
+`MagicPowderRuntimeTest` and `IndoorTorchPaletteEffectTest`. The opening
+regression completed all 22 checkpoints of `tools/opening/house-route.tsv`
+(SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`)
+and reached overworld $A2 at (88,82) with the shield and 24 health.
+The D8 comparison covers room state, key awards and route progression.

@@ -64,7 +64,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void burnsTheReturningVireAndReachesTheTorchRoom() throws Exception {
+    void earnsTheNightmareKeyWithTheMagicRod() throws Exception {
         replay(true, true, false, true, PostRodRoute.TORCH_ROOM, "west-java.tsv");
     }
 
@@ -531,7 +531,9 @@ final class TurtleRockVireTest {
             switch (fields[2]) {
                 case "rod-warp" -> {
                     assertEquals(0x5D, room.roomId());
-                    assertEquals(InventoryItem.MAGIC_ROD.romValue(), player.inventory().itemA());
+                    assertEquals(
+                            InventoryItem.MAGIC_ROD.romValue(),
+                            player.inventory().itemA());
                 }
                 case "vire-hit", "vire-cooldown-ended" -> {
                     assertEquals(0x57, room.roomId());
@@ -557,12 +559,87 @@ final class TurtleRockVireTest {
                 case "torch-room" -> {
                     assertEquals(0x46, room.roomId());
                     assertEquals(0, diagnostics.headlessState().smallKeys());
+                    replayNightmareKey(game, held);
                     return;
                 }
                 default -> throw new AssertionError(fields[2]);
             }
         }
         throw new AssertionError("Missing torch room checkpoint");
+    }
+
+    private static void replayNightmareKey(GameSession game, List<String> held) throws Exception {
+        var diagnostics = game.diagnostics();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/nightmare-key-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            String checkpoint = fields[2];
+            var state = diagnostics.headlessState();
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            var objects = room.roomObjectsArea();
+            int base = RoomConstants.ROOM_OBJECTS_BASE;
+            int expectedRoom =
+                    switch (checkpoint) {
+                        case "rod-left-torch", "rod-both-torches", "rod-torch-key" -> 0x46;
+                        case "rod-ice-approach50" -> 0x50;
+                        case "rod-ice61" -> 0x61;
+                        case "rod-ice60", "rod-ice-melted" -> 0x60;
+                        case "rod-ice-exit39" -> 0x39;
+                        case "rod-cue-entry", "rod-cue-clear" -> 0x38;
+                        case "rod-room32", "rod-nightmare-chest", "rod-nightmare-key" -> 0x32;
+                        default -> throw new AssertionError(checkpoint);
+                    };
+            assertEquals(expectedRoom, room.roomId(), checkpoint);
+            assertTrue(diagnostics.playerState().vitals().health() > 0, checkpoint);
+            switch (checkpoint) {
+                case "rod-left-torch" -> {
+                    assertEquals(0xAC, objects[base + 0x61]);
+                    assertEquals(0xAB, objects[base + 0x68]);
+                    assertEquals(0x0D, objects[base + 0x28]);
+                }
+                case "rod-both-torches" -> {
+                    assertEquals(0xAC, objects[base + 0x61]);
+                    assertEquals(0xAC, objects[base + 0x68]);
+                    assertEquals(0xA0, objects[base + 0x28]);
+                    assertEquals(0, state.smallKeys());
+                }
+                case "rod-torch-key" -> {
+                    assertEquals(0xA1, objects[base + 0x28]);
+                    assertEquals(1, state.smallKeys());
+                }
+                case "rod-ice-approach50", "rod-ice61", "rod-ice60", "rod-ice-exit39" -> assertEquals(
+                        1, state.smallKeys());
+                case "rod-ice-melted" -> {
+                    for (int column = 3; column <= 6; column++) {
+                        assertEquals(0x04, objects[base + 0x40 + column]);
+                        assertEquals(0x8A, objects[base + 0x50 + column]);
+                    }
+                }
+                case "rod-cue-entry" -> {
+                    assertEquals(0, state.smallKeys());
+                    assertTrue(room.entities().loadedEntities().stream()
+                            .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_CUE_BALL && e.sourceLoadOrder() >= 0));
+                }
+                case "rod-cue-clear" -> {
+                    assertEquals(0, room.shutterDoorMask());
+                    assertTrue(room.entities().loadedEntities().stream()
+                            .noneMatch(e -> e.type() == EntityRomConstants.ENTITY_CUE_BALL));
+                }
+                case "rod-nightmare-chest" -> {
+                    assertEquals(0xA0, objects[base + 0x28]);
+                    assertEquals(0, state.nightmareKey());
+                }
+                case "rod-nightmare-key" -> {
+                    assertEquals(0xA1, objects[base + 0x28]);
+                    assertEquals(1, state.nightmareKey());
+                    return;
+                }
+                default -> {}
+            }
+        }
+        throw new AssertionError("Missing Nightmare Key checkpoint");
     }
 
     private static void replayRodReturn(GameSession game, List<String> held) throws Exception {

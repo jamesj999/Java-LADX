@@ -190,6 +190,55 @@ public final class EntityProjectileController {
         this.magicPowderStep.run(slotState, inputs, timers);
     }
 
+    private boolean torchIgnitionAllowed(int linkMotionState) {
+        return linkMotionState != 0x05
+                && !readTorchPaletteTransitionActive()
+                && !roomVariables.readRoomTransitionActive();
+    }
+
+    private void igniteTorch(RoomEntity effect, int left, int top, int variant) {
+        int slot = effect.slot();
+        if (readTorchPaletteTargetAddress() != 0) {
+            writeTorchPaletteTargetAddress((readTorchPaletteTargetAddress() - 4) & 0xFF);
+            writeTorchPaletteTransitionActive(true);
+        }
+        writeMagicPowderState(slot, 1);
+        physicsTables.writeSlowTransitionCountdown(slot, EntityRomConstants.MAGIC_POWDER_SLOW_TRANSITION_COUNTDOWN);
+        physicsTables.writeSlowTimerInitialized(slot, true);
+        physicsTables.writeEnemyTransitionCountdown(slot, 0);
+        EntitySpriteDefinition torchDefinition = !spriteHandlers.supportsPresentation()
+                ? effect.spriteDefinition()
+                : slotProperties.spriteViews().forMagicPowderTorchState(true);
+        RoomEntity torch = withPositionAndVariant(effect, left, top, variant);
+        slots.replace(slot, withDefinition(torch, torchDefinition, variant));
+        events.magicPowderObject(new MagicPowderObjectRequest(
+                slot, top | (left >>> 4), left, top, MagicPowderObjectAction.IGNITE_TORCH));
+    }
+
+    private ProjectileObjectCollision resolveRodObjectContact(
+            RoomEntity projectile, RoomEntityObjectSample object, int frame, int linkMotionState) {
+        if (!object.sampled()) {
+            return ProjectileObjectCollision.NONE;
+        }
+        if (object.objectId() == EntityRomConstants.OBJECT_TORCH_LIT) {
+            // $03:7CDA skips the wall test for a lit torch.
+            return ProjectileObjectCollision.NONE;
+        }
+        if (indoorRoom && object.objectId() == EntityRomConstants.OBJECT_TORCH_UNLIT) {
+            // $03:7CDF–7D69 attempts ignition before checking wall physics.
+            if (!torchIgnitionAllowed(linkMotionState)) {
+                return ProjectileObjectCollision.NONE;
+            }
+            events.sound(projectile.slot(), projectile.type(), EntityCombatEvent.SoundChannel.NOISE, 0x12);
+            int effectSlot = entityPlayerSpawns.spawnMagicPowderEffect(object.objectLeft(), object.objectTop(), 0);
+            if (effectSlot >= 0) {
+                igniteTorch(slots.get(effectSlot), object.objectLeft(), object.objectTop(), -1);
+                return ProjectileObjectCollision.NONE;
+            }
+        }
+        return projectileObjectCollision(projectile, object, frame, projectile.slot());
+    }
+
     boolean collideMagicPowderWithEntities(RoomEntity sprinkle, int frame) {
         int sourceSlot = sprinkle.slot();
         int sourceVisualY = (sprinkle.y() - sprinkle.z()) & 0xFF;
@@ -962,25 +1011,10 @@ public final class EntityProjectileController {
 
             if (owner.indoorRoom && objectId == EntityRomConstants.OBJECT_TORCH_UNLIT) {
                 // This motion-state check belongs only to GBC torch ignition.
-                if (linkMotionState == 0x05 || owner.readTorchPaletteTransitionActive()) {
+                if (!owner.torchIgnitionAllowed(linkMotionState)) {
                     return false;
                 }
-                if (owner.readTorchPaletteTargetAddress() != 0) {
-                    owner.writeTorchPaletteTargetAddress((owner.readTorchPaletteTargetAddress() - 4) & 0xFF);
-                    owner.writeTorchPaletteTransitionActive(true);
-                }
-                owner.writeMagicPowderState(slot, 1);
-                owner.physicsTables.writeSlowTransitionCountdown(
-                        slot, EntityRomConstants.MAGIC_POWDER_SLOW_TRANSITION_COUNTDOWN);
-                owner.physicsTables.writeSlowTimerInitialized(slot, true);
-                owner.physicsTables.writeEnemyTransitionCountdown(slot, 0);
-                RoomEntity torch = withPositionAndVariant(entity, objectLeft, objectTop, 0);
-                EntitySpriteDefinition torchDefinition = !owner.spriteHandlers.supportsPresentation()
-                        ? entity.spriteDefinition()
-                        : owner.slotProperties.spriteViews().forMagicPowderTorchState(true);
-                owner.slots.replace(index, withDefinition(torch, torchDefinition, 0));
-                owner.events.magicPowderObject(new MagicPowderObjectRequest(
-                        slot, location, objectLeft, objectTop, MagicPowderObjectAction.IGNITE_TORCH));
+                owner.igniteTorch(entity, objectLeft, objectTop, 0);
                 owner.events.sound(
                         slot,
                         EntityRomConstants.ENTITY_MAGIC_POWDER_SPRINKLE,
@@ -1048,6 +1082,7 @@ public final class EntityProjectileController {
         // Absent before initialization or while this reusable execution scratch is inactive.
         private linksawakening.world.entity.RoomEntity entity;
         private int frame;
+        private int linkMotionState;
         private boolean handlerInteractive;
         private boolean timersInteractive;
         private int slot;
@@ -1116,9 +1151,7 @@ public final class EntityProjectileController {
             var resolvedMagicRodFireballMotion =
                     owner.motions.get(MagicRodFireballMotion.class, MagicRodFireballMotion::new);
 
-            objectCollision = !object.sampled()
-                    ? ProjectileObjectCollision.NONE
-                    : owner.projectileObjectCollision(moved, object, frame, slot);
+            objectCollision = owner.resolveRodObjectContact(moved, object, frame, linkMotionState);
             if (objectCollision == ProjectileObjectCollision.UNLOAD) {
                 owner.lifecycle.disableEntityWithoutPersistence(slot);
                 return false;
@@ -1172,6 +1205,7 @@ public final class EntityProjectileController {
             this.index = index;
             this.entity = entity;
             this.frame = frame;
+            this.linkMotionState = inputs.projectileLinkState().motionState();
             this.handlerInteractive = handlerInteractive;
             this.timersInteractive = timersInteractive;
             try {
