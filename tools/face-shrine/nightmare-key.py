@@ -106,7 +106,11 @@ def nightmare_door(game):
     assert (memory[0xD715], memory[0xD716]) == (0xA4, 0xA5)
     play(game, (("up", 90), ("", 90)))
     assert (memory[0xFFF6], memory[0xD715], memory[0xD716], memory[0xDBCF]) == (0xC4, 0x43, 0x44, 1)
-    print("Staged C4 Nightmare door opens and the key remains in inventory")
+    play(game, (("up", 64), ("", 65)))
+    assert memory[0xFFF6] == 0xBC
+    assert any(memory[0xC280 + slot] and memory[0xC3A0 + slot] == 0x5A
+               for slot in range(16))
+    print("Staged C4 Nightmare door opens, retains the key, and leads to Facade in BC")
 
 
 if __name__ == "__main__":

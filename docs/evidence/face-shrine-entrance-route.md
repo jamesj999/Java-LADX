@@ -275,13 +275,41 @@ menu, he equips the Powerful Bracelet on A, clears two pots from the west
 approach, and throws a third north at the chest. At frame 51,639 the chest
 at cell $23 is open ($A1) and the Nightmare Key flag is 1. The same Java
 session runs from the staged Face Shrine entrance through the award. The
-original-ROM chest and door checks below use separate starts. The walk
-from the earned key to the C4 door remains open.
+original-ROM chest and door checks below use separate starts.
 
 The extended basement controller input has SHA-256
 `2e7c0a70279eeef464e6ab783567fafdfe38e2c2a0545c8d818c15e5a4d8a35a`.
 
-## Staged B6 reward and C4 door
+## Connected return attempt from the earned key
+
+The Java replay closes the B6 award dialog, swims west and returns south
+through BE and C6. It enters CD with an empty bomb bag, uses the Powerful
+Bracelet on the pot at cell $17, and collects the bomb at (120,32).
+A round trip through C6 confirms that the pickup stays gone on CD re-entry.
+
+| Java frame | Checkpoint |
+| ---: | --- |
+| 53248 | Back in BE with the earned Nightmare Key |
+| 53423 | Back in C6 |
+| 55175 | Entered CD by the southern water lane |
+| 56663 | Collected one bomb under the CD pot |
+| 57450 | Re-entered CD with one bomb and the pickup still absent |
+| 58239 | Entered D1 from CD with four Wizrobes and one bomb |
+| 59249 | Stopped at D1's west shutter at (20,80), with two Wizrobes and zero bombs |
+
+The single blast defeats the middle two Wizrobes. The west shutter still
+has tiles $39/$3A, and held Left leaves Link in D1. This is the ammo blocker
+for this recording. The return through C4 and the arena rewards remain
+unverified in the connected session.
+
+The fixed return input is `nightmare-return-java.tsv` with SHA-256
+`d707e9109af5e074c624ad3f0fd112a6704ad53c12f7380269b81293a7a4a9d3`.
+The room sequence follows `MapLayout5` in `data/maps/layouts.asm`.
+The CD room stream places the pot at $17 and `IndoorsACDEntities`
+places the bomb beneath it. The D1 room stream defines the west shutter
+at $40 and `IndoorsAD1Entities` places the four Wizrobes.
+
+## Staged B6 reward, C4 door and BC entry
 
 The B6 event byte is $0D. `EntityCheckThrowAtTriggers` at $03:5438 opens the
 chest at $23 when a thrown object collides with closed chest object $A0.
@@ -295,7 +323,10 @@ The Java test dismisses the B6 reward dialog and stages a warp to C4 in
 the same session with the earned key. The PyBoy door check starts separately
 in C4 and stages the key flags. From (80,112), both use 90 frames of north
 input and 90 idle frames. Both change the north door tiles from `A4 A5`
-to `43 44` and stop in C4.
+to `43 44` in C4. A further 64 frames of Up and 65 idle frames cross
+into BC and load Facade. The BC entity stream places Facade as $5A.
+The separate assisted fight, heart and instrument checks are recorded in
+[Face Shrine encounters](face-shrine-encounters.md).
 
 Run the staged ROM checks with
 `python tools/face-shrine/nightmare-key.py --rom /path/to/azle.gbc` in a

@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4AndTheBasementEarnsTheNightmareKey() throws Exception {
+    void entranceThroughB4EarnsTheNightmareKeyAndReturnsToD1() throws Exception {
         replayEntrance(true);
     }
 
@@ -46,6 +46,7 @@ final class FaceShrineRouteTest {
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-return-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-basement-java.tsv")));
+            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/nightmare-return-java.tsv")));
         }
         int carriedB4Keys = branchToB4 ? 1 : 0;
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
@@ -355,6 +356,35 @@ final class FaceShrineRouteTest {
                                 opened ? 1 : 0,
                                 session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
                     }
+                    case "return-be", "return-c6", "return-cd", "cd-bomb-picked-up",
+                            "cd-bomb-stays-collected", "return-d1", "d1-west-shutter-blocked" -> {
+                        int room = switch (fields[2]) {
+                            case "return-be" -> 0xBE;
+                            case "return-c6" -> 0xC6;
+                            case "return-d1", "d1-west-shutter-blocked" -> 0xD1;
+                            default -> 0xCD;
+                        };
+                        assertEquals(room, session.rooms().currentRoomId());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+                        var entities = session.rooms().requireActiveRoom().entities().loadedEntities();
+                        switch (fields[2]) {
+                            case "cd-bomb-picked-up", "cd-bomb-stays-collected" -> {
+                                assertEquals(1, player.ammunition().bombCount());
+                                assertTrue(entities.stream()
+                                        .noneMatch(entity -> entity.type() == EntityRomConstants.ENTITY_DROPPABLE_BOMBS));
+                            }
+                            case "return-d1", "d1-west-shutter-blocked" -> {
+                                boolean arrived = fields[2].equals("return-d1");
+                                assertEquals(0x39, RoomNavigationFixture.objectAt(session, 0x40));
+                                assertEquals(0x3A, RoomNavigationFixture.objectAt(session, 0x50));
+                                assertEquals(arrived ? 1 : 0, player.ammunition().bombCount());
+                                assertEquals(arrived ? 4 : 2, entities.stream()
+                                        .filter(entity -> entity.type() == EntityRomConstants.ENTITY_WIZROBE)
+                                        .count());
+                            }
+                            default -> { }
+                        }
+                    }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(
                             0xD0, session.rooms().currentRoomId());
@@ -454,6 +484,14 @@ final class FaceShrineRouteTest {
                         + session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
         assertEquals(0x44, RoomNavigationFixture.objectAt(session, 0x05));
         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+        press(game, "up", 64);
+        press(game, "none", 65);
+        assertEquals(0xBC, session.rooms().currentRoomId());
+        var facade = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_FACADE)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(18, RoomSessionInspection.loadedRoom(session).entities().enemies().enemyHealth(facade.slot()));
     }
 
     private static void press(GameSession game, String chord, int frames) {
