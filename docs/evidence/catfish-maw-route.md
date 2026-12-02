@@ -102,7 +102,7 @@ Both ROM-backed tests, `CatfishMawRouteTest` and `CatfishMawStalfosTest`, passed
 ## Return after the Hookshot
 
 The Java replay preserves the first 1,057 commands from `79323059`, including
-all four Master Stalfos victories and the Hookshot pickup. The full replay
+all four Master Stalfos victories and the Hookshot pickup. The prefix to the water hole
 contains 1,122 commands and 43,535 input frames, with SHA-256
 `efd42375659e658d68924e46806e0c34ed14295cead216ef1d7727c6e87aaf10`.
 
@@ -121,9 +121,8 @@ The old 1,083-command recording (SHA-256
 ended with Link's death in $91 at (44,58). A staged ROM probe at $91 (44,66)
 with the Feather on B also stayed at X=44 after Right+B for 42 frames.
 The revised Java route takes the west door through $90. The final position
-is inside the dive trigger's ROM bounds at $02:507A–509F. The entrance
-recording ends before B is pressed. The separate water-hole replay below
-covers the dive and key pickup from its own starting position.
+is inside the dive trigger's ROM bounds at $02:507A–509F. The water-hole prefix ends before B is pressed. The staged checks and the
+continuation of the entrance replay are recorded below.
 
 ### Staged checks toward the key and door
 
@@ -187,17 +186,43 @@ existing pre-move position still selecting the object to rewrite.
 - [ROM controls](../../tools/catfish-maw/nightmare-key-rom-controls.txt) contain 21 commands and 1,454 frames. SHA-256 `be90b5e3d2c798a02ab089950090a4a621c46235374f12aef933446e8e0396b8`.
 - [Java controls](../../java/src/test/resources/catfish-maw/nightmare-key-route.txt) contain 25 commands and 2,206 frames. SHA-256 `b20e4e5ccdef10b96b93cdca0b9387b5f3a11c814e951ddbcd0509d5429c8e35`.
 - [PyBoy replay](../../tools/catfish-maw/nightmare-key.py) takes the local ROM path. Run `python tools/catfish-maw/nightmare-key.py /path/to/azle.gbc` from the project root.
-- The ROM-backed `CatfishMawRouteTest` and `HookshotBridgeRuntimeTest` cover the replay and bridge regression. The entrance replay above now reaches the dive location in `$8D`.
+- The ROM-backed `CatfishMawRouteTest` and `HookshotBridgeRuntimeTest` cover the replay and bridge regression. The staged replay starts at the dive location in `$8D`.
 
-## Dive with the earned Hookshot
+## Nightmare Key with the earned Hookshot
 
 Commands 1123 and 1124 press B for one frame and wait for 80 frames.
 From the entrance replay’s earned position (89,83) in $8D, Link arrives
-in $A3 at (89,16) with 8 health and the Hookshot still on A. The extended
-input SHA-256 is `0715c148c0a120dbff585de87e9adab398a36403b86623ce3d7af5acf8253534`.
+in $A3 at (89,16) with 8 health and the Hookshot still on A. The dive prefix
+SHA-256 is `0715c148c0a120dbff585de87e9adab398a36403b86623ce3d7af5acf8253534`.
 
-A follow-up played the independent water-hole recording’s next three
-commands unchanged. Link had 7 health after moving right for 65 frames,
-4 after swimming down for 180, and zero at (22,102) in $A3 during the
-300-frame westward swim. The connected recording stops at the live dive
-arrival. The separate $8D-to-chest verification above starts with 64 health.
+Reusing the staged Java swim controls took two Blooper hits in `$A3`. With
+Right 65 and Down 180, the first hit near (119,16) drained four health
+units over several frames. During Left 300, the Bloopers at (6,114) hit
+Link near (16,107). The remaining health drained by frame 234 of that
+command at (22,102). Down 95 from the dive avoided contact, but trying
+Left from there stopped near (83,63) against the central rock. In `$A2`,
+a separate descent to Y=112 exposed Link to both Bloopers near the base of
+the west ladder.
+
+The connected replay uses the east channel in `$A3` and holds the crossing
+at Y=94 through `$A2`. All checkpoints below retain eight health units.
+The four encounter completion flags and the earned Hookshot persist through
+the chest pickup.
+
+| Commands | Inputs | Java result |
+| --- | --- | --- |
+| 1125–1126 | Right+Down 65, Down 105 | Reached (113,90) in `$A3`. |
+| 1127–1129 | Left 300, wait 45, Left 240 | Entered `$A2` at (134,94) and reached the west ladder approach at (19,94). |
+| 1130 | Up 250 | Climbed to the east stairs of `$86` at (136,26). |
+| 1131–1135 | Left 16, Down 20, A 12, wait 55, Down 61 | Shot south to build the bridge and crossed to (119,105). |
+| 1136–1141 | Left 80, Up 50, Right 2, Up 2, A 12, wait 100 | Opened the chest at (41,58), earned the Nightmare Key and reached dialog `$A9`. |
+
+The full [entrance replay](../../java/src/test/resources/catfish-maw/route.txt)
+contains 1,141 commands and 45,031 input frames. SHA-256
+`017148d6f91e5e78981b33b41d9865596f7a08941e09187a63796330664cb36d`.
+The original-ROM reference covers the water-hole-to-chest segment with its
+own staging and controls.
+
+All eight focused Java tests passed across the route, Master Stalfos and
+Hookshot bridge suites. The staged PyBoy reference also reached the chest
+with object `$A1`, Nightmare Key flag 1 and dialog `$A9`.
