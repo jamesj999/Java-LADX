@@ -306,3 +306,64 @@ checkpoints and covers the slot round trip, fight, and doorway.
 # From java/ with a user-supplied English v1.0 ROM configured
 ./gradlew test --tests '*MamuLessonTest' --tests '*TurtleRockEntranceTest'
 ```
+
+## Connected Signpost Maze replay through Turtle Rock entry
+
+The [Signpost replay](../../java/src/test/java/linksawakening/app/SignpostMamuRouteTest.java)
+uses the original post-tower equipment fixture at the first sign in $C4.
+It pays Mamu 300 rupees, learns Frog’s Song (mask $04 → $05), and keeps
+song index 2 selected through D8 entry. From the first sign onward, the
+replay uses only controller inputs. It needs neither the Angler’s Tunnel
+drain flag nor a rooster.
+
+| Route leg | Java checkpoint |
+| --- | --- |
+| $0A:$BB → $18 → $BB → $BC | The Feather exit lands at (104,18) inside the shelf. Link re-enters $BB, charges the Boots east, and takes $BC’s separate exit to (136,18). |
+| $18 → $19 → $1A → $1B → $1C → $0C → $0B → $0A | Swim below the active waterfall through $1B at Y=92, then climb the $1C ladder to the bridges. |
+| $0A → $09 → $08 → $07 | Climb the henhouse-side ladder and use the Hookshot on each $C8 anchor. Slash the growth at the $07 cave entrance. |
+| $0A:$EE → $ED → $EC → $EB → $EA | Use the $ED stairs and the $EB Hookshot anchor, then exit into $15 at (136,64). |
+| $15 → $14 → $15 → $05 → $04 → $03 → $13 | Use the $14 ladder to reach the upper ridge. Bomb cell $05 in $13 from $BA to $E1 and enter $1F:$FE at (112,124). |
+| $1F:$FE → $EE → $03 | Raise the Mirror Shield from (135,90). The flame is blocked at (135,72) and splits. Link reaches (96,39) at unchanged health and exits to (72,80). |
+| $03 → $02 → $12 → $11 → $10 → $07:$5D | Equip and play the earned song. The sleeping head goes from 1 to 16 HP. Sixteen sword hits set $10’s clear bit $20. Link enters D8 at (80,124) with eight health units and dismisses the title. |
+
+The [Bird Key recording](eagles-tower-encounters.md#staged-room-17-approach-to-bird-key-pickup)
+supplies the shelf exit and the ladder approach. The
+[D7 overland recording](../../tools/eagles-tower/tal-tal-overland-java.tsv)
+supplies the westbound landmarks. The Signpost replay uses waypoints to
+take the $14 ladder without the D7 recording’s death and Continue.
+[IndoorsBBC](../../LADX-Disassembly/src/data/rooms/indoors_b.asm#L5140),
+[MapLayout10](../../LADX-Disassembly/src/data/maps/layouts.asm#L113),
+[Overworld13](../../LADX-Disassembly/src/data/rooms/overworld_a.asm#L872),
+and [IndoorsAEE](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L6463)
+define the corresponding warps and cave adjacency.
+
+Three separately staged PyBoy runs compare gameplay landmarks on English
+DX v1.0. The $17 start has the Bird Key fixture’s following rooster plus
+the Hookshot in inventory, with $2B bit $10 clear. It reproduces both $18
+landings, the swim beneath the undrained waterfall, both Hookshot crossings
+and arrival in $07. The $13 start reproduces the bomb entrance and the
+Mirror Shield block, split and exit from the flame lane at (96,39) without
+damage. Its X alignment in $FE takes 24 Right ticks in this bootstrap.
+The $10 start reproduces all 16 head hits, the clear bit and entry to
+$07:$5D. ROM comparison covers these segments with independent timings.
+
+```sh
+# From java/, with the ROM configured
+./gradlew test --tests '*SignpostMamuRouteTest' --tests '*MamuLessonTest' \
+  --tests '*TurtleRockEntranceTest' --tests '*FlameShooterCaveTest' \
+  --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent'
+
+# From the repository root, with PyBoy
+python tools/rooster/bird-key-from-room-17.py /path/to/azle.gbc --undrained-bridges
+python tools/flame-shooter/overland-entry.py /path/to/azle.gbc
+python tools/flame-shooter/head.py /path/to/azle.gbc
+```
+
+| Input | SHA-256 |
+| --- | --- |
+| Signpost Java replay source | `ecd1a66b170887f52787bf67d9336b1577347f15b7f222e0c67c754ff11327bf` |
+| Shared Java head fight source | `d77a1a9c3ed6ca3dd2e02ef00381af5257a078a3955d1f7b5b67d9479dd18b86` |
+| ROM shelf-to-bridges driver | `48f6b9992b85c227d817f1c4e044af0c61ed886b0dd3caccbed32c8627b91860` |
+| ROM cave entrance and flame crossing driver | `7ab5f5ef4d0ba4a53c37a63adafa0a1de1a21c271956cafbd99e4a9223bdc009` |
+| ROM head driver | `9ab6a47b0f656cccb97e23b73b63ed27c697c46bbf7676b5ddc952670b0d9374` |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |

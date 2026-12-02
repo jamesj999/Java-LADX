@@ -59,41 +59,10 @@ final class TurtleRockEntranceTest {
         try (var game = reopenSlot(save)) {
             // A reload before the fight is won should restore a sleeping head.
             wakeTurtleHead(game);
-            var d = game.diagnostics();
-            int healthBeforeFight = d.playerState().vitals().health();
-            int fragments = 0, lastHealth = 16, hits = 0;
-            int approachUntil = 0;
-            boolean deflected = false;
-            var rooms = d.roomSession();
-            for (int frame = 0; frame < 4200; frame++) {
-                var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
-                var head = entities.stream()
-                        .filter(e -> e.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD && e.sourceLoadOrder() >= 0)
-                        .findFirst()
-                        .orElse(null);
-                if (head == null) break;
-                if (entities.stream()
-                        .anyMatch(
-                                e -> e.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD && e.sourceLoadOrder() < 0))
-                    fragments++;
-                int hp = rooms.entityState().entityHealth(head.slot());
-                if (hp < lastHealth) {
-                    hits++;
-                    lastHealth = hp;
-                }
-                int y = d.link().position().romEntityY();
-                if (hp == 16 && y >= 88) deflected = true;
-                if (frame > 780 && frame % 16 == 0 && y > 76) approachUntil = frame + Math.min(5, y - 75);
-                game.headlessButton("up", frame < approachUntil);
-                game.headlessButton("a", frame > 785 && frame % 16 >= 3 && frame % 16 < 7 && hp > 0);
-                game.headlessFrame();
-            }
-            assertTrue(fragments > 0);
-            assertTrue(deflected, "The armored head knocks Link back before taking damage");
-            assertEquals(16, hits);
-            assertEquals(0x20, rooms.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
-            game.headlessButton("a", false);
-            assertEquals(healthBeforeFight, d.playerState().vitals().health());
+            int healthBeforeFight = game.diagnostics().playerState().vitals().health();
+            defeatAwakenedHead(game);
+            assertEquals(
+                    healthBeforeFight, game.diagnostics().playerState().vitals().health());
             game.flows().saves().saveCurrentPlayerState();
         }
         try (var game = reopenSlot(save)) {
@@ -109,6 +78,42 @@ final class TurtleRockEntranceTest {
             assertEquals(7, rooms.rooms().requireActiveRoom().mapId());
             assertEquals(0x5D, rooms.rooms().requireActiveRoom().roomId());
         }
+    }
+
+    static void defeatAwakenedHead(GameSession game) {
+        var d = game.diagnostics();
+        int fragments = 0, lastHealth = 16, hits = 0;
+        int approachUntil = 0;
+        boolean deflected = false;
+        var rooms = d.roomSession();
+        for (int frame = 0; frame < 4200; frame++) {
+            var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
+            var head = entities.stream()
+                    .filter(e -> e.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD && e.sourceLoadOrder() >= 0)
+                    .findFirst()
+                    .orElse(null);
+            if (head == null) break;
+            if (entities.stream()
+                    .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD && e.sourceLoadOrder() < 0))
+                fragments++;
+            int hp = rooms.entityState().entityHealth(head.slot());
+            if (hp < lastHealth) {
+                hits++;
+                lastHealth = hp;
+            }
+            int y = d.link().position().romEntityY();
+            if (hp == 16 && y >= 88) deflected = true;
+            if (frame > 780 && frame % 16 == 0 && y > 76) approachUntil = frame + Math.min(5, y - 75);
+            game.headlessButton("up", frame < approachUntil);
+            game.headlessButton("a", frame > 785 && frame % 16 >= 3 && frame % 16 < 7 && hp > 0);
+            game.headlessFrame();
+        }
+        assertTrue(fragments > 0);
+        assertTrue(deflected, "The armored head knocks Link back before taking damage");
+        assertEquals(16, hits);
+        assertEquals(0x20, rooms.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
+        game.headlessButton("a", false);
+        game.headlessButton("up", false);
     }
 
     private static void wakeTurtleHead(GameSession game) {

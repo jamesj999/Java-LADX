@@ -1,5 +1,7 @@
 package linksawakening.app;
 
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_FLAME_SHOOTER;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD;
 import static linksawakening.world.room.RoomConstants.ROOM_OBJECTS_BASE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -10,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.FollowerFlags;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
@@ -53,40 +56,8 @@ final class SignpostMamuRouteTest {
             assertTrue(h.entity(0xD5) != null);
             approachMountainCrystal(h, false);
             crossMountainCaves(h, true);
-            // Re-enter the shelf exit to line up the eastbound Boots dash.
-            walk(h, "up", 40);
-            h.frames(100);
-            assertRoom(h, 0x0A, 0xBB);
-            equip(h, InventoryItem.PEGASUS_BOOTS, "b");
-            y(h, 107);
-            walk(h, "right", 1);
-            walk(h, "b", 80);
-            h.frames(65);
-            assertRoom(h, 0x0A, 0xBC);
-            walk(h, "right", 1);
-            walk(h, "b", 47);
-            x(h, 41);
-            walk(h, "down", 30);
-            h.frames(100);
-            assertRoom(h, 0, 0x18);
-            assertEquals(136, h.d().link().position().romEntityX());
-            // Swim east to the long ladder, then return west on the upper bridges.
-            waypoint(h, 0x18, 136, 58);
-            waypoint(h, 0x19, 40, 58);
-            waypoint(h, 0x19, 40, 89);
-            waypoint(h, 0x1A, 120, 89);
-            waypoint(h, 0x1A, 120, 98);
-            waypoint(h, 0x1B, 128, 98);
-            waypoint(h, 0x1C, 56, 98);
-            walk(h, "up", 220);
-            h.frames(70);
-            assertRoom(h, 0, 0x0C);
-            waypoint(h, 0x0C, 56, 101);
-            waypoint(h, 0x0B, 148, 102);
-            walk(h, "left", 50);
-            waypoint(h, 0x0A, 148, 112);
-            h.frames(70);
-            assertRoom(h, 0, 0x0A);
+            crossToEastShelf(h);
+            swimToMountainBridges(h, true);
             waypoint(h, 0x0A, 148, 120);
             waypoint(h, 0x0A, 120, 120);
             walk(h, "up", 24);
@@ -282,7 +253,13 @@ final class SignpostMamuRouteTest {
             travelFromLessonToMountainCrystal(h, postTower);
             if (postTower) {
                 crossMountainCaves(h, false);
-                verifyShelfLimits(h);
+                crossToEastShelf(h, "down");
+                assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x2B] & 0x10);
+                swimToMountainBridges(h, false);
+                traverseWesternMountain(h);
+                enterFlameCave(h);
+                crossFlameStream(h);
+                openAndEnterTurtleRock(h);
             } else {
                 verifyCrystalStopsFeatherJump(h);
             }
@@ -662,23 +639,257 @@ final class SignpostMamuRouteTest {
         x(h, 76);
         walk(h, "down", 25);
         h.frames(100);
-        assertRoom(h, 0, 0x18);
-        assertEquals(104, h.d().link().position().romEntityX());
-        assertEquals(18, h.d().link().position().romEntityY());
+        assertRoutePosition(h, 0, 0x18, 104, 18);
     }
 
-    private static void verifyShelfLimits(TradeSequenceHarness h) {
-        // The C8 obstacle and cliff bound the shelf.
-        walk(h, "down", 40);
-        walk(h, "right", 145);
-        assertRoom(h, 0, 0x18);
-        assertEquals(108, h.d().link().position().romEntityX());
-        walk(h, "left", 145);
-        assertRoom(h, 0, 0x18);
-        assertEquals(68, h.d().link().position().romEntityX());
+    private static void crossToEastShelf(TradeSequenceHarness h, String... bootsCursorMoves) {
+        // Re-enter the shelf exit to line up the eastbound Boots dash.
+        walk(h, "up", 40);
+        h.frames(100);
+        assertRoom(h, 0x0A, 0xBB);
+        equip(h, InventoryItem.PEGASUS_BOOTS, "b", bootsCursorMoves);
+        y(h, 107);
+        walk(h, "right", 1);
+        walk(h, "b", 80);
+        h.frames(65);
+        assertRoom(h, 0x0A, 0xBC);
+        walk(h, "right", 1);
+        walk(h, "b", 47);
+        x(h, 41);
+        walk(h, "down", 30);
+        h.frames(100);
+        assertRoutePosition(h, 0, 0x18, 136, 18);
+    }
+
+    private static void swimToMountainBridges(TradeSequenceHarness h, boolean drainedWaterfall) {
+        // Swim east to the long ladder, then return west on the upper bridges.
+        waypoint(h, 0x18, 136, 58);
+        waypoint(h, 0x19, 40, 58);
+        waypoint(h, 0x19, 40, 89);
+        waypoint(h, 0x1A, 120, 89);
+        if (drainedWaterfall) {
+            waypoint(h, 0x1A, 120, 98);
+            waypoint(h, 0x1B, 128, 98);
+            waypoint(h, 0x1C, 56, 98);
+        } else {
+            // Stay in the swim lane below the active waterfall.
+            waypoint(h, 0x1B, 75, 88);
+            waypoint(h, 0x1B, 75, 92);
+            waypoint(h, 0x1C, 56, 92);
+        }
+        walk(h, "up", 220);
+        h.frames(70);
+        assertRoom(h, 0, 0x0C);
+        waypoint(h, 0x0C, 56, 101);
+        waypoint(h, 0x0B, 148, 102);
+        walk(h, "left", 50);
+        waypoint(h, 0x0A, 148, 112);
+        h.frames(70);
+        assertRoom(h, 0, 0x0A);
+    }
+
+    private static void traverseWesternMountain(TradeSequenceHarness h) {
+        // Climb above the henhouse and hook the $C8 anchors across the two broken bridges.
+        waypoint(h, 0x0A, 148, 122);
+        waypoint(h, 0x0A, 72, 122);
+        waypoint(h, 0x0A, 72, 54);
+        waypoint(h, 0x09, 148, 54);
+        equip(h, InventoryItem.HOOKSHOT, "b", "up", "up");
+        waypoint(h, 0x09, 148, 48);
+        waypoint(h, 0x09, 113, 48);
+        walk(h, "b", 90);
+        waypoint(h, 0x09, 26, 57);
+        waypoint(h, 0x08, 138, 57);
+        waypoint(h, 0x08, 138, 48);
+        walk(h, "left", 16);
+        walk(h, "b", 100);
+        waypoint(h, 0x08, 26, 57);
+        waypoint(h, 0x07, 68, 57);
+        waypoint(h, 0x07, 68, 80);
+        walk(h, "left", 1);
+        walk(h, "a", 20);
+        walk(h, "left", 25);
+        h.frames(65);
+        assertRoutePosition(h, 0x0A, 0xEE, 120, 48);
+
+        // Follow MapLayout10 west and use the $ED stair to pass the wall into $EC.
+        walk(h, "down", 8);
+        walk(h, "left", 180);
+        h.frames(55);
+        assertRoom(h, 0x0A, 0xED);
+        x(h, 72);
+        walk(h, "down", 10);
+        h.frames(65);
+        assertRoutePosition(h, 0x0A, 0xEC, 104, 48);
+        x(h, 20);
+        y(h, 56);
+        walk(h, "left", 105);
+        h.frames(55);
+        assertRoom(h, 0x0A, 0xEB);
+        y(h, 72);
+        x(h, 116);
+        walk(h, "left", 1);
+        walk(h, "b", 100);
+        x(h, 20);
+        y(h, 60);
+        walk(h, "left", 100);
+        h.frames(55);
+        assertRoom(h, 0x0A, 0xEA);
+        y(h, 80);
+        x(h, 104);
+        y(h, 90);
+        x(h, 70);
+        y(h, 112);
+        x(h, 80);
+        walk(h, "down", 32);
+        h.frames(55);
+        assertRoutePosition(h, 0, 0x15, 136, 64);
+    }
+
+    private static void enterFlameCave(TradeSequenceHarness h) {
+        // The ladder in $14 connects the lower trail with the westbound upper ridge.
+        waypoint(h, 0x15, 136, 96);
+        waypoint(h, 0x14, 114, 96);
+        waypoint(h, 0x14, 107, 90);
+        waypoint(h, 0x14, 72, 90);
+        waypoint(h, 0x14, 72, 44);
+        waypoint(h, 0x15, 72, 44);
+        walk(h, "up", 135);
+        h.frames(55);
+        assertRoom(h, 0, 0x05);
+        waypoint(h, 0x04, 116, 106);
+        waypoint(h, 0x04, 116, 88);
+        waypoint(h, 0x04, 52, 88);
+        waypoint(h, 0x04, 52, 104);
+        waypoint(h, 0x03, 120, 104);
         walk(h, "down", 100);
-        assertRoom(h, 0, 0x18);
-        assertEquals(64, h.d().link().position().romEntityY());
+        h.frames(55);
+        assertRoom(h, 0, 0x13);
+
+        equip(h, InventoryItem.BOMBS, "a", "down", "right");
+        waypoint(h, 0x13, 120, 80);
+        waypoint(h, 0x13, 100, 80);
+        waypoint(h, 0x13, 100, 94);
+        waypoint(h, 0x13, 72, 94);
+        waypoint(h, 0x13, 72, 64);
+        waypoint(h, 0x13, 88, 64);
+        waypoint(h, 0x13, 88, 28);
+        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+        assertEquals(0xBA, objects[ROOM_OBJECTS_BASE + 5]);
+        walk(h, "a", 2);
+        h.frames(115);
+        walk(h, "up", 28);
+        h.frames(65);
+        walk(h, "a", 2);
+        h.frames(130);
+        assertRoom(h, 0, 0x13);
+        assertEquals(0xE1, objects[ROOM_OBJECTS_BASE + 5]);
+        walk(h, "up", 30);
+        h.frames(65);
+        assertRoutePosition(h, 0x1F, 0xFE, 112, 124);
+    }
+
+    private static void crossFlameStream(TradeSequenceHarness h) {
+        equip(h, InventoryItem.SWORD, "a");
+        equip(h, InventoryItem.SHIELD, "b", "down");
+        var d = h.d();
+        var session = d.roomSession();
+        var player = d.playerState();
+        assertEquals(2, player.equipmentLevels().shieldLevel());
+        y(h, 90);
+        x(h, 135);
+        assertRoutePosition(h, 0x1F, 0xFE, 135, 90);
+
+        int health = player.vitals().health();
+        boolean blocked = false;
+        boolean split = false;
+        boolean turned = false;
+        h.game.headlessButton("up", true);
+        h.game.headlessButton("b", true);
+        try {
+            for (int frame = 0; frame < 650; frame++) {
+                h.frames(1);
+                assertEquals(health, player.vitals().health());
+                assertEquals(0, player.vitals().subtractHealthBuffer());
+                if (session.rooms().currentRoomId() != 0xEE) continue;
+                assertRoom(h, 0x1F, 0xEE);
+                boolean recoil = d.link().status().ignoringContactCollisions();
+                if (recoil && !blocked) {
+                    assertRoutePosition(h, 0x1F, 0xEE, 135, 72);
+                    blocked = true;
+                }
+                split |= session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .filter(e -> e.type() == ENTITY_FLAME_SHOOTER
+                                        && e.spriteDefinition().address()
+                                                == RomSymbols.Unknown046SpriteVariants.address())
+                                .count()
+                        >= 2;
+                if (!turned && d.link().position().romEntityY() <= 38 && recoil) {
+                    h.game.headlessButton("up", false);
+                    h.game.headlessButton("left", true);
+                    turned = true;
+                }
+                if (turned && d.link().position().romEntityX() <= 96) {
+                    assertTrue(blocked && split);
+                    assertRoutePosition(h, 0x1F, 0xEE, 96, 39);
+                    return;
+                }
+            }
+            throw new AssertionError("Flame stream crossing did not finish: " + d.headlessState());
+        } finally {
+            h.game.headlessButton("up", false);
+            h.game.headlessButton("left", false);
+            h.game.headlessButton("b", false);
+        }
+    }
+
+    private static void openAndEnterTurtleRock(TradeSequenceHarness h) {
+        walk(h, "left", 100);
+        walk(h, "down", 32);
+        walk(h, "left", 100);
+        walk(h, "up", 24);
+        h.frames(61);
+        assertRoutePosition(h, 0, 0x03, 72, 80);
+        walk(h, "down", 33);
+        walk(h, "left", 120);
+        h.frames(50);
+        assertRoom(h, 0, 0x02);
+        walk(h, "left", 48);
+        walk(h, "down", 110);
+        assertRoom(h, 0, 0x12);
+        // Break the Like Like grab before heading west.
+        walk(h, "b", 60);
+        walk(h, "left", 160);
+        assertRoom(h, 0, 0x11);
+        walk(h, "left", 215);
+        h.frames(80);
+        assertRoom(h, 0, 0x10);
+
+        waypoint(h, 0x10, 88, 64);
+        waypoint(h, 0x10, 88, 81);
+        walk(h, "up", 1);
+        equip(h, InventoryItem.OCARINA, "b", "up", "up");
+        var session = h.d().roomSession();
+        var progress = h.d().playerState().progression();
+        var head = h.entity(ENTITY_TURTLE_ROCK_HEAD);
+        assertNotNull(head);
+        assertEquals(1, session.entityState().entityHealth(head.slot()));
+        assertEquals(0, session.dungeon().overworldRoomStatusSnapshot()[0x10] & 0x20);
+        assertEquals(5, progress.ocarinaSongFlags());
+        assertEquals(2, progress.selectedSongIndex());
+        h.press("b");
+        assertTrue(session.transitions().ocarinaPlaying());
+        h.frames(1);
+        assertEquals(16, session.entityState().entityHealth(head.slot()));
+        TurtleRockEntranceTest.defeatAwakenedHead(h.game);
+        assertNull(h.entity(ENTITY_TURTLE_ROCK_HEAD));
+        waypoint(h, 0x10, 88, h.d().link().position().romEntityY());
+        walk(h, "up", 120);
+        h.frames(180);
+        assertRoutePosition(h, 0x07, 0x5D, 80, 124);
+        assertTrue(h.d().headlessState().dialog());
+        h.finishDialog(0);
+        assertFalse(h.d().headlessState().dialog());
     }
 
     private static void assertRoom(TradeSequenceHarness h, int map, int room) {

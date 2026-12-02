@@ -50,7 +50,7 @@ def play(game):
     assert position() == (1, 0x1F, 0xFE, 112, 124), position()
     print("cave entrance", position())
     hold("up", 34)
-    hold("right", 23)
+    hold("right", 24)
     assert position() == (1, 0x1F, 0xFE, 135, 90), position()
     approach(game, 2, True, stop_at_crossing=True)
 

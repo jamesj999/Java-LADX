@@ -1,4 +1,7 @@
-"""Replay Bird Key pickup and the return to the eastern mountain shelf in English DX v1.0."""
+"""Replay the mountain route in English DX v1.0.
+
+Usage: python bird-key-from-room-17.py ROM [--undrained-bridges]
+"""
 import io
 import sys
 
@@ -7,7 +10,7 @@ from pyboy import PyBoy
 from checkpoints import observe
 
 
-def play(game):
+def play(game, undrained_bridges=False):
     memory = game.memory
 
     def hold(button, frames, settle=1):
@@ -45,7 +48,9 @@ def play(game):
     memory[0xDB7B], memory[0xDB43] = 1, 2
     memory[0xDB02], memory[0xDB03] = 8, 3
     memory[0xDB0C] = 1
-    memory[0xD82B] = 0x10
+    memory[0xD82B] = 0 if undrained_bridges else 0x10
+    if undrained_bridges:
+        memory[0xDB04] = 6  # Hookshot, two cursor slots after the Boots.
     hold("down", 15, 281)
     assert position()[2:] == (0x17, 56, 64), position()
 
@@ -125,7 +130,7 @@ def play(game):
     assert position()[2] == 0x19, position()
     move("right", 0xFF98, 40)
     move("down", 0xFF99, 89)
-    # Swim east past the drained Angler's Tunnel waterfall to the long ladder.
+    # Swim east to the Angler's Tunnel waterfall.
     for room in (0x1A, 0x1B):
         game.button_press("right")
         for _ in range(300):
@@ -137,6 +142,11 @@ def play(game):
         assert position()[2] == room, position()
     for button, frames in (("right", 120), ("down", 12), ("right", 100)):
         hold(button, frames, 70)
+    if undrained_bridges:
+        assert memory[0xD82B] & 0x10 == 0
+        hold("right", 150, 70)
+        assert position() == (0, 0, 0x1C, 49, 92), position()
+        print("Undrained waterfall crossed", position())
     move("right", 0xFF98, 56)
     hold("up", 220, 70)
     assert position()[2] == 0x0C, position()
@@ -147,6 +157,39 @@ def play(game):
     hold("left", 50)
     hold("left", 100, 70)
     assert position()[2] == 0x0A, position()
+    if undrained_bridges:
+        print("Westbound bridge approach", position())
+        move("down", 0xFF99, 122)
+        move("left", 0xFF98, 72)
+        move("up", 0xFF99, 54)
+        hold("left", 110, 80)
+        assert position()[2] == 0x09, position()
+        for button in ("start", "down", "b", "start"):
+            hold(button, 8, 80)
+        assert memory[0xDB00] == 6
+        move("up", 0xFF99, 48)
+        move("left", 0xFF98, 113)
+        hold("left", 1)
+        hold("b", 2, 90)
+        assert position() == (0, 0, 0x09, 25, 48), position()
+        print("First Hookshot crossing", position())
+        move("down", 0xFF99, 57)
+        hold("left", 35, 70)
+        assert position()[2] == 0x08, position()
+        move("left", 0xFF98, 138)
+        move("up", 0xFF99, 48)
+        move("left", 0xFF98, 122)
+        hold("left", 1)
+        hold("b", 2, 90)
+        assert position() == (0, 0, 0x08, 21, 48), position()
+        print("Second Hookshot crossing", position())
+        move("right", 0xFF98, 26)
+        move("down", 0xFF99, 57)
+        hold("left", 100, 80)
+        assert position()[2] == 0x07, position()
+        print("Western ridge", position(), "HP", memory[0xDB5A])
+        return
+
     hold("down", 8)
     move("left", 0xFF98, 120)
     hold("up", 24, 100)
@@ -243,6 +286,6 @@ if __name__ == "__main__":
                  ram_file=io.BytesIO(bytes(0x8000)))
     try:
         game.set_emulation_speed(0)
-        play(game)
+        play(game, "--undrained-bridges" in sys.argv[2:])
     finally:
         game.stop(save=False)

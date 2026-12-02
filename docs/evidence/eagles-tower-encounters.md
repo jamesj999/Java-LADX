@@ -323,11 +323,10 @@ and a Feather jump. The $17 north seam also reached $07's lower ledge,
 where upward travel at X=104 and X=120 stopped at Y=106, below the
 entrance to the proven westbound cave.
 
-The connected Signpost replay therefore ends on the $18 shelf. The
-existing Eagle’s Tower exterior route still reaches the western approach
-and sleeping head. The paid-song entrance test and separate ROM head
-probe still reach $07:$5D. A continuous Signpost-to-western-mountains
-and D8 connection remains open.
+At this checkpoint the connected Signpost replay ended on the $18 shelf.
+The Eagle’s Tower exterior replay reached the sleeping head separately.
+The [later Signpost replay](tal-tal-flame-shooter.md#connected-signpost-maze-replay-through-turtle-rock-entry)
+continues from the same fixture through to $07:$5D.
 
 The [PyBoy cave driver](../../tools/flame-shooter/post-d7-cave.py)
 stages $17 at (56,64) with a level-one sword and Feather, then runs
