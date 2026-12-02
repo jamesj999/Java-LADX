@@ -865,11 +865,59 @@ The Java and ROM inputs started with different room histories. The local
 comparison establishes a fatal approach in both runs and leaves room
 behavior differences unresolved. No production mechanics changed.
 
-The northern water crossing, $8C keyhole and $05:$D4 entry remain open
-for this connected route. The separate keyhole and entry evidence is in
-[Face Shrine entrance](dungeon-puzzle-entities.md#face-shrine-entrance).
+The connected continuation and staged original-ROM entrance comparison follow below.
 
 - Return suffix SHA-256 `5136f0fe134a3723b91f7c6a2ebf3568e3833e1e98652a093da34cbe6bef6025`
 - Unchanged Southern Face Shrine input SHA-256 `b2482d035e0ebe5f414736af18f21b4bfafe33304de28a809ea8c460b99f4214`
 - Unchanged Knight finish input SHA-256 `887b1bcce0303e61c5ff848fc0b2948078443a7eb3c94b16d5d60483e801cffe`
 - English DX v1.0 ROM SHA-256 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`
+
+### Eastern shore return and staged D6 approach
+
+The Java continuation starts at the live $BF endpoint above. It takes the
+western open column of the $BF–$AF seam at X=21, cuts through the bushes,
+then uses the north opening of $AF at X=56. `OverworldBF` and `OverworldAF`
+in the ROM room streams show those openings. The replay uses the Boots to
+cross $9F west into $9E. The health recovered through normal Continue
+inputs in the preceding ruins segment carries forward through the same
+session.
+
+| Continuation frame | Checkpoint |
+| ---: | --- |
+| 171 | $AF at (21,106) |
+| 411 | $9F at (56,122) |
+| 523 | $9E at (149,110) after the westward dash |
+| 789 | $9E at (120,90), with four health units, the earned Face Key, Hookshot, Flippers and Wind Marimba |
+
+The first probe held B+Left from $9F at (56,97) and died before crossing.
+The dash from Y=110 crossed safely. At $9E the first attempt to walk
+north from the east corner ended at zero health. The retained input
+re-crosses the seam and uses an upward dash to reach Y=90. From the last
+live checkpoint, an additional Up 25 ended at (126,96) with zero health.
+Another Continue recovered 40 health at $AC on the first probe. Repeating
+the ruins controls from that restart died in $BE. The connected endpoint
+is the last live $9E checkpoint. A separately staged ROM probe at $9E
+(149,110) with Boots and full health used Right 4, A+Up 80, Left 28 and
+Up 25. It reached Y=90 and finished at (146,90) with 68 health of 72,
+showing different contact and movement with the staged room history.
+
+The original-ROM entrance verifier starts independently in the water
+south of $9D's Armos island with the Face Key, Flippers and Hookshot.
+`Overworld9D` supplies the $C6 stairs at cell $22 and the warp to
+$1F:$F1. Swimming up the island stair and waking the Armos at (40,48)
+opens access to that warp. The replay continues west into $F0, hooks
+across the gap at Y=80, and exits through the ladder to $9C at (88,16).
+The two $8C approaches branch from $9C. X=120 reaches the keyhole from
+the south and sets $8C status bit $10. Link returns to $9C, lines up at
+X=56 and re-enters $8C on the doorway side. The raised entrance then
+warps him to $05:$D4 at (80,93) by the final checkpoint, with 48 health
+and the key retained. It uses controller input after the house exit
+staging. The Java entrance test independently checks the opening flag
+and D6 warp from staged positions.
+
+The connected route case and both `FaceShrineEntranceTest` cases passed.
+The staged verifier passed on English DX v1.0 with PyBoy 2.8.1. Run it with
+`/tmp/ladx-dungeon-py312/bin/python tools/catfish-maw/face-shrine-approach.py --rom /path/to/azle.gbc`.
+
+- Connected Java continuation SHA-256 `ecc444a224ca82637045e6748085a7b51e64b3754952aacb4c3eb052decae668`
+- Staged ROM inputs SHA-256 `1b748253f2ea24d1d900948a02b339becdd1ce1746d6fe1161008ade8f93f7e8`
