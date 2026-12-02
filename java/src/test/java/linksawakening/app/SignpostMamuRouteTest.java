@@ -262,98 +262,8 @@ final class SignpostMamuRouteTest {
             // Start at the first sign with the traversal items already collected.
             game.debugTeleport(new Warp(0, 0, 0xC4, 88, 122, -1));
             replayFirstFourSigns(h);
-            // Clear the landing rock so Link can line up the return shot.
-            x(h, 56);
-            lift(h, "up", "down");
-            y(h, 229);
-            walk(h, "right", 2);
-            h.press("a");
-            h.frames(65);
-            assertTrue(coordinate(h, true) > 130, () -> h.d().headlessState().toString());
-
-            x(h, 136);
-            y(h, 208);
-            x(h, 104);
-            y(h, 192);
-            x(h, 72);
-            y(h, 176);
-            x(h, 56);
-            y(h, 64);
-            x(h, 40);
-            faceSign(h, 58, 0xAB);
-
-            // Follow the upper passage to reach the sixth sign from below.
-            x(h, 72);
-            y(h, 34);
-            x(h, 215);
-            y(h, 62);
-            x(h, 200);
-            faceSign(h, 58, 0xA9);
-
-            x(h, 216);
-            y(h, 208);
-            x(h, 200);
-            faceSign(h, 202, 0xAB);
-
-            x(h, 280);
-            faceSign(h, 202, 0xAA);
-
-            x(h, 296);
-            y(h, 176);
-            x(h, 280);
-            y(h, 80);
-            faceSign(h, 74, 0xAC);
-
-            x(h, 184);
-            y(h, 64);
-            x(h, 136);
-            y(h, 80);
-            x(h, 120);
-            faceSign(h, 74, 0xA9);
-
-            x(h, 136);
-            y(h, 112);
-            x(h, 120);
-            faceSign(h, 106, 0xAB);
-
-            x(h, 216);
-            y(h, 122);
-            x(h, 264);
-            faceSign(h, 106, 0xA9);
-
-            x(h, 248);
-            y(h, 192);
-            lift(h, "right", "left");
-            x(h, 264);
-            faceSign(h, 186, 0xAC);
-
-            x(h, 216);
-            y(h, 160);
-            x(h, 40);
-            y(h, 192);
-            x(h, 24);
-            faceSign(h, 186, 0xAE);
-
-            x(h, 40);
-            y(h, 156);
-            x(h, 136);
-            walk(h, "down", 30);
-            h.frames(100);
+            replayRemainingSignsAndLesson(h, false, 0, 5);
             var session = h.d().roomSession();
-            assertEquals(
-                    0x11, session.rooms().mapId(), () -> h.d().headlessState().toString());
-            assertEquals(0xFB, session.rooms().currentRoomId());
-            walk(h, "left", 56);
-            h.game.headlessButton("up", true);
-            assertTrue(h.runUntilDialog(80), () -> h.d().headlessState().toString());
-            h.game.headlessButton("up", false);
-            expect(h, 0xDC, 1);
-            expect(h, 0xDD, 2100);
-            assertEquals(0, player.wallet().rupees());
-            expect(h, 0xDF, 150);
-            expect(h, 0xE0, 20);
-            assertEquals(5, player.progression().ocarinaSongFlags());
-            assertEquals(2, player.progression().selectedSongIndex());
 
             h.press("start");
             h.frames(80);
@@ -428,6 +338,120 @@ final class SignpostMamuRouteTest {
         lift(h, "left", "right");
         x(h, 40);
         faceSign(h, 234, 0xAA);
+    }
+
+    static void replayRemainingSignsAndLesson(
+            TradeSequenceHarness h, boolean fundedApproach, int expectedRupees, int expectedSongFlags) {
+        var player = h.d().playerState();
+        // Clear the landing rock so Link can line up the return shot.
+        x(h, 56);
+        lift(h, "up", "down");
+        y(h, 229);
+        walk(h, "right", 2);
+        h.press("a");
+        h.frames(65);
+        assertTrue(coordinate(h, true) > 130, () -> h.d().headlessState().toString());
+
+        x(h, 136);
+        if (fundedApproach) {
+            // Stay east of the Bush Crawler until the shallow-water lane.
+            y(h, 176);
+            x(h, 104);
+            y(h, 160);
+        } else {
+            y(h, 208);
+            x(h, 104);
+            y(h, 192);
+            x(h, 72);
+            y(h, 176);
+        }
+        x(h, 56);
+        y(h, 64);
+        x(h, 40);
+        faceSign(h, 58, 0xAB);
+
+        // Follow the upper passage to reach the sixth sign from below.
+        x(h, 72);
+        y(h, 34);
+        x(h, 215);
+        y(h, 62);
+        x(h, 200);
+        faceSign(h, 58, 0xA9);
+
+        x(h, 216);
+        y(h, 208);
+        x(h, 200);
+        faceSign(h, 202, 0xAB);
+
+        if (fundedApproach) {
+            // Recover from the Zol's recoil before crossing to the next sign.
+            h.frames(13);
+            x(h, 221);
+            y(h, 202);
+            h.press("right");
+            h.press("a");
+            h.frames(40);
+        }
+        x(h, 280);
+        faceSign(h, 202, 0xAA);
+
+        x(h, 296);
+        y(h, 176);
+        x(h, 280);
+        y(h, 80);
+        faceSign(h, 74, 0xAC);
+
+        x(h, 184);
+        y(h, 64);
+        x(h, 136);
+        y(h, 80);
+        x(h, 120);
+        faceSign(h, 74, 0xA9);
+
+        x(h, 136);
+        y(h, 112);
+        x(h, 120);
+        faceSign(h, 106, 0xAB);
+
+        x(h, 216);
+        y(h, 122);
+        x(h, 264);
+        faceSign(h, 106, 0xA9);
+
+        x(h, 248);
+        y(h, 192);
+        lift(h, "right", "left");
+        x(h, 264);
+        faceSign(h, 186, 0xAC);
+
+        x(h, 216);
+        y(h, 160);
+        x(h, 40);
+        y(h, 192);
+        x(h, 24);
+        faceSign(h, 186, 0xAE);
+
+        x(h, 40);
+        y(h, 156);
+        x(h, 136);
+        walk(h, "down", 30);
+        h.frames(100);
+        var session = h.d().roomSession();
+        assertEquals(0x11, session.rooms().mapId(), () -> h.d().headlessState().toString());
+        assertEquals(0xFB, session.rooms().currentRoomId());
+        walk(h, "left", 56);
+        h.game.headlessButton("up", true);
+        assertTrue(h.runUntilDialog(80), () -> h.d().headlessState().toString());
+        h.game.headlessButton("up", false);
+        expect(h, 0xDC, 1);
+        expect(h, 0xDD, 2100);
+        assertEquals(expectedRupees, player.wallet().rupees());
+        expect(h, 0xDF, 150);
+        expect(h, 0xE0, 20);
+        assertEquals(expectedSongFlags, player.progression().ocarinaSongFlags());
+        assertEquals(2, player.progression().selectedSongIndex());
+        assertEquals(expectedRupees, player.wallet().rupees());
+        assertTrue(player.vitals().health() > 0);
     }
 
     private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h, boolean postTower) {

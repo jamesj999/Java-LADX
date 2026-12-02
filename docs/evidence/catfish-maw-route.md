@@ -2370,12 +2370,66 @@ from `$D5`, then equips the earned Bracelet to clear the rock by sign four.
 The joined checkpoint has 358 rupees, song flags `$02`, and Manbo's Mambo
 selected. At that health, the existing eastbound return over the `$D4`
 pit and a trial that turned west eight pixels farther north both ended
-with zero health before sign five. The funded replay ends after sign four.
-The separate staged Java tests still cover all fourteen signs and the
-paid lesson. The funded lesson and rooster revival remain open.
+with zero health before sign five. The low-health replay ends after sign four.
 
 ```sh
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.readsFirstFourMazeSignsWithEarnedCatfishMawFunds' \
   --tests '*SignpostMamuRouteTest')
+```
+
+### Heart detour and the funded lesson
+
+The purchase branch shares the original joined D5 setup and inputs
+through approach frame 31,740, at `$00:$A0 (108,15)`. The
+[heart detour](../../java/src/test/resources/catfish-maw/mamu-maze-hearts.txt)
+lifts the three bushes in cells `$26`, `$25` and `$24` with the
+Bracelet and collects the [room's buried hearts](../../LADX-Disassembly/src/data/entities/overworld.asm#L753).
+Link returns to the same position with 40 health, up from 16, and 358
+rupees. The longer visit changes the enemy phase on the approach.
+At the original input stream's frame 39,542 in `$A4`, the branch uses a
+[shorter path past the Octoroks](../../java/src/test/resources/catfish-maw/mamu-maze-a4.txt).
+It rejoins the original pit crossing at `$B4 (120,15)` with 36 health.
+The approach and crossing recordings used by the eight-health sign-four
+test retain their original hashes.
+
+| Recording | Commands | Frames | File SHA-256 | Two-column input SHA-256 |
+| --- | ---: | ---: | --- | --- |
+| A0 heart detour | 30 | 519 | `4928de065199d0f17f4b09580af37d8c9c0756c3500b780925db39b5327aaccf` | `e255c4ab1bb349b4e3ab8d32f8bf3f56e6765932b9efffc24acaaae966f2e926` |
+| A4 replacement | 8 | 298 | `0295d19d8a2d40a3f7536a53556fbe759aa0ec8cb9fb2a17e04f34b55337a3f5` | `56d91b40e6b661124f4c9d7b99212c767a4db882f0017af83c3cf331870d27a1` |
+
+The original crossing ends at `$C4 (82,122)` on this branch. Three more
+Right frames line Link up below sign one at (88,122). The combined
+`buttons frames` stream from the funded D5 exit through that alignment
+contains 610 commands and 41,263 frames. Its SHA-256 is
+`41ea11671197de546456aac9f5803fd67e0815fc0566021e1929d5c3c8d5c82a`.
+
+The healed branch reaches sign four with 32 health. Link uses the
+original eastbound Hookshot crossing, then heads north on the east side
+of `$D4` and crosses west along the shallow-water lane. In `$D5` he
+recovers from the Zol's knockback after sign seven before lining up for
+sign eight. The subsequent waypoints and lesson run in the shared
+[Signpost replay](../../java/src/test/java/linksawakening/app/SignpostMamuRouteTest.java).
+The integrated Java source has SHA-256
+`da496e0f8016da92c51b2329e38dfc5c74be026f05299c1d8aa32f4ae6cb88ed`.
+
+The connected test reads all fourteen signs, enters `$11:$FB` through the
+revealed stairs, and accepts Mamu's offer. The wallet falls from 358 to 58.
+After the award and farewell, the wallet remains at 58, song flags are
+`$03` (Manbo's Mambo and the Frog's Song of Soul), and the selected song is
+the Frog's Song at index 2. All inputs after the original D5 setup are
+ordinary controller inputs.
+
+The English DX v1.0 reference evidence covers the staged pit crossing
+above, the sign dialogs and stair trigger, and the lesson offer,
+performance and song award. The funded replay is an uninterrupted Java
+session from the joined D5 setup through the purchase.
+[Staged signs and stairs](eagles-tower-encounters.md#signpost-maze-entrance-to-mamu)
+· [Staged lesson](eagles-tower-encounters.md#learning-the-frogs-song-from-mamu).
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.learnsFrogsSongWithEarnedCatfishMawFunds' \
+  --tests '*CatfishMawRouteTest.readsFirstFourMazeSignsWithEarnedCatfishMawFunds' \
+  --tests '*SignpostMamuRouteTest.carryFrogsSong*')
 ```

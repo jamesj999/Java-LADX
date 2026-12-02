@@ -1,0 +1,10 @@
+# Replace the approach tail after frame 39542 in overworld $A4 at (120,15).
+# Pass the Octoroks on the west side of the approach, then line up at $B4 (120,15).
+down 17
+left 32
+down 64
+down 48
+right 26
+down 48
+- 55
+right 8

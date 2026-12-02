@@ -1,0 +1,32 @@
+# Insert after approach frame 31740, on entering overworld $A0 at (108,15).
+# Lift the three bushes east to west, collect their hearts, then return to (108,15).
+- 55
+down 17
+left 4
+down+a 8
+up+a 12
+- 25
+a 1
+- 30
+down 24
+up 16
+left 16
+- 1
+down+a 8
+up+a 12
+- 25
+a 1
+- 30
+down 24
+up 24
+left 16
+- 1
+down+a 8
+up+a 12
+- 25
+a 1
+- 30
+down 24
+up 16
+right 36
+up 17

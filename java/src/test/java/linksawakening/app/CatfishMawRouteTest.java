@@ -138,6 +138,11 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.MAZE_SIGNS);
     }
 
+    @Test
+    void learnsFrogsSongWithEarnedCatfishMawFunds() throws Exception {
+        replayEntrance(RouteEnd.MAMU_LESSON);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
@@ -146,7 +151,8 @@ final class CatfishMawRouteTest {
         ROOSTER_GRAVE,
         MAMU_FUNDS,
         MAMU_FUNDS_EARNED,
-        MAZE_SIGNS
+        MAZE_SIGNS,
+        MAMU_LESSON
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -844,7 +850,8 @@ final class CatfishMawRouteTest {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
                         if (end == RouteEnd.MAMU_FUNDS
                                 || end == RouteEnd.MAMU_FUNDS_EARNED
-                                || end == RouteEnd.MAZE_SIGNS) {
+                                || end == RouteEnd.MAZE_SIGNS
+                                || end == RouteEnd.MAMU_LESSON) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1133,15 +1140,20 @@ final class CatfishMawRouteTest {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            if (end == RouteEnd.MAZE_SIGNS) {
-                                replayFundedMazeApproach(h);
-                                replayFundedMazeCrossing(h);
+                            if (end == RouteEnd.MAZE_SIGNS || end == RouteEnd.MAMU_LESSON) {
+                                boolean withLesson = end == RouteEnd.MAMU_LESSON;
+                                replayFundedMazeApproach(h, withLesson);
+                                replayFundedMazeCrossing(h, withLesson);
                                 SignpostMamuRouteTest.replayFirstFourSigns(h, "left");
                                 assertEquals(358, player.wallet().rupees());
                                 assertEquals(2, player.progression().ocarinaSongFlags());
                                 assertEquals(1, player.progression().selectedSongIndex());
                                 assertRoutePosition(h, 0, 0xD4, 40, 106);
-                                assertEquals(8, player.vitals().health());
+                                if (withLesson) {
+                                    SignpostMamuRouteTest.replayRemainingSignsAndLesson(h, true, 58, 3);
+                                } else {
+                                    assertEquals(8, player.vitals().health());
+                                }
                             }
                             return;
                         }
@@ -1208,15 +1220,33 @@ final class CatfishMawRouteTest {
         assertEquals(2, player.progression().ocarinaSongFlags());
     }
 
-    private static void replayFundedMazeApproach(TradeSequenceHarness h) throws Exception {
+    private static void replayFundedMazeApproach(TradeSequenceHarness h, boolean withLesson) throws Exception {
         var player = h.d().playerState();
         var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-maze-approach.txt");
         assertNotNull(route);
         try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            int approachFrame = 0;
             for (String line; (line = reader.readLine()) != null; ) {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 var fields = line.split(" ", 3);
                 play(h, fields[0] + " " + fields[1]);
+                approachFrame += Integer.parseInt(fields[1]);
+                if (withLesson && approachFrame == 31_740) {
+                    assertRoutePosition(h, 0, 0xA0, 108, 15);
+                    assertEquals(16, player.vitals().health());
+                    replayMazeDetour(h, "mamu-maze-hearts.txt");
+                    assertRoutePosition(h, 0, 0xA0, 108, 15);
+                    assertEquals(40, player.vitals().health());
+                    assertEquals(358, player.wallet().rupees());
+                }
+                if (withLesson && approachFrame == 39_542) {
+                    assertRoutePosition(h, 0, 0xA4, 120, 15);
+                    replayMazeDetour(h, "mamu-maze-a4.txt");
+                    assertRoutePosition(h, 0, 0xB4, 120, 15);
+                    assertEquals(36, player.vitals().health());
+                    assertEquals(358, player.wallet().rupees());
+                    break;
+                }
                 if (fields.length == 2) continue;
                 switch (fields[2]) {
                     case "dive" -> assertRoutePosition(h, 0x11, 0xC1, 80, 89);
@@ -1232,7 +1262,17 @@ final class CatfishMawRouteTest {
         assertTrue(player.vitals().health() > 0);
     }
 
-    private static void replayFundedMazeCrossing(TradeSequenceHarness h) throws Exception {
+    private static void replayMazeDetour(TradeSequenceHarness h, String recording) throws Exception {
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/" + recording);
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (!line.isBlank() && !line.startsWith("#")) play(h, line);
+            }
+        }
+    }
+
+    private static void replayFundedMazeCrossing(TradeSequenceHarness h, boolean withLesson) throws Exception {
         var player = h.d().playerState();
         var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-maze-crossing.txt");
         assertNotNull(route);
@@ -1251,7 +1291,13 @@ final class CatfishMawRouteTest {
                     case "hookshot" -> assertEquals(
                             InventoryItem.HOOKSHOT.romValue(),
                             player.inventory().itemA());
-                    case "first-sign" -> assertRoutePosition(h, 0, 0xC4, 88, 122);
+                    case "first-sign" -> {
+                        if (withLesson) {
+                            assertRoutePosition(h, 0, 0xC4, 82, 122);
+                            play(h, "right 3");
+                        }
+                        assertRoutePosition(h, 0, 0xC4, 88, 122);
+                    }
                     default -> throw new IllegalArgumentException("Unknown maze crossing checkpoint: " + fields[2]);
                 }
                 assertEquals(358, player.wallet().rupees());
