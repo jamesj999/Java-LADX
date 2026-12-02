@@ -94,8 +94,10 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   Cue Ball, and solves both glint rooms. Link rides the Thwomp to the ladder
   and earns the Nightmare Key, defeats Angler Fish and collects the Surf Harp.
   [Route and original-ROM checkpoints](evidence/anglers-tunnel-interior-route.md)
-- From the D5 entrance, a Java controller replay defeats the first Master
-  Stalfos, reads his note and reaches the second Stalfos in $92. [Catfish’s Maw route](evidence/catfish-maw-route.md)
+- From the D5 entrance, a Java controller replay defeats the first three Master
+  Stalfos encounters. After crossing the fireball room into $8A, Link turns back,
+  uses Continue, and reaches the third fight in $84 through the northern rooms.
+  [Catfish’s Maw route](evidence/catfish-maw-route.md)
 - From the D6 entrance, Java and the ROM clear the three Wizrobes in $D3,
   open the 50-rupee chest, earn the Powerful Bracelet, and defeat Smasher
   en route to $C3. Java continues through the flying-tile key and the $BB

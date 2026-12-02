@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class CatfishMawRouteTest {
     @Test
-    void defeatsSecondMasterStalfosAndCrossesFireballRoom() throws Exception {
+    void defeatsThirdMasterStalfosAfterCrossingFireballRoom() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -82,12 +82,45 @@ final class CatfishMawRouteTest {
                         case 506 -> assertEquals(0xA6, room);
                         case 522 -> assertEquals(0x89, room);
                         case 523 -> assertEquals(8, player.vitals().health());
+                        case 534 -> {
+                            assertEquals(0x8A, room);
+                            assertEquals(4, player.vitals().health());
+                        }
+                        case 538 -> {
+                            assertEquals(0xA1, room);
+                            assertEquals(40, player.vitals().health());
+                        }
+                        case 637 -> assertEquals(0x88, room);
+                        case 643 -> assertEquals(0x87, room);
+                        case 695, 705, 710, 716, 721 -> {
+                            assertEquals(0x84, room);
+                            var boss = h.entity(0x5F);
+                            assertNotNull(boss);
+                            int expectedHealth =
+                                    switch (command) {
+                                        case 695 -> 255;
+                                        case 705 -> 254;
+                                        case 710 -> 190;
+                                        case 716 -> 189;
+                                        default -> 125;
+                                    };
+                            assertEquals(
+                                    expectedHealth,
+                                    h.d().roomSession().entityState().entityHealth(boss.slot()));
+                        }
+                        case 698 -> assertEquals(0x112, h.d().dialogController().romDialogId());
+                        case 722 -> assertEquals(0x113, h.d().dialogController().romDialogId());
                         default -> {}
                     }
                 }
             }
-            assertEquals(0x8A, h.d().roomSession().rooms().currentRoomId());
-            assertEquals(4, player.vitals().health());
+            assertEquals(0x84, h.d().roomSession().rooms().currentRoomId());
+            assertNull(h.entity(0x5F));
+            assertEquals(8, player.vitals().health());
+            var status = h.d().roomSession().dungeon().indoorARoomStatusSnapshot();
+            for (int room : new int[] {0x95, 0x92, 0x84}) {
+                assertEquals(0x20, status[room] & 0x20);
+            }
         }
     }
 }

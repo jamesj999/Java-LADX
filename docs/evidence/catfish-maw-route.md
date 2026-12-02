@@ -2,7 +2,7 @@
 
 The Java replay starts at map `$04`, room `$A1` with a post-D4 inventory, eight hearts, flippers, medicine and Manbo's Mambo. All movement, equipment swaps, attacks and interactions after setup use controller input.
 
-The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 427 commands from `0c7ec8c4`, defeats the second Master Stalfos and crosses the fireball room into `$8A` by controller input. It contains 534 commands and 17,667 frames. Its SHA-256 is `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`.
+The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 534 commands from `bbaa95ec` through the second Master Stalfos victory and the fireball room exit into `$8A`. That prefix records 17,667 input frames and has SHA-256 `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`. The extended replay defeats the third Master Stalfos in `$84`. It records 726 commands and 25,122 input frames and has SHA-256 `f8e815ab6f6b0c6b84049d4bf8545ff1efb103dd498bc291d09640999f751780`.
 
 | Command | Observed Java milestone |
 | --- | --- |
@@ -40,7 +40,7 @@ Both checks used English DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`) in PyB
 
 The earlier 523-command Java run reached `$89` with half a heart after the `$91` return crossing. A southern attempt collected the rupee under the pot at (40,112), then a `$7D` fireball killed Link near (38,112). The northern attempts targeted the heart under the pot at (136,32). They lifted the first pot, then lost the remaining 4 health units to a fireball before reaching the heart. In one repeatable attempt, the northern path reached (109,32) with 4 health units and a fireball at (115,42). Up for 8 frames reached (109,26) with full remaining health, then Right for 16 ended at (108,26) with zero health. Controller Continue recovered at the dungeon entrance with 40 health units. That recovery attempt reached `$9D` with 8 health units and did not return to `$89`. That recording stopped at the last live checkpoint before these attempts. The observed blocker is health and routing through `$89`. The probes did not establish a Java defect that prevents traversal.
 
-The disassembly checks the earlier encounter flags before initializing the third and fourth fights in `$84` and `$80` (`03:48C7`), and the final drop's pickup path awards the Hookshot (`03:648F`). The connected replay reached neither encounter and did not earn the Hookshot. The ROM-backed `CatfishMawRouteTest`, `CatfishMawStalfosTest` and `MainOpeningRouteTest` passed. The staged Java fight test exercises the final reward independently of the connected route.
+The disassembly checks the earlier encounter flags before initializing the third and fourth fights in `$84` and `$80` (`03:48C7`), and the final drop's pickup path awards the Hookshot (`03:648F`). The staged Java fight test exercises the final reward independently of the connected route.
 
 The opening house replay passed all 22 checkpoints, collected the shield and exited to overworld room `$A2` with 24 health units. Its input SHA-256 is `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`. The separate sword replay died in overworld room `$E0` at frame 5,852. The runtime, opening capture driver and opening inputs match `0c7ec8c4`.
 
@@ -56,4 +56,23 @@ crossed into $8A. At the final input the ROM had 60 health units and was
 still scrolling. The inlet to the passage and the two health totals differ.
 The western ROM recording has SHA-256
 `abadbc2d6d5978dfc91dfb06af3e4c208719c4b4b3d05f7a8cef816905c526c6`.
-The shutters in $8A and the route to the third Master Stalfos remain open.
+
+## Third Master Stalfos
+
+Link turns back west from `$8A`. A fireball in `$89` takes the last half-heart, and the controller's Continue option restarts Link at the dungeon entrance with five hearts. The replay retains both earned encounter flags. It heads back north through `$A0 → $9F → $9D → $9A → $95 → $96`, then takes `$91 → $8E → $88 → $87 → $84`. The fourth encounter and Hookshot remain beyond this replay.
+
+| Command | Observed Java milestone |
+| --- | --- |
+| 535–538 | Returned to `$89`, died, then continued at `$A1` with 40 health units. |
+| 585 | Reentered `$95` with the first encounter already cleared. |
+| 611 | Collected the heart under the pot in `$96` and reached 12 health units. |
+| 633–637 | Entered `$8E`, jumped north twice with the Feather and entered `$88` at (74,122). |
+| 643–693 | Entered `$87`, collected the northeast pot heart and cleared two Zols with the sword and the third with a bomb. |
+| 695, 698 | Entered `$84` with eight health units and reached the third encounter intro (`$112`). |
+| 705, 710 | Struck from the west and bombed the first collapse. Boss HP went from 255 to 254 to 190. |
+| 716, 721 | Repeated the sword strike and bomb. Boss HP went to 189 and then 125. |
+| 722, 726 | Advanced the defeat dialog (`$113`) and watched Master Stalfos flee. Link stayed in `$84` with eight health units. All three rooms carry defeat bit `$20`. |
+
+A staged PyBoy check on English DX v1.0 started at `$04:$8E` (74,125) with the Feather equipped. It used the same four commands as Java at 634–637, with no further state writes. Both engines landed at (74,90) after the first jump and reached `$88` at (74,122). Right for 11 frames moved Java to (85,122) and left the ROM at (74,122). This comparison verifies the north crossing from `$8E`. The continuation through `$88` and the third fight were replayed in Java.
+
+The ROM-backed `CatfishMawRouteTest`, `CatfishMawStalfosTest` and `MainOpeningRouteTest` each passed with English DX v1.0.
