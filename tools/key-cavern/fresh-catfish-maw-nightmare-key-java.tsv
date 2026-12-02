@@ -1,0 +1,192 @@
+# Append to the complete fresh-file Catfish’s Maw Hookshot recording.
+
+# Dismiss the actual Hookshot award and play Manbo’s Mambo to return to $A1.
+a 1 60
+a 1 60
+a 1 60
+a 1 60
+start 1 85
+down 1 3
+right 1 40
+b 1 40
+start 1 85
+b 1 650
+
+# Equip Feather on A and Sword on B. The first approach falls in $A0.
+start 1 85
+down 1 4
+up 1 4
+left 1 4
+up 1 4
+a 1 4
+b 1 4
+start 1 85
+up 22 0
+left 175 0
+left+a 20 0
+left 135 0
+up 19 0
+left 320 61
+
+# Continue and take the north door in $9F through $9D to $9A.
+none 360 0
+a 1 250
+up 22 0
+left 175 0
+left+a 20 0
+left 135 0
+up 19 0
+left room=0x9f 60
+left 18 0
+up+b* 130 0
+left+b* 140 0
+left 7 0
+up+a room=0x9d 45
+up+b* 100 0
+up+b* 140 0
+up room=0x9a 45
+
+# Clear the $9A shutter and reach $96 with four health.
+left x=74 0
+up+b* 200 0
+left 24 0
+down+b* 108 0
+up+b* 103 0
+left+b* 85 0
+up+b* 125 0
+right+b* 160 0
+down 320 1
+right+b* 140 0
+left+b* 125 0
+down+b* 160 0
+left+b* 105 0
+down+b* 120 0
+right+b* 110 0
+up+b* 120 0
+left 320 1
+up+b* 105 0
+right+b* 140 0
+left+b* 115 0
+up+b* 105 0
+right+b* 180 0
+down+b* 100 0
+up y=28 0
+left x=80 0
+up room=0x95 55
+up y=82 0
+right room=0x96 60
+
+# The heart detour ends in a fatal hit. Continue with the Hookshot and bomb.
+right+b* 100 0
+right+b* 145 0
+up+b* 61 0
+start 1 85
+down 1 3
+down 1 3
+a 1 4
+b 1 4
+start 1 85
+a 1 45
+left 33 0
+up+a 12 0
+up+b 34 0
+right 33 0
+down 24 0
+none 360 0
+a 1 250
+start 1 85
+a 1 4
+b 1 4
+start 1 85
+start 1 85
+a 1 4
+b 1 4
+start 1 85
+
+# Retry through $9A and reach $91 through $95 and $96.
+up 22 0
+left 175 0
+left+a 20 0
+left 135 0
+up 19 0
+left room=0x9f 60
+left 18 0
+up+b* 130 0
+left+b* 140 0
+left 7 0
+up+a room=0x9d 45
+up+b* 100 0
+up+b* 140 0
+up room=0x9a 45
+up+b* 200 0
+left 24 0
+down+b* 108 0
+up+b* 103 0
+left+b* 85 0
+up+b* 125 0
+right+b* 160 0
+right+b* 148 0
+down+b* 145 0
+up+b* 120 0
+up y=26 0
+left x=80 0
+up room=0x95 55
+up y=82 0
+right room=0x96 60
+right+b* 100 0
+up+b* 95 0
+right x=56 0
+up room=0x91 65
+
+# Jump across $91 and pass the spike traps in $90 to reach $8D.
+up 38 0
+right+a 37 0
+up+a 36 0
+up 5 0
+up+a 26 0
+up 8 0
+left+a 42 0
+left 15 0
+up 29 0
+left 70 0
+left+a 34 0
+left 31 0
+up 8 0
+left 14 0
+left+a 14 0
+down+b 7 0
+up+right 6 0
+up 22 0
+left 29 0
+up 80 0
+
+# Equip the earned Hookshot and align over the water hole.
+start 1 85
+a 1 4
+b 1 4
+start 1 85
+up+right 55 0
+right x=89 0
+up y=83 0
+
+# Dive and swim the east channel in $A3, then cross $A2 at Y=94.
+b 1 80
+right+down 65 0
+down 105 0
+left 300 0
+none 45 0
+left 240 0
+up 250 0
+
+# Build the south Hookshot bridge and open the Nightmare Key chest.
+left 16 0
+down 20 0
+a 12 0
+none 55 0
+down 61 0
+left 80 0
+up 50 0
+right 2 0
+up 2 0
+a 12 0
+none 100 0

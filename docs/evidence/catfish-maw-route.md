@@ -1513,3 +1513,60 @@ timing. The [original-ROM comparison](face-shrine-encounters.md) used a
 separately staged fight with health replenishment. It covers the five-hit
 damage sequence, heart drop and instrument award. The joined D5-to-D6
 inputs and timing were verified in Java only.
+
+## Fresh-file continuation to the Nightmare Key
+
+Append the [Nightmare Key input suffix](../../tools/key-cavern/fresh-catfish-maw-nightmare-key-java.tsv)
+after the fresh Hookshot pickup. The suffix adds 171 commands and 14,969
+input frames. It starts at the actual award in `$04:$80` and uses
+controller input throughout.
+
+Link dismisses the pickup dialog and plays Manbo’s Mambo to return to
+`$A1`. Enemy contact in `$A0` ends the first approach. Continue restores
+40 health and retains the Hookshot, all four Master Stalfos completion
+flags, and one bomb. The next attempt clears the `$9A` north shutter and
+reaches `$96` with four health. The detour toward the heart at (104,64)
+ends in a fatal hit. After another Continue, Link defeats the final
+Stalfos in `$9A` from the upper east lane and reaches `$96` with 32
+health. The successful approach takes the north door into `$91`, jumps
+across its pits, and uses the west exit to `$90` and its north exit to
+`$8D`. The crossing starts at (89,83), matching the earlier entrance
+replay’s dive position. Link keeps all 24 health units from the dive
+through the chest.
+
+| Input frames completed | Connected Java checkpoint |
+| ---: | --- |
+| 664,273 | Hookshot award at (101,64) in `$80`, with eight health and one bomb. |
+| 665,426 | Mambo returns Link to `$A1` at (80,124). |
+| 666,991 / 673,145 | Continue restores 40 health at `$A1` on each retry. |
+| 676,203 / 676,767 | Cross the `$9A` north shutter into `$95`, then reach `$91` through `$96`, with 32 health. |
+| 677,318 / 677,746 | Enter `$8D` at (34,111), then equip the Hookshot on A and swim to (89,83). |
+| 677,827 / 678,297 | B dives into `$A3` at (89,16). The east channel leads west into `$A2` at (134,94). |
+| 678,832 | Climb the west ladder into `$86` at (136,26). Chest object `$22` is `$A0` and the key flag is clear. |
+| 678,935 / 678,996 | The south shot sets `$27–$67` to bridge tile `$9D`, leaving `$17` as floor `$0D`. Link crosses to (119,105). |
+| 679,242 | Open the chest from (41,58). Chest object `$22` is `$A1`, the Nightmare Key flag is 1, and dialog `$A9` is open. The four encounter flags, earned Hookshot, 24 health and one bomb remain. |
+
+The Java trace matches the existing Hookshot trace byte for byte through
+its first 664,273 rows. The focused ROM-backed
+`CatfishMawRouteTest.reachesNightmareKeyFromWaterHole` also passed.
+
+```sh
+cat "$hookshot_route" tools/key-cavern/fresh-catfish-maw-nightmare-key-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/nightmare-key")
+```
+
+| Recording | SHA-256 |
+| --- | --- |
+| Nightmare Key Java input suffix | `0c7cbfdf88bf173d3da773398f1ba28c49198733ee1073b2862de38c24e8ccb4` |
+| Full Java input | `7f4b5701e0ec2e951b4ff6a9d0d3d5d7ac72b220dc0a45906655eff46c2b862e` |
+| Full Java trace | `ace1abb72f3f0fb2779bb2897280c5cc3305abecde6e2d5d61e1af2f73b77da7` |
+
+The [PyBoy reference](../../tools/catfish-maw/nightmare-key.py) was rerun
+on English DX v1.0. It redirects the house exit into `$8D` and stages
+the equipment, flippers and health. Its separate controller sequence
+confirms the dive, underwater room order, east stair landing, bridge
+tiles, and `$A1` chest object with key flag 1 and dialog `$A9`. The
+comparison covers those checkpoints from the staged water hole. The
+fresh-file return from the Hookshot award and frame timing are covered
+only by the Java replay.
