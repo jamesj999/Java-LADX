@@ -307,7 +307,7 @@ The CD room stream places the pot at $17 and `IndoorsACDEntities`
 places the bomb beneath it. The D1 room stream defines the west shutter
 at $40 and `IndoorsAD1Entities` places the four Wizrobes.
 
-## Connected D1 clear, BD refill and CA shutter
+## Connected D1 clear, BD refill and CA-to-CB crossing
 
 The revised C7 inputs replace four A presses with one idle frame each.
 The resulting fight places seven bombs instead of ten and clears both
@@ -329,20 +329,48 @@ did collect the heart beneath the opposite pot.
 | 58126 | All four Wizrobes defeated after one miss and two blasts that each caught a pair | 0 |
 | 58507 | Crossed the west shutter into D0 | 0 |
 | 59284 | Collected the CC heart after lifting the east pot | 0 |
-| 61583 | Jumped with Roc's Feather to collect the BD floating refill | 10 |
-| 62680 | Reached CA from C3 with the Nightmare Key | 10 |
-| 62952 | Stopped at the closed CA east shutter at (140,110) with a quarter-heart | 10 |
+| 61133 | Jumped with Roc's Feather to collect the BD floating refill | 10 |
+| 62230 | Reached CA from C3 with the Nightmare Key and 10 health units | 10 |
+| 62730 | All four hiding Zols gone after sword attacks, with 6 health units | 10 |
+| 63657 | Crossed CA’s east shutter into CB with 2 health units and the Wizrobe active | 10 |
 
 The dungeon layout and room streams give C6 exits to BE, CD and C7.
 There is no west doorway from C6 to C5. The replay takes D1 west to D0,
 returns north through the previously opened CC gate and bombed wall, then
 uses the Smasher warp round trip to cross C5 and reach BD. The BD basement
 stairs lead through DB and DA back to C3. Link takes C3's south exit to CA.
-The CA east shutter gates the route through CB to C4. On this replay the
-tractor and Zols made the quarter-heart approach fail. A further 100 Right
-frames ended at zero health in CA. The saved replay stops before those
-frames, with the earned Nightmare Key and ten bombs. It has yet to reach
-CB, C4 or Facade.
+
+The shorter return from CC through C5 preserves four more quarter-hearts
+than the previous pot detour. In CA, the sword route kills all four hiding
+Zols. The east door’s object at $59 still reads $3B at frame 62730, so the
+replay confirms the shutter by crossing it into CB after the door delay.
+CB is the first remaining blocker. From the saved endpoint, equip bombs
+on A by opening the menu (Start 8, idle 90), moving right three slots
+(one frame each, separated by one idle frame), pressing A for one frame
+and closing it (idle 8, Start 8, idle 60). Right+B 63, Right 30, Up+B 38,
+Right 39 and A 1 place a bomb at (91,60). Up+B 24 and Right 22 leave
+Link at zero health by frame 63995 with the Wizrobe and bomb still active.
+Stopping 13 frames earlier on the approach, planting at (78,60), and
+retreating left also ended at zero health. A west-side approach and a bomb
+placed farther west at (44,57) likewise failed to clear the Wizrobe.
+An alternate CA exit attempt also lost four health units to the tractor.
+
+PyBoy on English DX v1.0 confirmed the corresponding outcomes using local
+staged snapshots. In CA, a sword clear left the tractor active and changed
+the east shutter objects to $0B/$0C. Right 40, Down+Right 55, Right 70,
+idle 65, Down+Right 10, Right 100 and idle 65 crossed to CB.
+A separately staged CB run with Feather on A, bombs on B and the Nightmare
+Key used two bombs, killed the Wizrobe and opened the north doorway to
+$43/$44. The inputs were Right 32, B+Up 8, A+Up 48, Right 24, B+Right 48,
+A+Right 32, B+Left 32, A+Right 24, B+Right 128 and B+Up 48. From its clear checkpoint at (19,104), A+Up 36, Right 18,
+A+Up 26, Right 82, Up 33, Left 38, Up 115 and idle 65 reached C4.
+Up 100 and idle 65 reached BC with Facade ($5A) active. The staged ROM
+runs establish room outcomes, with no end-to-end ROM replay from the D6
+entrance through these rooms. The saved Java route ends at CB arrival.
+
+Local CA and CB clear snapshots have SHA-256
+`67896cd1c7dc23b06dbef04221765754b70a5d65e07a5f05bb2ed5a240a6e76e` and
+`36627b792d214b33bf8e129e800b6f4325081430a026b213f9f7e45c71237344`.
 
 The relevant ROM sources are `MapLayout5`, the room streams `IndoorsACA`
 and `IndoorsACB`, and the B7, BF, BD, CC and CD entity streams. BD's
@@ -350,10 +378,13 @@ floating source at (72,64) grants ten bombs by the same variant rule as
 B7. D1's floating item has variant five and grants arrows.
 
 `FaceShrineRouteTest` replays these inputs from the existing staged
-entrance in one Java session. The revised input hashes use SHA-256.
+entrance in one Java session. The focused class passed all three tests. Input hashes use SHA-256.
 
+- `entrance-java.tsv` `33d371914b167262b79bd32e42f5b679181b791d37dce0e611c04b9c12d03f3a`
+- `b4-java.tsv` `bb6585a0bd01bcadd0367a4b25c565dc64e58a51e154b53fd7197466657ad4da`
+- `b4-return-java.tsv` `481117ff0f9acaff8f8d93c0ceaea0da42e3c3426c1d0fc825037dc02cd57f59`
 - `b4-basement-java.tsv` `96187981e11142fe4a550012873470aac2b8901872c7f954240cf3e39d36c40d`
-- `nightmare-ammo-java.tsv` `43a05e86337ac975bcd8521b7b78dee48392bf3ae1749d072b3b0185ef272276`
+- `nightmare-ammo-java.tsv` `1b4048c160b2a7bba33bab40dc128a7c1d09f461a50fbec49362fdda0534abe1`
 
 The PyBoy verifier was rerun on English DX v1.0. It confirmed the staged
 B4 drop, the C6 key spend and controller route to the B6 award, and the

@@ -211,38 +211,9 @@ none 1
 a 1
 down 40 cc-heart
 
-# Probe the west pot for bombs, then leave through the open north passage.
-up 20
-left 80
-down 10
-a 3
-up+a 24
-none 1
-a 1
-down 50
-left 44
-up 4
-a 3
-down+a 24
-none 1
-a 1
-up 19
-a 3
-down+a 24
-none 1
-a 1
-up 34
-down 18
-right 8
-a 3
-left+a 24
-none 1
-a 1
-right 34
-right 26
-up 157
-none 60 c5-return
-
+left+b 40
+up 125
+none 65 c5-return
 # Use the Smasher warp round trip to bypass the pits at the south end of C5.
 start 8
 none 90
@@ -341,9 +312,55 @@ down+right+b 88
 right 15
 down 125 ca-arrived
 
-# Reach the east shutter before the tractor and Zols deplete the last quarter-heart.
-right 28
-down 35
-right+b 130
-none 45
-down+right+b 34 ca-east-blocked
+
+# Equip the sword and clear CA while retaining the bomb refill.
+start 8
+none 90
+right 1
+none 1
+right 1
+none 1
+a 1
+none 8
+start 8
+none 32
+down+a+b 20
+right 15
+left+a 20
+left+b 20
+down+a 20
+right 16
+up+a+b 30
+none 40
+down 20
+left+b 35
+left+a 25
+down+a+b 18
+none 12
+left+a 12
+up+a 10
+left+a 12
+none 24 ca-cleared
+
+# Move around the tractor and cross the open east shutter.
+down 20
+right+b 35
+right 60
+up 14
+right 40
+none 65
+right 40
+down+right 28
+down 15
+right 40
+none 65
+down+right 17
+right+b 105
+none 65
+down 12
+right 25
+none 65
+right 90
+down+right 16
+right 45
+none 65 cb-arrived

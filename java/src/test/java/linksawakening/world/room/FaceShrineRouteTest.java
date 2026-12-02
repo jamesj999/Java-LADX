@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4EarnsTheNightmareKeyAndRefillsBeyondD1() throws Exception {
+    void entranceThroughB4EarnsTheNightmareKeyAndReachesCb() throws Exception {
         replayEntrance(true);
     }
 
@@ -361,7 +361,7 @@ final class FaceShrineRouteTest {
                     case "return-be", "return-c6", "return-cd", "cd-bomb-picked-up",
                             "d1-return", "d1-wizrobes-cleared", "d0-return", "cc-return", "cc-heart",
                             "c5-return", "bd-bomb-refill", "return-da", "return-c3", "ca-arrived",
-                            "ca-east-blocked" -> {
+                            "ca-cleared", "cb-arrived" -> {
                         int room = switch (fields[2]) {
                             case "return-be" -> 0xBE;
                             case "return-c6" -> 0xC6;
@@ -373,6 +373,7 @@ final class FaceShrineRouteTest {
                             case "bd-bomb-refill" -> 0xBD;
                             case "return-da" -> 0xDA;
                             case "return-c3" -> 0xC3;
+                            case "cb-arrived" -> 0xCB;
                             default -> 0xCA;
                         };
                         assertEquals(room, session.rooms().currentRoomId(), fields[2]);
@@ -380,7 +381,7 @@ final class FaceShrineRouteTest {
                         int bombs = switch (fields[2]) {
                             case "return-be", "return-c6", "cd-bomb-picked-up", "d1-return" -> 3;
                             case "return-cd" -> 2;
-                            case "bd-bomb-refill", "return-da", "return-c3", "ca-arrived", "ca-east-blocked" -> 10;
+                            case "bd-bomb-refill", "return-da", "return-c3", "ca-arrived", "ca-cleared", "cb-arrived" -> 10;
                             default -> 0;
                         };
                         assertEquals(bombs, player.ammunition().bombCount(), fields[2]);
@@ -400,12 +401,17 @@ final class FaceShrineRouteTest {
                             }
                             case "bd-bomb-refill" -> assertTrue(entities.stream()
                                     .noneMatch(entity -> entity.type() == 0x86));
-                            case "ca-east-blocked" -> {
-                                assertEquals(140, diagnostics.link().position().romEntityX());
-                                assertEquals(110, diagnostics.link().position().romEntityY());
-                                assertEquals(2, player.vitals().health());
+                            case "ca-arrived" -> {
+                                assertEquals(10, player.vitals().health());
                                 assertEquals(0x3B, RoomNavigationFixture.objectAt(session, 0x59));
+                                assertEquals(4, entities.stream()
+                                        .filter(entity -> entity.type() == EntityRomConstants.ENTITY_HIDING_ZOL)
+                                        .count());
                             }
+                            case "ca-cleared" -> assertTrue(entities.stream()
+                                    .noneMatch(entity -> entity.type() == EntityRomConstants.ENTITY_HIDING_ZOL));
+                            case "cb-arrived" -> assertTrue(entities.stream()
+                                    .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_WIZROBE));
                             default -> { }
                         }
                     }
