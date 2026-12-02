@@ -1571,6 +1571,60 @@ comparison covers those checkpoints from the staged water hole. The
 fresh-file return from the Hookshot award and frame timing are covered
 only by the Java replay.
 
+## Fresh route toward the $97 Small Key
+
+Append the [western approach inputs](../../tools/key-cavern/fresh-catfish-maw-small-key-approach-java.tsv)
+to the complete Nightmare Key recording. The 203 commands add 9,724 input
+frames. Link uses Manbo’s Mambo to return to the dungeon entrance and
+follows the joined route through the western rooms. The recording retains
+the first attempt at the $9C shutter and the controller Continue. On the
+second attempt, Link clears the Iron Masks with the Hookshot and sword,
+then crosses $99 with Roc’s Feather and enters $98.
+
+| Input frames completed | Fresh Java checkpoint |
+| ---: | --- |
+| 679,242 | Nightmare Key award in $86. |
+| 681,644 | Mambo returns Link to $A1. |
+| 684,698 | Continue returns Link to $A1 with the Nightmare Key. |
+| 688,572 | North exit from $9C leads to $99 at (80,128). |
+| 688,759 | West exit from $99 leads to $98 at (149,83). |
+| 688,966 | Feather jump reaches (101,60) in $98 with eight health, the Nightmare Key and zero Small Keys. |
+
+The stock capture matches the existing 679,242-frame Nightmare Key
+trace prefix byte for byte and agrees with the exploratory Java trace
+through the final checkpoint.
+
+```sh
+cat "$nightmare_key_route" tools/key-cavern/fresh-catfish-maw-small-key-approach-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/small-key-approach")
+```
+
+| Recording | SHA-256 |
+| --- | --- |
+| Western approach Java input suffix | `166078b0c20df8fd9218332f23eb36494b5ef04272384499a65ea87f39801463` |
+| Full Java input | `53e2e3396c5bc8c44b6e69cea7717d6e9b06863fbae5cf638c0686ee17829501` |
+| Full Java trace | `e6f73127b05afed0fdc0f49e3c1897588b54fd6ff47092622ea678f9bf8aee28` |
+
+A bounded PyBoy check staged English DX v1.0 at the east opening of $98
+with Roc’s Feather and 64 health units. The recorded approach reached
+(101,61) with all 64 health, one pixel south of Java, with the four
+blade traps at the same positions. Holding Up+Left for five more
+frames and Up+Left+A for 22 frames took eight health units in both
+runs. Java ran out of health before reaching
+the west opening, while the staged ROM reached (72,54) with 56.
+A separate Java attempt with Pegasus Boots and Feather reached
+(76,83) with eight health before contact with the next pair of traps
+ended the attempt. The remaining obstacle is crossing $98 with enough
+health to reach the upper west opening into $97.
+
+A separate staged ROM check at (56,76) in $97 used Up 19, A 1 and
+100 idle frames. It opened the chest at (56,58), changed the object
+to $A1, awarded one Small Key and displayed dialog $AA. The staged
+[$8C stair detour](../../tools/catfish-maw/upper-approach-rom-controls.txt)
+also let Link spend a Small Key, changing cell $48 from $DE to $0D.
+The fresh route stops before those checkpoints.
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)
