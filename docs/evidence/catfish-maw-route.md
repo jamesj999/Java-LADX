@@ -1821,6 +1821,74 @@ All 718,877 stock rows match the corresponding rows from input discovery.
 | Full input | `e251d72317511c8b592a303dd0cbcd37da8a4cb1cf1a22c34932eb2e510f9673` |
 | Full Java trace | `e47107af01ec04808980baf9fdfebe9f72e0608a5c8a39404ef8ba0747786bc2` |
 
+### Fresh-file Face Key pickup
+
+The continuation adds 195 commands and 4,507 frames to the $BE crossing
+recorded on `f7f73433`. Link taps left to wake the west Armos, retreats north
+and east, and waits for it to leave the upper lane. He crosses into $BD
+with all 12 health units. The $AD loop costs four health on the way to $BC.
+The joined route's `right 67` command at (24,27) led to fatal contact in
+the fresh attempt. In the recorded continuation, Link equips the earned
+Hookshot on A, stuns the Armos, and slashes the nearby Zol with B before
+crossing east to the north stair.
+[Fresh Face Key inputs](../../tools/key-cavern/fresh-southern-face-shrine-key-java.tsv)
+
+Inside $16:$8F, Link equips the Pegasus Boots on A. Two dashes lower the
+Knight from 12 HP to 8. The third approach is fatal, and the same controller
+recording selects Continue. Link returns to the shrine entrance with 40 health,
+repeats the two dashes and lands four timed spins from the joined Java fight.
+He collects the dropped key with four health and ends with dialog $0A4 open.
+[Joined fight](#connected-face-key-pickup)
+
+| Input frames completed | Fresh Java checkpoint | Link health |
+| ---: | --- | ---: |
+| 718,877 | $00:$BE at (52,32), the published handoff | 12 |
+| 719,166 | $00:$BD at (149,26), crossing west | 12 |
+| 720,265 | $00:$BC at (25,27), Armos stunned by the Hookshot | 8 |
+| 720,554 | $16:$8F at (80,124), normal entrance warp settled | 8 |
+| 720,948 | $16:$7F at (80,78), Knight at 12 HP | 8 |
+| 721,110 | Second dash leaves the Knight at 8 HP | 8 |
+| 721,682 | Continue settles in $16:$8F at (80,124) | 40 |
+| 722,099 | Second dash of the retry leaves the Knight at 8 HP | 40 |
+| 722,179 / 722,475 / 722,671 / 722,887 | Spins leave the Knight at 6 / 4 / 2 / 0 HP | 40 / 28 / 16 / 4 |
+| 723,384 | $16:$7F at (116,27), Face Key count 1 and room status $9C | 4 |
+
+The ROM's statue handler starts a $30 wake countdown and clears the
+harmless bit when it expires. The ROM damage tables give group $08 Armos
+the $FF stun result for Hookshot type $06 and give group $15 Armos Knight
+two HP of damage for boosted level-one sword type $01. The ROM room data
+links the $AC doorway to $16:$8F. [Statue handler](../../LADX-Disassembly/src/code/entities/06_armos_statue.asm),
+[health groups](../../LADX-Disassembly/src/data/entities/health_groups.asm),
+[damage tables](../../LADX-Disassembly/src/code/entities/bank3.asm#L23),
+[overworld room data](../../LADX-Disassembly/src/data/rooms/overworld_b.asm)
+
+The separate staged English DX v1.0 PyBoy 2.8.1 replay checks the doorway
+at frame 4,640, the 12 HP arena entry at 4,760, six Boots hits with type
+$01 and pre-hit HP 12, 10, 8, 6, 4 and 2, and the award at frame 5,916.
+The ROM ends with Face Key byte $DB13 equal to 1, room status $9C, dialog
+$0A4 and eight health units. The two runs share the arena health and
+reward checkpoints. The overworld crossing, Continue and spin inputs
+were verified in Java. [ROM Boots replay](../../tools/face-shrine/armos-knight-dash.py)
+
+```sh
+cat "$fresh_ruins_route" tools/key-cavern/fresh-southern-face-shrine-key-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/fresh-face-key")
+```
+
+The stock capture ran from a fresh file on `f7f73433` in 8,749 commands.
+The input prefix matches the published ruins recording byte for byte,
+including the checked-in Wind Marimba and ruins suffixes. All 718,877
+prefix trace rows match the previous stock capture byte for byte. The full
+stock trace matches the discovery trace, whose read-only checkpoints
+recorded the Knight health, Face Key count and dialog ID.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Face Key input suffix | `6f15e23f6f8d2cb77625d41fcda50b3331873c031c8fc58c7b13bc5adf36a3f9` |
+| Full input | `1df7279d6d43a9b65771871fe4c50c3e871d17588c8fc538eeb4195470b6bf8d` |
+| Full Java trace | `076d401e65cd6f82b19b14b824ec70e252f1437fb198439bfbb5ebc78c3de807` |
+
 ## Joined instrument exit and rooster grave
 
 The [rooster grave recording](../../java/src/test/resources/catfish-maw/rooster-grave.txt)
