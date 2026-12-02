@@ -1,4 +1,4 @@
-"""Turtle Rock entrance to the Stone Beak, English DX v1.0. Usage: python vire.py ROM"""
+"""Turtle Rock entrance through the keyhole block, English DX v1.0. Usage: python vire.py ROM"""
 import io
 import sys
 from pathlib import Path
@@ -89,6 +89,7 @@ def capture(rom):
         game.button_release("up")
         route = Path(__file__).with_name("east-rom.tsv").read_text().splitlines()
         route.extend(Path(__file__).with_name("smasher-rom.tsv").read_text().splitlines())
+        route.extend(Path(__file__).with_name("rod-approach-rom.tsv").read_text().splitlines())
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -121,6 +122,20 @@ def capture(rom):
                 assert mem[0xFFF6] == 0x5B and not slots(0x92)
             elif checkpoint == ["beak"]:
                 assert mem[0xFFF6] == 0x5F and mem[0xD739] == 0xA1 and mem[0xDBCE] == 1
+            elif checkpoint == ["back5b"]:
+                assert mem[0xFFF6] == 0x5B and mem[0xDBD0] == 1
+            elif checkpoint == ["room50"]:
+                assert mem[0xFFF6] == 0x50
+            elif checkpoint == ["beforelava"]:
+                assert mem[0xFFF6] == 0x50 and mem[0xD727] == 0xA7
+            elif checkpoint == ["lava"]:
+                assert mem[0xFFF6] == 0x50 and mem[0xD727] == 0x0D and mem[0xD728] == 0x06
+            elif checkpoint == ["keyblock"]:
+                assert mem[0xFFF6] == 0x49 and mem[0xD737] == 0xDE and mem[0xDBD0] == 1
+            elif checkpoint == ["spent"]:
+                assert mem[0xFFF6] == 0x49 and mem[0xD737] == 0x0D and mem[0xDBD0] == 0
+            elif checkpoint == ["locked4a"]:
+                assert mem[0xFFF6] == 0x4A and mem[0xD74A] == 0x33 and mem[0xDBD0] == 0
             elif checkpoint:
                 raise ValueError(row)
             if checkpoint:

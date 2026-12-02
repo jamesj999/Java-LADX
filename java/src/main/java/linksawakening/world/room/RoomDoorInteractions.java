@@ -387,6 +387,7 @@ final class RoomDoorInteractions implements RoomDoors {
         int destinationPhysics =
                 dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(destinationX, destinationY);
         if (destinationPhysics != PhysicsFlags.DEEP_WATER
+                && destinationPhysics != PhysicsFlags.LAVA
                 && destinationPhysics != PhysicsFlags.NORMAL_PIT
                 && destinationPhysics != PhysicsFlags.PIT_WARP
                 && PhysicsFlags.blocksWalking(destinationPhysics)) {

@@ -169,3 +169,56 @@ The Smasher suffix SHA-256 values are
 for [Java](../../tools/turtle-rock/smasher-java.tsv) and
 `4678aa23ea40bbec39279f577416ce926059e8acc963a37e5aa8d2e23af25e77`
 for [PyBoy](../../tools/turtle-rock/smasher-rom.tsv).
+
+## Stone Beak to the keyed passage
+
+Both recordings continue from the Stone Beak chest with the existing staged
+dungeon entrance and equipment. Link dismisses the chest dialog, equips the
+sword, clears the four snakes in $5F and exits north to $5B. On returning
+to $5A, the room rebuilds its lava puzzle. Link fills it again to reach the
+west side, and the key count stays at one. He backtracks through $59, $58
+and $57, takes the north exit to $4F and walks east along its lower passage
+to $50. Link uses the moving block to fill a path north and east, then
+pushes the separate $A7 block at cell $16 into the lava at $17. The
+resulting north exit enters the central corridor of $49.
+
+| Checkpoint | Java | English DX v1.0 |
+| --- | --- | --- |
+| Return to $5B | (126,59), 44 HP, one key | (126,61), 88 HP, one key |
+| Enter $50 from $4F | (15,109), 40 HP | (14,110), 60 HP |
+| Clear block $16 in $50 | (103,32), source $0D, destination $06 | (103,32), source $0D, destination $06 |
+| Enter $49 at the keyhole block corridor | (103,93), cell $26 is $DE, one key | (103,93), cell $26 is $DE, one key |
+| Spend the key | Cell $26 becomes $0D, zero keys | Cell $26 becomes $0D, zero keys |
+| Attempt the east door in $4A | (140,64), door still $33, zero keys | (140,84), door still $33, zero keys |
+
+Before the fix, the Java push from (88,32) stopped at X=92 with the
+block still in place after 102 Right frames. The ROM object physics table
+maps $06 to lava physics $0B. The pushed-block handler checks the
+destination at $03:$5295 before settling the object. The ground handler at
+$03:$78F1 uses the same unload path for lava and deep water. Java now
+allows the push and leaves the destination lava intact. The connected
+replay checks both cells and proceeds through the keyhole block.
+
+The reproducible stopping point is the second Small Key gate in $4A.
+Its object stream places a right key door ($EF) at cell $39, paired with
+the left key door ($EE) in $4B. The $49 block consumes the one key from $5A.
+In both engines, holding Right for 92 frames on the east bank terminates in
+$4A. A westward detour through $49 and $48 reached the east side of $47,
+where Feather jumps into the block column at (100,66) ended in a lava
+respawn. A separate ordinary-controls branch after $5F went north from
+$5B into $53 and took its stairs to $69. Walking and jumping left at
+(83,48) hit the central wall. Down+Left reached the lower floor, where the
+attempted platform jumps yielded no crossing to $68. These observations
+cover the attempted approaches. Further key acquisition, Blaino and the
+Rod award remain open for the connected route.
+
+The replayed suffixes start immediately after the existing Stone Beak
+checkpoint. Route discovery used read-only positions and, in the ROM
+probe, local snapshots. The committed runners replay from the staged
+entrance without loading snapshots or assigning any state mid-route.
+Reproduce with `TurtleRockVireTest` and
+`python tools/turtle-rock/vire.py ROM`. The input SHA-256 values are
+`e242c48fbe5a5724f703f3fdf9d6774c7d868f536cb993aa7d2f6453b3f27675`
+for [Java](../../tools/turtle-rock/rod-approach-java.tsv) and
+`b48e3aa509ef3e1cad04deae57fb7a37fd67dece42a8bb8487794f215f419e41`
+for [PyBoy](../../tools/turtle-rock/rod-approach-rom.tsv).

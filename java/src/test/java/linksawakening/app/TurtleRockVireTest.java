@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class TurtleRockVireTest {
     @Test
-    void clearsVireAndSmasherAndCollectsTheStoneBeak() throws Exception {
+    void replaysFromTheEntranceThroughTheKeyholeBlock() throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
             game.initializeHeadlessNewGame();
             var d = game.diagnostics();
@@ -79,6 +79,7 @@ final class TurtleRockVireTest {
             game.headlessButton("up", false);
             var route = Files.readAllLines(Path.of("../tools/turtle-rock/east-java.tsv"));
             route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/smasher-java.tsv")));
+            route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/rod-approach-java.tsv")));
             for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
                 String[] fields = row.split("\t", -1);
@@ -121,6 +122,35 @@ final class TurtleRockVireTest {
                                 d.roomSession()
                                         .dungeon()
                                         .currentDungeonItemFlagsSnapshot()[DungeonItemState.STONE_BEAK_INDEX]);
+                    }
+                    case "back5b" -> {
+                        assertEquals(0x5B, room.roomId());
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "room50" -> assertEquals(0x50, room.roomId());
+                    case "beforelava" -> {
+                        assertEquals(0x50, room.roomId());
+                        assertEquals(0xA7, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x16]);
+                    }
+                    case "lava" -> {
+                        assertEquals(0x50, room.roomId());
+                        assertEquals(0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x16]);
+                        assertEquals(0x06, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x17]);
+                    }
+                    case "keyblock" -> {
+                        assertEquals(0x49, room.roomId());
+                        assertEquals(0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x26]);
+                        assertEquals(1, d.headlessState().smallKeys());
+                    }
+                    case "spent" -> {
+                        assertEquals(0x49, room.roomId());
+                        assertEquals(0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x26]);
+                        assertEquals(0, d.headlessState().smallKeys());
+                    }
+                    case "locked4a" -> {
+                        assertEquals(0x4A, room.roomId());
+                        assertEquals(0x33, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x39]);
+                        assertEquals(0, d.headlessState().smallKeys());
                     }
                     default -> throw new AssertionError(fields[2]);
                 }

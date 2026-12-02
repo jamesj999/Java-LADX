@@ -578,8 +578,8 @@ final class RoomPuzzleController {
         int slot = loaded.contents().puzzles().pushedBlockEntitySlot();
         loaded.contents().puzzles().pushedBlockEntitySlot(-1);
         boolean falling = loaded.entities().background().tryStartPushedBlockFall(slot);
-        boolean submerged =
-                dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(x, y) == PhysicsFlags.DEEP_WATER;
+        int destinationPhysics = dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(x, y);
+        boolean submerged = destinationPhysics == PhysicsFlags.DEEP_WATER || destinationPhysics == PhysicsFlags.LAVA;
 
         if (!falling) {
             loaded.entities().commands().removePushedBlock(slot);
