@@ -1,0 +1,41 @@
+# Dismiss the Mirror Shield dialog in $1A.
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+
+# Take the stairs back to $0C and let the Like Like in $10 trigger Continue.
+down 6
+right 48
+up 36
+none 70 joined-return-stair
+down 188
+none 65
+down 28
+left 38
+down 58 joined-game-over
+
+# Match the existing recovery recording's 8-bit frame phase before Continue.
+none 810
+a 8
+none 280 recovery-entrance

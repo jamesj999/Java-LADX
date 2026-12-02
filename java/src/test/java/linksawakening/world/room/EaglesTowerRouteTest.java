@@ -47,7 +47,7 @@ final class EaglesTowerRouteTest {
     }
 
     @Test
-    void collapsedTowerRouteCollectsMirrorShield() throws Exception {
+    void collapsedTowerRouteKeepsMirrorShieldThroughInstrumentExit() throws Exception {
         replay("shield-after-collapse");
     }
 
@@ -71,16 +71,24 @@ final class EaglesTowerRouteTest {
             int split = westStairSection + recovery.subList(westStairSection, recovery.size()).indexOf("down 170");
             inputs.addAll(recovery.subList(0, split));
             inputs.addAll(Files.readAllLines(directory.resolve("shield-after-collapse-java.tsv")));
-        }
-        if (branch.equals("cards")) {
+            inputs.addAll(Files.readAllLines(directory.resolve("shield-to-recovery-java.tsv")));
+            int continued = recovery.indexOf("none 280 recovery-entrance");
+            inputs.addAll(recovery.subList(continued + 1, recovery.size()));
+        } else if (branch.equals("cards")) {
             inputs.addAll(Files.readAllLines(directory.resolve("post-collapse-java.tsv")));
+        }
+        if (shieldAfterCollapse || branch.equals("cards")) {
             inputs.addAll(Files.readAllLines(directory.resolve("rooftop-java.tsv")));
+        }
+        if (shieldAfterCollapse) {
+            inputs.addAll(Files.readAllLines(directory.resolve("instrument-exit.tsv")));
         }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
             var rooms = diagnostics.roomSession();
             assertEquals(0x0E, rooms.rooms().currentRoomId());
+            boolean mirrorShieldCollected = false;
             for (String line : inputs) {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] fields = FIELDS.split(line, -1);
@@ -96,7 +104,8 @@ final class EaglesTowerRouteTest {
                             case "recovery-entrance" -> 0x0E;
                             case "east-hall", "recovery-east-hall" -> 0x0F;
                             case "like-like-room", "small-key" -> 0x10;
-                            case "unlocked-door" -> 0x0C;
+                            case "unlocked-door", "joined-return-stair" -> 0x0C;
+                            case "joined-game-over" -> 0x10;
                             case "stairs",
                                     "carry",
                                     "mirror-shield-closed",
@@ -143,7 +152,8 @@ final class EaglesTowerRouteTest {
                                     "roof-heart" -> 0xE8;
                             case "roof-continue" -> 0x0E;
                             case "roof-return-passage" -> 0x2E;
-                            case "roof-instrument-room", "roof-organ" -> 0x2C;
+                            case "roof-instrument-room", "roof-organ", "roof-instrument-hint" -> 0x2C;
+                            case "roof-instrument-exit" -> 0x0E;
                             case "card-chest",
                                     "card-chest-return",
                                     "north-ball-approach",
@@ -174,6 +184,15 @@ final class EaglesTowerRouteTest {
                             default -> throw new IllegalArgumentException(line);
                         };
                 assertEquals(expectedRoom, rooms.rooms().currentRoomId(), line);
+                if (shieldAfterCollapse && fields[2].equals("mirror-shield-pickup")) {
+                    mirrorShieldCollected = true;
+                }
+                if (mirrorShieldCollected) {
+                    assertEquals(2, diagnostics.playerState().equipmentLevels().shieldLevel(), line);
+                    assertEquals(0x10, rooms.dungeon().indoorBRoomStatusSnapshot()[0x1A] & 0x10, line);
+                    assertEquals(4, rooms.dungeon().eaglesTower().pillars(), line);
+                    assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4, line);
+                }
                 var entities = rooms.rooms().requireActiveRoom().entities().loadedEntities();
                 switch (fields[2]) {
                     case "roof-key-room-exit", "roof-continue", "roof-warp-rejoin" -> {
@@ -196,7 +215,7 @@ final class EaglesTowerRouteTest {
                             72, diagnostics.headlessState().x());
                     case "roof-eagle-intro" -> assertTrue(
                             diagnostics.headlessState().dialog());
-                    case "roof-game-over" -> assertEquals(
+                    case "roof-game-over", "joined-game-over" -> assertEquals(
                             0, diagnostics.headlessState().health());
                     case "roof-sword-ready" -> {
                         assertEquals(
@@ -239,14 +258,22 @@ final class EaglesTowerRouteTest {
                         assertTrue(diagnostics.dialogController().isActive());
                         assertEquals(0x106, diagnostics.dialogController().romDialogId());
                     }
+                    case "roof-instrument-hint" -> {
+                        assertTrue(diagnostics.dialogController().isActive());
+                        assertEquals(0x156, diagnostics.dialogController().romDialogId());
+                    }
+                    case "roof-instrument-exit" -> {
+                        assertEquals(Warp.CATEGORY_OVERWORLD, rooms.rooms().mapCategory());
+                        assertEquals(88, diagnostics.headlessState().x());
+                        assertEquals(50, diagnostics.headlessState().y());
+                        assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+                        assertEquals(9, diagnostics.playerState().vitals().maxHearts());
+                        assertTrue(diagnostics.headlessState().health() > 0);
+                    }
                     case "mirror-shield-fall" -> assertEquals(
                             2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
                     case "mirror-shield-closed", "mirror-shield-crossed", "mirror-shield-pickup" -> {
                         boolean pickedUp = fields[2].equals("mirror-shield-pickup");
-                        if (shieldAfterCollapse && pickedUp) {
-                            assertEquals(4, rooms.dungeon().eaglesTower().pillars());
-                            assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
-                        }
                         assertEquals(
                                 pickedUp ? 2 : 1,
                                 diagnostics.playerState().equipmentLevels().shieldLevel());
@@ -499,13 +526,13 @@ final class EaglesTowerRouteTest {
                                     2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
                             default -> {}
                         }
-                        if (fields[2].startsWith("recovery-")) {
-                            assertEquals(
-                                    1,
-                                    diagnostics.playerState().equipmentLevels().shieldLevel());
+                        if (!mirrorShieldCollected && fields[2].startsWith("recovery-")) {
+                            assertEquals(1, diagnostics.playerState().equipmentLevels().shieldLevel());
                         }
                         if (fields[2].equals("recovery-shield-chest")) {
-                            assertEquals(0xA0, RoomNavigationFixture.objectAt(rooms, 0x23));
+                            assertEquals(
+                                    mirrorShieldCollected ? 0xA1 : 0xA0,
+                                    RoomNavigationFixture.objectAt(rooms, 0x23));
                         }
                         if (fields[2].equals("recovery-hinox")) {
                             assertEquals(0, diagnostics.headlessState().smallKeys());

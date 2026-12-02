@@ -45,7 +45,8 @@ def route_inputs(cards, post_collapse=False, mirror_shield=False):
     suffix = Path(__file__).with_name(suffix_name).read_text().splitlines()
     recovery = Path(__file__).with_name("post-collapse-rom.tsv").read_text().splitlines() if post_collapse else ()
     rooftop = Path(__file__).with_name("rooftop-rom.tsv").read_text().splitlines() if post_collapse else ()
-    return chain(entrance, suffix, recovery, rooftop)
+    instrument_exit = Path(__file__).with_name("instrument-exit.tsv").read_text().splitlines() if post_collapse else ()
+    return chain(entrance, suffix, recovery, rooftop, instrument_exit)
 
 
 def replay(game, cards=False, post_collapse=False, mirror_shield=False):
@@ -107,6 +108,7 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
             "roof-eagle-ready": 0xE8, "roof-first-hit": 0xE8, "roof-eagle-half": 0xE8,
             "roof-eagle-defeated": 0xE8, "roof-heart": 0xE8, "roof-return-ladder": 0xF8,
             "roof-return-passage": 0x2E, "roof-instrument-room": 0x2C, "roof-organ": 0x2C,
+            "roof-instrument-hint": 0x2C, "roof-instrument-exit": 0x0E,
             "card-chest": 0x1C, "card-room-exit": 0x1D, "card-chest-return": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -283,6 +285,13 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
         if label == "roof-organ":
             assert memory[0xDB6B] & 2 and memory[0xC19F]
             assert (memory[0xC112] << 8) | memory[0xC173] == 0x106
+        if label == "roof-instrument-hint":
+            assert memory[0xC19F]
+            assert (memory[0xC112] << 8) | memory[0xC173] == 0x156
+        if label == "roof-instrument-exit":
+            assert not memory[0xDBA5] and not memory[0xC19F]
+            assert (memory[0xFF98], memory[0xFF99]) == (88, 50)
+            assert memory[0xDB44] == 1 and memory[0xDB6B] & 7 == 7 and memory[0xDB5B] == 9
         if label.startswith("mirror-shield-"):
             assert memory[0xD6FB] == 2 and memory[0xDB5A] > 0
             if label != "mirror-shield-fall":

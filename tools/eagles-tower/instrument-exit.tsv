@@ -1,0 +1,24 @@
+# Close the award dialog and wait for the instrument hint.
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+none 1100 roof-instrument-hint
+
+# Close the hint and let the instrument warp complete.
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60
+a 2
+none 60 roof-instrument-exit

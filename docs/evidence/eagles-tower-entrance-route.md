@@ -508,8 +508,8 @@ to draw low passes.
 
 After the fight, Link catches the falling heart at X = 72. Both
 recordings descend to $F8, take the doorway into $2E, and drop east off
-the ledge to reach the opened north passage. They stop in $2C when
-dialog $106 opens and dungeon instrument bit $02 is set.
+the ledge to reach the opened north passage. The rooftop inputs end in $2C
+when dialog $106 opens and dungeon instrument bit $02 is set.
 
 | Milestone | Room | Java frame | English DX v1.0 frame |
 | --- | --- | ---: | ---: |
@@ -568,8 +568,7 @@ avoids the damage taken when reusing the pre-collapse timing in that room.
 
 The Java checkpoint verifies shield level 2, the open chest at cell $23,
 room $1A's chest bit and the retained collapse flag and four pillars. Link has
-four health units. The joined replay ends at pickup. The independent Java card
-route still reaches the Organ of Evening Calm.
+four health units. The original shield-after-collapse recording ends at pickup.
 
 For the joined ROM probe, concatenate the entrance and cards ROM inputs,
 post-collapse ROM inputs up to the first `down 170` (exclusive), and mirror-shield
@@ -582,3 +581,68 @@ The joined Java input SHA-256 is
 `76967328507db81e9449688c134d6923a7f90aea9991d9f418c308065427e0a7`.
 Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
 from `java/`.
+
+## Mirror Shield through the instrument exit
+
+The joined Java replay starts from the staged D7 entrance at local develop
+`1a4bf5b8`. After the Mirror Shield pickup, the
+[controller continuation](../../tools/eagles-tower/shield-to-recovery-java.tsv)
+takes the $1A stair down to $0C. A Like Like in $10 triggers game over.
+Continue restores health and resets the crystal while preserving shield
+level 2, the opened chest and the four pillars. With the frame phase
+aligned by waiting on the game-over screen, the replay rejoins the existing
+post-collapse inputs after their first Continue. The earlier probe that
+reused those inputs without aligning the frame phase lost its route in the
+spike hall and $0C.
+
+The existing rooftop inputs use Continue and the miniboss warp after the
+first rooftop attempt. Link wins the second attempt with twelve sword hits,
+catches the heart container and enters $2C. The
+[exit inputs](../../tools/eagles-tower/instrument-exit.tsv) dismiss the Organ
+award dialog $106, wait for hint dialog $156, and dismiss it to complete the
+automatic warp. The original instrument handler at bank $03:5DD9–5DF6
+advances the warp after the pickup countdown. `IndoorsB2C` in
+`LADX-Disassembly/src/data/rooms/indoors_b.asm` defines its overworld
+destination as room $0E at (88,50). The continuation required no engine
+changes. Every action after entrance staging uses controller inputs in the
+same session.
+
+| Milestone | Joined Java frame | Independent English DX v1.0 frame |
+| --- | ---: | ---: |
+| Mirror Shield in $1A after collapse | 30955 | |
+| Return downstairs to $0C | 31883 | |
+| Game over in $10 | 32260 | |
+| Continue at the D7 entrance with the shield retained | 33358 | |
+| Nightmare Key acquired in $24 | 45118 | 40884 |
+| Continue and rejoin via the miniboss warp | 49713 → 49888 | |
+| Evil Eagle defeated | 58669 | 49943 |
+| Ninth heart container collected | 59780 | 51207 |
+| Organ awarded in $2C | 60789 | 52098 |
+| Instrument hint in $2C | 62261 | 53570 |
+| Instrument warp settled in overworld $0E at (88,50) | 62509 | 53818 |
+
+The joined Java test checks the shield level, opened shield chest, four
+pillars and collapse flag at checkpoints after pickup. At the final
+overworld checkpoint it also checks the Organ flag, nine heart containers
+and that Link is alive.
+
+The original-ROM comparison used the English DX v1.0 ROM with SHA-256
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+The PyBoy Organ route equips shield level 1 and defeats the boss with six
+Hookshot hits in one visit. It confirms the two dialogs and the same settled
+overworld destination with the Organ and ninth heart retained. The independent
+ROM Mirror Shield route ends at pickup before collapse. The joined ROM
+probe described above ends in $10. These recordings leave the combined
+shield-and-Organ route on the ROM, frame timing, combat parity and pixel
+parity unverified.
+
+| Input bytes hashed in replay order | SHA-256 |
+| --- | --- |
+| Java shield-to-recovery TSV | `25154fdf687066ca7ca44b3cf661de53b87b2033ac0121701710cae93525304b` |
+| Shared instrument exit TSV | `1c8c6eeac3c774037f0ed187fe8a7c6350f86715b3a51acfdd4fbb5f3f4b5a49` |
+| Full Java route through shield pickup, shield-to-recovery TSV, remaining post-collapse inputs after `recovery-entrance`, rooftop TSV and exit TSV | `55faa6d30a5b9bfe3722ebb8bf68f6179469510b28ae04decc3801b8cae9afe6` |
+| ROM entrance, cards, post-collapse, rooftop and exit TSVs | `e32bb1bb4c3399cffcd369bdaffd9629587266597e2e74e71a50854f45cb39cc` |
+
+Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
+from `java/` and `python tools/eagles-tower/entrance.py --cards --post-collapse --rom /path/to/azle.gbc`
+from the repository root.

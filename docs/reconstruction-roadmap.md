@@ -145,8 +145,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   A separate two-room flight reaches the Bird Key. [Rooster route evidence](evidence/eagles-tower-encounters.md#rooster-flight-to-the-bird-key)
 - The connected Eagle’s Tower replays defeat Grim Creeper, open the
   Nightmare door, defeat Evil Eagle and collect the Organ of Evening Calm.
-  Java uses Continue and the miniboss warp before the winning rooftop attempt.
-  [Controller routes and checkpoints](evidence/eagles-tower-entrance-route.md#nightmare-door-rooftop-and-organ-of-evening-calm)
+  The joined Java replay also collects the Mirror Shield after collapse and
+  retains it through the instrument warp to the overworld.
+  [Controller routes and checkpoints](evidence/eagles-tower-entrance-route.md#mirror-shield-through-the-instrument-exit)
 - On the approach to Turtle Rock, the raised Mirror Shield splits the cave
   flames and lets Link reach the cave exit with full health. Both engines
   continue west to Turtle Rock and wake the head with the Frog’s Song. A lowered
