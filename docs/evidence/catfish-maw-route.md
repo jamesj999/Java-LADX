@@ -1623,7 +1623,71 @@ A separate staged ROM check at (56,76) in $97 used Up 19, A 1 and
 to $A1, awarded one Small Key and displayed dialog $AA. The staged
 [$8C stair detour](../../tools/catfish-maw/upper-approach-rom-controls.txt)
 also let Link spend a Small Key, changing cell $48 from $DE to $0D.
-The fresh route stops before those checkpoints.
+This approach recording stops before those checkpoints. The following branch
+restarts from its second visit to $9C.
+
+## Fresh $97 Small Key, $8C spend and Slime Eel entry
+
+Append the [Small Key and Slime Eel inputs](../../tools/key-cavern/fresh-catfish-maw-small-key-and-slime-eel-java.tsv)
+directly to the complete fresh-file Nightmare Key recording. The 413-command
+suffix shares its first 104 commands with the western approach above. At
+the second $9C entry, Link separates the Iron Masks and clears them with
+the Hookshot. He walks to Y=44 before jumping north, preserving 16 health
+through $99. In $98, he starts the Boots charge at X=137, jumps at X=129,
+steers north before landing beside the second trap pair, then jumps west again.
+He takes the upper west exit and aligns at Y=46 for the Hookshot pull in
+$97.
+
+Link opens the chest from below. The recording retains the attempts to
+approach it and the ordinary Continue after the award. From $A1 he carries
+both keys through $9A, $95, $96, the western side-view passage and $89.
+He clears the $8A Stars, traverses the lower $8B passage and uses the $A4
+stair landing to reach the east side of the $8C block. After spending the
+Small Key, he hooks west across $8C and opens the Nightmare door from $8B.
+All health comes from gameplay and the game's Continue option.
+
+| Input frames completed | Fresh Java checkpoint |
+| ---: | --- |
+| 686,180 | Second $9C entry at (149,72) with 32 health and zero Small Keys. The next input is the branch point. |
+| 688,132 | Enters and settles in $98 at (149,83) with 16 health. |
+| 688,515 | Enters $97 at (149,39) with 16 health. |
+| 689,476 | Chest award in $97 at (55,58), with four health, one Small Key, the Nightmare Key and dialog $AA. |
+| 690,984 | Continue at $A1 with 40 health and both keys. |
+| 699,468 | Stands below the $8C keyhole at (135,96), with one Small Key and 16 health. |
+| 699,518 | Stands past the block at (135,78), with zero Small Keys and 16 health. |
+| 699,992 | Slime Eel ($5D) active in $85, with Link at (80,113), 16 health and intro dialog $B3. |
+| 701,558 | Ends the fight probe at (20,104) with eight health. Tail contact displaced Link from the southwest firing lane during both waits. A core hit remains unverified on this fresh route. |
+
+```sh
+cat "$nightmare_key_route" tools/key-cavern/fresh-catfish-maw-small-key-and-slime-eel-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/slime-eel")
+```
+
+The stock Java trace through 679,242 input frames matches the Nightmare
+Key capture byte for byte. Through 686,180 frames it matches the western
+approach stock capture byte for byte, including the second entry into
+$9C. Its first differing row is frame index 686,180, the first input
+after the branch. These comparisons cover the fields in
+`java-trace.tsv`. Health, key counts, dialogs and actor positions are
+also checked against the command checkpoint output and the live probe
+where those fields are logged.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Small Key and Slime Eel Java input suffix | `9dadad89204314c5d1e9c5376c0f3b2b8e0f53d81745bc8fd3df01e7696dc51c` |
+| Full Java input from the command above | `96985c66698d7e5a1376c075930e77766818909cf832e06715ee18d37addbde6` |
+| Shared trace through 686,180 frames | `675cb419173e9feb340cc00c691d40a5a261b02e78dcda984933c4acd0eb6935` |
+| Full Java trace | `4bd76bf4788eed3fc83b8991cc91970dabc106e8bd631dacb6ce99f34c988727` |
+
+An original-ROM probe staged English DX v1.0 at (36,56) in $98 with
+Roc's Feather and the file's original 24 health. Up 19, Left+A 35 and
+Left 30 crossed west into $97 with all 24 health. A separate approach
+from Y=56 fell short of that exit. The earlier staged ROM chest and
+$8C checks cover the $97 chest change from $A0 to $A1, dialog $AA,
+Small Key consumption, the $8C block change from $DE to $0D and entry
+into $85. They use independent starting states. The fresh-file input
+history, trap timing, and fight probe are Java evidence.
 
 ## Joined instrument exit and rooster grave
 
