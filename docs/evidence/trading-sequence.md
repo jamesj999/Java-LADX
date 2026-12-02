@@ -469,6 +469,57 @@ are covered separately by the staged evidence.
 | Full controller input | `9d37488639ab3601d7bdb9dae41d8f3bdce7d04373579775c79bd4d66a80118c` |
 | Full Java frame trace | `fd9749047aa1685441ffde6a048689ba38c32ff6638721f42238fcef9a9a2939` |
 
+### Fresh Java trade for the Pineapple
+
+From local develop at `cdcb7a89`, append the
+[74 controller segments](../../tools/key-cavern/fresh-pineapple-java.tsv)
+to the full Honeycomb input above. The recording leaves $87 west through
+$86 and loops through Ukuku Prairie to reach $AA via $88, $89, $99 and
+$A9. Link cuts the bush over the stairs in $AA, walks from $11:$D0 to
+$11:$D1, and uses the earned Pegasus Boots to break the rocks. From the
+$AB exit, he walks south through $BB and $CB, then through $CC and $DC to
+the chef’s door in $DD.
+
+```sh
+cat "$out/java-honeycomb.tsv" tools/key-cavern/fresh-pineapple-java.tsv > "$out/java-pineapple.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-pineapple.tsv" -PopeningOutput="$out/java-pineapple")
+```
+
+The stock capture starts a new game with English DX v1.0 and uses
+controller input throughout. It completed 3,831 checkpoints over 242,815
+frames. The first 234,594 frame rows matched the verified Honeycomb trace
+byte for byte. Read-only inspection of the same inputs checks the trade
+slot and the saved room byte.
+
+| Checkpoint | Fresh Java observation |
+| ---: | --- |
+| 3757 | In $87 with the earned Honeycomb (item $06) and 48 health. |
+| 3803 | Enter $11:$D0 via the stairs in $AA at (40,64). |
+| 3808 | Exit the passage in $AB with the Honeycomb still held. |
+| 3824 | Enter the chef’s house ($10:$D7) via the door in $DD. The chef ($B5) is at (88,48). |
+| 3827 | Talk to the chef from (76,72) and open the exchange offer. |
+| 3829 | Item $07 and held-item actor $AF are present during the Pineapple reward dialog. |
+| 3831 | The reward has settled. $AF is gone, the exchange byte is zero and the saved room byte has changed from $81 to $A1. Link has 12 health and the chef’s follow-up dialog is open. |
+
+Separate staged PyBoy runs with English DX v1.0 verified the bush stairs
+and Boots dash through the passage, and then the walk from $DD into the
+chef’s house and the exchange from (76,72). In the chef trial the
+dialog sequence was $1CF, $1D0, $1D2, the trade slot became $07 and the
+saved room byte became $A1. The existing
+[staged Java test](../../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)
+also checks refusal and confirms the room flag after the follow-up dialog.
+That focused ROM-enabled test passed.
+The PyBoy runs staged their starting room and inventory.
+Fresh end-to-end ROM travel, frame-aligned audiovisual parity and travel
+after the award remain unverified.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Pineapple suffix | `1349d6d3f0cffe5ea19ab9cbbe3a88fd2b67aea0064900d4518bd3504a7aa67a` |
+| Full controller input | `3a9f1f28790f654fd4c8e1e1cfe93205808817cb8f04ab35ad45ce3be8d64d85` |
+| Full Java frame trace | `35e377d2fecbd38ba545af124b50c5b0e13a64f82e18b5cea012a78aa41d8774` |
+
 ## From Sale’s house to Ukuku Prairie
 
 On integrated develop, the fresh Java route completes Sale’s exchange with the

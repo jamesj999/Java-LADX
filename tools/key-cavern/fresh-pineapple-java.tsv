@@ -1,0 +1,83 @@
+# Start after fresh-honeycomb-java.tsv. Leave Tarin via western Ukuku Prairie.
+right x=104 1
+up y=72 1
+left+a* room=0x86 4
+left x=120 1
+down room=0x96 4
+left x=40 1
+down+a* y=103 1
+left room=0x95 4
+left x=24 1
+down room=0xa5 4
+down room=0xb5 4
+down y=104 1
+right x=104 1
+down room=0xc5 4
+down y=24 1
+right room=0xc6 4
+right x=24 1
+down room=0xd6 4
+down y=72 1
+right x=40 1
+down y=88 1
+right x=136 1
+down y=104 1
+right room=0xd7 4
+right x=104 1
+up y=94 1
+right x=136 1
+up room=0xc7 4
+up room=0xb7 4
+up room=0xa7 4
+up y=40 1
+right room=0xa8 4
+
+# Reach the bush-covered stairs in AA via the eastern prairie.
+right x=72 1
+up room=0x98 4
+up room=0x88 4
+up y=94 1
+right room=0x89 4
+right x=72 1
+down room=0x99 4
+down+a* room=0xa9 4
+down y=25 1
+right+a* x=136 1
+down+a* y=106 1
+right+a* room=0xaa 4
+right+a* x=136 1
+up+a* room=0xd0 4
+
+# Equip the Pegasus Boots and dash through the tunnel rocks.
+start 8 60
+b 4 6
+start 8 60
+right room=0xd1 4
+right+b x=120 1
+
+# Walk from the tunnel exit to the chef’s house.
+up 6 4
+down+a* room=0xbb 4
+down+a* room=0xcb 4
+left x=88 1
+down y=90 1
+right+a* room=0xcc 4
+right x=62 1
+down room=0xdc 4
+down y=33 1
+right room=0xdd 4
+right x=24 1
+down y=92 1
+right x=56 1
+up y=79 1
+right x=88 1
+up room=0xd7 4
+
+# Accept the offer and dismiss the held Pineapple dialog.
+left x=76 1
+up y=72 1
+a dialog=1 1
+a* dialog=0 2
+none dialog=1 1
+a* dialog=0 4
+none 0 40
