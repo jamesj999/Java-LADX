@@ -1,0 +1,16 @@
+# Continue from the card route after the collapse. Continue retains dungeon progress.
+up 100
+left 90
+down+right 180
+up 125
+left 100
+none 240 recovery-game-over
+a 8
+none 280 recovery-entrance
+up 27
+right 20
+up 71
+right 30
+down 31
+right 65
+none 55 recovery-east-hall

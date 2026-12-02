@@ -353,3 +353,55 @@ SHA-256 of the bytewise concatenation of the complete entrance and card inputs.
 
 - Java `aaf87a709ed5a1e2d5db6052e6bf9d99efdba892e2d3f9170a1112c124055c65`
 - English DX v1.0 `c2d32e9031ef23e2cefbed2249d790841aa86af6f96f74f196f1d223382be715`
+
+## Post-collapse recovery
+
+The controller-only continuation deliberately uses Continue in both engines
+after the fourth pillar. The four pillar room flags and the collapse bit
+survive. Continue restores health and resets the crystal switch from 2 to 0.
+The original recordings still branch from the same staged dungeon entrance.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Game over in $18 with collapse progress intact | 25134 | 28938 |
+| Continue at $0E with shield level 1 and crystal state 0 | 25422 | 29226 |
+| Re-enter the east hall in $0F | 25721 | 29525 |
+| Verify the closed Shield chest in $1A at cell $23 | | 30382 |
+| Restore crystal state 2 with the Hookshot in $08 | | 31990 |
+| Reach $17 by the west stair | | 33936 |
+| Enter the Hinox room $1B | | 34470 |
+| Defeat Hinox and collect its small key | | 35389 |
+| Take the $1D stairs to $2A at (136,32) | | 36436 |
+| Stop at the raised blocks in $2A at (116,26) | | 36687 |
+
+The Indoor B chest table assigns Shield ($01) to $1A. In that room the
+closed chest at cell $23 is separated from the $0C stair landing by pits
+and a raised $DC block at cell $24 with crystal state 0. A westward
+Hookshot from the stair landing with that state retracted without pulling.
+Room $1B uses event $81, which drops a key after the Hinox encounter. The
+original-ROM recording collects that key and retains it through $2A. The
+$1D stair explicitly warps to $2A. The collapsed layout places $2E north
+of $2A toward Grim Creeper in $28. The recorded north approach in $2A
+stopped at the $DB block line with crystal state 2. Entry into the
+relocated rooms and the Mirror Shield pickup remain unverified.
+
+Java's connected recovery replay stops at the verified $0F arrival. Appending
+the ROM inputs after that checkpoint took Java to (90,68) after 19 frames
+of Up, while the ROM reached (89,28) at the corresponding point. The Java
+probe stayed in $0F and ran out of health at frame 26493. This establishes
+a blocker for the recorded continuation. The probe did not isolate whether
+movement, enemy timing, damage, or input timing caused the divergence.
+
+Run the focused Java route test from `java/` with
+`./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`.
+Run the original-ROM continuation from the root with
+`python tools/eagles-tower/entrance.py --cards --post-collapse --rom /path/to/azle.gbc`.
+For the Java divergence probe, append the controls in the ROM suffix after
+`recovery-east-hall` through the first `up 140`.
+
+SHA-256 of the bytewise concatenation of entrance, cards and post-collapse
+TSVs, in that order.
+
+- Java `d2c4cbbd1a868e0f2983cc9dfb867821b21921dc44647f5b41a6bd6d226683a8`
+- English DX v1.0 `3546e4357d1d55e842f132f9ef8a3be18200f67c7d56ad89c63ba32b60c325a6`
+- English DX v1.0 ROM `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`

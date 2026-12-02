@@ -34,7 +34,7 @@ final class EaglesTowerRouteTest {
     }
 
     @Test
-    void cardChestDetourCollapsesTower() throws Exception {
+    void cardChestDetourPreservesCollapseThroughContinue() throws Exception {
         replay(true);
     }
 
@@ -43,6 +43,9 @@ final class EaglesTowerRouteTest {
         var inputs = new ArrayList<>(Files.readAllLines(directory.resolve("entrance-java.tsv")));
         String suffix = cards ? "cards-java.tsv" : "detour-java.tsv";
         inputs.addAll(Files.readAllLines(directory.resolve(suffix)));
+        if (cards) {
+            inputs.addAll(Files.readAllLines(directory.resolve("post-collapse-java.tsv")));
+        }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -60,7 +63,8 @@ final class EaglesTowerRouteTest {
 
                 int expectedRoom =
                         switch (fields[2]) {
-                            case "east-hall" -> 0x0F;
+                            case "recovery-entrance" -> 0x0E;
+                            case "east-hall", "recovery-east-hall" -> 0x0F;
                             case "like-like-room", "small-key" -> 0x10;
                             case "unlocked-door" -> 0x0C;
                             case "stairs", "carry" -> 0x1A;
@@ -91,7 +95,7 @@ final class EaglesTowerRouteTest {
                             case "pillar-corridor",
                                     "lower-bomb-passage",
                                     "card-ball-in-pillar-room",
-                                    "tower-collapse" -> 0x18;
+                                    "tower-collapse", "recovery-game-over" -> 0x18;
                             case "fourth-carry-1c",
                                     "fourth-card-contact",
                                     "fourth-throw-position",
@@ -324,10 +328,19 @@ final class EaglesTowerRouteTest {
                                 .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
                                         && entity.status() == EntityStatus.LIFTED));
                     }
-                    case "tower-collapse" -> {
+                    case "tower-collapse", "recovery-game-over", "recovery-entrance", "recovery-east-hall" -> {
                         assertEquals(4, rooms.dungeon().eaglesTower().pillars());
                         assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
-                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        int health = diagnostics.playerState().vitals().health();
+                        if (fields[2].equals("recovery-game-over")) {
+                            assertEquals(0, health);
+                        } else {
+                            assertTrue(health > 0);
+                        }
+                        if (fields[2].equals("recovery-entrance")) {
+                            assertEquals(0, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                            assertEquals(1, diagnostics.playerState().equipmentLevels().shieldLevel());
+                        }
                         var status = rooms.dungeon().indoorBRoomStatusSnapshot();
                         for (int room : new int[] {0x14, 0x15, 0x18, 0x19}) {
                             assertEquals(0x20, status[room] & 0x20);

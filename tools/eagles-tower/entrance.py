@@ -35,17 +35,18 @@ def stage_entrance(game):
     assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (6, 0x0E, 80, 124)
 
 
-def route_inputs(cards):
+def route_inputs(cards, post_collapse=False):
     entrance = Path(__file__).with_name("entrance-rom.tsv").read_text().splitlines()
     suffix_name = "cards-rom.tsv" if cards else "detour-rom.tsv"
     suffix = Path(__file__).with_name(suffix_name).read_text().splitlines()
-    return chain(entrance, suffix)
+    recovery = Path(__file__).with_name("post-collapse-rom.tsv").read_text().splitlines() if post_collapse else ()
+    return chain(entrance, suffix, recovery)
 
 
-def replay(game, cards=False):
+def replay(game, cards=False, post_collapse=False):
     memory = game.memory
     frame = 0
-    for line in route_inputs(cards):
+    for line in route_inputs(cards, post_collapse):
         if not line.strip() or line.startswith("#"):
             continue
         chord, duration, *checkpoint = line.split()
@@ -86,6 +87,10 @@ def replay(game, cards=False):
             "hookshot-no-latch": 0x1C, "card-hookshot-fired": 0x1C,
             "card-hookshot-crossed": 0x1C, "card-ball-lifted": 0x1C,
             "card-ball-in-pillar-room": 0x18, "tower-collapse": 0x18,
+            "recovery-game-over": 0x18, "recovery-entrance": 0x0E, "recovery-east-hall": 0x0F,
+            "recovery-shield-chest": 0x1A, "recovery-crystal": 0x08, "recovery-west-stairs": 0x17,
+            "recovery-hinox": 0x1B, "recovery-hinox-key": 0x1B,
+            "recovery-upper-stair": 0x2A, "recovery-upper-blocks": 0x2A,
             "card-chest": 0x1C, "card-room-exit": 0x1D, "card-chest-return": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -192,9 +197,32 @@ def replay(game, cards=False):
         if label in {"card-ball-lifted", "card-ball-in-pillar-room"}:
             assert memory[0xDB6F] == room and memory[0xDB72] == 3
             assert any(kind == "0xa8" and status == 7 for kind, _, _, status in entities)
-        if label == "tower-collapse":
-            assert memory[0xDB5A] > 0 and memory[0xDB72] == 4 and memory[0xDB6B] & 4
+        if label == "tower-collapse" or label.startswith("recovery-"):
+            assert (memory[0xDB5A] == 0) == (label == "recovery-game-over")
+            assert memory[0xDB72] == 4 and memory[0xDB6B] & 4
             assert all(memory[0xDA00 + destroyed] & 0x20 for destroyed in (0x14, 0x15, 0x18, 0x19))
+        if label == "recovery-entrance":
+            assert memory[0xD6FB] == 0 and memory[0xDB44] == 1
+        if label == "recovery-shield-chest":
+            assert memory[0xD711 + 0x23] == 0xA0
+            assert memory[0xDB44] == 1 and memory[0xD6FB] == 0
+        if label in {
+            "recovery-crystal", "recovery-west-stairs", "recovery-hinox", "recovery-hinox-key",
+            "recovery-upper-stair", "recovery-upper-blocks",
+        }:
+            assert memory[0xD6FB] == 2
+        if label == "recovery-hinox":
+            assert memory[0xDB44] == 1 and not (memory[0xDA1B] & 0x10)
+            assert any(kind == "0x89" and status == 5 for kind, _, _, status in entities)
+        if label in {"recovery-hinox-key", "recovery-upper-stair", "recovery-upper-blocks"}:
+            assert memory[0xDBD0] == 1 and memory[0xDA1B] & 0x10 and memory[0xDB44] == 1
+        if label == "recovery-hinox-key":
+            assert all(kind != "0x89" for kind, _, _, _ in entities)
+        if label == "recovery-upper-stair":
+            assert (memory[0xFF98], memory[0xFF99]) == (136, 32)
+        if label == "recovery-upper-blocks":
+            assert memory[0xD711 + 0x16] == 0xDB
+            assert (memory[0xFF98], memory[0xFF99]) == (116, 26)
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 
@@ -203,11 +231,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True, type=Path)
     parser.add_argument("--cards", action="store_true", help="branch after parking the ball and match the cards")
+    parser.add_argument("--post-collapse", action="store_true", help="continue after the cards branch collapses the tower")
     args = parser.parse_args()
+    if args.post_collapse and not args.cards:
+        parser.error("--post-collapse requires --cards")
     game = PyBoy(str(args.rom), window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     try:
         stage_entrance(game)
-        replay(game, cards=args.cards)
+        replay(game, cards=args.cards, post_collapse=args.post_collapse)
     finally:
         game.stop(save=False)
