@@ -111,6 +111,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   the Hookshot. The same replay opens the Nightmare door, lands eight core
   hits on Slime Eel, collects the heart container, and earns the Wind Marimba
   in $82. [Catfish’s Maw route](evidence/catfish-maw-route.md#connected-heart-container-and-wind-marimba)
+  The same Java session takes the instrument exit, swims back through the
+  tunnel, and crosses the eastern ruins to Southern Face Shrine $16:$8F.
+  [Connected shrine approach](evidence/catfish-maw-route.md#connected-instrument-exit-and-southern-face-shrine-entry)
 - From the D6 entrance, Java and the ROM clear the three Wizrobes in $D3,
   open the 50-rupee chest, earn the Powerful Bracelet, and defeat Smasher
   en route to $C3. Java continues through the flying-tile key and the $BB

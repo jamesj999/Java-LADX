@@ -679,3 +679,66 @@ The pull returns the head to (48,105), leaving the core in range.
 The award route uses button inputs from the same entrance setup as the
 six-hit replay. ROM comparison covers the staged contact and earlier
 fight windows. The connected reward and its timing were verified in Java.
+
+### Connected instrument exit and Southern Face Shrine entry
+
+The Java replay continues from fight command 119 in the same session. It
+dismisses the Wind Marimba and shrine hint dialogs, waits for the instrument
+warp, and dives from inside the Catfish's Maw enclosure. It then swims west
+through the two underwater rooms and surfaces outside the enclosure. The
+overworld inputs use the ROM room layouts and object physics to follow the
+shore through $D8, $C8, $C9, $B9, $A9, $99 and $9A, cross the lake from $9B
+to $9D, and climb the eastern shore via $8D. Link equips his level-one
+Power Bracelet in the subscreen, lifts the rocks in $8E and $9E, and cuts
+bushes with his sword. The ruins route runs through $9F, $AF, $BF, $BE and
+$BD, doubles back into $BD via $AD, then takes the north stair in $BC to
+$AC. The $E3 doorway at $AC:$35 has the ROM warp record
+`E1 16 8F 50 7C`.
+
+| Suffix command | Input frames from award | Java milestone |
+| ---: | ---: | --- |
+| 8 | 2,424 | Instrument warp settles in $00:$D9 at (88,64). |
+| 14 | 2,617 | Dive enters $11:$C1 at (80,20). |
+| 18 | 3,030 | Link crosses west into $11:$C0. |
+| 23 | 3,589 | Link surfaces outside the enclosure in $00:$D9 at (40,96). |
+| 67 | 7,007 | Link reaches the eastern shore in $00:$8E. |
+| 101 | 7,524 | Link clears the $8E rock passage and enters $00:$9E with the Bracelet equipped. |
+| 130 | 8,463 | Link enters the ruins at $00:$AF. |
+| 149 | 9,989 | Link enters $00:$BC from the east. |
+| 165 | 10,551 | Link reaches the shrine door in $00:$AC at (88,63). |
+| 166 | 10,621 | The normal door warp settles in Southern Face Shrine $16:$8F at (80,124), with 8 health units. |
+
+The initial D5 entrance setup supplies the pre-D5 gear. The connected suffix
+keeps the earned Hookshot and Wind Marimba and uses the existing Flippers,
+Sword and Bracelet. The inventory contains no Bow at either checkpoint and
+the Face Key count is zero at entry. The connected replay stops in the
+shrine's entrance room.
+
+| Input segment | Commands played | SHA-256 of inputs played |
+| --- | ---: | --- |
+| `route.txt` prefix | 1,180 | `5e7b064636bfc20b24670949679c4214e060e35abfbdae0bc2d68ffd10a5b3c0` |
+| `small-key-97-route.txt` | 324 | `a700f8ad000d8abb1af4f0dfe897275862213f547abc391b09bbdcd0d9d7d16f` |
+| `slime-eel-fight-route.txt` | 119 | `587081cc48ad80caf850e4524e6b9da4ef08388cec1e660f3a6d00f2fc5098d6` |
+| `southern-face-shrine-route.txt` | 166 | `b2482d035e0ebe5f414736af18f21b4bfafe33304de28a809ea8c460b99f4214` |
+
+**Original-ROM comparison.** Three English DX v1.0 PyBoy runs used separate
+starts. For the instrument exit, the house exit was redirected to $04:$82 at
+(80,108) with the first four instrument bits set and the fifth clear. Up for
+76 frames and 90 idle frames reached the award dialog at (80,58). A presses
+during the dialogs brought Link to the settled $D9 spawn at (88,64) by
+1,570 frames from the staged start. The reverse tunnel probe staged the
+house exit separately at $00:$D9 (88,64) with Flippers, the ghost door bit
+and the Wind Marimba bit set. It used Java suffix commands 9–23 verbatim.
+Both runs reached $C1 at (80,20) and surfaced through $C0's (40,96) warp.
+The ROM was still in $C1 at command 18 and drifted to (36,96) by command
+23. These are milestone comparisons. The overworld traversal past $D9
+was verified in Java.
+
+The existing `tools/face-shrine/armos-knight.py` comparison separately
+redirects the house exit to $AC at (88,80), equips a Bow and supplies
+arrows before play. Its controller run enters $16:$8F and $16:$7F,
+then earns the Face Key at frame 1,467. That setup is independent of the
+D5 replay's inventory.
+
+All five ROM-backed `CatfishMawRouteTest` cases passed with English DX v1.0
+on develop base `765048da`.

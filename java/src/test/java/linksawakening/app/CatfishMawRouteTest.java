@@ -103,7 +103,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void earnsWindMarimbaFromTheEntrance() throws Exception {
+    void reachesSouthernFaceShrineFromCatfishMawEntrance() throws Exception {
         replayEntrance(RouteEnd.FIGHT);
     }
 
@@ -526,6 +526,58 @@ final class CatfishMawRouteTest {
         assertEquals(0x82, h.d().headlessState().room());
         assertEquals(0x104, h.d().dialogController().romDialogId());
         assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
+        replaySouthernFaceShrine(h);
+    }
+
+    private static void replaySouthernFaceShrine(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
+        assertEquals(0, player.progression().faceKeyCount());
+        assertEquals(1, player.equipmentLevels().powerBraceletLevel());
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/southern-face-shrine-route.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            int command = 0;
+            for (String line; (line = reader.readLine()) != null; ) {
+                play(h, line);
+                switch (++command) {
+                    case 4 -> assertEquals(0x154, h.d().dialogController().romDialogId());
+                    case 8 -> assertRoutePosition(h, 0, 0xD9, 88, 64);
+                    case 14 -> assertRoutePosition(h, 0x11, 0xC1, 80, 20);
+                    case 18 -> assertRoutePosition(h, 0x11, 0xC0, 149, 95);
+                    case 23 -> assertRoutePosition(h, 0, 0xD9, 40, 96);
+                    case 67 -> assertRoutePosition(h, 0, 0x8E, 28, 90);
+                    case 101 -> {
+                        assertRoutePosition(h, 0, 0x9E, 117, 16);
+                        assertEquals(
+                                InventoryItem.POWER_BRACELET.romValue(),
+                                player.inventory().itemA());
+                    }
+                    case 149 -> assertRoutePosition(h, 0, 0xBC, 116, 32);
+                    case 165 -> assertRoutePosition(h, 0, 0xAC, 88, 63);
+                    default -> {}
+                }
+            }
+            assertEquals(166, command);
+        }
+        assertRoutePosition(h, 0x16, 0x8F, 80, 124);
+        assertFalse(h.d().headlessState().loading());
+        assertTrue(h.d().headlessState().health() > 0);
+        assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
+        assertTrue(player.progression().hasFlippers());
+        assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+        assertEquals(InventoryItem.SWORD.romValue(), player.inventory().itemB());
+        assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
+        assertEquals(0, player.progression().faceKeyCount());
+    }
+
+    private static void assertRoutePosition(TradeSequenceHarness h, int map, int room, int x, int y) {
+        var state = h.d().headlessState();
+        assertEquals(map, state.map());
+        assertEquals(room, state.room());
+        assertEquals(x, state.x());
+        assertEquals(y, state.y());
     }
 
     private static void assertTailContactRecoil(TradeSequenceHarness h) {
