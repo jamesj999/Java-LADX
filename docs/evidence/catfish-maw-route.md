@@ -2811,3 +2811,35 @@ Mambo returns, was exercised in Java.
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.collapsesFundedEaglesTowerAfterMirrorShield')
 ```
+
+### Funded tower collapse through the Nightmare Key
+
+The [Nightmare Key suffix](../../java/src/test/resources/catfish-maw/eagles-tower-nightmare-key.txt)
+begins at the zero-health collapse endpoint of `bcbe5380` in `$06:$18 (84,112)`.
+It accepts the default Continue and keeps playing the same funded Java session.
+The recording includes retries at the spike hall, western stairs and `$1D`.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 528 | Continue settles in `$06:$0E (80,124)` with 40 health, the Mirror Shield, collapse bit `$04` and pillar bit `$20` in all four rooms. |
+| 29,961 | Reaches the upper stair landing in `$2A (136,32)` after lowering the crystal in `$1D`. |
+| 30,702 | Grim Creeper's introduction opens in `$28`. |
+| 32,375 | Grim Creeper is gone, the room clear bit is set and the shutter is open. |
+| 33,374 | Both blocks are in place and the Nightmare Key chest is revealed in `$24`. |
+| 33,780 | Opens the chest from (136,58) with 16 health. Both the current and persistent D7 Nightmare Key flags are set. |
+
+The 833-command annotated suffix SHA-256 is
+`e39aeab8ea85017f120a8c14aee076bee8fd143c422bf15a8f68a3d8ba3b323b`.
+The two-column input SHA-256 is
+`89c21594aea3855d1b28c41f8acbd7308bc77892d6a6292d8c9fce1eff274774`.
+
+PyBoy 2.8.1 on English DX v1.0 reproduced the Grim Creeper clear at frame
+39,818 and the key award at frame 40,884 in the
+[separately staged D7 route](eagles-tower-entrance-route.md#post-collapse-return-to-hinox-and-the-nightmare-key).
+The funded Continue and its retained Mirror Shield and pillar bits were
+verified in the connected Java replay.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.earnsNightmareKeyAfterFundedEaglesTowerCollapse')
+```
