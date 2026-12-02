@@ -263,6 +263,8 @@ public final class EntityCombatResolver {
                 || !RoomEntityCombatRules.supportsEnemyCollision(slot.entity.type())) {
             return false;
         }
+        // Only the room-authored pillar uses the solid pillar collision handler.
+        if (slot.entity.type() == 0xA7 && slot.entity.sourceLoadOrder() < 0) return false;
         if (slot.entity.type() == EntityRomConstants.ENTITY_DESERT_LANMOLA
                 && (slot.entity.sourceLoadOrder() < 0
                         || (runtime.physicsTables.readEnemyPhysicsFlags(slot.entity.slot()) & 0xC0) != 0)) return false;

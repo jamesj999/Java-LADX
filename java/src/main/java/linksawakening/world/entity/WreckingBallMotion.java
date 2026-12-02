@@ -11,11 +11,15 @@ public final class WreckingBallMotion {
     private int fractionX, fractionY, fractionZ;
     private boolean thrown;
     private boolean pillarCollapsing;
+    private boolean pillarBreaking;
+    // Visual draws are room-local so slot availability cannot shift enemy movement RNG.
+    private final RomRandomByteSource effectRandom = new RomRandomByteSource();
+    private final Debris[] debris = new Debris[RoomEntity.SLOT_COUNT];
 
     public static void install(EntityHandlerRegistry registry) {
         var puzzle = registry.motion(WreckingBallMotion.class, WreckingBallMotion::new);
         registry.registerTick(0xA8, EntityTickStage.PHASE_5_BEFORE_COMMIT, 0, puzzle::advanceBall);
-        registry.registerTick(0xA7, EntityTickStage.PHASE_1_AFTER_STATUS_TIMERS, WreckingBallMotion::advancePillarDust);
+        registry.registerTick(0xA7, EntityTickStage.PHASE_1_AFTER_STATUS_TIMERS, puzzle::advancePillarEffect);
         registry.registerTick(0xA7, EntityTickStage.PHASE_5_BEFORE_COMMIT, 0, puzzle::advancePillar);
     }
 
@@ -75,7 +79,7 @@ public final class WreckingBallMotion {
         var moved = EntitySnapshots.withMotion(ball, x, y, 0, ball.entityFlipAttribute(), z, -1, false);
         frame.slotFrame().updated(moved);
         if (thrown) {
-            var pillar = frame.roomInspection().firstLoadedEntityOfType(0xA7);
+            var pillar = loadedPillar(frame);
             boolean hit = !landed
                     && !blockedX
                     && !blockedY
@@ -121,28 +125,49 @@ public final class WreckingBallMotion {
         return true;
     }
 
-    private static boolean advancePillarDust(EntityFrameExecution frame) {
-        RoomEntity dust = frame.slotFrame().entity();
-        if (dust.spriteDefinition().address() != RomSymbols.SmashablePillarDustSpriteVariants.address()) return true;
+    private boolean advancePillarEffect(EntityFrameExecution frame) {
+        RoomEntity effect = frame.slotFrame().entity();
+        if (effect.spriteDefinition().address() == RomSymbols.SmashablePillarDebrisSpriteVariants.address()) {
+            advanceDebris(frame, effect);
+            return false;
+        }
+        if (effect.spriteDefinition().address() != RomSymbols.SmashablePillarDustSpriteVariants.address()) return true;
 
-        int countdown = frame.slot().transitionCountdown(dust.slot());
+        int countdown = frame.slot().transitionCountdown(effect.slot());
         if (countdown == 0) {
-            frame.lifecycle().disableEntityWithoutPersistence(dust.slot());
+            frame.lifecycle().disableEntityWithoutPersistence(effect.slot());
         } else if (countdown == 4) {
             // $07:5F4D renders before changing variants at the ROM's countdown $04.
-            frame.slots().replace(dust.slot(), EntitySnapshots.withVariant(dust, 1));
+            frame.slots().replace(effect.slot(), EntitySnapshots.withVariant(effect, 1));
         }
         return false;
     }
 
+    private static RoomEntity loadedPillar(EntityFrameExecution frame) {
+        for (int slot = 0; slot < frame.slots().size(); slot++) {
+            RoomEntity entity = frame.slots().get(slot);
+            if (entity.loaded() && entity.type() == 0xA7 && entity.sourceLoadOrder() >= 0) return entity;
+        }
+        return null;
+    }
+
     private boolean advancePillar(EntityFrameExecution frame) {
         RoomEntity pillar = frame.slotFrame().updated();
-        int countdown = frame.slot().transitionCountdown(pillar.slot());
-        if (!pillarCollapsing || !frame.gates().handlerInteractive()) return true;
+        if (pillar.sourceLoadOrder() < 0 || !pillarCollapsing || !frame.gates().handlerInteractive()) return true;
+
         frame.emit(new LinkMotionBlockRequest(pillar.slot()));
-        int clock = countdown == 0 ? frame.inputs().frame() : countdown;
-        frame.emit(ScreenShakeRequest.horizontalFrame(pillar.slot(), (clock & 4) == 0 ? -1 : 1));
-        if (countdown == 0 && (clock & 31) == 0) {
+        // State 1 hands off to the breaking handler on the next tick.
+        if (!pillarBreaking) {
+            int countdown = frame.slot().transitionCountdown(pillar.slot());
+            if (countdown == 0) pillarBreaking = true;
+            else shake(frame, pillar, countdown);
+            return true;
+        }
+
+        int clock = frame.inputs().frame();
+        effectRandom.beginFrame(clock & 255, 0);
+        shake(frame, pillar, clock);
+        if ((clock & 31) == 0) {
             int variant = pillar.spriteVariant() + 1;
             if (variant == 5) {
                 frame.lifecycle().requestRoomStatusMask(0x20);
@@ -150,8 +175,57 @@ public final class WreckingBallMotion {
                 return false;
             }
             frame.slotFrame().updated(EntitySnapshots.withVariant(pillar, variant));
+            if ((effectRandom.getAsInt() & 3) != 0) {
+                int slot = frame.playerSpawns().spawnPillarDebris(pillar, effectRandom);
+                if (slot >= 0) debris[slot] = new Debris();
+            }
         }
+        if ((clock & 3) == 0) frame.playerSpawns().spawnPillarDust(pillar, effectRandom);
         return true;
+    }
+
+    private void advanceDebris(EntityFrameExecution frame, RoomEntity piece) {
+        Debris motion = debris[piece.slot()];
+        motion.x += motion.vx;
+        motion.y += motion.vy;
+        motion.z += motion.vz;
+        int x = (piece.x() + (motion.x >> 4)) & 255;
+        int y = (piece.y() + (motion.y >> 4)) & 255;
+        int z = piece.z() + (motion.z >> 4);
+        motion.x &= 15;
+        motion.y &= 15;
+        motion.z &= 15;
+        motion.vz -= 2;
+
+        int variant = piece.spriteVariant();
+        if (z < 0) {
+            if (motion.bounces == Debris.BOUNCE_SPEEDS.length) {
+                debris[piece.slot()] = null;
+                frame.lifecycle().disableEntityWithoutPersistence(piece.slot());
+                return;
+            }
+            z = 0;
+            motion.vz = Debris.BOUNCE_SPEEDS[motion.bounces++];
+            effectRandom.beginFrame(frame.inputs().frame() & 255, 0);
+            int direction = effectRandom.getAsInt() & 3;
+            motion.vx = (direction & 1) == 0 ? 12 : -12;
+            motion.vy = (direction & 2) == 0 ? -12 : 12;
+            variant = direction & 1;
+        }
+        var moved = EntitySnapshots.withMotion(piece, x, y, variant, piece.entityFlipAttribute(), z, -1, false);
+        frame.slots().replace(piece.slot(), moved);
+    }
+
+    private static void shake(EntityFrameExecution frame, RoomEntity pillar, int clock) {
+        frame.emit(ScreenShakeRequest.horizontalFrame(pillar.slot(), (clock & 4) == 0 ? -1 : 1));
+    }
+
+    private static final class Debris {
+        // SmashablePillarDebrisZSpeeds ($07:5F9F).
+        private static final int[] BOUNCE_SPEEDS = {0x18, 0x10, 0x0C, 0x08};
+        private int x, y, z;
+        private int vx, vy, vz;
+        private int bounces;
     }
 
     private static void sound(

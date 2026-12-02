@@ -403,6 +403,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_004_7B5A = new RomAddress(0x04, 0x7B5A);
     public static final RomAddress HoleFillerSpriteVariants = new RomAddress(0x07, 0x5104);
     public static final RomAddress HorsePieceSpriteVariants = new RomAddress(0x07, 0x75DE);
+    public static final RomAddress SmashablePillarDebrisSpriteVariants = new RomAddress(0x07, 0x5F9B);
     public static final RomAddress SmashablePillarDustSpriteVariants = new RomAddress(0x07, 0x5F45);
     public static final RomAddress SmashablePillarSpriteVariants = new RomAddress(0x07, 0x5CF8);
     public static final RomAddress WreckingBallSprite = new RomAddress(0x07, 0x6003);

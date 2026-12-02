@@ -688,3 +688,37 @@ is retained as evidence from the [historical inside-entrance setup](tal-tal-flam
 
 From `java/`, run
 `./gradlew test --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent' -Pla.rom=/path/to/azle.gbc`.
+
+## First-pillar impact presentation
+
+A staged English DX v1.0 PyBoy run of `entrance-rom.tsv` reached the room
+$15 impact at frame 10,448 (hook at $07:61B1). Pillar slot 5 was at (72,64) and entered
+state 1 with countdown $50. The first dust slot appeared at frame 10,529
+at (80,60), and the first rubble slot appeared at frame 10,533 at
+(98,33,Z=$70). Hooks after the ROM draw calls recorded dust tile pairs
+$30/$30 and $32/$32 with palette 1 and the second tile flipped, and a
+single $16 rubble sprite with palette 3. The rubble handler adds 8 to
+visual Y before drawing.
+
+Bank 7 state 2 starts dust every fourth counter tick within X offsets
+−16 to +15 and Y offsets −4 to +3. Each nonterminal 32-tick break step
+has a three-in-four chance of spawning rubble within −32 to +31 on each
+axis. Java uses those ranges, the ROM sprite tables, and the existing
+Face Shrine dust lifetime. The Java replay checks both dust tiles,
+dust placement, and airborne rubble during the first-pillar wait.
+Java uses a room-local random stream for these visuals because sharing
+the gameplay stream changed the hiding Zol encounter during ball
+recovery. The comparison covers effect slots and sprite attributes.
+Java draws the dust and rubble bodies. The ROM also emits a separate
+rubble shadow, which this comparison did not implement. Exact random
+samples and frame-by-frame compositing were outside scope.
+
+The connected Java routes check all four pillar flags and the changed
+tower layout. A full-room runtime check fills all 16 slots and verifies
+that the pillar still commits status bit $20. The tower-collapse
+cinematic is outside this impact change.
+
+Input SHA-256s for the sampled routes
+
+- `entrance-java.tsv` `f45dffcfff291757eeab986623feca0e2410138593ea27e855c15adc8cf7ac96`
+- `entrance-rom.tsv` `177cfed81566c8d00520362b7f732d6c1dd18ad0c9b5a5753deb622cd6a62af4`

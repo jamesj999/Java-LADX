@@ -2,9 +2,9 @@ package linksawakening.world.entity;
 
 import java.util.Objects;
 import java.util.function.IntSupplier;
+import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomSymbols;
-import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.motion.BombMotion;
 import linksawakening.world.entity.motion.BoomerangMotion;
@@ -199,18 +199,73 @@ public final class EntityPlayerSpawns {
     public void spawnFaceShrineDust(Rom rom) {
         int slot = slots.findFree(slots.size() - 1);
         if (slot < 0) return;
-        int type = 0xA7;
         int x = rom.u8(RomSymbols.Data_019_6A47.plus(defaultRandomByteSupplier.getAsInt() & 7));
         int y = 0x47 + (defaultRandomByteSupplier.getAsInt() & 7);
-        var definition = slotProperties.spriteDefinitionFor(type);
-        slots.replace(
-                slot, new RoomEntity(slot, -1, type, x, y, EntityStatus.ACTIVE, definition, 0, 0, 0, 0, -1, false));
-        lifecycle.initializeHealthGroup(slot);
-        physicsTables.writeEnemyPhysicsFlags(
+        spawnPillarDust(slot, x, y, slotProperties.spriteDefinitionFor(0xA7));
+    }
+
+    void spawnPillarDust(RoomEntity pillar, IntSupplier random) {
+        int slot = slots.findFree(slots.size() - 1);
+        if (slot < 0) return;
+        int y = pillar.y() + (random.getAsInt() & 7) - 4;
+        int x = pillar.x() + (random.getAsInt() & 31) - 16;
+        var sprites = RomSymbols.SmashablePillarDustSpriteVariants;
+        var definition = spriteHandlers.decodePair(0xA7, sprites.bank(), sprites.address(), 2);
+        if (definition.supported()) spawnPillarDust(slot, x, y, definition);
+    }
+
+    private void spawnPillarDust(int slot, int x, int y, EntitySpriteDefinition definition) {
+        spawnPillarEffect(
                 slot,
+                x,
+                y,
+                0,
+                definition,
                 2 | EntityRomConstants.ENTITY_PHYSICS_HARMLESS | EntityRomConstants.ENTITY_PHYSICS_PROJECTILE_NOCLIP);
         // Keep the render at ROM countdown zero visible through the end of the frame.
         physicsTables.writeEnemyTransitionCountdown(slot, 0x11);
+    }
+
+    int spawnPillarDebris(RoomEntity pillar, IntSupplier random) {
+        int slot = slots.findFree(slots.size() - 1);
+        if (slot < 0) return -1;
+        int x = pillar.x() + (random.getAsInt() & 63) - 32;
+        int y = pillar.y() + (random.getAsInt() & 63) - 32;
+        var sprites = RomSymbols.SmashablePillarDebrisSpriteVariants;
+        var definition = spriteHandlers.decodeSingle(0xA7, sprites.bank(), sprites.address(), 2, 0);
+        if (!definition.supported()) return -1;
+        spawnPillarEffect(
+                slot,
+                x,
+                y,
+                0x70,
+                definition,
+                1
+                        | EntityRomConstants.ENTITY_PHYSICS_SHADOW
+                        | EntityRomConstants.ENTITY_PHYSICS_HARMLESS
+                        | EntityRomConstants.ENTITY_PHYSICS_PROJECTILE_NOCLIP);
+        return slot;
+    }
+
+    private void spawnPillarEffect(int slot, int x, int y, int z, EntitySpriteDefinition definition, int physics) {
+        slots.replace(
+                slot,
+                new RoomEntity(
+                        slot,
+                        -1,
+                        0xA7,
+                        x & 255,
+                        y & 255,
+                        EntityStatus.ACTIVE,
+                        definition,
+                        definition.initialVariant(),
+                        0,
+                        0,
+                        z,
+                        -1,
+                        false));
+        lifecycle.initializeHealthGroup(slot);
+        physicsTables.writeEnemyPhysicsFlags(slot, physics);
     }
 
     public int spawnWreckingBall(int x, int y, int z) {

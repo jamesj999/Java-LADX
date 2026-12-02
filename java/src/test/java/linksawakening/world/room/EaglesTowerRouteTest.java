@@ -26,6 +26,7 @@ import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.RomRandomByteSource;
+import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +58,10 @@ final class EaglesTowerRouteTest {
     @Test
     void exteriorUnlockThroughEarnedRewardsAndLadderDescent() throws Exception {
         replay("shield-after-collapse", true);
+    }
+
+    private static boolean roomPillar(RoomEntity entity) {
+        return entity.type() == 0xA7 && entity.sourceLoadOrder() >= 0;
     }
 
     private static void replay(String branch) throws Exception {
@@ -111,7 +116,43 @@ final class EaglesTowerRouteTest {
                 String[] buttons = fields[0].equals("none") ? new String[0] : CHORD.split(fields[0], -1);
                 for (String button : buttons) game.headlessButton(button, true);
                 int frames = Integer.parseInt(fields[1]);
-                for (int i = 0; i < frames; i++) game.headlessFrame();
+                boolean inspectImpact =
+                        branch.equals("detour") && fields.length == 3 && fields[2].equals("first-pillar");
+                boolean fineDust = false;
+                boolean coarseDust = false;
+                boolean flyingRubble = false;
+                for (int i = 0; i < frames; i++) {
+                    game.headlessFrame();
+                    if (!inspectImpact) continue;
+                    for (var entity :
+                            rooms.rooms().requireActiveRoom().entities().loadedEntities()) {
+                        int address = entity.spriteDefinition().address();
+                        if (address == RomSymbols.SmashablePillarDustSpriteVariants.address()) {
+                            int dx = entity.x() - 72;
+                            int dy = entity.y() - 64;
+                            assertTrue(dx >= -16 && dx <= 15 && dy >= -4 && dy <= 3);
+                            int tile = entity.spriteDefinition()
+                                    .variant(entity.spriteVariant())
+                                    .first()
+                                    .tile();
+                            fineDust |= tile == 0x30;
+                            coarseDust |= tile == 0x32;
+                        }
+                        if (address == RomSymbols.SmashablePillarDebrisSpriteVariants.address()) {
+                            assertEquals(
+                                    0x16,
+                                    entity.spriteDefinition()
+                                            .variant(entity.spriteVariant())
+                                            .first()
+                                            .tile());
+                            flyingRubble |= entity.z() == 0x70;
+                        }
+                    }
+                }
+                if (inspectImpact) {
+                    assertTrue(fineDust && coarseDust, "both pillar dust variants");
+                    assertTrue(flyingRubble, "pillar rubble starts above the floor");
+                }
                 for (String button : buttons) game.headlessButton(button, false);
                 if (fields.length == 2) continue;
 
@@ -308,7 +349,7 @@ final class EaglesTowerRouteTest {
                     case "first-pillar" -> {
                         assertEquals(1, rooms.dungeon().eaglesTower().pillars());
                         assertEquals(0x20, rooms.dungeon().indoorBRoomStatusSnapshot()[0x15] & 0x20);
-                        assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
+                        assertTrue(entities.stream().noneMatch(EaglesTowerRouteTest::roomPillar));
                     }
                     case "lift", "carry", "return", "west-gate", "west-exit-blocked" -> assertTrue(
                             entities.stream()
@@ -388,7 +429,7 @@ final class EaglesTowerRouteTest {
                         var status = rooms.dungeon().indoorBRoomStatusSnapshot();
                         assertEquals(0x20, status[0x14] & 0x20);
                         assertEquals(0x20, status[0x15] & 0x20);
-                        assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
+                        assertTrue(entities.stream().noneMatch(EaglesTowerRouteTest::roomPillar));
                     }
                     case "third-route-lift",
                             "third-route-block-moved",
@@ -429,7 +470,7 @@ final class EaglesTowerRouteTest {
                             assertEquals(0x20, status[room] & 0x20);
                         }
                         assertTrue(entities.stream()
-                                .noneMatch(entity -> entity.type() == 0xA7 && entity.x() == 72 && entity.y() == 80));
+                                .noneMatch(entity -> roomPillar(entity) && entity.x() == 72 && entity.y() == 80));
                     }
                     case "fourth-carry-1d",
                             "fourth-recovered",
@@ -488,7 +529,7 @@ final class EaglesTowerRouteTest {
                         }
                         if (expectedRoom == 0x18) {
                             assertTrue(entities.stream()
-                                    .anyMatch(entity -> entity.type() == 0xA7 && entity.x() == 88 && entity.y() == 80));
+                                    .anyMatch(entity -> roomPillar(entity) && entity.x() == 88 && entity.y() == 80));
                         }
                     }
                     case "north-ball-approach", "card-hookshot-fired", "card-hookshot-crossed" -> {
