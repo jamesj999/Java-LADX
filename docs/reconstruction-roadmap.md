@@ -192,7 +192,7 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
-- The fresh-file replay returns to overworld B5 after the Bell performance. The onward route to Marin remains open.
+- The fresh-file Java replay continues from the Bell through Marin’s recruitment and the walrus to Yarna Desert. [Escort checkpoints](evidence/marin-walrus.md#fresh-java-escort-and-desert-entry)
 
 ## How verification works
 
