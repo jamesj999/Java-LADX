@@ -17,7 +17,7 @@ final class GhostEscortTest {
     private TradeSequenceHarness h;
 
     @Test
-    void escortThenDiveToTheDoorway() throws Exception {
+    void escortThenTravelFromGraveToDungeonEntrance() throws Exception {
         h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var rooms = game.diagnostics().roomSession();
@@ -83,7 +83,10 @@ final class GhostEscortTest {
             assertFalse(rooms.story().followingNpcState().ghostSeeksGrave());
             assertNull(h.entity(0xD4));
 
-            stage(0xD8, 88, 94);
+            travelFromGraveToShore();
+            assertRoom(0xD8);
+            assertFalse(h.d().link().motion().isSwimming(), this::state);
+            assertEquals(0x60, houseBits());
             moveY(120);
             untilRoom("right", 0xD9, 450);
             h.frames(64);
@@ -93,9 +96,14 @@ final class GhostEscortTest {
             assertTrue(h.d().link().motion().isSwimming());
             h.press("b");
             untilRoom(null, 0xC0, 120);
+            assertEquals(0x11, rooms.rooms().mapId());
+            assertEquals(Warp.CATEGORY_SIDESCROLL, rooms.rooms().mapCategory());
+            assertEquals(0x30, x());
+            assertEquals(0x14, y());
             h.frames(60);
             moveY(94);
             untilRoom("right", 0xC1, 500);
+            assertEquals(0x11, rooms.rooms().mapId());
             h.frames(60);
             moveX(0x58);
             untilRoom("up", 0xD9, 450);
@@ -106,6 +114,9 @@ final class GhostEscortTest {
             assertEquals(4, rooms.rooms().mapId());
             assertEquals(80, x());
             assertEquals(124, y());
+            assertEquals(0x60, houseBits());
+            assertEquals(0, rooms.story().followingNpcState().ghostFollowingState());
+            assertFalse(rooms.story().followingNpcState().ghostSeeksGrave());
         }
     }
 
@@ -139,6 +150,113 @@ final class GhostEscortTest {
             assertEquals(2, rooms.dungeon().dungeonProgressFlagsSnapshot()[3] & 2);
             assertEquals(2, rooms.story().followingNpcState().ghostFollowingState());
         }
+    }
+
+    private void travelFromGraveToShore() {
+        travel("down", 0x74);
+        moveY(48);
+        moveX(104);
+        moveY(32);
+        moveX(120);
+        travel("up", 0x64);
+        lift("up", "down");
+        travel("up", 0x54);
+        travel("up", 0x44);
+        moveY(64);
+        travel("right", 0x45);
+        moveX(40);
+        lift("right", "left");
+        moveX(104);
+        moveY(80);
+        travel("right", 0x46);
+        lift("right", "left");
+        moveX(40);
+        travel("up", 0x36);
+        moveY(96);
+        travel("left", 0x35);
+        moveX(72);
+        moveY(112);
+        moveX(40);
+        moveY(96);
+        moveX(24);
+        travel("up", 0x25);
+        moveY(112);
+        moveX(10);
+        moveY(80);
+        moveX(56);
+        lift("up", "down");
+        moveY(62);
+        lift("up", "down");
+        moveY(32);
+        moveX(120);
+        moveY(48);
+        travel("right", 0x26);
+        travel("right", 0x27);
+        moveX(56);
+        moveY(32);
+        travel("right", 0x28);
+        moveX(24);
+        moveY(96);
+        moveX(72);
+        lift("right", "left");
+        moveX(150);
+        moveY(112);
+        travel("right", 0x29);
+        moveX(24);
+        travel("down", 0x39);
+        moveY(64);
+        moveX(136);
+        moveY(48);
+        travel("right", 0x3A);
+        travel("right", 0x3B);
+        moveX(72);
+        moveY(112);
+        moveX(120);
+        travel("down", 0x4B);
+        travel("down", 0x5B);
+        travel("down", 0x6B);
+        moveY(32);
+        moveX(136);
+        travel("down", 0x7B);
+        travel("down", 0x8B);
+        travel("down", 0x9B);
+        moveY(64);
+        moveX(92);
+        moveY(32);
+        moveX(40);
+        moveY(64);
+        travel("left", 0x9A);
+        moveX(104);
+        moveY(80);
+        travel("left", 0x99);
+        moveX(136);
+        moveY(96);
+        moveX(120);
+        travel("down", 0xA9);
+        moveY(64);
+        moveX(72);
+        travel("down", 0xB9);
+        moveY(48);
+        moveX(56);
+        moveY(112);
+        travel("left", 0xB8);
+        moveX(136);
+        travel("down", 0xC8);
+        moveY(48);
+        travel("right", 0xC9);
+        moveX(24);
+        moveY(80);
+        travel("down", 0xD9);
+        moveX(10);
+        moveY(120);
+        travel("left", 0xD8);
+        moveX(92);
+        moveY(94);
+    }
+
+    private void travel(String direction, int targetRoom) {
+        untilRoom(direction, targetRoom, 450);
+        h.frames(64);
     }
 
     private void stage(int room, int x, int y) {

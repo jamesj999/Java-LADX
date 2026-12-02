@@ -77,12 +77,12 @@ class Route:
         self.hold("a", 1)
         self.tick(30)
 
-    def stage(self, house, room, x, y, status):
+    def stage_first_start(self, house):
         house.seek(0)
         self.p.load_state(house)
         m = self.m
         for i in range(4):
-            for j, v in enumerate((0, 0, room, x, y)):
+            for j, v in enumerate((0, 0, 0xF6, 148, 64)):
                 m[0xD401 + i * 5 + j] = v
         for i in range(16):
             m[0xC280 + i] = 0
@@ -90,11 +90,11 @@ class Route:
             m[0xDB65 + i] = 2
         m[0xDB43], m[0xDB0C], m[0xDB00], m[0xDB01], m[0xDB49], m[0xDB4A] = 1, 1, 9, 3, 2, 1
         m[0xDB5A], m[0xDB5B] = 64, 8
-        m[0xD9E3] = status
+        m[0xD9E3] = 0
         m[0xFF98], m[0xFF99], m[0xC11C] = 80, 112, 0
         self.hold("down", 20)
         self.tick(150)
-        assert m[0xFFF6] == room
+        assert m[0xFFF6] == 0xF6
 
     def run(self):
         m = self.m
@@ -107,7 +107,7 @@ class Route:
         assert m[0xFFF6] == 0xA3
         house = io.BytesIO()
         self.p.save_state(house)
-        self.stage(house, 0xF6, 148, 64, 0)
+        self.stage_first_start(house)
         m[0xDB79] = 2
         self.frame = 0
         self.room(0xF7, "right")
@@ -144,7 +144,7 @@ class Route:
         assert (m[0xDB79], m[0xDB7A], m[0xD9E3] & 0x60) == (0, 0, 0x60)
         self.report("grave complete")
 
-        self.stage(house, 0xD8, 88, 94, m[0xD9E3])
+        self.travel_from_grave_to_shore()
         self.coord("y", 120)
         self.room(0xD9, "right")
         self.coord("y", 96)
@@ -152,8 +152,10 @@ class Route:
         self.tick(20)
         self.hold("b", 1)
         self.room(0xC0)
+        assert (m[0xFFF7], m[0xFF98], m[0xFF99]) == (0x11, 48, 20)
         self.coord("y", 94)
         self.room(0xC1, "right", 550)
+        assert m[0xFFF7] == 0x11
         self.coord("x", 88)
         assert list(m[0xD401:0xD406]) == [0, 0, 0xD9, 72, 96]
         self.room(0xD9, "up")
@@ -161,7 +163,111 @@ class Route:
         self.until(lambda: m[0xFFF6] == 0xA1, 200, "up")
         self.until(lambda: (m[0xFF98], m[0xFF99]) == (80, 124), 80)
         assert (m[0xDBA5], m[0xFFF7], m[0xFF98], m[0xFF99]) == (1, 4, 80, 124)
+        assert (m[0xDB79], m[0xDB7A], m[0xD9E3] & 0x60) == (0, 0, 0x60)
         self.report("D5 doorway")
+
+    def travel_from_grave_to_shore(self):
+        self.room(0x74, "down")
+        self.coord("y", 48)
+        self.coord("x", 104)
+        self.coord("y", 32)
+        self.coord("x", 120)
+        self.room(0x64, "up")
+        self.lift("up", "down")
+        self.room(0x54, "up")
+        self.room(0x44, "up")
+        self.coord("y", 64)
+        self.room(0x45, "right")
+        self.coord("x", 40)
+        self.lift("right", "left")
+        self.coord("x", 104)
+        self.coord("y", 80)
+        self.room(0x46, "right")
+        self.lift("right", "left")
+        self.coord("x", 40)
+        self.room(0x36, "up")
+        self.coord("y", 96)
+        self.room(0x35, "left")
+        self.coord("x", 72)
+        self.coord("y", 112)
+        self.coord("x", 40)
+        self.coord("y", 96)
+        self.coord("x", 24)
+        self.room(0x25, "up")
+        self.coord("y", 112)
+        self.coord("x", 10)
+        self.coord("y", 80)
+        self.coord("x", 56)
+        self.lift("up", "down")
+        self.coord("y", 62)
+        self.lift("up", "down")
+        self.coord("y", 32)
+        self.coord("x", 120)
+        self.coord("y", 48)
+        self.room(0x26, "right")
+        self.room(0x27, "right")
+        self.coord("x", 56)
+        self.coord("y", 32)
+        self.room(0x28, "right")
+        self.coord("x", 24)
+        self.coord("y", 96)
+        self.coord("x", 72)
+        self.lift("right", "left")
+        self.coord("x", 150)
+        self.coord("y", 112)
+        self.room(0x29, "right")
+        self.coord("x", 24)
+        self.room(0x39, "down")
+        self.coord("y", 64)
+        self.coord("x", 136)
+        self.coord("y", 48)
+        self.room(0x3A, "right")
+        self.room(0x3B, "right")
+        self.coord("x", 72)
+        self.coord("y", 112)
+        self.coord("x", 120)
+        self.room(0x4B, "down")
+        self.room(0x5B, "down")
+        self.room(0x6B, "down")
+        self.coord("y", 32)
+        self.coord("x", 136)
+        self.room(0x7B, "down")
+        self.room(0x8B, "down")
+        self.room(0x9B, "down")
+        self.coord("y", 64)
+        self.coord("x", 92)
+        self.coord("y", 32)
+        self.coord("x", 40)
+        self.coord("y", 64)
+        self.room(0x9A, "left")
+        self.coord("x", 104)
+        self.coord("y", 80)
+        self.room(0x99, "left")
+        self.coord("x", 136)
+        self.coord("y", 96)
+        self.coord("x", 120)
+        self.room(0xA9, "down")
+        self.coord("y", 64)
+        self.coord("x", 72)
+        self.room(0xB9, "down")
+        self.coord("y", 48)
+        self.coord("x", 56)
+        self.coord("y", 112)
+        self.room(0xB8, "left")
+        self.coord("x", 136)
+        self.room(0xC8, "down")
+        self.coord("y", 48)
+        self.room(0xC9, "right")
+        self.coord("x", 24)
+        self.coord("y", 80)
+        self.room(0xD9, "down")
+        self.coord("x", 10)
+        self.coord("y", 120)
+        self.room(0xD8, "left")
+        self.coord("x", 92)
+        self.coord("y", 94)
+        assert (self.m[0xFF98], self.m[0xFF99]) == (88, 94)
+        self.report("D8 shore")
 
 
 if __name__ == "__main__":
