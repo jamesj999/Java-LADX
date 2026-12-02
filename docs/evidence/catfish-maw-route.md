@@ -1319,9 +1319,8 @@ the far side of the central blocks. The north shutter stayed closed.
 A bomb placement facing the block at (68,48) was rejected without
 spending ammo. Lifting the southeast pot allowed the approach to
 (132,112), where the southern blocks still stopped westward movement.
-The fresh replay stops at that live checkpoint before the third fight.
-The separately staged route above demonstrates that the room can be
-cleared and the Hookshot obtained with different inputs and state.
+The stocked suffix ends at that live checkpoint. The fresh-file
+continuation below starts from the same state.
 
 ### Original ROM comparison and replay
 
@@ -1413,3 +1412,66 @@ both C4 door states and BC entry. It stops at the doorway transition.
 
 The joined Catfish’s Maw regression and all three `FaceShrineRouteTest`
 tests passed with the local English DX v1.0 ROM.
+
+## Fresh-file continuation to the Hookshot
+
+Append the [Hookshot input suffix](../../tools/key-cavern/fresh-catfish-maw-hookshot-java.tsv)
+to the full stocked Java recording. The continuation starts in `$04:$87`
+at (132,112) with 12 health units, six bombs and the two earned victory
+flags. The full run starts at new game. All subsequent state changes come
+from controller input, including the equipment changes and Continue after
+the third fight.
+
+Link goes around the central blocks from the northeast, equips Sword on A
+and Bombs on B, and slashes down from (68,48). The last Zol dies without
+spending a bomb, opening the north shutter. After the third fight, Link
+dies in `$88` and Continues at `$A1` with 40 health units and four bombs.
+In `$9F`, one Keese flew to (164,145), beyond the wake range of the
+reachable floor. Exiting east and returning reset that Keese while
+preserving the other three kills. Link hits the Iron Mask from behind and
+collects its heart, leaves through the west shutter, and takes the stairs
+in `$9E`. The Feather bridges the gaps in the weight passage and the
+crystal room on the way to `$80`.
+
+| Input frames completed | Connected checkpoint |
+| ---: | --- |
+| 652,630 | End of stocked input in `$87` with 12 health and six bombs. |
+| 653,146 / 653,358 | Last Zol dying, then third arena entered with 12 health and six bombs. |
+| 654,039 / 654,626 | Bombs reduce the third boss to 190 and 125 HP. |
+| 655,138 | Master Stalfos has fled from `$84`, setting bit `$20`. |
+| 656,109 | Continue at `$A1` with 40 health, four bombs and all three victory flags. |
+| 659,266 / 660,102 | Last Keese cleared after reentry, then Iron Mask cleared and heart collected. |
+| 660,992 / 661,747 | Enter `$A9` at (136,16), then reach `$81` at (136,91) with 16 health. |
+| 662,249 | Fourth arena entered with eight health, four bombs and Master Stalfos at 192 HP. |
+| 662,636 | Fourth intro dialog `$114` opens with Link at (55,64), Sword on A and Bombs on B. |
+| 663,204 / 663,498 / 663,792 | Three sword collapses and bomb hits bring the fourth boss to 127, 62 and zero HP. |
+| 664,273 | Link collects the Hookshot at (101,64). Inventory contains item `$06`, dialog `$93` is open and room `$80` has completion bit `$10`. Eight health and one bomb remain. |
+
+Two earlier fourth-arena attempts died from contact. The successful route
+crosses farther west while the boss is airborne and swings from X=55
+after the intro. Link approaches only after each collapse, places the
+bomb at X=105, and retreats to X=55 for the next strike.
+
+The 189 added commands cover 11,643 input frames. A controller probe
+using the Java headless driver from this branch played the full run with
+English DX v1.0. Its first 652,630 trace rows match the stocked
+`OpeningRouteCapture` byte for byte. The first 662,909 rows also match
+the earlier probe through dismissal of the fourth intro. The final fight
+and pickup checkpoints were read from the live Java session. The
+continuation has Java replay evidence.
+
+```sh
+cat "$entrance_route" \
+  tools/key-cavern/fresh-catfish-maw-stocked-java.tsv \
+  tools/key-cavern/fresh-catfish-maw-hookshot-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/hookshot")
+```
+
+| Recording | SHA-256 |
+| --- | --- |
+| Hookshot Java input suffix | `c78a082c26188d0911d2eb6e43bb9e221f4b059746c6e32c467b57e947672cbf` |
+| Full Java input | `59147ec51eb97edce248f462ca2ac2890040787d432b45983945cbfa6026f0d1` |
+| Shared Java trace through fourth arena entry | `503a6c14073d4187fd79e89eebabc092794574f82ae3a67c7de6989e483b7f16` |
+| Shared Java trace through intro dismissal | `e73b682b97186d4e5a33449dbe60c29b346ffe132d520cf6e896446935eb2dd3` |
+| Full Java trace | `b2210c11aba67e84bc9acf7105cf5009107b173ede927f9b7f1be7fdde638e2f` |
