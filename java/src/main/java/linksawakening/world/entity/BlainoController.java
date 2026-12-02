@@ -92,6 +92,10 @@ public final class BlainoController {
         DungeonBossFrame.intro(f, e);
 
         f.lifecycle().decrementSlowTransitionCountdown(s, f.inputs().frame());
+        if ((!glove.launched || glove.launchPending) && glove.daze > 0 && --glove.daze < 0x80) {
+            f.emit(new LinkMotionBlockRequest(
+                    s, 0, 0, glove.launchPending ? 0 : 2, LinkMotionBlockRequest.Effect.BLAINO_DAZE));
+        }
         if (glove.launchPending) {
             glove.launchPending = false;
             f.emit(new LinkMotionBlockRequest(
@@ -99,7 +103,6 @@ public final class BlainoController {
             f.events().sound(s, e.type(), SoundChannel.JINGLE, 0x0B);
         }
         if (glove.launched) return false;
-        if (glove.daze > 0 && --glove.daze < 0x80) f.emit(new LinkMotionBlockRequest(s));
         f.combat().applyWeaponRecoil(e);
         if (f.slot().ignoreHits(s) != 0) {
             DungeonBossFrame.decrementIgnoreHits(f, s);

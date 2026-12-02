@@ -56,7 +56,30 @@ final class LinkAnimator {
         sprites = new LinkSpriteComposer(linkAirborne, linkAnimationState, linkMotion, linkServices, linkStateMachine);
     }
 
+    // Data_018_69B5 / Data_018_69BD in the Blaino OAM writer.
+    private static final int[] DAZE_Y = {0, -2, -3, -2, 0, 2, 3, 2};
+    private static final int[] DAZE_X = {0, 4, 8, 12, 16, 12, 8, 4};
+
+    private int blainoDazeFrame = -1;
+    private int blainoLaunchPose;
+
+    void showBlainoDaze(int frame) {
+        blainoDazeFrame = frame;
+    }
+
+    void clearBlainoDaze() {
+        blainoDazeFrame = -1;
+    }
+
+    void latchBlainoLaunchPose() {
+        blainoLaunchPose = resolveAnimationState();
+    }
+
     int resolveAnimationState() {
+        if (blainoDazeFrame >= 0) return 0x6A;
+        if (linkStateMachine.get().status().motionState() == LinkMotionState.UNKNOWN_0A) {
+            return blainoLaunchPose;
+        }
         int warpCharge = linkAirborne.get().pit().warpHoleCharge;
         if (warpCharge > 0 && warpCharge < 67) return 0xFF;
         if (romAnimationStateOverride >= 0) {
@@ -337,6 +360,19 @@ final class LinkAnimator {
         if (pose != 0xFF) uploadedBodyPose = pose;
     }
 
+    private void submitBlainoStars(linksawakening.render.OamSink sink, int offsetX, int offsetY) {
+        if (blainoDazeFrame < 0) return;
+        var position = linkMotion.get().position();
+        var sheet = linkServices.get().spriteSheet;
+        int[] palette = linkServices.get().tunicPalette.objectPaletteView(0);
+        for (int star = 0; star < 2; star++) {
+            int phase = ((blainoDazeFrame >>> 3) + 4 * star) & 7;
+            int x = position.pixelX() + offsetX - 4 + DAZE_X[phase];
+            int y = position.pixelY() + offsetY - 10 + DAZE_Y[phase];
+            sink.append8x16(sheet.dazeStar(0), sheet.dazeStar(1), x, y, false, false, palette, false);
+        }
+    }
+
     void render(byte[] displayBuffer, int offsetX, int offsetY) {
         if (linkEntityEffects.get().likeLikeCaptured) return;
         int state = resolveAnimationState();
@@ -348,6 +384,13 @@ final class LinkAnimator {
                 uploadedBodyPose >= 0 ? uploadedBodyPose : state,
                 renderY(),
                 swordAcquisitionAnimationState >= 0);
+        if (blainoDazeFrame >= 0) {
+            submitBlainoStars(
+                    (tile, x, y, fx, fy, palette, behind) ->
+                            LinkSpriteComposer.drawTile(displayBuffer, tile, x, y, fx, fy, palette),
+                    offsetX,
+                    offsetY);
+        }
     }
 
     void submitOam(linksawakening.render.OamSink sink, int offsetX, int offsetY) {
@@ -361,6 +404,7 @@ final class LinkAnimator {
                 uploadedBodyPose >= 0 ? uploadedBodyPose : state,
                 renderY(),
                 swordAcquisitionAnimationState >= 0);
+        submitBlainoStars(sink, offsetX, offsetY);
     }
 
     private int resolveNormalAnimation() {
@@ -385,6 +429,7 @@ final class LinkAnimator {
         }
         if (linkAirborne.get().elevation().airborne()
                 && !linkAirborne.get().spinningPitWarpArrival()
+                && !linkAirborne.get().blainoArrival()
                 && jumpAnimationFrame < 3
                 && !linkAirborne.get().swordSuppressesJumpAnimation()) {
             return LinkPoseTables.JUMP_ANIMATION_STATE[

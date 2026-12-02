@@ -33,12 +33,14 @@ public final class LinkSpriteSheet {
     // $75/$76 Ocarina poses written by LinkPlayingOcarinaHandler.
     private static final int STATE_TABLE_LENGTH = 120; // entries, 2 bytes each
 
+    private final Tile[] dazeStars;
     private final int[] walkingStates;
     private final Tile[] tiles;
     private final int[] stateTable; // 2 bytes per entry: topPair, bottomPair
     private final int[] attrsTable; // 2 bytes per entry: leftHalfAttrs, rightHalfAttrs
 
-    private LinkSpriteSheet(Tile[] tiles, int[] stateTable, int[] attrsTable, int[] walkingStates) {
+    private LinkSpriteSheet(Tile[] tiles, int[] stateTable, int[] attrsTable, int[] walkingStates, Tile[] dazeStars) {
+        this.dazeStars = dazeStars;
         this.walkingStates = walkingStates;
         this.tiles = tiles;
         this.stateTable = stateTable;
@@ -63,7 +65,10 @@ public final class LinkSpriteSheet {
                 walking[40 + index] = LinkPoseTables.UNSHIELDED_WALK_BASE[javaIndex] + frame;
             }
         }
-        return new LinkSpriteSheet(tiles, new int[STATE_TABLE_LENGTH * 2], new int[STATE_TABLE_LENGTH * 2], walking);
+        return new LinkSpriteSheet(
+                tiles, new int[STATE_TABLE_LENGTH * 2], new int[STATE_TABLE_LENGTH * 2], walking, new Tile[] {
+                    new Tile(), new Tile()
+                });
     }
 
     public static LinkSpriteSheet loadFromRom(Rom romData) {
@@ -89,7 +94,10 @@ public final class LinkSpriteSheet {
         int walkingOffset = RomSymbols.LinkAnimationsLists.offset();
         for (int i = 0; i < walkingStates.length; i++)
             walkingStates[i] = romData.u8(RomAddress.fromOffset(walkingOffset + i));
-        return new LinkSpriteSheet(tiles, stateTable, attrsTable, walkingStates);
+        // $00:2D6C uploads CharacterVfxTiles to OBJ tiles $20–$2F.
+        int starOffset = RomSymbols.CharacterVfxTiles.withGbcBank().offset() + 4 * TILE_BYTES;
+        Tile[] dazeStars = {decodeTile(romData, starOffset), decodeTile(romData, starOffset + TILE_BYTES)};
+        return new LinkSpriteSheet(tiles, stateTable, attrsTable, walkingStates, dazeStars);
     }
 
     /** Five source lists: no shield, carrying/using default, carrying/using mirror. */
@@ -145,6 +153,10 @@ public final class LinkSpriteSheet {
             throw new IllegalArgumentException("Link tile index out of range: " + tileIndex);
         }
         return tiles[tileIndex];
+    }
+
+    Tile dazeStar(int half) {
+        return dazeStars[half];
     }
 
     private static Tile decodeTile(Rom romData, int offset) {

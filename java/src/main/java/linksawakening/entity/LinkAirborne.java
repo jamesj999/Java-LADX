@@ -139,6 +139,7 @@ final class LinkAirborne {
         if (!roosterFlight) {
             if (animate
                     && !spinningPitWarpArrival
+                    && !blainoArrival
                     && !linkEntityEffects.get().marinBedJumpMotionLocked
                     && !swordSuppressesJumpAnimation()) tickJumpAnimation();
             elevation.zSubPixels(elevation.zSubPixels() + elevation.zVelocity());
@@ -175,6 +176,7 @@ final class LinkAirborne {
 
         elevation.airborne(false);
         spinningPitWarpArrival = false;
+        blainoArrival = false;
         linkEntityEffects.get().marinBedJumpMotionLocked = false;
         directionalLedgeJumpMotionLocked = false;
         directionalLedgeJumpSpeedX = 0;
@@ -254,15 +256,28 @@ final class LinkAirborne {
     }
 
     private int blainoXStep;
+    private boolean blainoArrival;
+
+    boolean blainoArrival() {
+        return blainoArrival;
+    }
+
+    void landFromBlainoLaunch() {
+        accessSetPitWarpArrival(0x70);
+        spinningPitWarpArrival = false;
+        blainoArrival = true;
+    }
 
     void startBlainoLaunch(int xStep) {
         blainoXStep = xStep;
+        linkAnimator.get().latchBlainoLaunchPose();
         linkStateMachine.get().status().motionState(LinkMotionState.UNKNOWN_0A);
         elevation.airborne(true);
         elevation.zVelocity(0x30);
     }
 
     boolean advanceBlainoLaunch() {
+        linkAnimator.get().clearBlainoDaze();
         var pos = linkMotion.get().position();
         pos.offsetRomPosition(blainoXStep, 0);
         elevation.zSubPixels(elevation.zSubPixels() + elevation.zVelocity());
@@ -275,6 +290,7 @@ final class LinkAirborne {
         elevation.zVelocity(0);
         elevation.airborne(z != 0);
         this.spinningPitWarpArrival = z != 0;
+        blainoArrival = false;
     }
 
     int accessRomMotionState() {

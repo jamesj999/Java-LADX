@@ -139,6 +139,10 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
 
     private void applyMotionBlock(LinkMotionBlockRequest request) {
         switch (request.effect()) {
+            case BLAINO_DAZE -> {
+                if (request.value() != 0) playerLink.motion().writeRomInteractiveMotionBlock(request.value());
+                playerLink.animation().showBlainoDaze(clock.value());
+            }
             case BLAINO_UPPERCUT -> {
                 playerLink.airborne().startBlainoLaunch(request.positionDeltaX());
                 resetSword();

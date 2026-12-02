@@ -30,6 +30,8 @@ public interface LinkAnimationRole {
 
     void tickAnimation();
 
+    void showBlainoDaze(int frame);
+
     int romAnimationState();
 
     void uploadBodyTiles();

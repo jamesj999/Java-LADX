@@ -13,9 +13,23 @@ The shell counts hits only at flash countdown 8 while moving over the qualifying
 
 The comparisons used PyBoy with an empty in-memory save. After normal file-menu entry the probe redirected the opening house exit to each fight room. It supplied equipment, restored Link's health and positioned him for attacks. For the complete Hot Head phase trace it held the boss XY inside the lava region and pressed the rod button on a 28-frame cadence. It preserved the boss HP, state, timers and height. For the knockout it placed Link at the extended glove and cleared collision immunity. Java supplied rod launch origins, sword boxes or glove contact coordinates to the loaded room. Sample indices are local to each probe.
 
-The controls-only route through Turtle Rock, exact fight RNG and per-frame trajectory alignment remain unverified. Fight framebuffer comparisons are open, including Hot Head's lava effects and Blaino's dazed-Link presentation. The separate Java opening-house replay reached room A2 with the shield. Its 22 checkpoint images matched the existing local Java capture for route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+The controls-only route through Turtle Rock, exact fight RNG and per-frame trajectory alignment remain unverified. Full fight framebuffer comparisons remain open. The separate Java opening-house replay reached room A2 with the shield. Its 22 checkpoint images matched the existing local Java capture for route SHA-256 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
 Disassembly entry points are `HotHeadEntityHandler`, `BlainoEntityHandler`, bank 03's glove collision at 73EB, `LinkMotionUnknownHandler` in bank 02, `AnimateBossAgony_18` and `DropHeartContainer_05`. The ROM-backed regression is `TurtleRockEncounterTest`.
+
+A bounded PyBoy capture on English DX v1.0 redirected the house exit to
+room $3F, placed Link at the late uppercut glove and staged Blaino's private
+daze countdown. The original handlers produced the hit at sample 1766. Pose
+$6A and two tile-$24 sprites appeared in the OAM buffer at contact. The stars
+cleared on the next sample while $6A stayed latched during flight. A second
+capture with the countdown untouched retained the preceding standing pose.
+The stage with daze reached (X,Y,Z) = (118,112,36) twelve samples after contact.
+Room $5D loaded Link at (80,80) with Z=112. The active descent used the
+alternate walking pose $01, then returned to idle $00 after touchdown at
+sample 1911. Right input moved Link again at sample 1914. The captured
+VRAM bytes for the stars matched the CGB `CharacterVfxTiles` source at $2C:4240.
+The focused Java regression checks the pose and star lifetime, launch distance,
+warp destination, descent pose, recovered idle pose and miniboss flag.
 
 ## Hot Head lava and shell effects
 

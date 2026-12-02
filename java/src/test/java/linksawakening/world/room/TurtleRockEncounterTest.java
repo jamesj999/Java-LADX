@@ -4,12 +4,14 @@ import static linksawakening.world.entity.EntityRomConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import linksawakening.entity.Link;
+import linksawakening.entity.LinkSpriteSheet;
 import linksawakening.equipment.ItemRegistry;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;
 import linksawakening.physics.OverworldCollision;
 import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
+import linksawakening.state.Direction;
 import linksawakening.state.PlayerState;
 import linksawakening.testing.RequiresRom;
 import linksawakening.testing.TestRoms;
@@ -193,7 +195,7 @@ final class TurtleRockEncounterTest {
                 new InputConfig(1, 2, 3, 4, 5, 6, 7),
                 tables,
                 collision,
-                null,
+                LinkSpriteSheet.loadFromRom(TestRoms.partial(rom)),
                 new PlayerState(),
                 new ItemRegistry(),
                 event -> {});
@@ -225,15 +227,21 @@ final class TurtleRockEncounterTest {
                 if (request.effect() == LinkMotionBlockRequest.Effect.BLAINO_UPPERCUT) {
                     link.position().setPixelPosition(x - 8, y - 16);
                     step = request.positionDeltaX();
+                    // Stage the fast-punch presentation on the late glove contact, as in the ROM capture.
+                    link.animation().showBlainoDaze(0);
                     link.airborne().startBlainoLaunch(step);
                 }
             }
         }
         assertEquals(3, Math.abs(step));
+        assertEquals(0x6A, link.animation().romAnimationState());
+        assertEquals(8, linkSpriteHalves(link));
         int startX = link.position().romEntityX();
         for (int i = 0; i < 12; i++) coordinator.handleWarpAndIndoorBoundaries(link);
         assertEquals(startX + step * 12, link.position().romEntityX());
         assertEquals(36, link.airborne().zPixels());
+        assertEquals(0x6A, link.animation().romAnimationState());
+        assertEquals(4, linkSpriteHalves(link));
         for (int i = 0; i < 29 && !fade.isActive(); i++) coordinator.handleWarpAndIndoorBoundaries(link);
         assertTrue(fade.isActive());
         for (int i = 0; i < 200 && fade.isActive(); i++) fade.tick();
@@ -241,9 +249,20 @@ final class TurtleRockEncounterTest {
         assertEquals(0x50, link.position().romEntityX());
         assertEquals(0x50, link.position().romEntityY());
         assertEquals(0x70, link.airborne().zPixels());
+        link.animation().setRomDirection(Direction.DOWN.romIndex());
+        link.motion().update();
+        assertEquals(0x01, link.animation().romAnimationState());
         for (int i = 0; i < 60 && link.airborne().isAirborne(); i++)
             link.motion().update();
         assertEquals(0, link.airborne().zPixels());
+        link.motion().update();
+        assertEquals(0x00, link.animation().romAnimationState());
         assertEquals(0, session.dungeon().dungeonProgressFlagsSnapshot()[7] & 1);
+    }
+
+    private static int linkSpriteHalves(Link link) {
+        int[] halves = {0};
+        link.animation().submitOam((tile, x, y, flipX, flipY, palette, behind) -> halves[0]++, 0, 0);
+        return halves[0];
     }
 }

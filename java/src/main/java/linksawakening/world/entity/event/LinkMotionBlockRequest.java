@@ -10,6 +10,7 @@ public record LinkMotionBlockRequest(int sourceSlot, int positionDeltaX, int pos
         MOTION_BLOCK,
         MOVING_BLOCK_PUSH,
         MOVER_GRAB,
+        BLAINO_DAZE,
         BLAINO_UPPERCUT,
         MOVER_PULL,
         BED_JUMP,

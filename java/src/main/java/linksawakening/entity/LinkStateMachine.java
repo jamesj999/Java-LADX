@@ -195,6 +195,7 @@ final class LinkStateMachine {
                                 ? linkMotion.get().position().pixelY()
                                         - linkAirborne.get().accessZPixels()
                                 : Integer.MIN_VALUE);
+        linkAnimator.get().clearBlainoDaze();
         status.frameCounter((status.frameCounter() + 1) & 0xFF);
         if (dash.pegasusBootsCollisionCountdown() > 0) {
             dash.pegasusBootsCollisionCountdown(dash.pegasusBootsCollisionCountdown() - 1);

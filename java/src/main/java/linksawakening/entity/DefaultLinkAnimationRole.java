@@ -81,6 +81,11 @@ final class DefaultLinkAnimationRole implements LinkAnimationRole {
     }
 
     @Override
+    public void showBlainoDaze(int frame) {
+        linkAnimator.showBlainoDaze(frame);
+    }
+
+    @Override
     public int romAnimationState() {
         return linkAnimator.resolveAnimationState();
     }
