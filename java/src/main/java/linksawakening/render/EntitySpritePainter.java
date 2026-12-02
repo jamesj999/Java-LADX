@@ -113,6 +113,11 @@ final class EntitySpritePainter {
         }
     }
 
+    static boolean isPillarDebris(EntitySpriteDefinition definition) {
+        return definition.address() == RomSymbols.SmashablePillarDebrisSpriteVariants.address()
+                && definition.bank() == RomSymbols.SmashablePillarDebrisSpriteVariants.bank();
+    }
+
     void renderEntity(
             RenderContext context,
             RoomEntity entity,
@@ -141,8 +146,7 @@ final class EntitySpritePainter {
             entityY += 2;
         }
         // $07:5FAB adds eight to the flying rubble’s visual Y before rendering.
-        if (definition.address() == RomSymbols.SmashablePillarDebrisSpriteVariants.address()
-                && definition.bank() == RomSymbols.SmashablePillarDebrisSpriteVariants.bank()) entityY += 8;
+        if (isPillarDebris(definition)) entityY += 8;
         int flipAttribute = flip(entity);
         if (definition.shape() == EntitySpriteDefinition.Shape.PAIR) {
             renderPairShape(

@@ -156,20 +156,8 @@ final class EntityRenderLayer implements HardwareRenderLayer {
         if (!renderingDeath && entity.type() == 0x61 && definition.address() == 0x4404 && variant >= 0) {
             variant = (frameCounter >>> 2) & 0x0F;
         }
-        if (!renderingDeath
-                && entity.type() == ENTITY_RICHARD_FROG
-                && entity.z() > 0
-                && !entities.sideScrolling()
-                && ((frameCounter ^ entity.slot()) & 1) == 0) {
-            painter.renderPackedOamSprite(
-                    context,
-                    palettes,
-                    null,
-                    0x26,
-                    0,
-                    entity.x() + offset.x() + 4 - OAM_X_SCREEN_ORIGIN,
-                    entity.y() + offset.y() + 10 - OAM_Y_SCREEN_ORIGIN,
-                    false);
+        if (!renderingDeath && entity.type() == ENTITY_RICHARD_FROG) {
+            renderGroundShadow(context, entities, palettes, offset, entity);
         }
         if (!renderingDeath && entity.type() == ENTITY_WINGED_OCTOROK) {
             // The pair is allocated before func_007_5805's rectangle in
@@ -224,11 +212,30 @@ final class EntityRenderLayer implements HardwareRenderLayer {
         } finally {
             painter.renderingDeath = false;
         }
+        // Bank $15 allocates the debris shadow before the body, giving it OAM priority.
+        if (!renderingDeath && EntitySpritePainter.isPillarDebris(definition)) {
+            renderGroundShadow(context, entities, palettes, offset, entity);
+        }
         if (entity.type() == ENTITY_PINCER) {
             painter.renderPincerBodyOam(
                     context, entities.pincerBodyOam(), entity.slot(), palettes, tiles, offset.x(), offset.y());
         }
         renderEffects(context, entities, palettes, offset, entity, definition, renderingDeath);
+    }
+
+    private void renderGroundShadow(
+            RenderContext context, RoomEntitySnapshot entities, int[][] palettes, Offset offset, RoomEntity entity) {
+        if (entity.z() > 0 && !entities.sideScrolling() && ((frameCounter ^ entity.slot()) & 1) == 0) {
+            painter.renderPackedOamSprite(
+                    context,
+                    palettes,
+                    null,
+                    0x26,
+                    0,
+                    entity.x() + offset.x() + 4 - OAM_X_SCREEN_ORIGIN,
+                    entity.y() + offset.y() + 10 - OAM_Y_SCREEN_ORIGIN,
+                    false);
+        }
     }
 
     private void renderEffects(

@@ -24,6 +24,37 @@ import org.junit.jupiter.api.Test;
 @linksawakening.testing.RequiresRom
 final class EntitySpriteShapeRenderTest {
     @Test
+    void airbornePillarDebrisCastsAnAlternatingShadowAtGroundHeight() {
+        var sprite = linksawakening.rom.RomSymbols.SmashablePillarDebrisSpriteVariants;
+        var definition = new EntitySpriteDefinition(
+                0xA7,
+                sprite.bank(),
+                sprite.address(),
+                EntitySpriteDefinition.Shape.SINGLE,
+                0,
+                List.of(new EntitySpriteDefinition.Variant(new EntitySpriteDefinition.OamAttribute(0x16, 3), null)));
+        var rubble = new RoomEntityBuilder()
+                .slot(0)
+                .type(0xA7)
+                .at(98, 33)
+                .status(EntityStatus.ACTIVE)
+                .spriteDefinition(definition)
+                .spriteVariant(0)
+                .z(112)
+                .build();
+        GPU gpu = new GPU();
+        writeSolidTile(gpu, 0x26, 1);
+        int[][] palettes = new int[4][4];
+        palettes[0][1] = 0x123456;
+        for (int frame = 0; frame < 2; frame++) {
+            byte[] buffer = new byte[Framebuffer.WIDTH * Framebuffer.HEIGHT * 4];
+            new EntityRenderLayer(snapshot(rubble), palettes, new ScrollController(), frame)
+                    .render(new RenderContext(buffer, gpu));
+            assertEquals(frame == 0 ? 0x123456 : 0, pixelColor(buffer, 94, 27));
+        }
+    }
+
+    @Test
     void rendersPairoddVariantThreeAsTwoShiftedPairs() {
         GPU gpu = new GPU();
         int firstPairLeft = 0x112233;

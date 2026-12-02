@@ -745,9 +745,14 @@ dust placement, and airborne rubble during the first-pillar wait.
 Java uses a room-local random stream for these visuals because sharing
 the gameplay stream changed the hiding Zol encounter during ball
 recovery. The comparison covers effect slots and sprite attributes.
-Java draws the dust and rubble bodies. The ROM also emits a separate
-rubble shadow, which this comparison did not implement. Exact random
-samples and frame-by-frame compositing were outside scope.
+The rubble also casts a ground shadow. A PyBoy hook after the OAM write
+at $15:79DA recorded slot 13 at (98,33), Z=112, with frame counter 97.
+The four OAM bytes were $2B,$66,$26,$00 (Y, X, tile, attributes).
+The next writes came at counters 99 and 101 as the rubble fell.
+Java draws shared ROM tile $26 at screen (94,27) for that position,
+on frames matching the slot parity. A focused rendering test checks
+the shadow pixel on successive frames. Exact random samples and
+frame-by-frame compositing remain unmeasured.
 
 The connected Java routes check all four pillar flags and the changed
 tower layout. A full-room runtime check fills all 16 slots and verifies
