@@ -52,6 +52,10 @@ public final class FollowingNpcMotion {
     private final int[] speedY = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] speedXAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
     private final int[] speedYAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
+    private final boolean[] roosterReleased = new boolean[EntityRoomLoader.MAX_ENTITIES];
+    private final int[] roosterSpeedZ = new int[EntityRoomLoader.MAX_ENTITIES];
+    private final int[] roosterZAccumulator = new int[EntityRoomLoader.MAX_ENTITIES];
+
     private final int[] marinInertia = new int[EntityRoomLoader.MAX_ENTITIES];
     // ROM wEntitiesPrivateState1Table: handler-dependent register; a narrower meaning has not been established.
     private final int[] marinPrivateState1 = new int[EntityRoomLoader.MAX_ENTITIES];
@@ -102,7 +106,31 @@ public final class FollowingNpcMotion {
         };
     }
 
+    public void releaseRooster(int slot, int direction, boolean sideView) {
+        // The rooster uses the non-bomb rows of Data_014_5313/5323/5333.
+        speedX[slot] = switch (direction) {
+            case 0 -> 0x30;
+            case 1 -> 0xD0;
+            default -> 0;
+        };
+        speedY[slot] = switch (direction) {
+            case 2 -> 0xD0;
+            case 3 -> sideView ? 0 : 0x30;
+            default -> sideView ? 0xF4 : 0;
+        };
+        speedXAccumulator[slot] = 0;
+        speedYAccumulator[slot] = 0;
+        roosterSpeedZ[slot] = sideView ? 0 : 4;
+        roosterZAccumulator[slot] = 0;
+        roosterReleased[slot] = true;
+    }
+
+    public boolean roosterReleaseInFlight(int slot) {
+        return roosterReleased[slot];
+    }
+
     public void clear(int slot) {
+        roosterReleased[slot] = false;
         speedX[slot] = 0;
         speedY[slot] = 0;
         speedXAccumulator[slot] = 0;
@@ -149,6 +177,19 @@ public final class FollowingNpcMotion {
             int linkEntityX,
             int linkEntityY,
             RoomEntityBackgroundCollision backgroundCollision) {
+        int slot = entity.slot();
+        if (roosterReleased[slot]) {
+            // $19:5A0D applies Z first, and $19:5A85 damps planar motion until landing.
+            int z = addSpeedToPosition(entity.z(), roosterSpeedZ[slot], roosterZAccumulator, slot);
+            roosterSpeedZ[slot] = (roosterSpeedZ[slot] - 1) & 0xFF;
+            if ((z & 0x80) == 0) {
+                speedX[slot] = dampRoosterSpeed(speedX[slot]);
+                speedY[slot] = dampRoosterSpeed(speedY[slot]);
+                int[] position = move(entity, entity.x(), entity.y(), backgroundCollision);
+                return withPositionAndVariant(entity, position[0], position[1], z, entity.spriteVariant());
+            }
+            roosterReleased[slot] = false;
+        }
         int direction = directionToLink(entity.x(), entity.y(), linkEntityX, linkEntityY);
         int variant = direction * 2 + ((frameCounter >>> 3) & 0x01);
         boolean outsideFollowWindow = !withinRoosterWindow(entity.x(), entity.y(), linkEntityX, linkEntityY);
@@ -219,6 +260,10 @@ public final class FollowingNpcMotion {
         marinLastLinkX[slot] = linkEntityX & 0xFF;
         marinLastLinkY[slot] = adjustedLinkY;
         return withPositionAndVariant(entity, x, y, z, variant);
+    }
+
+    private static int dampRoosterSpeed(int speed) {
+        return (speed + ((speed & 0x80) != 0 ? 1 : -1)) & 0xFF;
     }
 
     private int[] move(RoomEntity entity, int x, int y, RoomEntityBackgroundCollision backgroundCollision) {

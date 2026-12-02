@@ -360,3 +360,43 @@ With the ROM configured, the focused Java suite ran nine checks.
 # From the project root
 /tmp/ladx-dungeon-py312/bin/python tools/flame-shooter/post-d7-cave.py /path/to/azle.gbc
 ```
+
+### Controller replay from revival to Tal Tal Heights
+
+The [Java input recording](../../java/src/test/resources/rooster/mabe-flight.tsv)
+starts immediately after dismissing the revival dialog in `$1F:$E4`.
+The setup uses the Mabe revival equipment, a level-two bracelet on A
+and the ocarina on B with Frog’s Song already learned and selected.
+The recording uses controller input through the endpoint. Its SHA-256 is
+`b49ec498feb6133b62ad803a48e90cef1af6efb35c94c1748865a4b6609c9f2e`.
+
+The replay checks the follower flag and exactly one loaded `$D5` at each
+arrival. There were 23 room transitions after revival. Frames are
+relative to dismissal of the award dialog.
+
+| Frame | Room | Observation |
+| --- | --- | --- |
+| 4, 149 | `$1F:$F4`, `$00:$92` | Follower survived the underground scroll and return warp to Mabe. |
+| 3034 | `$00:$63` | Follower survived the raccoon's forest redirect from `$51`. |
+| 4858–5183 | `$00:$44` | Link lifted the rooster at (10,89) and flew across the `$E8` pit field to (155,42). |
+| 5822–6268 | `$00:$46` | Link released the rooster, pulled the `$20` rock at cell `$41`, then lifted the same rooster again. |
+| 6945, 7238 | `$00:$36`, `$00:$26` | Link left the palm room and reached Tal Tal Heights with the active follower. |
+| 7570, 8280 | `$00:$25`, `$00:$24` | Link lifted at the `$25` arrival, flew west through the foothill room and released before scrolling into `$24`. |
+| 8754 | `$00:$24` | Link lifted again at (148,74). Holding Up for 180 frames left Link at (148,74) with the rooster still carried. The room data places solid tree and cliff tiles to the north of that approach. |
+
+The [staged PyBoy check](../../tools/rooster/checkpoints.py) loads
+production rooms via the house exit with the follower and bracelet supplied.
+It reproduces the pit crossing and the blocked northbound approach in
+`$24` on English DX v1.0. In `$46`, the first bracelet press near
+the rock selects the rooster in both engines. In the original ROM,
+releasing it switches entity status to active on the release frame and
+the rooster is back at (30,72) after the recorded wait and movement.
+On `bf85bad6`, Java put it in generic throw motion and left it stunned at
+(119,73) at the corresponding checkpoint. Bank `$14:53BE–53F4` selects
+active handler state two, and bank `$19:5A0D–5A9D` controls its release
+arc and return to following. With that branch corrected, Java reaches the
+same (30,72) checkpoint and the connected replay lifts the rooster again.
+
+The room `$24` obstruction is specific to the tested approach. The connected
+recording ends there. The existing cave replay still verifies both
+flights and pickup in `$0A:$7A` from the staged `$7B` entrance.

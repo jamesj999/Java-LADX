@@ -14,6 +14,7 @@ import linksawakening.world.entity.event.LinkAttackStepRequest;
 import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.motion.BombMotion;
+import linksawakening.world.entity.motion.FollowingNpcMotion;
 import linksawakening.world.entity.motion.SideViewPotMotion;
 import linksawakening.world.entity.motion.ThrownEntityMotion;
 
@@ -152,7 +153,12 @@ public final class EntityPlayerCommands {
         boolean ball = entity.type() == EntityRomConstants.ENTITY_WRECKING_BALL;
         boolean statue = entity.type() == EntityRomConstants.ENTITY_LIFTABLE_STATUE;
         boolean horse = entity.type() == EntityRomConstants.ENTITY_HORSE_PIECE;
-        if (horse) {
+        boolean rooster = entity.type() == EntityRomConstants.ENTITY_ROOSTER;
+        if (rooster) {
+            // $14:53BE releases the rooster as active in handler state two.
+            motions.get(FollowingNpcMotion.class, FollowingNpcMotion::new)
+                    .releaseRooster(slot, romDirection, this.physicsTables.readGroundInteractionSideScrolling());
+        } else if (horse) {
             motions.get(HorsePieceMotion.class, HorsePieceMotion::new).launch(slot, romDirection);
         } else if (ball) {
             motions.get(WreckingBallMotion.class, WreckingBallMotion::new).launch(romDirection);
@@ -168,7 +174,7 @@ public final class EntityPlayerCommands {
             // BombEntityHandler owns their motion and explosion from here.
             this.bombInteractions.writePlacedBombMotionInitialized(slot, true);
         }
-        this.liftThrow.writeThrownMotionInitialized(slot, !bomb && !ball && !horse);
+        this.liftThrow.writeThrownMotionInitialized(slot, !bomb && !ball && !horse && !rooster);
         this.liftThrow.writeLiftedStateInitialized(slot, false);
         this.liftThrow.writeLiftedPhase(slot, 0);
         this.liftThrow.writeLiftedCarryState(0);
@@ -176,7 +182,10 @@ public final class EntityPlayerCommands {
         this.liftThrow.writeLiftedEntitySlot(-1);
         this.physicsTables.writeEnemyTransitionCountdown(slot, bomb ? BombMotion.INITIAL_COUNTDOWN : 0);
         this.slots.replace(
-                slot, withStatus(entity, bomb || ball || statue || horse ? EntityStatus.ACTIVE : EntityStatus.THROWN));
+                slot,
+                withStatus(
+                        entity,
+                        bomb || ball || statue || horse || rooster ? EntityStatus.ACTIVE : EntityStatus.THROWN));
         return true;
     }
 

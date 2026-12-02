@@ -10,6 +10,7 @@ import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntityCombatRules;
 import linksawakening.world.entity.event.EntityCombatEvent;
 import linksawakening.world.entity.event.RoosterLinkStateRequest;
+import linksawakening.world.entity.motion.FollowingNpcMotion;
 import linksawakening.world.entity.motion.RoosterMotion;
 
 /** ROM handler stages for Rooster. */
@@ -54,7 +55,9 @@ final class RoosterHandler {
 
         if (slotState.status() == EntityStatus.ACTIVE && !slotState.wasInitializing()) {
             presentationFlags.preserveRoosterPresentation(true);
-            if (frameInput.projectileLinkState().motionState() == 0
+            if (!state.motion(FollowingNpcMotion.class, FollowingNpcMotion::new)
+                            .roosterReleaseInFlight(slotState.entity().slot())
+                    && frameInput.projectileLinkState().motionState() == 0
                     && (frameInput.linkZ() & 0xFF) == 0
                     && state.link().linkAttackStepAnimationCountdown() == 0
                     && state.liftThrow().cuccoPowerBraceletHeld()
