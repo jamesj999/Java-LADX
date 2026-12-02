@@ -730,3 +730,36 @@ left+a 1
 none 55
 left 110 ba-from-bb
 none 70
+# Clear the pot, then solve BA with the Powerful Bracelet still on A.
+left 57
+left+a 8
+right+a 30
+left+a 1
+none 90
+left 110
+none 70
+a 24 horse-first-lifted
+none 1
+right+a 1
+none 5 horse-first-airborne
+none 80 horse-first-upright
+right 19
+down 9
+a 24 horse-second-lifted
+none 1
+left+a 1
+none 5 horse-second-airborne
+none 85 horse-pair-reset
+right 10
+up 9
+none 1
+a 24 horse-first-lifted
+none 1
+right+a 1
+none 85 horse-first-upright
+left 15
+none 1
+a 24 horse-second-lifted
+none 1
+right+a 1
+none 90 horse-shutter-open

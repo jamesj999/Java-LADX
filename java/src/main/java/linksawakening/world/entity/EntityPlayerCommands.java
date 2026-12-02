@@ -150,7 +150,10 @@ public final class EntityPlayerCommands {
 
         boolean ball = entity.type() == EntityRomConstants.ENTITY_WRECKING_BALL;
         boolean statue = entity.type() == EntityRomConstants.ENTITY_LIFTABLE_STATUE;
-        if (ball) {
+        boolean horse = entity.type() == EntityRomConstants.ENTITY_HORSE_PIECE;
+        if (horse) {
+            motions.get(HorsePieceMotion.class, HorsePieceMotion::new).launch(slot, romDirection);
+        } else if (ball) {
             motions.get(WreckingBallMotion.class, WreckingBallMotion::new).launch(romDirection);
         } else if (statue) {
             // The lifted handler releases the statue this frame. Bank $19 first moves it next frame.
@@ -159,7 +162,7 @@ public final class EntityPlayerCommands {
             resolvedThrownEntityMotion.start(
                     slot, romDirection, entity.type(), this.physicsTables.readGroundInteractionSideScrolling());
         }
-        this.liftThrow.writeThrownMotionInitialized(slot, !ball);
+        this.liftThrow.writeThrownMotionInitialized(slot, !ball && !horse);
         this.liftThrow.writeLiftedStateInitialized(slot, false);
         this.liftThrow.writeLiftedPhase(slot, 0);
         this.liftThrow.writeLiftedCarryState(0);
@@ -167,7 +170,8 @@ public final class EntityPlayerCommands {
         this.liftThrow.writeLiftedEntitySlot(-1);
         this.physicsTables.writeEnemyTransitionCountdown(
                 slot, entity.type() == EntityRomConstants.ENTITY_BOMB ? BombMotion.INITIAL_COUNTDOWN : 0);
-        this.slots.replace(slot, withStatus(entity, ball || statue ? EntityStatus.ACTIVE : EntityStatus.THROWN));
+        this.slots.replace(
+                slot, withStatus(entity, ball || statue || horse ? EntityStatus.ACTIVE : EntityStatus.THROWN));
         return true;
     }
 

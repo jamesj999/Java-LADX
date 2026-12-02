@@ -21,6 +21,7 @@ import linksawakening.world.entity.FlameShooter;
 import linksawakening.world.entity.GenieEntityController;
 import linksawakening.world.entity.GhomaController;
 import linksawakening.world.entity.GrimCreeperController;
+import linksawakening.world.entity.HorsePieceMotion;
 import linksawakening.world.entity.HotHeadController;
 import linksawakening.world.entity.KanaletKnight;
 import linksawakening.world.entity.MasterStalfosController;
@@ -53,6 +54,7 @@ public final class EntityHandlerFamilies {
             BombHandler::install,
             ArrowHandler::install,
             WreckingBallMotion::install,
+            HorsePieceMotion::install,
             LiftableRockHandler::install,
             HeartContainerHandler::install,
             MadamMeowmeowHandler::install,

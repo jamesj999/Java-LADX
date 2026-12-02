@@ -6,7 +6,7 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def stage_entrance(game):
+def stage_entrance(game, *, destination=(0xD4, 80, 124), bracelet_level=1):
     game.set_emulation_speed(0)
     game.tick(3800)
     game.button("start", 8)
@@ -16,22 +16,23 @@ def stage_entrance(game):
         game.tick(100)
     memory = game.memory
     assert memory[0xFFF6] == 0xA3
-    # Redirect Marin's house exit to the production D6 destination.
+    # Redirect Marin's house exit to the requested D6 checkpoint.
     for offset in range(0, 20, 5):
-        memory[0xD401 + offset:0xD406 + offset] = [1, 5, 0xD4, 80, 124]
+        memory[0xD401 + offset:0xD406 + offset] = [1, 5, *destination]
     memory[0xC280:0xC290] = [0] * 16
     memory[0xFF98], memory[0xFF99], memory[0xC11C] = 80, 112, 0
-    memory[0xDB00:0xDB0C] = [10, 2, 1, 3, 4, 6, 8, 9, 12, 0, 0, 0]
+    action_item, stored_item = (3, 2) if bracelet_level == 2 else (2, 3)
+    memory[0xDB00:0xDB0C] = [10, action_item, 1, stored_item, 4, 6, 8, 9, 12, 0, 0, 0]
     memory[0xDB65:0xDB6A] = [3] * 5
     for address, value in {
         0xDB0C: 1, 0xDB0D: 1, 0xDB13: 1,
-        0xDB43: 1, 0xDB44: 1, 0xDB4D: 0x10, 0xDB4E: 1,
+        0xDB43: bracelet_level, 0xDB44: 1, 0xDB4D: 0x10, 0xDB4E: 1,
         0xDB5A: 64, 0xDB5B: 8, 0xDC0F: 2,
     }.items():
         memory[address] = value
     game.button("down", 40)
     game.tick(310)
-    assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (5, 0xD4, 80, 124)
+    assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (5, *destination)
 
 
 def replay(game):

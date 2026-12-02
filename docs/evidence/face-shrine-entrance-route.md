@@ -50,17 +50,47 @@ takes the north exit into BB.
 | 27830 | Lifted the BB statue with the earned Powerful Bracelet |
 | 28032 | Entered BA after throwing the statue at BB's west shutter |
 
-The connected replay ends in BA at frame 28102 with 40 health, one bomb,
-and both horse pieces present. The west shutter leads onward toward the
-Nightmare Key. The ROM horse-piece handler in
-`code/entities/07_horse_piece.asm` uses paired landing states and resolves
-the room trigger when both pieces land upright. In a follow-up controller
-probe, Link lifted the nearby pot with the Bracelet, then tried the
-Bracelet beside the horse pieces at (68,64) and (83,73). Both pieces stayed
-active at their spawn positions with sprite variant -1, and the west
-shutter stayed closed. Java has generic lift eligibility for the pieces,
-with no active horse-piece pickup handler or paired landing resolution.
-Facade and the Coral Triangle remain beyond this gate.
+## BA horse-piece shutters
+
+The Java replay continues from the BB statue entrance with the earned
+Powerful Bracelet on A. Link clears the pot on BA's east side, then lifts
+and throws each horse piece. One upright piece leaves the shutters closed.
+The first pair fails and tips back down. Link lifts and throws both pieces
+again, lands both upright, and stops in BA with both doorways open.
+
+| Java frame | Checkpoint |
+|---:|---|
+| 28492 | First horse piece lifted |
+| 28499 | First horse piece airborne |
+| 28579 | First horse piece upright, west shutter closed |
+| 28631 | Second horse piece lifted |
+| 28638 | Second horse piece airborne |
+| 28723 | Failed pair tipped down, west shutter closed |
+| 28854 | First piece upright after retry, west shutter closed |
+| 28894 | Second piece lifted for retry |
+| 28986 | Both pieces upright, both shutters fully open |
+
+The English DX v1.0 ROM confirms both outcomes with controller input from
+a staged BA entry at (141,64) with the Powerful Bracelet on A. After the
+first piece settled upright in state 3, the second throw produced a failed
+pair. Delaying that throw by one frame produced two state-4 upright pieces
+and changed the four shutter tiles from `39 3A 3B 3C` to `09 0A 0B 0C`.
+The original ROM comparison covers the BA puzzle locally. The connected
+Java route covers progression to BA and both shutter outcomes. Throw
+trajectories and RNG timing were compared at state checkpoints only, and
+landing positions differed between the two recordings.
+
+The implementation follows `EntityInitHorsePiece` in `code/entities/bank3.asm`
+for the initial prone variants, the horse-specific throw setup in
+`code/bank14.asm`, and `code/entities/07_horse_piece.asm` for tumbling,
+bounces, the failed-pair delay, and trigger $0C. The sprite recipe reads
+the five tile and attribute pairs from the user's ROM.
+
+Reproduce the local original-ROM check from the repository root with
+`python tools/face-shrine/horse-pieces.py --rom /path/to/azle.gbc` in a Python
+environment with PyBoy. Run the connected replay with `FaceShrineRouteTest`
+as shown below. The route stops at the open shutters, before the Nightmare
+Key, Facade, or the Coral Triangle.
 
 ## Earlier BB approach
 
@@ -150,5 +180,5 @@ Reproduce the ROM replay from the repository root with
 From `java/`, run `./gradlew test --rerun --tests '*FaceShrineRouteTest' -Pla.rom=/path/to/azle.gbc`.
 The English DX v1.0 ROM SHA-256 was
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
-- entrance-java.tsv SHA-256 `b65e98749b29f0382942858da83ea9786a68b5293e5d838d73a4143f17639d65`
+- entrance-java.tsv SHA-256 `9c933ec245a718bdb91ecc8a83eddfa270f20540a6bf37d18a5b835cfb4b2573`
 - entrance-rom.tsv SHA-256 `b3c8c984aab9b84bb4d3210051eebe446cb10529ab9efb483cd9f5ec805762e7`

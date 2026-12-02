@@ -158,6 +158,10 @@ public final class EntityRoomLoader {
                         : spriteHandlers.forEntityType(type, table, mapId);
                 int spriteVariant = initialSpriteVariant(
                         table, roomId, type, spriteDefinition, initializedPosition[0], initializedPosition[1]);
+                if (type == EntityRomConstants.ENTITY_HORSE_PIECE && spriteDefinition.supported()) {
+                    // EntityInitHorsePiece selects the two prone orientations by load order.
+                    spriteVariant = sourceLoadOrder == 0 ? 1 : 4;
+                }
                 int initialZ = type == ENTITY_GHINI
                         ? GHINI_INITIAL_Z
                         : spriteDefinition.supported() && FloatingItemMotion.isFloatingItem(type)

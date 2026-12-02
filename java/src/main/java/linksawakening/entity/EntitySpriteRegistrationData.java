@@ -708,6 +708,10 @@ final class EntitySpriteRegistrationData {
         if (entityType == 0xA8)
             return EntitySpriteRecipe.pair(
                     entityType, RomSymbols.WreckingBallSprite.bank(), RomSymbols.WreckingBallSprite.address(), 1, 0);
+        if (entityType == 0x98) {
+            RomAddress variants = RomSymbols.HorsePieceSpriteVariants;
+            return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 5, 0);
+        }
         if (entityType == 0x9D) {
             return EntitySpriteRecipe.rectangle(
                     entityType,

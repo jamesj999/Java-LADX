@@ -401,6 +401,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Unknown091SpriteVariants = new RomAddress(0x04, 0x7B58);
     public static final RomAddress Data_004_7B5A = new RomAddress(0x04, 0x7B5A);
     public static final RomAddress HoleFillerSpriteVariants = new RomAddress(0x07, 0x5104);
+    public static final RomAddress HorsePieceSpriteVariants = new RomAddress(0x07, 0x75DE);
     public static final RomAddress SmashablePillarSpriteVariants = new RomAddress(0x07, 0x5CF8);
     public static final RomAddress WreckingBallSprite = new RomAddress(0x07, 0x6003);
     public static final RomAddress Data_004_5138 = new RomAddress(0x04, 0x5138);
