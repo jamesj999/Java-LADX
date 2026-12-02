@@ -2693,3 +2693,42 @@ Continues and the joined undrained route through the key are Java evidence.
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.collectsBirdKeyAfterFundedCatfishMawRoosterRevival')
 ```
+
+### Funded Bird Key pickup through Eagle’s Tower entry
+
+The [post-pickup recording](../../java/src/test/resources/catfish-maw/bird-key-to-eagles-tower.txt)
+starts at the award dialog in `$0A:$7A (74,59)` with eight health and the
+rooster earned in the funded revival. The preceding recording from
+`be2c60d2` is unchanged. The test continues in the same Java session
+using controller input through the Eagle’s Tower title.
+
+The [staged room-$17 return route](eagles-tower-encounters.md#bird-key-cave-exit-through-eagles-tower-entry)
+supplies the room sequence. The funded replay uses additional flights
+over the `$0B` bridge, through `$F9–$FA` and `$80–$82`, and past
+the `$8E` and `$0F` enemies. Releasing the rooster at the `$86→$87`
+seam costs four health to the pit. Link lifts it again and keeps those
+four health through entry.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 3,518 | Exits `$7E` at overworld `$0A (120,112)` with the Bird Key and rooster. |
+| 6,681 | Exits `$FA` at the eastern shelf of `$1D (120,80)` with eight health. |
+| 11,400 | Link is airborne with the rooster at `$0A:$87 (92,131)`. |
+| 12,754 | Exits `$8E` at the tower ridge in `$0F (72,80)`. |
+| 13,250 | At `$0E (36,97)` beside the rock at cell `$51`, with the keyhole at `$41` and layout bit `$10` clear. |
+| 14,045 | After pulling and throwing the rock and pushing into the keyhole, Link is at `(24,90)`. Bit `$10` is set, cell `$25` is door `$E1`, and cells `$35` and `$45` are ladder `$77`. |
+| 14,678 | In D7 after dismissing the title, at indoor `$06:$0E (80,124)` with four health. The opened layout, Bird Key and rooster flag persist. The rooster entity is absent indoors, as expected from the [follower loader](../../LADX-Disassembly/src/code/bank1.asm#L2052). |
+
+The 292 commands use the English DX v1.0 ROM identified in the previous
+section. The annotated recording SHA-256 is
+`00bcdd932965a2984105d3526f537c692ed522bf3dc5395c6b850c965a949d4a`.
+The two-column input SHA-256 is
+`cd97c47237d21300db8708fa603edb6415432044d3d3f0930262d07cf2d2d320`.
+This connected run is Java evidence. The available original-ROM
+comparison starts from staged room `$17` and covers shared checkpoints
+through the eastern shelf of `$1D`.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.entersEaglesTowerWithTheFundedBirdKeyAndRooster')
+```

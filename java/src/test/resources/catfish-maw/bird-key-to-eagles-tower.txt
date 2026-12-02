@@ -1,0 +1,331 @@
+# Continue from the funded Bird Key award in mabe-to-bird-key.txt.
+
+# Dismiss the Bird Key dialog and fly east through $7A.
+a 4
+- 36
+down 16
+- 1
+left 2
+- 1
+a 70
+- 1
+down 80
+- 1
+right 230
+- 1
+a 2
+- 61
+right 34
+- 71
+
+# Fly around the pits in $7B and land above the south seam.
+left 1
+- 1
+a 70
+- 1
+right 85
+- 1
+up 60
+- 1
+left 55
+- 1
+up 80
+- 1
+right 168
+- 21
+down 175
+- 26
+left 62
+- 55
+down 65
+- 1
+a 2
+- 60
+down 34
+- 70
+
+# Fly around the west and south edges of the block field in $7D.
+up 1
+- 1
+a 70
+- 1
+down 32
+- 55
+left 230
+- 55
+down 190
+- 55
+right 200
+- 60
+up 22
+- 60
+right 130
+- 55
+a 2
+- 65
+right 40
+- 70
+down 22
+- 1
+right 40
+- 70
+
+# Walk around the $7E walls and take the exit.
+right 14
+- 1
+up 35
+- 1
+right 72
+- 1
+down 90
+- 70 key-cave-exit
+
+# Fly over the $0B bridge and release at the east seam. Descend the ladder in $0C.
+down 13
+- 1
+right 70
+- 69
+left 1
+- 1
+a 70
+- 1
+right 220
+- 45
+up 25
+right 125
+- 40
+down 49
+down 2
+a+right 2
+right 38
+- 69
+right 46
+- 1
+down 155
+- 69
+right 270
+- 64
+left 5
+- 1
+up 95
+- 69
+
+# Swim into $F9, lift the rooster and fly past the fish to the east seam.
+up 130
+- 1
+right+a 70
+right 120
+- 1
+up 100
+- 35
+right 190
+- 30
+up 40
+a+right 2
+- 69
+right 35
+- 65
+
+# Fly through $FA and land above the door to the eastern shelf.
+left 1
+- 1
+a 70
+- 1
+right 120
+- 25
+down 47
+right 75
+- 24
+down 90
+a 2
+- 70
+left 15
+- 1
+down 48
+- 69 east-shelf
+
+# Cross into $1E and land at the ladder to $80.
+down 15
+- 1
+right 75
+- 64
+left 1
+- 1
+a 70
+- 1
+right 63
+- 55
+up 90
+down 46
+left 75
+up+a 2
+up 160
+- 74
+
+# Lift after the first corridor in $80 and fly through the next two seams.
+up 65
+- 1
+right+a 70
+up 80
+right 70
+up 42
+right 130
+right 10
+a+right 2
+right 18
+- 70
+left 1
+- 1
+a 70
+- 1
+right 330
+a+right 2
+- 70
+
+# Fly around the pits in $82 and exit onto the upper shelf of $1F.
+down 9
+- 1
+left 1
+- 1
+a 70
+- 1
+right 125
+- 41
+down+right 86
+- 56
+left 33
+- 48
+right 25
+down+a 2
+down 42
+- 60
+
+# Return west to the upper door in $1E. Take $83 east and descend the stairs in $84.
+down 45
+- 73
+left 68
+- 65
+left 12
+- 1
+up 95
+- 71
+left 17
+- 1
+up 29
+- 101
+up 25
+- 1
+right 90
+- 71
+right 40
+- 1
+down 23
+- 96
+
+# Fly east through $85 and then south through $86.
+down 8
+- 1
+a 70
+- 1
+right 225
+a+right 2
+- 71
+left 1
+- 1
+a 70
+- 1
+down 41
+- 46
+right 166
+- 61
+down 150
+down+a 2
+
+# Take the pit hit at the $87 seam and lift again at the arrival point.
+down 32
+- 71
+right 3
+- 1
+a 70
+- 1
+down 190
+- 1
+down 80
+- 1 rooster-crossing
+a 2
+- 96
+
+# Fly to the northeast cave door in $1F.
+down 19
+down 5
+- 1
+a 70
+- 1
+right 82
+up 152
+left 18
+up+a 2
+up 35
+- 80
+
+# Take the corridor and stairs through $8C, $8D and $9A.
+left 8
+- 1
+up 65
+- 1
+left 16
+- 1
+up 130
+- 71
+down 24
+- 1
+left 102
+- 71
+
+# Fly above the $8E enemies and land at the exit to the ridge.
+right 1
+- 1
+a 70
+- 1
+down 61
+left 62
+down+a 2
+down 13
+left 15
+down 10
+- 64 tower-ridge
+
+# Fly west past the ridge Tektites and approach the closed keyhole in $0E.
+down 28
+right 9
+- 1
+a 70
+- 1
+left 186
+a+left 2
+- 70
+up 11
+- 1
+left 116
+- 1 closed-keyhole
+
+# Pull and throw the rock with the Bracelet, then push into the Bird Keyhole.
+a 1
+a+right 8
+- 26
+a 5
+- 66
+left 12
+- 1
+up 25
+- 651 opened-tower
+
+# Climb the newly opened ladder and dismiss the Eagle’s Tower title.
+down+right 22
+- 1
+right 47
+- 1
+up 75
+- 301
+a 5
+- 181
