@@ -167,6 +167,11 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   collect the Thunder Drum.
   [Java checkpoints](evidence/turtle-rock-encounters.md#connected-java-thunder-drum-award)
   [Original-ROM checkpoints](evidence/turtle-rock-encounters.md#continuous-rom-route-from-magic-rod-to-thunder-drum)
+  Both dismiss the instrument dialogs and exit to the Turtle Rock exterior.
+  A separate Java run adds the earlier instruments and learned Ocarina
+  songs at the D8 entrance, earns the Drum, then travels via Manbo’s Pond
+  to play the Ballad and enter the live Egg doorway.
+  [Exit and Egg entry checkpoints](evidence/turtle-rock-encounters.md#thunder-drum-exit-and-connected-egg-entry)
 - In Turtle Rock, connected Java and PyBoy controller replays defeat Blaino
   and activate the miniboss warp. Taking his late uppercut sends Link back to
   entrance room `$5D`.

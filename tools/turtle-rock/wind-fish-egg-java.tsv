@@ -1,0 +1,118 @@
+# Endgame branch only. The first seven instruments, learned songs and cleared
+# Turtle Rock head are staged at the original D8 entrance before any inputs.
+# Equip the Ocarina on B and select Manbo's Mambo in the song popup.
+start	4
+none	65
+down	4
+none	12
+down	4
+none	12
+down	4
+none	12
+down	4
+none	25
+b	4
+none	20
+right	4
+none	12
+start	4
+none	90	mambo-equipped
+b	2	mambo-playing
+none	550	manbo-pond
+
+# Equip the existing Bracelet and climb out of Manbo's Pond.
+start	4
+none	65
+up	4
+none	12
+up	4
+none	12
+up	4
+none	12
+up	4
+none	12
+up	4
+none	12
+a	4
+none	12
+start	4
+none	65
+right	22
+up	72
+right	42
+down	23
+right	110
+none	55	room46
+
+# Lift the rock at the western seam and follow the foothill path.
+right	18
+right+a	4
+left+a	30
+none	2
+a	1
+none	30
+right	42
+up	163
+none	55	room36
+down	14
+left	116
+none	55	room35
+left	57
+down	17
+left	32
+up	16
+left	16
+up	133
+none	55	room25
+
+# Clear the two rocks at the north approach in $25.
+left	14
+up	34
+right	46
+up	12
+up+a	4
+down+a	30
+none	2
+a	1
+none	30
+up	35
+up+a	4
+down+a	30
+none	2
+a	1
+none	30
+up	50
+down	6
+right	64
+down	16
+right	90
+none	55	room26
+
+# The two northern ladders lead to the Egg's front steps.
+right	66
+up	106
+none	55	room16
+up	185
+none	55	egg-closed
+
+# Put the Ocarina in the cursor slot to reopen the song popup, select
+# the Ballad, and equip it on B again before playing it on the steps.
+start	4
+none	65
+b	4
+none	12
+right	4
+none	12
+left	4
+none	25
+left	4
+none	12
+b	4
+none	20
+start	4
+none	90	ballad-selected
+b	2	ballad-playing
+none	600	eight-instruments
+none	2525	egg-open
+up	40
+none	85	egg-entry

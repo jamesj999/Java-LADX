@@ -851,7 +851,7 @@ and blank rows and uses LF, including the last newline.
 
 The Java replay starts with the same representative D8 equipment as
 the ROM `--rod-switch` branch, including two bombs, a level-one sword,
-Feather, Shield, Powder, level-two Bracelet, Hookshot and Bow. After
+Feather, Boots, level-two Bracelet, Hookshot and Bow. After
 the existing entrance setup, the route uses controller inputs for
 movement, inventory swaps, bombs, combat and the chest interaction.
 
@@ -1143,3 +1143,92 @@ omit comments and blank rows. All 50 focused Java tests passed across
 The opening house replay passed all 22 checkpoints and ended in $A2
 at (88,82) with the shield and 24 health. The original-ROM comparison
 runs with `tools/turtle-rock/vire.py ROM --thunder-drum`.
+
+## Thunder Drum exit and connected Egg entry
+
+The ordinary Java entrance fixture equips the Sword and Roc’s Feather
+and carries the Bracelet, Boots, Bombs, Hookshot and Bow. It starts
+with no Ocarina, learned songs, earlier instruments or defeated-head
+bit in overworld `$10`. At the Drum award, Java has the Rod on A,
+Feather on B, and Bracelet, Hookshot, Boots, Bow, Bombs, Powder and Sword
+in the backpack. The instrument bytes are `00 00 00 00 00 00 00 03`,
+including Blaino’s defeat and the Drum award in the last byte.
+
+The shared exit recording confirms the Drum dialog, advances both pages
+of the Egg hint, and lands in overworld `$10` at (88,16) with 112 health
+and movement unlocked. The original-ROM run has the same landing,
+award, health and clear head bit. Its dialog indices are `$07` and
+`$57`, first observed on post-award frames 1 and 1,028. The landing
+is observed on frame 1,247. Java verifies the award dialog at frame 120,
+the two hint pages at frames 1,384 and 1,505, and the settled landing
+at frame 1,626. These are checkpoint samples with different confirm-button
+timings. [Java inputs](../../tools/turtle-rock/thunder-drum-exit-java.tsv)
+[Original-ROM driver](../../tools/turtle-rock/vire.py)
+
+The separate Java endgame replay stages the Ocarina in the final backpack
+slot, song mask `$07`, the first seven instrument bytes
+`03 03 03 03 03 03 07` (including the D7 collapse), and the head’s
+`$20` clear bit in overworld `$10` at the original Turtle Rock entrance.
+Frog’s Song accounts for the already defeated head. Manbo’s Mambo is used
+for the return to the foothills. The D8 progress byte and Egg opening bit
+start clear. The same inputs earn the Rod, Nightmare Key, Heart Container
+and eighth instrument before taking the ordinary instrument warp. All
+inputs after the single entrance setup use the controller, including both
+song selections. [Endgame inputs](../../tools/turtle-rock/wind-fish-egg-java.tsv)
+
+An exploratory controller run took the western ridge through
+`$11 → $12 → $02 → $03`, jumped across the flame stream with Roc’s
+Feather and took the lower cave door to `$13`. The east approach stopped
+among the rocks, including a right hold against the seam at (140,91).
+The completed route uses the outdoor Mambo warp and the foothill path.
+
+| Frame after settled Drum exit | Java checkpoint |
+| ---: | --- |
+| 832 | Mambo lands Link at Manbo’s Pond in `$45` at (56,96). |
+| 1,390–2,246 | Link equips the Bracelet, lifts the rock east of the pond and goes through `$46 → $36 → $35 → $25`. |
+| 2,802–3,269 | After lifting two rocks in `$25`, Link crosses `$26` and climbs via `$16` to the closed Egg in `$06`. The door object is `$AA` and the opening bit is clear. |
+| 3,533–4,135 | Link selects and plays the Ballad with the Ocarina on B. The eight-instrument track `$47` is playing approximately 600 frames after input. |
+| 6,660 | The shell has opened to objects `$C1/$CB`, and the room’s `$10` opening bit is set. |
+| 6,785 | Link walks through the live doorway to `$08:$70` at (80,124) with all eight instruments and 112 health. |
+
+The separate Egg probes on English DX v1.0 verified the three-instrument
+cancellation and the eight-instrument performance, live shell opening,
+persisted opening bit and entrance to `$08:$70`. The existing maze probe
+also reached the arena through all four clue variants from its own
+already-open Egg setup. The connected D8-to-Egg Java route stops in the
+first room. The ROM checks establish the D8 exit and Egg behavior from
+their respective setups. [ROM Egg performance](egg-song.md)
+[ROM maze driver](../../tools/final-nightmare/egg-maze.py)
+
+| Java inputs | Rows | Frames | Normalized SHA-256 |
+| --- | ---: | ---: | --- |
+| Drum exit suffix | 13 | 1,626 | `dff2c683e14904a075cc36167cd251a5a1d7ccd2409a1960e1cd154c0ee0f057` |
+| Joined through Drum exit | 2,840 | 65,479 | `a06ea1f3ad3c1441f109cc1f290a7b99a2db0e472c93e4f2f051b78db1bd0814` |
+| Endgame suffix | 104 | 6,785 | `a67ac0670162e28584a3d0a1630e1c11cdb95d592a37dd8a48b12bfb57cd3197` |
+| Joined through Egg entry | 2,944 | 72,264 | `0c6735bcb133108032c23d4be6c376c9602cd1e5bf926546f9eb3be3956e1f59` |
+
+Append the exit suffix to the verified joined Drum inputs, then append
+the endgame suffix for the staged run. The hashes include checkpoint
+labels and LF after each row and omit comments, blank rows and the
+entrance setup. Both Java branches keep the existing 14-heart fixture
+and heart-cap behavior.
+
+From `java/` with the ROM configured:
+
+```sh
+./gradlew test --tests '*TurtleRockVireTest' --tests '*EggSongGameplayTest' --tests '*EggMazeGameplayTest'
+```
+
+From the repository root:
+
+```sh
+python tools/turtle-rock/vire.py ROM --thunder-drum-exit
+python tools/final-nightmare/egg-song.py ROM
+python tools/final-nightmare/egg-maze.py ROM
+```
+
+All 68 focused Java cases passed across the Turtle Rock, Magic Rod,
+Ocarina, Manbo warp and Egg suites. The opening house replay completed
+22 checkpoints and ended in overworld `$A2` at (88,82) with the shield
+and 24 health. Its input SHA-256 is
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.

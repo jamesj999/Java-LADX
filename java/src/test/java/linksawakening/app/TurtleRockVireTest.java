@@ -1,5 +1,6 @@
 package linksawakening.app;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.state.InventoryItem;
+import linksawakening.state.OcarinaSong;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityStatus;
@@ -26,7 +28,8 @@ final class TurtleRockVireTest {
     private enum PostRodRoute {
         NONE,
         WEST_WING,
-        THUNDER_DRUM
+        THUNDER_DRUM,
+        WIND_FISH_EGG
     }
 
     @Test
@@ -67,6 +70,11 @@ final class TurtleRockVireTest {
     @Test
     void earnsTheNightmareKeyAndThunderDrumWithTheMagicRod() throws Exception {
         replay(true, true, false, true, PostRodRoute.THUNDER_DRUM, "west-java.tsv");
+    }
+
+    @Test
+    void opensAndEntersTheEggAfterTurtleRock() throws Exception {
+        replay(true, true, false, true, PostRodRoute.WIND_FISH_EGG, "west-java.tsv");
     }
 
     @Test
@@ -118,7 +126,8 @@ final class TurtleRockVireTest {
             throws Exception {
         boolean magicRod = postRod != PostRodRoute.NONE;
         try (var game = new GameSession((pcm, rate) -> {})) {
-            clearEntranceVire(game, hasBombs, blaino, magicRod ? 2 : 0);
+            boolean endgame = postRod == PostRodRoute.WIND_FISH_EGG;
+            clearEntranceVire(game, hasBombs, blaino, magicRod ? 2 : 0, endgame);
             var d = game.diagnostics();
             var rooms = d.roomSession().rooms();
             var route = new ArrayList<String>();
@@ -509,8 +518,15 @@ final class TurtleRockVireTest {
                     assertEquals(1, dungeon.dungeonProgressFlagsSnapshot()[7] & 1);
                     assertTrue(inventory.owns(InventoryItem.MAGIC_ROD.romValue()));
                     assertTrue(diagnostics.playerState().vitals().health() > 0);
-                    if (postRod == PostRodRoute.WEST_WING) replayRodReturn(game, previous);
-                    else replayRodTorchRoom(game, previous);
+                    if (postRod == PostRodRoute.WEST_WING) {
+                        replayRodReturn(game, previous);
+                    } else {
+                        previous = replayRodTorchRoom(game, previous);
+                        previous = replayNightmareKey(game, previous);
+                        previous = replayThunderDrum(game, previous);
+                        previous = replayInstrumentExit(game, previous, postRod == PostRodRoute.WIND_FISH_EGG);
+                        if (postRod == PostRodRoute.WIND_FISH_EGG) replayEggEntry(game, previous);
+                    }
                     return;
                 }
                 default -> throw new AssertionError(fields[2]);
@@ -519,7 +535,7 @@ final class TurtleRockVireTest {
         throw new AssertionError("Missing Magic Rod award checkpoint");
     }
 
-    private static void replayRodTorchRoom(GameSession game, List<String> held) throws Exception {
+    private static List<String> replayRodTorchRoom(GameSession game, List<String> held) throws Exception {
         var diagnostics = game.diagnostics();
         var player = diagnostics.playerState();
         for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/rod-torch-room-java.tsv"))) {
@@ -560,8 +576,7 @@ final class TurtleRockVireTest {
                 case "torch-room" -> {
                     assertEquals(0x46, room.roomId());
                     assertEquals(0, diagnostics.headlessState().smallKeys());
-                    replayNightmareKey(game, held);
-                    return;
+                    return held;
                 }
                 default -> throw new AssertionError(fields[2]);
             }
@@ -569,7 +584,7 @@ final class TurtleRockVireTest {
         throw new AssertionError("Missing torch room checkpoint");
     }
 
-    private static void replayNightmareKey(GameSession game, List<String> held) throws Exception {
+    private static List<String> replayNightmareKey(GameSession game, List<String> held) throws Exception {
         var diagnostics = game.diagnostics();
         for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/nightmare-key-java.tsv"))) {
             if (row.startsWith("#") || row.isBlank()) continue;
@@ -635,8 +650,7 @@ final class TurtleRockVireTest {
                 case "rod-nightmare-key" -> {
                     assertEquals(0xA1, objects[base + 0x28]);
                     assertEquals(1, state.nightmareKey());
-                    replayThunderDrum(game, held);
-                    return;
+                    return held;
                 }
                 default -> {}
             }
@@ -644,7 +658,7 @@ final class TurtleRockVireTest {
         throw new AssertionError("Missing Nightmare Key checkpoint");
     }
 
-    private static void replayThunderDrum(GameSession game, List<String> held) throws Exception {
+    private static List<String> replayThunderDrum(GameSession game, List<String> held) throws Exception {
         var diagnostics = game.diagnostics();
         var dungeon = diagnostics.roomSession().dungeon();
         for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/thunder-drum-java.tsv"))) {
@@ -749,12 +763,165 @@ final class TurtleRockVireTest {
                     assertEquals(2, drumFlag);
                     assertEquals(80, state.x());
                     assertEquals(58, state.y());
-                    return;
+                    var inventory = diagnostics.playerState().inventory();
+                    assertEquals(InventoryItem.MAGIC_ROD.romValue(), inventory.itemA());
+                    assertEquals(InventoryItem.ROCS_FEATHER.romValue(), inventory.itemB());
+                    return held;
                 }
                 default -> {}
             }
         }
         throw new AssertionError("Missing Thunder Drum award checkpoint");
+    }
+
+    private static void stageEggPrerequisites(GameSession game) {
+        var d = game.diagnostics();
+        // The prior instruments and D7 collapse are already earned in this scenario.
+        var session = d.roomSession();
+        var dungeon = session.dungeon();
+        dungeon.restoreDungeonProgressFlags(new byte[] {3, 3, 3, 3, 3, 3, 7, 0});
+        var overworld = dungeon.overworldRoomStatusSnapshot();
+        overworld[0x10] |= 0x20; // Turtle Rock head defeated.
+        session.story()
+                .restoreRoomStatuses(
+                        overworld,
+                        dungeon.indoorARoomStatusSnapshot(),
+                        dungeon.indoorBRoomStatusSnapshot(),
+                        dungeon.colorDungeonRoomStatusSnapshot());
+        d.playerState().progression().setOcarinaSongFlags(7);
+    }
+
+    private static void assertRoutePrerequisites(GameSession game, boolean endgame, boolean drumEarned) {
+        var d = game.diagnostics();
+        var player = d.playerState();
+        var dungeon = d.roomSession().dungeon();
+        assertEquals(endgame, player.inventory().owns(InventoryItem.OCARINA.romValue()));
+        assertEquals(endgame ? 7 : 0, player.progression().ocarinaSongFlags());
+        byte[] expected = endgame ? new byte[] {3, 3, 3, 3, 3, 3, 7, 0} : new byte[8];
+        if (drumEarned) expected[7] = 3;
+        assertArrayEquals(expected, dungeon.dungeonProgressFlagsSnapshot());
+        assertEquals(endgame ? 0x20 : 0, dungeon.overworldRoomStatusSnapshot()[0x10] & 0x20);
+    }
+
+    private static List<String> replayInstrumentExit(GameSession game, List<String> held, boolean endgame)
+            throws Exception {
+        var d = game.diagnostics();
+        assertRoutePrerequisites(game, endgame, true);
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/thunder-drum-exit-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("	", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            var state = d.headlessState();
+            switch (fields[2]) {
+                case "drum-dialog" -> {
+                    assertEquals(0x30, state.room());
+                    assertTrue(state.dialog());
+                    assertTrue(state.text().contains("Thunder Drum!"));
+                }
+                case "egg-hint" -> {
+                    assertEquals(0x30, state.room());
+                    assertTrue(state.dialog());
+                    assertTrue(state.pageWait());
+                    assertTrue(state.text().contains("The Egg"));
+                }
+                case "egg-hint-last-page" -> {
+                    assertEquals(0x30, state.room());
+                    assertTrue(state.dialog());
+                    assertTrue(state.text().contains("mountain calls!"));
+                }
+                case "turtle-rock-exit" -> {
+                    assertOverworldRoom(game, 0x10);
+                    assertEquals(88, state.x());
+                    assertEquals(16, state.y());
+                    assertEquals(112, state.health());
+                    assertFalse(state.dialog());
+                    assertFalse(d.roomSession().rooms().scriptedInteractionLocked());
+                    assertRoutePrerequisites(game, endgame, true);
+                    return held;
+                }
+                default -> throw new AssertionError(fields[2]);
+            }
+        }
+        throw new AssertionError("Missing Turtle Rock exit checkpoint");
+    }
+
+    private static void assertOverworldRoom(GameSession game, int roomId) {
+        var room = game.diagnostics().roomSession().rooms().requireActiveRoom();
+        assertEquals(Warp.CATEGORY_OVERWORLD, room.mapCategory());
+        assertEquals(roomId, room.roomId());
+    }
+
+    private static void replayEggEntry(GameSession game, List<String> held) throws Exception {
+        var d = game.diagnostics();
+        var player = d.playerState();
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/wind-fish-egg-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("	", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            String checkpoint = fields[2];
+            assertTrue(player.vitals().health() > 0, checkpoint);
+            var room = d.roomSession().rooms().requireActiveRoom();
+            var state = d.headlessState();
+            switch (checkpoint) {
+                case "mambo-equipped" -> {
+                    assertOverworldRoom(game, 0x10);
+                    assertEquals(
+                            InventoryItem.OCARINA.romValue(), player.inventory().itemB());
+                    assertEquals(
+                            OcarinaSong.MANBO_MAMBO.selectionIndex(),
+                            player.progression().selectedSongIndex());
+                }
+                case "mambo-playing" -> assertTrue(d.roomSession().transitions().ocarinaPlaying());
+                case "manbo-pond" -> {
+                    assertOverworldRoom(game, 0x45);
+                    assertEquals(56, state.x());
+                    assertEquals(96, state.y());
+                }
+                case "room46" -> assertOverworldRoom(game, 0x46);
+                case "room36" -> assertOverworldRoom(game, 0x36);
+                case "room35" -> assertOverworldRoom(game, 0x35);
+                case "room25" -> assertOverworldRoom(game, 0x25);
+                case "room26" -> assertOverworldRoom(game, 0x26);
+                case "room16" -> assertOverworldRoom(game, 0x16);
+                case "egg-closed" -> {
+                    assertOverworldRoom(game, 0x06);
+                    assertEquals(0xAA, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x35]);
+                    assertEquals(0, d.roomSession().dungeon().overworldRoomStatusSnapshot()[6] & 0x10);
+                    assertRoutePrerequisites(game, true, true);
+                }
+                case "ballad-selected" -> {
+                    assertEquals(
+                            InventoryItem.OCARINA.romValue(), player.inventory().itemB());
+                    assertEquals(
+                            OcarinaSong.BALLAD_OF_THE_WIND_FISH.selectionIndex(),
+                            player.progression().selectedSongIndex());
+                }
+                case "ballad-playing" -> assertTrue(
+                        d.roomSession().transitions().ocarinaPlaying());
+                case "eight-instruments" -> assertEquals(
+                        0x47, game.services().audio().gameplayMusicController().currentTrackId());
+                case "egg-open" -> {
+                    assertOverworldRoom(game, 0x06);
+                    assertEquals(0xC1, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x25]);
+                    assertEquals(0xCB, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x35]);
+                    assertEquals(0x10, d.roomSession().dungeon().overworldRoomStatusSnapshot()[6] & 0x10);
+                }
+                case "egg-entry" -> {
+                    assertEquals(Warp.CATEGORY_INDOOR, room.mapCategory());
+                    assertEquals(8, room.mapId());
+                    assertEquals(0x70, room.roomId());
+                    assertEquals(80, state.x());
+                    assertEquals(124, state.y());
+                    assertEquals(0x10, d.roomSession().dungeon().overworldRoomStatusSnapshot()[6] & 0x10);
+                    assertRoutePrerequisites(game, true, true);
+                    return;
+                }
+                default -> throw new AssertionError(checkpoint);
+            }
+        }
+        throw new AssertionError("Missing Wind Fish's Egg entry checkpoint");
     }
 
     private static void replayRodReturn(GameSession game, List<String> held) throws Exception {
@@ -853,7 +1020,8 @@ final class TurtleRockVireTest {
         return held;
     }
 
-    private static void clearEntranceVire(GameSession game, boolean hasBombs, boolean blaino, int initialBombs) {
+    private static void clearEntranceVire(
+            GameSession game, boolean hasBombs, boolean blaino, int initialBombs, boolean endgame) {
         game.initializeHeadlessNewGame();
         var d = game.diagnostics();
         var player = d.playerState();
@@ -870,7 +1038,7 @@ final class TurtleRockVireTest {
             0,
             0,
             0,
-            0
+            endgame ? InventoryItem.OCARINA.romValue() : 0
         });
         if (blaino) player.ammunition().setArrowCount(20);
         player.equipmentLevels().setSwordLevel(1);
@@ -878,7 +1046,9 @@ final class TurtleRockVireTest {
         player.vitals().setHealth(112);
         assertEquals(0, player.ammunition().bombCount());
         player.ammunition().setBombCount(initialBombs);
+        if (endgame) stageEggPrerequisites(game);
         game.debugTeleport(new Warp(1, 7, 0x5D, 80, 64, -1));
+        assertRoutePrerequisites(game, endgame, false);
         game.headlessButton("up", true);
         var rooms = d.roomSession().rooms();
         for (int i = 0; i < 240 && rooms.requireActiveRoom().roomId() == 0x5D; i++) game.headlessFrame();

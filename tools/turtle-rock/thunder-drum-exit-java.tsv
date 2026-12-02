@@ -1,0 +1,14 @@
+# Continue from the first Thunder Drum flag write in $07:$30.
+none	120	drum-dialog
+a	1
+none	120
+a	1
+none	120
+a	1
+none	120
+a	1
+none	900	egg-hint
+a	1
+none	120	egg-hint-last-page
+a	1
+none	120	turtle-rock-exit

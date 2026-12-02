@@ -1,4 +1,4 @@
-"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino | --blaino-defeat | --rod-switch | --nightmare-key | --thunder-drum]"""
+"""Replay Turtle Rock in English DX v1.0. Usage: python vire.py ROM [--third-key | --fourth-key | --blaino | --blaino-defeat | --rod-switch | --nightmare-key | --thunder-drum | --thunder-drum-exit]"""
 import io
 import sys
 from pathlib import Path
@@ -8,7 +8,8 @@ from pyboy import PyBoy
 
 def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, third_key=False,
             fourth_key=False, blaino=False, blaino_defeat=False, rod_switch=False,
-            nightmare_key=False, thunder_drum=False):
+            nightmare_key=False, thunder_drum=False, thunder_drum_exit=False):
+    thunder_drum |= thunder_drum_exit
     nightmare_key |= thunder_drum
     rod_switch |= nightmare_key
     blaino |= blaino_defeat or rod_switch
@@ -379,8 +380,30 @@ def capture(rom, west=False, bomb_refill=False, bomb_wall=False, gibdos=False, t
                 raise ValueError(row)
             if checkpoint:
                 print(checkpoint[0], hex(mem[0xFFF6]), mem[0xFF98], mem[0xFF99], "HP", mem[0xDB5A], "keys", mem[0xDBD0])
+        if thunder_drum_exit:
+            verify_instrument_exit(game)
     finally:
         game.stop(save=False)
+
+
+def verify_instrument_exit(game):
+    mem = game.memory
+    assert mem[0xDB65:0xDB6D] == [0, 0, 0, 0, 0, 0, 0, 3]
+    assert 9 not in mem[0xDB00:0xDB0C]
+    assert mem[0xDB49] == 0 and not mem[0xD810] & 0x20
+    dialogs = {}
+    for frame in range(1, 2001):
+        game.tick(1, False)
+        if mem[0xC19F]:
+            dialogs.setdefault(mem[0xC173], frame)
+            if frame % 32 == 0:
+                game.button("a", 2)
+        if (mem[0xDBA5], mem[0xFFF6], mem[0xFF98], mem[0xFF99]) == (0, 0x10, 88, 16):
+            assert list(dialogs) == [0x07, 0x57] and not mem[0xC19F], dialogs
+            assert mem[0xDB6C] == 3 and mem[0xDB5A] == 112 and not mem[0xD810] & 0x20
+            print("Instrument dialogs", dialogs, "overworld exit", frame, "$10 at (88,16)")
+            return
+    raise AssertionError("The Thunder Drum warp did not reach overworld $10")
 
 
 if __name__ == "__main__":
@@ -393,4 +416,5 @@ if __name__ == "__main__":
                 blaino_defeat="--blaino-defeat" in sys.argv[2:],
                 rod_switch="--rod-switch" in sys.argv[2:],
                 nightmare_key="--nightmare-key" in sys.argv[2:],
-                thunder_drum="--thunder-drum" in sys.argv[2:])
+                thunder_drum="--thunder-drum" in sys.argv[2:],
+                thunder_drum_exit="--thunder-drum-exit" in sys.argv[2:])
