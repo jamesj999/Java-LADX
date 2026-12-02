@@ -49,6 +49,54 @@ The four OAM entries for Marin and Link matched in position, tile and attributes
 
 The focused run passed both Marin journey tests and both Egg ending cases that use the shared cinematic renderer and routine runner. The opening test and 22-checkpoint house replay passed with the route hash and final state recorded above.
 
+## Fresh Java travel from Animal Village
+
+From local develop at `79323059`, append the
+[113 controller segments](../../tools/key-cavern/fresh-marin-shore-java.tsv)
+to the verified Bell exit, Honeycomb and Pineapple inputs. Link leaves the
+chef's house with the earned Pineapple, walks back through the passage from
+$AB to $AA and returns to Mabe Village via Ukuku Prairie. The route follows
+the meadow path through $E0–$E3 and crosses the upper beach through $E4 and
+$E5, entering the overworld shore in $F5 from the north.
+
+```sh
+cat /tmp/d3-exit-orch/route \
+  tools/key-cavern/fresh-honeycomb-java.tsv \
+  tools/key-cavern/fresh-pineapple-java.tsv \
+  tools/key-cavern/fresh-marin-shore-java.tsv > /tmp/fresh-marin-route.tsv
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute=/tmp/fresh-marin-route.tsv -PopeningOutput=/tmp/fresh-marin-stock)
+```
+
+The stock capture starts a new game with English DX v1.0 and uses controller
+input throughout. It completed 3,944 checkpoints over 258,493 frames.
+The first 242,815 frame rows match the verified Pineapple capture byte for
+byte.
+Read-only inspection of the same controller input checks the trade slot and
+the follower flag.
+
+| Checkpoint | Fresh Java observation |
+| ---: | --- |
+| 3831 | The chef's Pineapple award has settled at trade item $07. |
+| 3850–3852 | Enter $11:$D1 from $AB and dash west through the tunnel into $11:$D0. |
+| 3940 | Enter overworld $F5 at (88,15). Marin is at (88,80) and the follower flag is clear. |
+| 3941 | Walking south opens Marin's invitation from (88,60). |
+| 3944 | Back in $F5 at (88,60), “You got Marin!” is open, the follower flag is set, and Link still has the Pineapple and 8 health. |
+
+The separate staged PyBoy shore run redirected the opening-house door to
+$F5 at (88,50), set the Pineapple and Tarin prerequisites and started with
+the follower flag clear. Walking down and advancing the conversation with A
+opened $1D5 at approach frame 33, set $DB73 at 3437 and opened $01F at 3581.
+Its scope is the shore scene. The continuous Animal Village return trip is
+verified in Java.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Java shore suffix | `e4318baf8ab0d858620619af8907caac97419b93a69afe01b91dc69422314ca8` |
+| Full Java controller input | `ac0d501c7a2dfff0388e4f40c542ad8fd7985bebddeb7cbe4ef28274c6f422fa` |
+| Full Java frame trace | `c488ac53549148c509b8b8546696241642c90b43ecb461e41a3b566c62ab0def` |
+| Staged PyBoy shore state-change rows | `f3376ed2a4ef39636d2265f5bfe0c286a56bd4450018605d87b15af52dede180` |
+
 ## Coverage limits
 
 The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The walrus comparisons cover dialogs and progression states. Continuous travel from a new game to the desert remains unverified.
