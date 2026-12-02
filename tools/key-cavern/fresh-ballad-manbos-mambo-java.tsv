@@ -1,0 +1,24 @@
+# Append to the full fresh Ballad / Surf Harp capture.
+# Close the award and hint, take the instrument exit, and swim to Manbo.
+a* 128 500
+up 40 600
+down 100 60
+a* dialog=0 550
+down 28 0
+left 50 0
+left+a* room=0x2a 4
+left x=110 1
+none 0 20
+up room=0xfd 60
+right 150 0
+# Accept and advance the lesson and award dialogs.
+a* 2450 30
+left room=0x2a 60
+# Equip the Ocarina on B and use the newly selected song on the cave threshold.
+start 1 65
+down 1 12
+down 1 12
+right 1 35
+b 1 35
+start 1 65
+b 1 600
