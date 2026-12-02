@@ -584,9 +584,9 @@ away and re-equipping it without an intervening spin.
 ### Connected fight replay and staged ROM comparison
 
 The fixed [fight suffix](../../java/src/test/resources/catfish-maw/slime-eel-fight-route.txt)
-starts after western branch command 324, with intro dialog $B3 open. It
-takes 90 commands and 2,551 input frames, for 61,059 frames from the
-entrance. SHA-256 is
+starts after western branch command 324, with intro dialog $B3 open. Its
+first 90 commands take 2,551 input frames and end at frame 61,059 from
+the entrance. The SHA-256 of those first 90 commands is
 `7f2f24b0b0831000d2eb6cd46a97624b51e104e6e0bbd299fdd670da96970714`.
 The western branch hash above still applies. The shared route file
 SHA-256 is
@@ -633,8 +633,8 @@ timing.
 From suffix command 90, append `down 9, left 8, idle 336, right 8,
 up 20, down 1, idle 2, A 1, idle 18`. The third shot starts at
 (43,91), again with a head timer of 32. During the pull, Link overlaps
-the tail segment at (36,90), while the parent is at (80,72). Java
-sets Link's knockback to (+24,+3), in sixteenths of a pixel per frame.
+the tail segment at (36,90), while the parent is at (80,72). Before
+the fix, Java set Link's knockback to (+24,+3), in sixteenths of a pixel per frame.
 The pull terminates early and the head retracts from (48,121), whose
 core Y=135 is outside the vulnerable span. Link ends at (48,100)
 with five health units.
@@ -644,9 +644,9 @@ isolated check held Link at (43,91) until the rotating segment matched
 (36,90), then cleared invincibility at the contact call. The tail uses
 the visible segment for its two unsigned overlap comparisons at
 $05:729B–$72B1. Its recoil call at $05:72BE reads the parent slot's
-position tables via $03:7ED9 and $03:7EE9. Java passes the visible
-segment into the recoil-vector helper. In this case the difference
-reverses horizontal knockback and changes Link's recovery path. The
+position tables via $03:7ED9 and $03:7EE9. Java previously passed
+the visible segment into the recoil-vector helper. The difference
+reversed horizontal knockback and changed Link's recovery path. The
 emulator check isolates contact geometry and recoil, so it does not
 establish the outcome of the full third pull in the ROM.
 
@@ -654,6 +654,28 @@ The staged shot, sword, and matched-tail probe SHA-256 values are
 `d175f7e9360ba2e4a456e924af976099db38137ee03b9b977b3f2ce9ddae5fac`,
 `0f9f31e0a1b15d350582d7e2971db1c9a3c39dbc10d1097caa5dbaa695cb9ec2`
 and `39fe88b357cb15513475565551dd763c149ae2153fcf7b5dbb3c4c63b682370a`.
-The ROM-backed `CatfishMawRouteTest` and `CatfishMawSlimeEelTest`
-passed all five tests. The connected replay stops at six core hits,
-before the heart container and Wind Marimba.
+The regression replays this same contact on the connected route. It checks
+Link at (43,91), the rendered segment at (36,90), the parent at (80,72),
+and the applied Link speed of (-24,+12) on the next movement frame.
+
+### Connected heart container and Wind Marimba
+
+The full fight suffix is 119 commands and 4,299 input frames, for
+62,807 frames from the entrance. Its SHA-256 is
+`587081cc48ad80caf850e4524e6b9da4ef08388cec1e660f3a6d00f2fc5098d6`.
+After the sixth hit, the award route fires from (41,96) with the southwest
+head timer at 32. The extra distance from the tail clears the contact window.
+The pull returns the head to (48,105), leaving the core in range.
+
+| Fight suffix command | Connected Java checkpoint |
+| --- | --- |
+| 99 | Third pull ends with the head at (48,105) and 255 HP. |
+| 102 | Seventh core strike reduces the head to 254 HP. |
+| 104 | Eighth core strike reduces the head to 253 HP and opens death dialog $B5. |
+| 113 | Link gains a ninth heart and refills to 72 health units. Room $85 has its defeat bit set and both shutters are open. |
+| 117 | Link enters instrument room $82 through the north exit. |
+| 119 | Wind Marimba dialog $104 opens and the dungeon 5 instrument bit is set. |
+
+The award route uses button inputs from the same entrance setup as the
+six-hit replay. ROM comparison covers the staged contact and earlier
+fight windows. The connected reward and its timing were verified in Java.

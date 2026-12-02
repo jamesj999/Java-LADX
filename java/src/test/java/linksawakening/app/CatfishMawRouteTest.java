@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityStatus;
@@ -98,15 +99,26 @@ final class CatfishMawRouteTest {
 
     @Test
     void carriesEarnedNightmareKeyToTheUpperApproachKeyhole() throws Exception {
-        replayEntrance(false);
+        replayEntrance(RouteEnd.KEYHOLE);
     }
 
     @Test
-    void landsSixSlimeEelCoreHitsFromTheEntrance() throws Exception {
-        replayEntrance(true);
+    void earnsWindMarimbaFromTheEntrance() throws Exception {
+        replayEntrance(RouteEnd.FIGHT);
     }
 
-    private static void replayEntrance(boolean westernBranch) throws Exception {
+    @Test
+    void visibleTailSegmentRecoilUsesTheParentPosition() throws Exception {
+        replayEntrance(RouteEnd.TAIL_CONTACT);
+    }
+
+    private enum RouteEnd {
+        KEYHOLE,
+        TAIL_CONTACT,
+        FIGHT
+    }
+
+    private static void replayEntrance(RouteEnd end) throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -335,7 +347,10 @@ final class CatfishMawRouteTest {
                         }
                         case 1372 -> {
                             assertEquals(0x8A, room);
-                            var entities = h.d().roomSession().rooms().requireActiveRoom().entities();
+                            var entities = h.d().roomSession()
+                                    .rooms()
+                                    .requireActiveRoom()
+                                    .entities();
                             assertEquals(
                                     1,
                                     entities.loadedEntities().stream()
@@ -372,11 +387,11 @@ final class CatfishMawRouteTest {
                         }
                         default -> {}
                     }
-                    if (westernBranch && command == 1180) break;
+                    if (end != RouteEnd.KEYHOLE && command == 1180) break;
                 }
             }
-            if (westernBranch) {
-                replayWesternBranch(h);
+            if (end != RouteEnd.KEYHOLE) {
+                replayWesternBranch(h, end);
                 return;
             }
             var state = h.d().headlessState();
@@ -396,7 +411,7 @@ final class CatfishMawRouteTest {
         }
     }
 
-    private static void replayWesternBranch(TradeSequenceHarness h) throws Exception {
+    private static void replayWesternBranch(TradeSequenceHarness h, RouteEnd end) throws Exception {
         var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/small-key-97-route.txt");
         assertNotNull(route);
         try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
@@ -411,7 +426,8 @@ final class CatfishMawRouteTest {
                         assertEquals(58, state.y());
                         assertEquals(1, state.smallKeys());
                         assertEquals(0xAA, h.d().dialogController().romDialogId());
-                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        var objects =
+                                h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
                         assertEquals(0xA1, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
                     }
                     case 146 -> {
@@ -424,7 +440,8 @@ final class CatfishMawRouteTest {
                         var state = h.d().headlessState();
                         assertEquals(0x8C, state.room());
                         assertEquals(1, state.smallKeys());
-                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        var objects =
+                                h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
                         assertEquals(0xDE, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
                     }
                     case 310 -> {
@@ -433,7 +450,8 @@ final class CatfishMawRouteTest {
                         assertEquals(135, state.x());
                         assertEquals(78, state.y());
                         assertEquals(0, state.smallKeys());
-                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        var objects =
+                                h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
                         assertEquals(0x0D, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x48]);
                     }
                     case 318 -> {
@@ -456,7 +474,9 @@ final class CatfishMawRouteTest {
         assertEquals(0xB3, h.d().dialogController().romDialogId());
         assertNotNull(h.entity(0x5D));
         assertEquals(1, state.nightmareKey());
-        assertEquals(InventoryItem.HOOKSHOT.romValue(), h.d().playerState().inventory().itemA());
+        assertEquals(
+                InventoryItem.HOOKSHOT.romValue(),
+                h.d().playerState().inventory().itemA());
         var status = h.d().roomSession().dungeon().indoorARoomStatusSnapshot();
         assertPriorVictories(status);
         assertEquals(0x10, status[0x80] & 0x10);
@@ -471,14 +491,64 @@ final class CatfishMawRouteTest {
                     case 65, 83 -> assertSlimeEelMouth(h, 100, 255);
                     case 68, 86 -> assertSlimeEelMouth(h, 102, 254);
                     case 70, 88 -> assertSlimeEelMouth(h, 103, 253);
-                    case 72, 90 -> assertSlimeEelMouth(h, 109, 252);
+                    case 72 -> assertSlimeEelMouth(h, 109, 252);
+                    case 90 -> {
+                        assertSlimeEelMouth(h, 109, 252);
+                        assertEquals(8, h.d().headlessState().health());
+                        if (end == RouteEnd.TAIL_CONTACT) {
+                            assertTailContactRecoil(h);
+                            return;
+                        }
+                    }
+                    case 99 -> assertSlimeEelMouth(h, 105, 255);
+                    case 102 -> assertSlimeEelMouth(h, 107, 254);
+                    case 104 -> {
+                        assertSlimeEelMouth(h, 107, 253);
+                        assertEquals(0xB5, h.d().dialogController().romDialogId());
+                    }
+                    case 113 -> {
+                        assertEquals(9, h.d().playerState().vitals().maxHearts());
+                        assertEquals(72, h.d().headlessState().health());
+                        assertEquals(
+                                0,
+                                h.d().roomSession().rooms().requireActiveRoom().shutterDoorMask());
+                        assertEquals(0x20, h.d().roomSession().dungeon().indoorARoomStatusSnapshot()[0x85] & 0x20);
+                    }
+                    case 117 -> {
+                        assertEquals(0x82, h.d().headlessState().room());
+                        assertEquals(0, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
+                    }
                     default -> {}
                 }
             }
-            assertEquals(90, command);
+            assertEquals(119, command);
         }
-        assertEquals(0x85, h.d().headlessState().room());
-        assertEquals(8, h.d().headlessState().health());
+        assertEquals(0x82, h.d().headlessState().room());
+        assertEquals(0x104, h.d().dialogController().romDialogId());
+        assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
+    }
+
+    private static void assertTailContactRecoil(TradeSequenceHarness h) {
+        for (String command :
+                List.of("down 9", "left 8", "- 336", "right 8", "up 20", "down 1", "- 2", "a 1", "- 10")) {
+            play(h, command);
+        }
+        var before = h.d().headlessState();
+        assertEquals(43, before.x());
+        assertEquals(91, before.y());
+        assertEquals(0, before.speedX());
+        assertEquals(0, before.speedY());
+        h.frames(1);
+        var parent = h.entity(0x5D);
+        assertNotNull(parent);
+        assertEquals(80, parent.x());
+        assertEquals(72, parent.y());
+        assertTrue(parent.spriteDefinition().dynamicVariant(0).stream()
+                .anyMatch(sprite -> parent.x() + sprite.xOffset() == 36 && parent.y() + sprite.yOffset() == 90));
+        h.frames(1);
+        var after = h.d().headlessState();
+        assertEquals(-24, (byte) after.speedX());
+        assertEquals(12, (byte) after.speedY());
     }
 
     private static void assertSlimeEelMouth(TradeSequenceHarness h, int y, int health) {

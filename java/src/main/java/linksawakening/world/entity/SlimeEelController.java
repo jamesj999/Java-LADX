@@ -150,7 +150,8 @@ public final class SlimeEelController {
         if (link.motionState() != 0) return;
         for (Segment segment : segments) {
             if (((link.x() - segment.x() + 8) & 255) >= 16 || ((link.y() - segment.y() + 8) & 255) >= 16) continue;
-            var v = EnemyRecoilMotion.vectorTowardsLink(segment.x(), segment.y(), 0, link.x(), link.y(), 0x18);
+            // Bank 05 checks the drawn segment, then computes recoil from the parent slot.
+            var v = EnemyRecoilMotion.vectorTowardsLink(e.x(), e.y(), 0, link.x(), link.y(), 0x18);
             f.emit(EntityCombatEvent.builder(e.slot(), e.type())
                     .linkAction(EntityCombatEvent.LinkAction.HURT_BY_SPIKES)
                     .linkCollisionResponse(new EntityCombatEvent.LinkCollisionResponse(v.x() & 255, v.y() & 255, 0))
