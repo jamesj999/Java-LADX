@@ -106,8 +106,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   statue shutter, then opens the $BA shutters by landing both horse pieces
   upright. The connected Java route spends the B4 small key in C6, earns the
   Nightmare Key in B6, clears D1's return shutter, and refills to ten bombs
-  in BD. It clears CA and enters CB with a quarter-heart. The staged ROM
-  route clears CB and crosses C4’s Nightmare door into BC. [Face Shrine route](evidence/face-shrine-entrance-route.md)
+  in BD. Link then enters Facade’s arena with a quarter-heart and nine bombs,
+  defeats Facade with five bombs, collects the heart, and earns the Coral
+  Triangle in B5 at frame 68,166. The ROM fight comparison uses a staged start. [Face Shrine route](evidence/face-shrine-entrance-route.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive
