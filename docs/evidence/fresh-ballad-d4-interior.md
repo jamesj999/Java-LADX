@@ -204,3 +204,73 @@ nine tests with the same ROM.
 | Fourth-key continuation suffix | `2ba24d7c88c1fcb69153e513f798638ab83ffa3346824381eb3c8f26a3c57bd3` |
 | Full controller input | `a5574c54ab68442583ba0de45dd0289c9aa2413c5194a71823cb3b363399305a` |
 | Full stock Java frame trace | `de3d213dfb67a82ce69d93efbaa392e43474012557f449872fb842e5a2b7aad3` |
+
+## Flippers from the fourth-key Continue
+
+The [Flippers suffix](../../tools/key-cavern/fresh-ballad-d4-flippers-java.tsv)
+extends the stock fourth-key replay from develop `e53dec90`. It starts in
+`$7A` at (80,124) with 40 health, one key, Boots on A, Feather on B and
+Ballad selected. The replay uses the inventory menu to equip items from
+the saved file. All Java progress starts from a fresh game and is earned
+with controller inputs.
+
+In `$77`, sword and shield clear the east shutter. In `$78`, the Boots
+and Feather cross the lower lane. At (139,112), Link turns up to Y103
+before the trailing beetles reach him, then exits east with 16 health.
+In `$79`, the same gear jumps from the lower lane and up the east edge.
+The fixed Down hold preserves the timing of the approach at Y104.
+Link crosses `$75` and `$70`, then spends the remaining key on the block
+in `$6A`. An exploratory sword-and-Feather attempt through the west lane
+died to the Sword Moblin. The recorded branch raises the shield for the
+west crossing and follows the upper wall of `$69` to Cue Ball.
+
+The Cue Ball fight reuses the earlier fresh route's setup at (103,115)
+and its four-frame sword presses with eleven-frame gaps. Link enters
+with four health and keeps it until Cue Ball's fairy restores 48.
+He avoids the return warp along the east side, equips the Power Bracelet
+in `$61` and pulls the handle. In `$60`, he goes around the east wall
+through Y106, moves to X72 and approaches the chest from below. The
+capture ends on dialog `$9C` with 44 health. A read-only replay of the
+full controller input confirmed the Flippers progression flag.
+
+A separate PyBoy probe used English DX v1.0 and a redirected house exit
+to stage `$6A` at (88,126), with 12 health, one key and the entry gear.
+After 70 Up frames, both engines reached (88,90) and started clearing
+the key block. The probe matched those local entry conditions. The
+house warp and staging did not reproduce the connected enemy timing.
+The room layout and key block are defined in
+[IndoorsA6A](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L2970).
+The shield input resolved the observed routing failure without an engine
+change.
+
+Append the suffix to the full fourth-key input assembled above.
+
+```sh
+cat "$out/java-ballad-d4-fourth-key.tsv" tools/key-cavern/fresh-ballad-d4-flippers-java.tsv \
+  > "$out/java-ballad-d4-flippers.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-ballad-d4-flippers.tsv" \
+  -PopeningOutput="$out/java-ballad-d4-flippers")
+```
+
+Stock `OpeningRouteCapture` completed 5,405 checkpoints across 423,278
+frames. The full input preserves the original controller prefix byte
+for byte. The first 411,769 stock trace rows also match the fourth-key
+capture byte for byte, including the final `$7A` handoff.
+
+| Zero-based stock frame | Milestone |
+| ---: | --- |
+| 411,900 | Enter `$77` with 40 health |
+| 414,865 | Enter `$78` with 24 health |
+| 415,327 | Exit east into `$79` with 16 health |
+| 418,419 | Enter `$6A` with the remaining key |
+| 419,377 | Enter Cue Ball's room `$64` with four health and zero keys |
+| 421,445 | Enter the handle room `$61` after refilling to 48 health |
+| 422,495 | Enter Flippers room `$60` |
+| 423,277 | Flippers reward actor and pickup dialog at (72,58), 44 health |
+
+| Recording | SHA-256 |
+| --- | --- |
+| Flippers continuation suffix | `f31f2ef82b01323199cd35eee05cabb7bb3b43a437eb695a89cba1183c563379` |
+| Full controller input | `0fdb28b8f54b00029beaf273ecdb426d710ceec6fc40acd1a41b4ea202d4ba4a` |
+| Full stock Java frame trace | `a1efd00111bfcb3ad4de87e05f0fcf0b2400effe144383d6e72bb68baae38612` |
