@@ -1,0 +1,49 @@
+# Equip bombs on A and retain Roc’s Feather on B.
+start 8
+none 90
+right 1
+none 1
+right 1
+none 1
+right 1
+none 1
+a 1
+none 8
+start 8
+none 60
+
+# Time the blast for the Wizrobe’s next vulnerable phase.
+none 90
+right+b 63
+right 30
+up+b 38
+right 2
+a 1 cb-bomb-placed
+down+b 46
+left 35
+none 115 cb-wizrobe-cleared
+
+# Follow the pit crossings to the east and return to the north doorway.
+left 8
+b+up 36
+right 18
+b+up 26
+right 82
+down 7
+down+right+b 16
+right 22
+down+left 8
+up+b 32
+up 5
+up+b 19
+up+left 15
+left 35
+up 65
+none 65
+left 11
+up 65
+none 65 c4-arrived
+up 90
+none 90 c4-nightmare-door-open
+up 64
+none 65 facade-arena

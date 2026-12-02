@@ -344,7 +344,7 @@ The shorter return from CC through C5 preserves four more quarter-hearts
 than the previous pot detour. In CA, the sword route kills all four hiding
 Zols. The east door’s object at $59 still reads $3B at frame 62730, so the
 replay confirms the shutter by crossing it into CB after the door delay.
-CB is the first remaining blocker. From the saved endpoint, equip bombs
+CB was the blocker in that recording. From the saved endpoint, equip bombs
 on A by opening the menu (Start 8, idle 90), moving right three slots
 (one frame each, separated by one idle frame), pressing A for one frame
 and closing it (idle 8, Start 8, idle 60). Right+B 63, Right 30, Up+B 38,
@@ -390,6 +390,45 @@ The PyBoy verifier was rerun on English DX v1.0. It confirmed the staged
 B4 drop, the C6 key spend and controller route to the B6 award, and the
 separately staged C4-to-BC entry. There is no matching original-ROM
 recording for the revised C7 bomb budget or the CD–D1–BD–CA continuation.
+
+## Connected CB clear and Facade arena entry
+
+`tools/face-shrine/facade-arena-java.tsv` continues directly from the
+existing CB arrival with the earned Nightmare Key, ten bombs and two health
+units (a quarter-heart). The staged original-ROM controls guided the pit
+crossings. Java keeps Roc's Feather on B and equips bombs on A. After the
+menu closes, idle 90 more frames, then Right+B 63, Right 30, Up+B 38,
+Right 2 and A 1 place a bomb at (70,60). Down+B 46 and Left 35 retreat
+over the pit. After idle 115 the blast has cleared the Wizrobe. The laser
+is still active.
+
+From (27,106) the replay uses the west approach to the middle lane, then
+circles the east block and jumps from (134,68) around its upper corner.
+The TSV records each chord and frame count. Link aligns at x=80, crosses
+north into C4 and walks up between the sparks to open the Nightmare door.
+
+| Java frame | Checkpoint |
+| ---: | --- |
+| 64062 | Bomb at (70,60), with nine bombs left |
+| 64258 | Wizrobe cleared, Link at (27,106) |
+| 64858 | C4 arrival at (80,112), door objects $A4/$A5 |
+| 65038 | C4 Nightmare door open, objects $43/$44 |
+| 65167 | BC arena at (80,115), Facade ($5A) active at 18 HP, two health units and nine bombs |
+
+An earlier-health probe branched at `return-be`. Down 85, Right 10,
+A 3, Left+A 24, idle 1, A 1, Right 40, A 3, Left+A 24, idle 1,
+A 1 and Right 44 lifted the two pots and collected BE's heart. Health
+rose from 40 to 46 after two units of contact damage and eight units of
+healing. Left 70 rejoined the south lane. Reusing the later inputs changed
+the positions and bomb budget by CC, where the heart approach no longer
+lined up. The completed recording uses the original branch with no BE
+detour or Continue.
+
+`FaceShrineRouteTest` verifies this single Java session from the staged
+D4 entrance through arena entry. Scope ends with Facade active before
+combat. The ROM comparison above uses separately staged room runs.
+The continuation's SHA-256 is
+`be0e48ca97300b8715e69564b1601106bc640525895b77e1dc18891b7dbb4fdb`.
 
 ## Staged B6 reward, C4 door and BC entry
 

@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4EarnsTheNightmareKeyAndReachesCb() throws Exception {
+    void entranceThroughB4EarnsTheNightmareKeyAndReachesFacade() throws Exception {
         replayEntrance(true);
     }
 
@@ -47,6 +47,7 @@ final class FaceShrineRouteTest {
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-return-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-basement-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/nightmare-ammo-java.tsv")));
+            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/facade-arena-java.tsv")));
         }
         int carriedB4Keys = branchToB4 ? 1 : 0;
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
@@ -414,6 +415,38 @@ final class FaceShrineRouteTest {
                                     .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_WIZROBE));
                             default -> { }
                         }
+                    }
+                    case "cb-bomb-placed", "cb-wizrobe-cleared" -> {
+                        assertEquals(0xCB, session.rooms().currentRoomId());
+                        assertEquals(9, player.ammunition().bombCount());
+                        boolean placed = fields[2].equals("cb-bomb-placed");
+                        var entities = session.rooms().requireActiveRoom().entities().loadedEntities();
+                        assertEquals(placed, entities.stream()
+                                .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_WIZROBE));
+                        if (placed) {
+                            assertTrue(entities.stream().anyMatch(entity ->
+                                    entity.type() == EntityRomConstants.ENTITY_BOMB
+                                            && entity.x() == 70 && entity.y() == 60));
+                        }
+                    }
+                    case "c4-arrived", "c4-nightmare-door-open" -> {
+                        assertEquals(0xC4, session.rooms().currentRoomId());
+                        boolean opened = fields[2].equals("c4-nightmare-door-open");
+                        assertEquals(opened ? 0x43 : 0xA4, RoomNavigationFixture.objectAt(session, 0x04));
+                        assertEquals(opened ? 0x44 : 0xA5, RoomNavigationFixture.objectAt(session, 0x05));
+                    }
+                    case "facade-arena" -> {
+                        assertEquals(0xBC, session.rooms().currentRoomId());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+                        assertEquals(2, player.vitals().health());
+                        assertEquals(9, player.ammunition().bombCount());
+                        var facade = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_FACADE)
+                                .findFirst()
+                                .orElseThrow();
+                        assertEquals(EntityStatus.ACTIVE, facade.status());
+                        assertEquals(18, RoomSessionInspection.loadedRoom(session)
+                                .entities().enemies().enemyHealth(facade.slot()));
                     }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(
