@@ -80,6 +80,10 @@ final class RoomEntitySimulation {
         int bgPalette = muralRoom ? light.backgroundPalette(frameCounter) : 0;
         configureRuntimeForFrame(loaded);
         if (muralRoom) loaded.entities().inspection().mural().setLight(light.effectAddress(), bgPalette);
+        var towerPuzzle = isEaglesTower(loaded)
+                ? loaded.entities().inspection().wreckingBallPuzzle()
+                : null;
+        if (towerPuzzle != null) towerPuzzle.setFinalPillar(effects.roomState().eaglesTower().pillars() == 3);
         // rLY is not a meaningful value in the host renderer. Keep the
         // non-emulator policy explicit while preserving the ROM seed update.
         dependencies.entityRandomByteSource().beginFrame(frameCounter & 0xFF, 0);
@@ -119,10 +123,23 @@ final class RoomEntitySimulation {
                         .linkSpeedY(linkSpeedY)
                         .build());
         applyFrameEffects(loaded, linkEntityX, linkEntityY);
+        if (towerPuzzle != null) {
+            switch (towerPuzzle.consumePillarEvent()) {
+                case BROKEN -> effects.roomState().countTowerPillar();
+                case START_COLLAPSE -> setup.roomStoryState().startTowerCollapse();
+                case FINISH_COLLAPSE -> effects.roomState().finishTowerCollapse();
+                case NONE -> {}
+            }
+        }
         setup.roomStoryState().applyMarinHandoff(loaded);
         if (muralRoom && loaded.entities().inspection().mural().consumeStart())
             setup.roomStoryState().startMural();
         return events;
+    }
+
+    private static boolean isEaglesTower(RoomRuntime loaded) {
+        return loaded.room().mapCategory() == Warp.CATEGORY_INDOOR
+                && loaded.room().mapId() == 6;
     }
 
     record Dependencies(
@@ -435,9 +452,7 @@ final class RoomEntitySimulation {
         if (clearedMask != 0) {
             effects.entityFrame().recentRoomEntityClears().addMask(loaded.room().roomId(), clearedMask);
         }
-        boolean inTower = loaded.room().mapCategory() == Warp.CATEGORY_INDOOR
-                && loaded.room().mapId() == 6;
-        if (inTower) {
+        if (isEaglesTower(loaded)) {
             var tower = effects.roomState().eaglesTower();
             var ball = loaded.entities().inspection().firstLoadedEntityOfType(0xA8);
             if (ball != null) {
@@ -454,17 +469,10 @@ final class RoomEntitySimulation {
                     ? effects.roomState().overworldRoomStatus()
                     : effects.roomSessionViews()
                             .indoorStatusTableForMap(loaded.room().mapId());
-            int room = loaded.room().roomId();
-            if (loaded.room().mapId() == 0x1F && room == 0xE4 && (roomStatusMask & 0x20) != 0) {
+            if (loaded.room().mapId() == 0x1F && loaded.room().roomId() == 0xE4 && (roomStatusMask & 0x20) != 0) {
                 var followers = effects.followers().followingNpcState().withRoosterFollowing(true);
                 effects.followers().followingNpcState(followers);
                 loaded.entities().configuration().setFollowingNpcState(followers);
-            }
-            if (inTower
-                    && (room == 0x14 || room == 0x15 || room == 0x18 || room == 0x19)
-                    && (roomStatusMask & 0x20) != 0
-                    && (status[room] & 0x20) == 0) {
-                effects.roomState().finishTowerPillar();
             }
             status[loaded.room().roomId()] |= (byte) roomStatusMask;
             loaded.entities()

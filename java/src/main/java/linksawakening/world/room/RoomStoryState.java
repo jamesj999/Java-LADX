@@ -46,6 +46,17 @@ final class RoomStoryState implements RoomStory {
         muralReading.run();
     }
 
+    private Runnable towerCollapse = () -> {};
+
+    @Override
+    public void onTowerCollapse(Runnable start) {
+        towerCollapse = Objects.requireNonNull(start);
+    }
+
+    void startTowerCollapse() {
+        towerCollapse.run();
+    }
+
     private Runnable startBeach;
 
     @Override

@@ -798,6 +798,10 @@ LoadPaletteForTilemap
 LoadRequestedGfx
 Data_017_48CD
 Data_017_49B7
+
+# Eagle’s Tower collapse picture dispatcher
+PeachPictureEntryPoint
+
 # Bank 15 library books
 Data_015_7E5F
 BookSpriteVariants

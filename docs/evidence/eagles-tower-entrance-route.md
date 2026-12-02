@@ -331,7 +331,7 @@ at bank `07:60EF`, so holding B throughout the approach missed the lift.
 | Hookshot reaches the east ledge | 23443 | 27322 |
 | Lift the parked ball in $1C | 23521 | 27400 |
 | Carry it into $18 | 23641 | 27520 |
-| Verify all four pillars and the collapse flag | 24299 | 28528 |
+| End of the post-throw wait with the collapse flag | 24811 | 28528 |
 
 Java's shared shield collision skipped Anti-Fairies. The ROM's branch at
 `03:6F71` reverses the velocity axis facing the shield. Java now applies
@@ -351,8 +351,44 @@ replay ends in $18 after the collapse flag is set.
 
 SHA-256 of the bytewise concatenation of the complete entrance and card inputs.
 
-- Java `aaf87a709ed5a1e2d5db6052e6bf9d99efdba892e2d3f9170a1112c124055c65`
+- Java `649ca246091d2b29c22e241763450bc927b82b038bf2b7a8a0d10c8f6f6f1379`
 - English DX v1.0 `c2d32e9031ef23e2cefbed2249d790841aa86af6f96f74f196f1d223382be715`
+
+The fourth pillar reaches state 3 at `07:5EA7–5EBC` and increments the
+count 32 frames before handing off to gameplay type $08. The bank 1 picture
+dispatcher at `01:67EE` selects tileset $21 and tilemap $24 for D7. Its
+exterior controller draws the tower with the ROM OAM tables, lowers it
+four times by eight pixels, plays the four explosion cues and fades out.
+The shared picture-screen return retains the loaded room and its entities.
+After that return the pillar resumes its 32-frame countdown at `07:5EF2`
+and commits the room $20 bit and the D7 collapse bit together. The crystal
+stays at 2 and Link stays at (84,112) in Java and (84,113) in PyBoy
+through that commit.
+
+| Collapse milestone | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Fourth pillar counted | 23872 | 27756 |
+| Exterior cinematic handoff | 23904 | 27788 |
+| ROM returns to the world reload | 24395 | 28279 |
+| Collapsed layout and final room status committed | 24459 | 28343 |
+
+The Java route compares the entire 160×144 framebuffer at six representative
+exterior checkpoints against English DX v1.0. SHA-256 uses RGB channels
+quantized to five bits. The intact tower, a shaken frame, the first two
+dust bursts, the settled tower and the first outgoing fade frame all match.
+The fade sample is Java +476 and PyBoy +477 because PyBoy presents that
+palette update one frame later. These samples do not cover every shake
+boundary or interior fade frame. `entrance.py --cards --post-collapse` prints
+the original checkpoints and hashes before continuing the same replay.
+
+The Java final idle increases from 650 to 1162 frames to accommodate the
+cinematic and preserve the downstream controller's byte-sized frame phase.
+The Java post-collapse tables and hashes below record the
+pre-cinematic input. Add 512 frames to their Java landmarks after the
+fourth-pillar wait when following the revised card input. The joined Tal Tal
+continuation also shifts one frame from Up to Left before the $0C room entry.
+With the previous Tal Tal timings, the replay stalled at $0B. The adjusted
+inputs reach the same cave entrance and Mirror Shield crossing.
 
 ## Post-collapse recovery
 

@@ -614,6 +614,7 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress LoadRequestedGfx = new RomAddress(0x00, 0x0419);
     public static final RomAddress Data_017_48CD = new RomAddress(0x17, 0x48CD);
     public static final RomAddress Data_017_49B7 = new RomAddress(0x17, 0x49B7);
+    public static final RomAddress PeachPictureEntryPoint = new RomAddress(0x01, 0x67EE);
     public static final RomAddress Data_015_7E5F = new RomAddress(0x15, 0x7E5F);
     public static final RomAddress BookSpriteVariants = new RomAddress(0x15, 0x7E6D);
     public static final RomAddress Data_015_7EB0 = new RomAddress(0x15, 0x7EB0);

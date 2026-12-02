@@ -38,6 +38,7 @@ import linksawakening.app.state.ScreenState;
 import linksawakening.app.state.SessionOptions;
 import linksawakening.app.state.SessionState;
 import linksawakening.app.wiring.ScreenWiring.ScreenDependencies;
+import linksawakening.cutscene.EaglesTowerCollapse;
 import linksawakening.cutscene.EggEnding;
 import linksawakening.cutscene.FaceShrineMural;
 import linksawakening.cutscene.MarinBeach;
@@ -188,6 +189,13 @@ public final class SessionWiring {
                                 s.input(),
                                 wired.music(),
                                 state.sounds(),
+                                () -> navigator.show(ScreenKind.GAMEPLAY)),
+                        new RoomPictureScreen<>(
+                                () -> new EaglesTowerCollapse(
+                                        s.rom().romData(), state.clock().value()),
+                                s.input(),
+                                wired.music(),
+                                state.sounds(),
                                 () -> navigator.show(ScreenKind.GAMEPLAY))),
                 new GameplayScreenAdapter(wired.input(), frame, wired.passOut()));
         s.world().roomSession().story().onBeachConversation(() -> {
@@ -198,6 +206,10 @@ public final class SessionWiring {
         s.world().roomSession().story().onMuralReading(() -> {
             screens.cinematics().mural().enter();
             navigator.show(ScreenKind.FACE_SHRINE_MURAL);
+        });
+        s.world().roomSession().story().onTowerCollapse(() -> {
+            screens.cinematics().towerCollapse().enter();
+            navigator.show(ScreenKind.EAGLES_TOWER_COLLAPSE);
         });
         navigator.attach(
                 screens,

@@ -11,13 +11,19 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_TURTLE_ROCK_
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.regex.Pattern;
 import linksawakening.app.GameSession;
+import linksawakening.app.SessionTestAccess;
+import linksawakening.app.screen.GameplayScreen;
+import linksawakening.app.screen.RoomPictureScreen;
 import linksawakening.rom.RomSymbols;
 import linksawakening.state.Direction;
 import linksawakening.state.EaglesTowerState;
@@ -121,31 +127,35 @@ final class EaglesTowerRouteTest {
                 boolean fineDust = false;
                 boolean coarseDust = false;
                 boolean flyingRubble = false;
-                for (int i = 0; i < frames; i++) {
-                    game.headlessFrame();
-                    if (!inspectImpact) continue;
-                    for (var entity :
-                            rooms.rooms().requireActiveRoom().entities().loadedEntities()) {
-                        int address = entity.spriteDefinition().address();
-                        if (address == RomSymbols.SmashablePillarDustSpriteVariants.address()) {
-                            int dx = entity.x() - 72;
-                            int dy = entity.y() - 64;
-                            assertTrue(dx >= -16 && dx <= 15 && dy >= -4 && dy <= 3);
-                            int tile = entity.spriteDefinition()
-                                    .variant(entity.spriteVariant())
-                                    .first()
-                                    .tile();
-                            fineDust |= tile == 0x30;
-                            coarseDust |= tile == 0x32;
-                        }
-                        if (address == RomSymbols.SmashablePillarDebrisSpriteVariants.address()) {
-                            assertEquals(
-                                    0x16,
-                                    entity.spriteDefinition()
-                                            .variant(entity.spriteVariant())
-                                            .first()
-                                            .tile());
-                            flyingRubble |= entity.z() == 0x70;
+                if (branch.equals("cards") && fields.length == 3 && fields[2].equals("tower-collapse")) {
+                    verifyTowerCollapse(game, frames);
+                } else {
+                    for (int i = 0; i < frames; i++) {
+                        game.headlessFrame();
+                        if (!inspectImpact) continue;
+                        for (var entity :
+                                rooms.rooms().requireActiveRoom().entities().loadedEntities()) {
+                            int address = entity.spriteDefinition().address();
+                            if (address == RomSymbols.SmashablePillarDustSpriteVariants.address()) {
+                                int dx = entity.x() - 72;
+                                int dy = entity.y() - 64;
+                                assertTrue(dx >= -16 && dx <= 15 && dy >= -4 && dy <= 3);
+                                int tile = entity.spriteDefinition()
+                                        .variant(entity.spriteVariant())
+                                        .first()
+                                        .tile();
+                                fineDust |= tile == 0x30;
+                                coarseDust |= tile == 0x32;
+                            }
+                            if (address == RomSymbols.SmashablePillarDebrisSpriteVariants.address()) {
+                                assertEquals(
+                                        0x16,
+                                        entity.spriteDefinition()
+                                                .variant(entity.spriteVariant())
+                                                .first()
+                                                .tile());
+                                flyingRubble |= entity.z() == 0x70;
+                            }
                         }
                     }
                 }
@@ -866,6 +876,56 @@ final class EaglesTowerRouteTest {
         assertEquals(80, diagnostics.headlessState().x());
         assertEquals(124, diagnostics.headlessState().y());
         assertEquals(RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED, towerLayoutStatus(rooms));
+    }
+
+    private static void verifyTowerCollapse(GameSession game, int frames) throws Exception {
+        var screens = SessionTestAccess.context(game).state().screens();
+        var diagnostics = game.diagnostics();
+        var rooms = diagnostics.roomSession();
+        var link = diagnostics.link().position();
+        int entry = -1;
+        for (int i = 0; i < frames; i++) {
+            byte[] rgba = game.headlessFrame();
+            if (entry < 0 && screens.currentScreen() instanceof RoomPictureScreen<?> picture) {
+                assertEquals(0, picture.subtype());
+                entry = i;
+            }
+            if (entry < 0) continue;
+            int age = i - entry;
+            String original = switch (age) {
+                case 43 -> "5eba96927f61165cd2c9bb98a80c902be13d4ef60a7fa0bb9ce16f631bdfd742";
+                case 46 -> "46e8d99f74b459399fffdec08202a664dbf2dda9020ad984ac2cdcd97e0f958c";
+                case 205 -> "165ec01c77551773567a59f7d2c0c38c72548c87c85ef5dec50c3d988c885db3";
+                case 253 -> "c88864b78b06f4b2fe8cbd5c0d0efda336a6a2270ba2035b6f8178c7a2df486a";
+                case 400 -> "16b9232122bdb2b42c983bbbee6cbe8e14d9dffd4f6815c7f6221bbadb1df146";
+                // PyBoy presents the first outgoing fade frame one frame after the ROM handler.
+                case 476 -> "950f9343d64aff42c82437c2d2400659ace1aaed44e1bf2feb74c48821d59248";
+                default -> null;
+            };
+            if (original != null) {
+                assertInstanceOf(RoomPictureScreen.class, screens.currentScreen());
+                var digest = MessageDigest.getInstance("SHA-256");
+                for (int pixel = 0; pixel < rgba.length; pixel += 4) {
+                    for (int channel = 0; channel < 3; channel++) {
+                        digest.update((byte) (Byte.toUnsignedInt(rgba[pixel + channel]) >> 3));
+                    }
+                }
+                assertEquals(original, HexFormat.of().formatHex(digest.digest()), "collapse frame " + age);
+            }
+            if (age == 0 || age == 523 || age == 555) {
+                boolean finished = age == 555;
+                assertEquals(0x18, rooms.rooms().currentRoomId());
+                assertEquals(84, link.romEntityX());
+                assertEquals(112, link.romEntityY());
+                assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                assertEquals(4, rooms.dungeon().eaglesTower().pillars());
+                assertEquals(finished ? 4 : 0, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
+                assertEquals(finished ? 0x20 : 0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x18] & 0x20);
+                assertEquals(!finished, rooms.rooms().scriptedInteractionLocked());
+                if (age != 0) assertInstanceOf(GameplayScreen.class, screens.currentScreen());
+            }
+        }
+        assertTrue(entry >= 0 && frames > entry + 555);
     }
 
     private static int towerLayoutStatus(RoomSession rooms) {

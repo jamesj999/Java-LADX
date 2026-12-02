@@ -20,6 +20,8 @@ final class EaglesTowerPuzzleTest {
         session.rooms().loadIndoor(6, 0x16);
         assertEquals(0x50, entity(0xA8).x());
         assertEquals(0x27, entity(0xA8).y());
+        int[] collapseStarts = {0};
+        session.story().onTowerCollapse(() -> collapseStarts[0]++);
         int[] rooms = {0x15, 0x14, 0x18, 0x19};
         int[] directions = {ScrollController.LEFT, ScrollController.LEFT, ScrollController.DOWN, ScrollController.RIGHT
         };
@@ -44,7 +46,16 @@ final class EaglesTowerPuzzleTest {
             tick(throwX, ys[i], 2);
             assertTrue(session.playerItems().throwLiftedEntity(rooms[i] != 0x18 ? Direction.LEFT : Direction.RIGHT));
             tick(throwX, ys[i], 251);
-            assertNull(entity(0xA7));
+            if (i == 3) {
+                assertEquals(4, session.dungeon().eaglesTower().pillars());
+                assertEquals(0, session.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
+                assertEquals(0, session.dungeon().indoorBRoomStatusSnapshot()[rooms[i]] & 0x20);
+                // This room-only fixture skips the screen and ticks the resumed pillar handler.
+                tick(throwX, ys[i], 64);
+                assertEquals(1, collapseStarts[0]);
+            }
+            assertTrue(session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                    .noneMatch(e -> e.type() == 0xA7 && e.sourceLoadOrder() >= 0));
             assertEquals(i + 1, session.dungeon().eaglesTower().pillars());
             assertEquals(0x20, session.dungeon().indoorBRoomStatusSnapshot()[rooms[i]] & 0x20);
             assertEquals(i == 3 ? 4 : 0, session.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);

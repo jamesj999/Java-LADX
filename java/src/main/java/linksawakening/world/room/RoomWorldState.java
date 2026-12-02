@@ -88,9 +88,12 @@ final class RoomWorldState implements RoomDungeon {
         tower = Objects.requireNonNull(state);
     }
 
-    void finishTowerPillar() {
+    void countTowerPillar() {
         tower = new EaglesTowerState(tower.room(), tower.x(), tower.y(), (tower.pillars() + 1) & 255);
-        if (tower.pillars() >= 4) dungeonProgressFlags[6] |= 4;
+    }
+
+    void finishTowerCollapse() {
+        dungeonProgressFlags[6] |= 4;
     }
 
     private final DungeonItemState dungeonItemState = new DungeonItemState();

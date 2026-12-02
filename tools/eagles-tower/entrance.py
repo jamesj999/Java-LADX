@@ -1,5 +1,6 @@
 """Replay the Eagle’s Tower entrance route on the original English DX ROM."""
 import argparse
+import hashlib
 import io
 from itertools import chain
 from pathlib import Path
@@ -49,6 +50,41 @@ def route_inputs(cards, post_collapse=False, mirror_shield=False):
     return chain(entrance, suffix, recovery, rooftop, instrument_exit)
 
 
+def verify_collapse(game, frame, duration):
+    """Probe the cinematic in the card route's existing post-throw wait."""
+    memory = game.memory
+    checkpoints = {
+        0: (8, 0), 43: (8, 7), 46: (8, 7), 205: (8, 8), 253: (8, 8),
+        400: (8, 9), 477: (8, 10), 491: (0x0B, 2), 555: (0x0B, 7),
+    }
+    images = {43, 46, 205, 253, 400, 477}
+    entry = None
+    verified = set()
+    for elapsed in range(1, duration + 1):
+        game.tick()
+        mode, subtype = memory[0xDB95], memory[0xDB96]
+        if entry is None:
+            if mode != 8:
+                continue
+            entry = elapsed
+        age = elapsed - entry
+        if age not in checkpoints:
+            continue
+        assert (mode, subtype) == checkpoints[age]
+        assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (6, 0x18, 84, 113)
+        assert (memory[0xDB72], memory[0xD6FB], memory[0xDB5A]) == (4, 2, 8)
+        finished = age == 555
+        assert bool(memory[0xDB6B] & 4) == finished
+        assert bool(memory[0xDA18] & 0x20) == finished
+        verified.add(age)
+        digest = ""
+        if age in images:
+            # Quantize the display to the RGB555 levels used by the Java renderer.
+            digest = hashlib.sha256((game.screen.ndarray[:, :, :3] >> 3).tobytes()).hexdigest()
+        print(frame + elapsed, "collapse", age, mode, subtype, digest)
+    assert verified == checkpoints.keys()
+
+
 def replay(game, cards=False, post_collapse=False, mirror_shield=False):
     memory = game.memory
     frame = 0
@@ -59,7 +95,11 @@ def replay(game, cards=False, post_collapse=False, mirror_shield=False):
         buttons = [] if chord == "none" else chord.split("+")
         for button in buttons:
             game.button_press(button)
-        game.tick(int(duration))
+        if checkpoint == ["tower-collapse"]:
+            assert chord == "none"
+            verify_collapse(game, frame, int(duration))
+        else:
+            game.tick(int(duration))
         for button in buttons:
             game.button_release(button)
         frame += int(duration)

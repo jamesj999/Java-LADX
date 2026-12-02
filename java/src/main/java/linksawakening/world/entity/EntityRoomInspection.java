@@ -578,6 +578,10 @@ public final class EntityRoomInspection {
         return this.indoorRoom;
     }
 
+    public WreckingBallMotion wreckingBallPuzzle() {
+        return motions.get(WreckingBallMotion.class, WreckingBallMotion::new);
+    }
+
     public FaceShrineMuralState mural() {
         return motions.get(FaceShrineMuralState.class, FaceShrineMuralState::new);
     }

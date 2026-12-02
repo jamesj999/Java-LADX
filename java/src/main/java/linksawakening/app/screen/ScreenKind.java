@@ -10,6 +10,7 @@ public enum ScreenKind {
     WORLD_MAP,
     MARIN_BEACH,
     FACE_SHRINE_MURAL,
+    EAGLES_TOWER_COLLAPSE,
     ENDING,
     GAMEPLAY
 }

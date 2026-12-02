@@ -10,11 +10,37 @@ public final class WreckingBallMotion {
     private int vx, vy, vz;
     private int fractionX, fractionY, fractionZ;
     private boolean thrown;
-    private boolean pillarCollapsing;
-    private boolean pillarBreaking;
+    private PillarPhase pillarPhase = PillarPhase.INTACT;
+    private boolean finalPillar;
+    private PillarEvent pillarEvent = PillarEvent.NONE;
     // Visual draws are room-local so slot availability cannot shift enemy movement RNG.
     private final RomRandomByteSource effectRandom = new RomRandomByteSource();
     private final Debris[] debris = new Debris[RoomEntity.SLOT_COUNT];
+
+    private enum PillarPhase {
+        INTACT,
+        SHAKING,
+        BREAKING,
+        BEFORE_CUTSCENE,
+        AFTER_CUTSCENE
+    }
+
+    public enum PillarEvent {
+        NONE,
+        BROKEN,
+        START_COLLAPSE,
+        FINISH_COLLAPSE
+    }
+
+    public void setFinalPillar(boolean finalPillar) {
+        this.finalPillar = finalPillar;
+    }
+
+    public PillarEvent consumePillarEvent() {
+        var event = pillarEvent;
+        pillarEvent = PillarEvent.NONE;
+        return event;
+    }
 
     public static void install(EntityHandlerRegistry registry) {
         var puzzle = registry.motion(WreckingBallMotion.class, WreckingBallMotion::new);
@@ -95,8 +121,8 @@ public final class WreckingBallMotion {
             if (hit) {
                 sound(frame, ball, EntityCombatEvent.SoundChannel.NOISE, 0x25);
                 frame.slot().setTransitionCountdown(ball.slot(), 16);
-                if (!pillarCollapsing) {
-                    pillarCollapsing = true;
+                if (pillarPhase == PillarPhase.INTACT) {
+                    pillarPhase = PillarPhase.SHAKING;
                     frame.slot().setTransitionCountdown(pillar.slot(), 0x50);
                 }
             }
@@ -153,13 +179,18 @@ public final class WreckingBallMotion {
 
     private boolean advancePillar(EntityFrameExecution frame) {
         RoomEntity pillar = frame.slotFrame().updated();
-        if (pillar.sourceLoadOrder() < 0 || !pillarCollapsing || !frame.gates().handlerInteractive()) return true;
+        if (pillar.sourceLoadOrder() < 0
+                || pillarPhase == PillarPhase.INTACT
+                || !frame.gates().handlerInteractive()) return true;
 
+        if (pillarPhase == PillarPhase.BEFORE_CUTSCENE || pillarPhase == PillarPhase.AFTER_CUTSCENE) {
+            return advanceFinalPillar(frame, pillar);
+        }
         frame.emit(new LinkMotionBlockRequest(pillar.slot()));
         // State 1 hands off to the breaking handler on the next tick.
-        if (!pillarBreaking) {
+        if (pillarPhase == PillarPhase.SHAKING) {
             int countdown = frame.slot().transitionCountdown(pillar.slot());
-            if (countdown == 0) pillarBreaking = true;
+            if (countdown == 0) pillarPhase = PillarPhase.BREAKING;
             else shake(frame, pillar, countdown);
             return true;
         }
@@ -170,8 +201,15 @@ public final class WreckingBallMotion {
         if ((clock & 31) == 0) {
             int variant = pillar.spriteVariant() + 1;
             if (variant == 5) {
-                frame.lifecycle().requestRoomStatusMask(0x20);
-                frame.lifecycle().disableEntityWithoutPersistence(pillar.slot());
+                pillarEvent = PillarEvent.BROKEN;
+                if (finalPillar) {
+                    pillarPhase = PillarPhase.BEFORE_CUTSCENE;
+                    frame.story().setScriptedInteractionLocked(true);
+                    frame.slotFrame().updated(EntitySnapshots.withVariant(pillar, -1));
+                    frame.slot().setTransitionCountdown(pillar.slot(), 0x20);
+                    return true;
+                }
+                finishPillar(frame, pillar);
                 return false;
             }
             frame.slotFrame().updated(EntitySnapshots.withVariant(pillar, variant));
@@ -214,6 +252,34 @@ public final class WreckingBallMotion {
         }
         var moved = EntitySnapshots.withMotion(piece, x, y, variant, piece.entityFlipAttribute(), z, -1, false);
         frame.slots().replace(piece.slot(), moved);
+    }
+
+    // $07:5EC5 and $07:5EF2 on either side of the world screen's suspension.
+    private boolean advanceFinalPillar(EntityFrameExecution frame, RoomEntity pillar) {
+        int countdown = frame.slot().transitionCountdown(pillar.slot());
+        if (pillarPhase == PillarPhase.AFTER_CUTSCENE && countdown == 0) {
+            frame.story().setScriptedInteractionLocked(false);
+            finishPillar(frame, pillar);
+            pillarEvent = PillarEvent.FINISH_COLLAPSE;
+            return false;
+        }
+
+        frame.emit(new LinkMotionBlockRequest(pillar.slot()));
+        if (pillarPhase == PillarPhase.BEFORE_CUTSCENE) {
+            if (countdown == 0) {
+                pillarPhase = PillarPhase.AFTER_CUTSCENE;
+                frame.slot().setTransitionCountdown(pillar.slot(), 0x20);
+                pillarEvent = PillarEvent.START_COLLAPSE;
+            } else {
+                shake(frame, pillar, countdown);
+            }
+        }
+        return true;
+    }
+
+    private static void finishPillar(EntityFrameExecution frame, RoomEntity pillar) {
+        frame.lifecycle().requestRoomStatusMask(0x20);
+        frame.lifecycle().disableEntityWithoutPersistence(pillar.slot());
     }
 
     private static void shake(EntityFrameExecution frame, RoomEntity pillar, int clock) {

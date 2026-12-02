@@ -31,6 +31,8 @@ public interface RoomStory {
 
     void onMuralReading(Runnable start);
 
+    void onTowerCollapse(Runnable start);
+
     void onBeachConversation(Runnable start);
 
     void recruitShoreMarin(int x, int y);
