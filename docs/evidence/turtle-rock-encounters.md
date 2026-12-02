@@ -788,3 +788,61 @@ uses the west route through `bothkeys` followed by the switch suffix.
 The Magic Rod hash adds the collection suffix to that sequence.
 All joined hashes omit comments and blank rows and use LF, including
 the last newline.
+
+## Connected Java Blaino defeat
+
+The [Java defeat recording](../../tools/turtle-rock/blaino-defeat-java.tsv)
+follows the existing `TurtleRockVireTest` route through `upper37`. Link
+equips the level-one sword in $37, keeps the Feather and enters $3F at
+(44,18) with four health units. The controller search read Link and
+Blaino's live positions, elevation, pose, and health. It replayed the
+route when branching and sent only ordinary button presses and releases
+after the existing dungeon setup. The winning inputs preserve Link's
+four health units and stop in $3F with the miniboss warp active.
+
+| Frames after the arena checkpoint | Blaino HP | Link X,Y | Checkpoint |
+| ---: | ---: | ---: | --- |
+| 0 | 8 | (44,18) | Entry |
+| 644 | 7 | (112,73) | First sword hit |
+| 668 | 6 | (119,73) | |
+| 692 | 5 | (111,73) | |
+| 716 | 4 | (113,73) | |
+| 762 | 3 | (108,78) | |
+| 823 | 2 | (105,71) | |
+| 994 | 1 | (131,85) | |
+| 1018 | 0 | (131,77) | Lethal sword hit |
+| 1379 | 0 | (131,77) | Boss removed, shutters open, warp active |
+
+On the first hit, the rightward sword rectangle changed to center
+(137,81) with half extents (10,8). Blaino was at (138,64) with
+zero elevation and pose $0C. The body rectangle from `HitboxPositions._00`
+is centered at (146,72) with half extents (5,5). The glove from
+`Data_018_673A` is centered at (154,56) with half extents (8,4).
+The sword overlaps the body under bank $03:$6E54–$6E98 and clears the
+glove under $03:$740F–$744A. A separate approach took glove damage while
+Link was airborne. Java previously also registered a sword hit four frames
+into that recoil. Bank $18:$650D–$6516 checks the Link collision-ignore
+timer after the glove pass and skips the ordinary body and sword pass
+while it is set. Replaying that approach with the guard in place preserved
+the glove damage and kept Blaino at 7 HP.
+
+A westward uppercut branch crashed while the inactive $61 warp received
+Link's offscreen X. The previous frame was (0,73) at elevation 114 in
+motion $0A. The next X was -3 in Java, equivalent to $FD in the ROM
+position byte read by banks $02 and $19. The warp adapter now supplies
+byte coordinates. That branch crosses X=-3 and reaches $5D at (80,80)
+with elevation 112 and the miniboss flag clear.
+
+The connected regression is
+`TurtleRockVireTest.defeatsBlainoAndActivatesTheMinibossWarp`. It checks
+each one-point hit, Link's health, actor removal, the reopened shutter,
+the dungeon progress flag and the visible warp entity. Run it and
+`TurtleRockEncounterTest` with the English DX v1.0 ROM configured.
+
+| Recording | Suffix SHA-256 | Joined input SHA-256 |
+| --- | --- | --- |
+| [Java defeat](../../tools/turtle-rock/blaino-defeat-java.tsv) | `64b2122ed7234eca6ce047e5a0c666e4ab9a5a07458dd8806d0155f7d7ccb67d` | `90be2472563a452ac32a2d1bd594e74eb07d511ce592e30c8051dfc456d19b98` |
+
+The joined hash uses the same Java prefix through `upper37` as the
+Continue diagnostic and includes the checkpoint labels. It omits comment
+and blank rows and uses LF, including the last newline.

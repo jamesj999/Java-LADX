@@ -1303,8 +1303,12 @@ public final class EntityCombatResolver {
             boolean clash = applyWeaponClash(slot, glove.x(), glove.y(), 8, 4, glove.direction());
             if (clash || slot.bladeBodyContact) {
                 glove.onContact(clash);
-                if (clash || glove.launched()) return false;
+                return false;
             }
+            // $18:6510 skips the ordinary body and sword pass during Link's recoil.
+            if (slot.inputs.linkIgnoresContact()
+                    || slot.runtime.shieldOrBladeRecoilThisPass
+                    || slot.runtime.bodyRecoilThisPass) return false;
         }
         if (slot.entity.type() == EntityRomConstants.ENTITY_KNIGHT) resolveKnightBall(slot);
         if (!entityCombatGatesAcceptDamageCountdowns(slot)) return false;

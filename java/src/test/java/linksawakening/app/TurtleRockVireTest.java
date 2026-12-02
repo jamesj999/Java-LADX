@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.motion.FloatingItemMotion;
+import linksawakening.world.entity.motion.WarpMotion;
 import linksawakening.world.room.DungeonItemState;
 import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
@@ -44,7 +46,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void replaysWithBowAndHookshotToBlaino() throws Exception {
+    void defeatsBlainoAndActivatesTheMinibossWarp() throws Exception {
         replay(true, true, false, true, "west-java.tsv");
     }
 
@@ -286,13 +288,10 @@ final class TurtleRockVireTest {
                     }
                     case "stairs64" -> assertEquals(0x64, room.roomId());
                     case "side65" -> assertEquals(0x65, room.roomId());
-                    case "upper37" -> assertEquals(0x37, room.roomId());
-                    case "blaino" -> {
-                        assertEquals(0x3F, room.roomId());
-                        assertTrue(room.entities().loadedEntities().stream()
-                                .anyMatch(e -> e.type() == EntityRomConstants.ENTITY_BLAINO));
-                        assertTrue(d.playerState().vitals().health() > 0);
-                        assertFalse(d.dialogController().isActive());
+                    case "upper37" -> {
+                        assertEquals(0x37, room.roomId());
+                        replayBlainoFight(game);
+                        return;
                     }
                     case "fourthchest" -> {
                         assertEquals(0x40, room.roomId());
@@ -366,6 +365,69 @@ final class TurtleRockVireTest {
                 }
             }
         }
+    }
+
+    private static void replayBlainoFight(GameSession game) throws Exception {
+        var diagnostics = game.diagnostics();
+        var previous = List.<String>of();
+        int expectedBossHealth = 8;
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/blaino-defeat-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            var held = fields[0].equals("none") ? List.<String>of() : List.of(fields[0].split("\\+", -1));
+            for (String button : previous) {
+                if (!held.contains(button)) game.headlessButton(button, false);
+            }
+            for (String button : held) {
+                if (!previous.contains(button)) game.headlessButton(button, true);
+            }
+            previous = held;
+            int ticks = Integer.parseInt(fields[1]);
+            for (int i = 0; i < ticks; i++) game.headlessFrame();
+            if (fields.length == 2) continue;
+
+            var room = diagnostics.roomSession().rooms().requireActiveRoom();
+            String checkpoint = fields[2];
+            if (checkpoint.equals("sword")) {
+                assertEquals(0x37, room.roomId());
+                assertEquals(
+                        InventoryItem.SWORD.romValue(),
+                        diagnostics.playerState().inventory().itemA());
+                assertEquals(
+                        InventoryItem.ROCS_FEATHER.romValue(),
+                        diagnostics.playerState().inventory().itemB());
+                continue;
+            }
+            assertEquals(0x3F, room.roomId(), checkpoint);
+            assertEquals(4, diagnostics.playerState().vitals().health(), checkpoint);
+            if (checkpoint.equals("arena")) {
+                assertEquals(
+                        EntityRomConstants.ENTITY_BLAINO,
+                        room.entities().slots().get(0).type());
+                assertEquals(
+                        expectedBossHealth,
+                        diagnostics.roomSession().entityState().entityHealth(0));
+                assertTrue(room.shutterDoorMask() != 0);
+                assertFalse(diagnostics.dialogController().isActive());
+                for (String button : held) game.headlessButton(button, false);
+                previous = List.of();
+            } else if (checkpoint.equals("warp")) {
+                assertEquals(0, expectedBossHealth);
+                assertFalse(room.entities().slots().get(0).loaded());
+                assertEquals(0, room.shutterDoorMask());
+                assertEquals(1, diagnostics.roomSession().dungeon().dungeonProgressFlagsSnapshot()[7] & 1);
+                assertTrue(room.entities().loadedEntities().stream()
+                        .anyMatch(e -> e.type() == WarpMotion.ENTITY_TYPE && e.spriteVariant() >= 0));
+                return;
+            } else {
+                assertEquals("hp" + --expectedBossHealth, checkpoint);
+                assertEquals(
+                        expectedBossHealth,
+                        diagnostics.roomSession().entityState().entityHealth(0),
+                        checkpoint);
+            }
+        }
+        throw new AssertionError("Missing Blaino warp checkpoint");
     }
 
     private static void clearEntranceVire(GameSession game, boolean hasBombs, boolean blaino) {

@@ -41,8 +41,9 @@ final class WarpHandler {
                             state.roomInspection().entityMapId(),
                             state.roomInspection().entityRoomId(),
                             state.roomInspection().dungeonMinibossReady(),
-                            frameInput.linkEntityX(),
-                            frameInput.linkEntityY(),
+                            // The source uses byte positions even during Blaino's offscreen launch.
+                            frameInput.linkEntityX() & 0xFF,
+                            frameInput.linkEntityY() & 0xFF,
                             frameInput.linkZ()));
             state.lifecycle().setWarpState(slot, warpUpdate.state());
             state.lifecycle().setWarpTransitionCountdown(slot, warpUpdate.countdown());

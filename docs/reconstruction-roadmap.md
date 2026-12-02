@@ -159,10 +159,10 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Tal Tal cave comparison](evidence/tal-tal-flame-shooter.md)
 - From the Turtle Rock entrance, controller runs in both engines defeat Vire in room
   `$57` and verify the clear on re-entry. [Vire replay](evidence/turtle-rock-encounters.md#vire-at-the-first-junction)
-- In Turtle Rock, controlled Java and PyBoy fights reach Hot Head’s heart
-  reward and both Blaino outcomes. Defeating Blaino activates the miniboss
-  warp. Taking his late uppercut sends Link back to entrance room `$5D`.
-  The controls-only dungeon route remains open. [Fight checkpoints](evidence/turtle-rock-encounters.md)
+- In Turtle Rock, connected Java and PyBoy controller replays defeat Blaino
+  and activate the miniboss warp. Taking his late uppercut sends Link back to
+  entrance room `$5D`. Controlled Hot Head fights reach the heart reward.
+  [Fight checkpoints](evidence/turtle-rock-encounters.md#connected-java-blaino-defeat)
 - Marin teaches the Ballad in Mabe and Animal Village. After the Mabe lesson,
   a Java gameplay check carries the earned song to a staged Egg exterior with
   eight instruments, opens the shell and enters the maze’s first room.
