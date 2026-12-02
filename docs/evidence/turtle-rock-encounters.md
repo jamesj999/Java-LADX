@@ -140,13 +140,17 @@ for [PyBoy](../../tools/turtle-rock/east-rom.tsv).
 ## Smasher rematch and Stone Beak
 
 After earning the lava puzzle key, both runs continue east from $5A and
-enter $5B. The indoor B entity stream places Smasher at column 4, row 3.
+enter $5B. After the dash physics change in `73e702ca`, the former Java
+suffix stopped in $5A. The re-recorded suffix starts at the same earned
+key checkpoint and enters $5B at (10,74) with one small key and 28 health
+units. The indoor B entity stream places Smasher at column 4, row 3.
 Link equips the Bracelet through the inventory, catches the ball and throws
 it back four times. The replays check Smasher's HP at 8, 6, 4, 2 and 0.
 After the shutters open, Link takes the south exit to $5F and uses the
 Feather to reach the chest from below. Both engines open the chest at cell
 $28 and set the active dungeon's Stone Beak flag. Java finishes at (140,58)
-with 52 health units. The ROM finishes at (136,58) with 112.
+with 76 health units and still holds the small key. The ROM finishes at
+(136,58) with 112.
 
 At $06:$4811–$482B the Smasher ball checks the Bracelet slot, with B taking
 priority, and reads the newly pressed button bits in hJoypadState. Holding
@@ -161,7 +165,7 @@ replays the recorded buttons from the same staged dungeon entrance. No
 positions, equipment or health are assigned during the route. Run
 `TurtleRockVireTest` and `python tools/turtle-rock/vire.py ROM` as above.
 The Smasher suffix SHA-256 values are
-`6f74ef4bd11fae54a45e19f50a6d4108e9ffbdce4ecb691551c257fdb4871d16`
+`f97bd370eec75cbcbc97f0b4f6dfcca2778a0ae3ca5c7d76d1d264c746f5b136`
 for [Java](../../tools/turtle-rock/smasher-java.tsv) and
 `4678aa23ea40bbec39279f577416ce926059e8acc963a37e5aa8d2e23af25e77`
 for [PyBoy](../../tools/turtle-rock/smasher-rom.tsv).
