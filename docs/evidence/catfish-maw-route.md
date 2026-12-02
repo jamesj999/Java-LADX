@@ -786,3 +786,45 @@ Run `python tools/face-shrine/armos-knight-dash.py ROM` with PyBoy. Script
 SHA-256 is `a4bbbd8ee1a93c24956a906ac81e92fe7dff9276460aca21aa43467ee2085934`.
 The companion input file SHA-256 is
 `a17f1d984cfe3914c382b9d1c97031d05dc275d5043f83426dc9d96b396686da`.
+
+### Connected Face Key pickup
+
+The route on base `2032111f` preserves the first Boots hit at suffix frame
+468. Java maps the staged ROM's Boots button B to A. From the first hit,
+`a+left 20`, `- 1`, `a+down 12`, `a+right 28`, and `a+up 28` land the
+second hit. The Knight has 8 HP and Link still has eight health units.
+Continuing with `a+left 20`, `- 1`, `a 12`, and `a+up 68` leads to a
+fatal counterattack. An alternate spin-charge attempt also ran out of
+health at 8 Knight HP.
+
+The fixed route uses the default Continue selection after 360 idle frames.
+After 110 more idle frames Link is at the shrine entrance with 40 health
+units. The arena reloads the Knight at 12 HP. The replay repeats both
+Boots hits, then releases four timed spins while repositioning around the
+Knight's hops. The finish script also waits for the death sequence and
+walks Link to the dropped key.
+
+| Frame from the second Boots hit after Continue | Checkpoint |
+| ---: | --- |
+| 80 | Knight at 6 HP |
+| 376 | Knight at 4 HP |
+| 572 | Knight at 2 HP |
+| 788 | Knight at 0 HP |
+| 1,285 | Face Key count 1 and dialog $0A4 in $16:$7F at (116,26) |
+
+Link has four health units at pickup and retains the Hookshot and Wind
+Marimba without acquiring the Bow. The 120-command finish script is
+`java/src/test/resources/catfish-maw/armos-knight-finish.txt`, SHA-256
+`887b1bcce0303e61c5ff848fc0b2948078443a7eb3c94b16d5d60483e801cffe`.
+The setup, first attempt and Continue inputs are in `CatfishMawRouteTest`.
+
+PyBoy 2.8.1 reproduced the six staged ROM hits and pickup at frame 5,916.
+With PyBoy 2.9.0 the first hit happened at 5,003 and the same inputs stopped
+at 8 Knight HP. In the staged ROM approach Link dashes from above the
+Knight and knocks it down-screen. In Java's connected approach Link lands
+the first hit from below and knocks it up-screen. The direction agrees
+with the sword recoil routine at $03:6FCC. The two routes compare damage
+and pickup milestones, with different approaches and recovery inputs.
+
+All five ROM-backed `CatfishMawRouteTest` cases passed on the fixed replay
+with English DX v1.0.

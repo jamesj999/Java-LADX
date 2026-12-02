@@ -589,6 +589,61 @@ final class CatfishMawRouteTest {
         assertKnightHealth(h, 10);
         assertEquals(8, h.d().headlessState().health());
         assertEquals(0, player.progression().faceKeyCount());
+        // The swapped ROM dash inputs land a second hit. The following approach
+        // exhausts the health left from Catfish's Maw, so use the default Continue.
+        playSecondKnightDash(h);
+        play(h, "a+left 20");
+        play(h, "- 1");
+        play(h, "a 12");
+        play(h, "a+up 68");
+        assertEquals(0, h.d().headlessState().health());
+        play(h, "- 360");
+        play(h, "a 1");
+        play(h, "- 110");
+        assertRoutePosition(h, 0x16, 0x8F, 80, 124);
+        assertEquals(40, h.d().headlessState().health());
+        assertEquals(0, player.progression().faceKeyCount());
+
+        play(h, "up 255");
+        assertKnightHealth(h, 12);
+        play(h, "right 40");
+        play(h, "a+left 32");
+        play(h, "- 1");
+        assertKnightHealth(h, 10);
+        playSecondKnightDash(h);
+
+        var finish = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/armos-knight-finish.txt");
+        assertNotNull(finish);
+        try (var reader = new BufferedReader(new InputStreamReader(finish, StandardCharsets.UTF_8))) {
+            int frame = 0;
+            for (String line; (line = reader.readLine()) != null; ) {
+                play(h, line);
+                frame += Integer.parseInt(line.split(" ", 2)[1]);
+                switch (frame) {
+                    case 80 -> assertKnightHealth(h, 6);
+                    case 376 -> assertKnightHealth(h, 4);
+                    case 572 -> assertKnightHealth(h, 2);
+                    case 788 -> assertKnightHealth(h, 0);
+                    default -> {}
+                }
+            }
+            assertEquals(1285, frame);
+        }
+        assertRoutePosition(h, 0x16, 0x7F, 116, 26);
+        assertNull(h.entity(0x88));
+        assertEquals(1, player.progression().faceKeyCount());
+        assertEquals(0xA4, h.d().dialogController().romDialogId());
+        assertEquals(4, h.d().headlessState().health());
+        assertFalse(player.inventory().owns(InventoryItem.BOW.romValue()));
+        assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+        assertEquals(2, h.d().roomSession().dungeon().view().progressFlag(4) & 2);
+    }
+
+    private static void playSecondKnightDash(TradeSequenceHarness h) {
+        for (String command : List.of("a+left 20", "- 1", "a+down 12", "a+right 28", "a+up 28")) {
+            play(h, command);
+        }
+        assertKnightHealth(h, 8);
     }
 
     private static void assertKnightHealth(TradeSequenceHarness h, int health) {
