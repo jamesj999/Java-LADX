@@ -563,3 +563,20 @@ $85 (control SHA-256
 The staged Java fight test and disassembly establish the vertical Hookshot
 and eight-hit core sequence. The controller probes above are Java-only.
 They reached neither the heart container nor the Wind Marimba.
+
+### Hookshot direction after putting away a charged sword
+
+Before the equipment fix, the sword retained its charge while unequipped.
+Re-equipping it in the arena restored the facing lock. Even extending
+command 62 of the fight probe to Down 8 moved Link south to (43,110)
+while he still faced north. Clearing the hold when the sword is put away
+lets Down turn Link south. In the corrected Java replay the Hookshot
+moves from (43,110) to (43,113) and (43,116). This shot still misses the
+head.
+
+A staged English DX v1.0 check isolated the facing behavior. Holding B
+kept Link facing north while he walked south. Releasing B and continuing
+Down changed his facing to south and cleared the sword charge. Pressing A
+then launched the Hookshot with Y velocity +48 in sixteenths of a pixel
+per frame. The Java equipment regression covers putting a charged sword
+away and re-equipping it without an intervening spin.
