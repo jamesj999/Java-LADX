@@ -26,7 +26,7 @@ final class EaglesTowerRouteTest {
     private static final Pattern CHORD = Pattern.compile("\\+");
 
     @Test
-    void entranceToSecondPillar() throws Exception {
+    void entranceThroughSecondPillarAndEastPitBlocker() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -59,7 +59,10 @@ final class EaglesTowerRouteTest {
                                     "ball-over-fence",
                                     "west-second-room",
                                     "ball-on-pillar-side",
-                                    "second-pillar" -> 0x14;
+                                    "second-pillar",
+                                    "third-route-lift",
+                                    "third-route-push-blocked",
+                                    "third-route-ball-rebounded" -> 0x14;
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
@@ -160,6 +163,20 @@ final class EaglesTowerRouteTest {
                         assertEquals(0x20, status[0x15] & 0x20);
                         assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
                     }
+                    case "third-route-lift", "third-route-push-blocked" -> {
+                        assertEquals(2, rooms.dungeon().eaglesTower().pillars());
+                        assertTrue(entities.stream()
+                                .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                        && entity.status() == EntityStatus.LIFTED));
+                        if (fields[2].equals("third-route-push-blocked")) {
+                            // The ROM moves this block east into the pit at $67.
+                            assertEquals(0x1D, RoomNavigationFixture.objectAt(rooms, 0x67));
+                            assertEquals(0xA7, RoomNavigationFixture.objectAt(rooms, 0x66));
+                        }
+                    }
+                    case "third-route-ball-rebounded" -> assertEquals(
+                            new EaglesTowerState(0x14, 52, 112, 2),
+                            rooms.dungeon().eaglesTower());
                     default -> {}
                 }
                 if (fields[2].equals("west-exit-blocked")) {

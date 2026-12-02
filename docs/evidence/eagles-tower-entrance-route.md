@@ -1,4 +1,4 @@
-# Eagle’s Tower entrance through the second pillar
+# Eagle’s Tower entrance and pillar replays
 
 Both replays start at the production D7 entrance, map $06 room $0E at
 (80,124). The initial inventory includes the previous six instrument flags,
@@ -139,3 +139,37 @@ pillars and tower collapse are outside this replay.
 
 - Full Java input SHA-256 `eb344373240375ec0e8ea0243c66030b649b7720c53ab8618654338f12e87456`
 - Full ROM input SHA-256 `4ec1d205ef2ecbe8c968c0b7ff0f1b778a6a6afdedb2ca6afae29dcbe2fc0af9`
+
+## Third pillar in the ROM and the Java push blocker
+
+Both recordings continue from their second-pillar checkpoint in the same
+session. Link lifts the ball again in room $14 and walks east against the
+pushable block at cell $66, toward the pit at $67.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Ball lifted after the second pillar | 13896 | 18075 |
+| Eastward push resolves | 14041, block remains at $66 | 18220, source cell clears |
+| Eastward throw settles | 14169, ball rebounds to (52,112) | 18348, ball lands at (154,112) |
+| Return to $15 carrying the ball | | 18730 |
+| Enter $19 carrying the ball | | 18936 |
+| Throw south over the pit in $19 | | 19108 |
+| Third pillar destroyed in $19 | | 19544 |
+
+The ROM replay equips Roc’s Feather after the first throw, jumps east
+over the pit, and carries the ball through $15 into $19. Link throws it
+south across another pit, jumps over, retrieves the ball and throws
+north from (73,102). The replay ends with Link alive, the intact pillar
+at (72,80) gone, a pillar count of three, and the $20 status bit set in
+rooms $14, $15 and $19.
+
+The focused Java test reproduces the divergence. Java retains the
+block ($A7) at $66 and the pit ($1D) at $67, and the throw rebounds.
+The Java push code screens destinations with `PhysicsFlags.blocksWalking`,
+which treats pits as blocking. The ROM clears $66 and the moving block
+enters falling status over the pit. Its pushed-block handler skips
+writing a settled block in that state at bank `03:5295`. Java verification
+ends at the obstructed throw.
+
+- Java input SHA-256 `b84c1fa0cda051943d0028a65ca89c967f4c3fd6e588370a7a8e32b6a65e4e64`
+- ROM input SHA-256 `a885491ab11ded58f5c2b444a15cc7b98fc0f9d1131dc806dc67791fbdf49486`

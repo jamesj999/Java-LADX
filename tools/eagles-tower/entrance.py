@@ -65,6 +65,9 @@ def replay(game):
             "west-first-floor": 0x05, "west-stairs": 0x17, "tiles-cleared": 0x13,
             "west-second-room": 0x14, "ball-on-pillar-side": 0x14, "second-pillar": 0x14,
             "west-gate": 0x15, "first-pillar": 0x15, "west-exit-blocked": 0x15,
+            "third-route-lift": 0x14, "third-route-block-moved": 0x14,
+            "third-route-east-ball": 0x14, "third-route-return-to-15": 0x15,
+            "third-route-carry-19": 0x19, "third-route-south-ball": 0x19, "third-pillar": 0x19,
         }[label], (frame, label, hex(room))
         if label == "small-key":
             assert memory[0xDBD0] == 1
@@ -103,6 +106,21 @@ def replay(game):
             assert list(memory[0xDB6F:0xDB73]) == [0x14, 88, 113, 2]
             assert memory[0xDA14] & 0x20 and memory[0xDA15] & 0x20
             assert ("0xa7", 88, 64, 5) not in entities
+        if label in {"third-route-lift", "third-route-block-moved",
+                     "third-route-return-to-15", "third-route-carry-19"}:
+            assert memory[0xDB72] == 2 and memory[0xDB6F] == room
+            assert any(kind == "0xa8" and status == 7 for kind, _, _, status in entities)
+        if label == "third-route-block-moved":
+            assert memory[0xD711 + 0x66] == 0x0D
+        if label == "third-route-east-ball":
+            assert memory[0xD711 + 0x67] == 0x1D
+            assert list(memory[0xDB6F:0xDB73]) == [0x14, 154, 112, 2]
+        if label == "third-route-south-ball":
+            assert list(memory[0xDB6F:0xDB73]) == [0x19, 38, 113, 2]
+        if label == "third-pillar":
+            assert memory[0xDB72] == 3 and memory[0xDB5A] > 0
+            assert all(memory[0xDA00 + destroyed] & 0x20 for destroyed in (0x14, 0x15, 0x19))
+            assert ("0xa7", 72, 80, 5) not in entities
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 

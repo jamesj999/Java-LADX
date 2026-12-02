@@ -306,3 +306,14 @@ up 3
 none 3
 b 8
 none 450 second-pillar
+
+# Re-lift the ball and push east against the block at cell $66.
+down 1
+none 2
+b 40 third-route-lift
+left 12
+down 8
+right 65
+none 60 third-route-push-blocked
+b 8
+none 120 third-route-ball-rebounded
