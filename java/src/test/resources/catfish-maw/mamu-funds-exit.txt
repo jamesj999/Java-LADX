@@ -1,0 +1,33 @@
+# Equip the Ocarina at C8 and close its song popup with Mambo selected.
+start 8
+- 90
+up 1
+- 8
+up 1
+- 8
+up 1
+- 8
+up 1
+- 8
+up 1
+- 8
+up 1
+- 8
+down 1
+- 8
+down 1
+- 30
+a 1
+- 30
+start 1
+- 90
+
+# Play Mambo to return to the entrance, then leave through its normal warp.
+a 1
+- 750 entrance
+down 100
+- 65 outside
+
+# Play Mambo outdoors to bring the wallet west to the pond.
+a 1
+- 750 pond

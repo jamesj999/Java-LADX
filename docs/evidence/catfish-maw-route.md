@@ -1719,3 +1719,41 @@ Run the focused Java replays with an English DX v1.0 ROM.
   --tests '*CatfishMawRouteTest.earnsMamuFundsFromFaceShrineChest' \
   --tests '*CatfishMawRouteTest.reachesUndergroundRoosterAfterEarningCoralTriangle')
 ```
+
+### Carrying the C9 funds out of Face Shrine
+
+The [funded exit recording](../../java/src/test/resources/catfish-maw/mamu-funds-exit.txt)
+continues the 158-rupee C8 branch. Link equips the Ocarina through the
+subscreen and plays the already learned Manbo’s Mambo. The dungeon song
+returns him to the entrance, where walking south takes the normal exit.
+A second performance outdoors puts Link at Manbo’s Pond with the full wallet.
+
+| Input frames after the funded C8 return | Java checkpoint |
+| ---: | --- |
+| 1,065 | Face Shrine entrance `$05:$D4` at (80,124) |
+| 1,230 | Overworld `$00:$8C` at (56,101) after leaving the shrine |
+| 1,981 | Manbo’s Pond `$00:$45` at (56,96) |
+
+The 28-command exit file has SHA-256
+`6d7d3018b0a576fede891f523280b9e6082950ee72711134356ee24825e98d2e`.
+The C9 and grave recordings are unchanged.
+
+The [Face Shrine layout](../../LADX-Disassembly/src/data/maps/layouts.asm#L58)
+and [B1 room stream](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L4753)
+place the 200-rupee chest at cell `$22`, with the approach through B7's
+north door. BF has north and south doors leading to B7 and C7 and a separate
+stair warp to DD. The existing lower-B9 replay reaches BF through the
+DC/DD basement and reaches C7 from BF. From the other side, C6 adjoins
+C7 at its west shutter. The funded B4-key probe diverges before reaching
+the basement or the Dodongos. The [chest table](../../LADX-Disassembly/src/data/chests/indoors_a.asm#L178)
+gives both B1 and D5's A0 the 200-rupee reward.
+
+The alternative [D5 chest room A0](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L4368)
+has its chest at cell `$17` and an open east connection from the D5 entrance.
+Exploratory Java inputs from the shrine exit reached `$9C` but stalled at
+the south cliff at Y=32. From the pond, the southern approach reached the
+upper lanes of `$85` and `$84`, where walking and Feather inputs stalled at
+the cliff at Y=48. The east approach reached `$56` and stalled among the
+mountain obstacles at (92,26). None of these probes reached the D5 entrance
+warp in `$D9`. The funded replay stops at the pond, 142 rupees short of
+Mamu’s fee. The exit checkpoints are Java replay evidence.

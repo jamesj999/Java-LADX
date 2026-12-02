@@ -832,6 +832,7 @@ final class CatfishMawRouteTest {
                         assertRoutePosition(h, 5, 0xC8, 80, 111);
                         if (end == RouteEnd.MAMU_FUNDS) {
                             replayMamuFunds(h);
+                            replayMamuFundsExit(h);
                             return;
                         }
                         if (end == RouteEnd.CORAL_TRIANGLE || end == RouteEnd.ROOSTER_GRAVE) {
@@ -1065,6 +1066,28 @@ final class CatfishMawRouteTest {
         assertEquals(0x10, dungeon.indoorARoomStatusSnapshot()[0xC9] & 0x10);
         assertEquals(158, player.wallet().rupees());
         assertEquals(2, player.progression().ocarinaSongFlags());
+    }
+
+    private static void replayMamuFundsExit(TradeSequenceHarness h) throws Exception {
+        var player = h.d().playerState();
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/mamu-funds-exit.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "entrance" -> assertRoutePosition(h, 5, 0xD4, 80, 124);
+                    case "outside" -> assertRoutePosition(h, 0, 0x8C, 56, 101);
+                    case "pond" -> assertRoutePosition(h, 0, 0x45, 56, 96);
+                    default -> throw new IllegalArgumentException("Unknown funded exit checkpoint: " + fields[2]);
+                }
+                assertEquals(158, player.wallet().rupees());
+                assertEquals(2, player.progression().ocarinaSongFlags());
+            }
+        }
     }
 
     private static void assertFacadeHit(TradeSequenceHarness h, int hits) {
