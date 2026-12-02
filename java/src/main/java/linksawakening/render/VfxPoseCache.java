@@ -16,6 +16,7 @@ final class VfxPoseCache {
         for (var type : TransientVfxType.values()) {
             int size =
                     switch (type) {
+                        case LAVA_SPLASH -> 0;
                         case BUSH_LEAVES -> 8;
                         case WATER_SPLASH, SWORD_POKE, SMOKE, LASER_BEAM -> 2;
                         case MOVING_SPARKLE -> 140;

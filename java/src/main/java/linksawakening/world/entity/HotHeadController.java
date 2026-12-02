@@ -6,8 +6,10 @@ import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomSymbols;
+import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.EntityCombatEvent.SoundChannel;
+import linksawakening.world.entity.event.TransientVfxRequest;
 
 /** HotHeadEntityHandler, bank $05. The shell counts flashes inside the lava region. */
 public final class HotHeadController {
@@ -134,13 +136,23 @@ public final class HotHeadController {
                         state = 3;
                         speed.setSpeed(0, 0);
                         f.slot().setTransitionCountdown(s, 128);
-                    } else if (flash < 11) e = speed.moveAgainstWalls(f, e, true);
+                    } else if (flash < 11) {
+                        // Bank $05:6522 uses the active position latched before movement.
+                        if ((f.inputs().frame() & 7) == 0) {
+                            f.emit(new TransientVfxRequest(TransientVfxType.LAVA_SPLASH, e.x(), (e.y() - e.z()) & 255));
+                        }
+                        e = speed.moveAgainstWalls(f, e, true);
+                    }
                 }
             }
             case 3 -> {
                 if (timer == 64) {
                     f.events().sound(s, e.type(), SoundChannel.NOISE, 0x29);
                     spawnFragments(f, e);
+                }
+                if (timer >= 64) {
+                    int dx = (timer & 2) == 0 ? 1 : -1;
+                    e = e.withPosition((e.x() + dx) & 255, e.y());
                 }
                 if (timer == 0) {
                     state = 1;

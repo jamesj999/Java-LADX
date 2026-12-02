@@ -13,6 +13,8 @@ import linksawakening.rom.RomTables;
 import linksawakening.state.PlayerState;
 import linksawakening.testing.RequiresRom;
 import linksawakening.testing.TestRoms;
+import linksawakening.vfx.TransientVfxSystem;
+import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.entity.EnemyAttackContext;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
@@ -25,7 +27,8 @@ import org.junit.jupiter.api.Test;
 final class TurtleRockEncounterTest {
     @Test
     void hotHeadShellBreaksAndTwoMoreRodHitsDropOneCollectibleHeart() {
-        var session = RoomSessionTestSupport.newSession();
+        var vfx = new TransientVfxSystem(16);
+        var session = RoomSessionTestSupport.newSession(vfx);
         session.rooms().loadIndoor(7, 0x34);
         var room = session.rooms().activeRoomOrNull();
         var runtime = RoomSessionInspection.loadedRoom(session).entities();
@@ -33,13 +36,35 @@ final class TurtleRockEncounterTest {
         assertEquals(ENTITY_HOT_HEAD, slots.get(0).type());
         boolean shellBreak = false, lavaDrops = false;
         boolean splashFirstPose = false, splashSecondPose = false, shellFragments = false;
-        int lastHealth = 255, coreHits = 0;
+        boolean cracking = false;
+        int lastHealth = 255, coreHits = 0, shakeCheckpoints = 0, trailSpawns = 0;
         for (int i = 0; i < 12000; i++) {
             var e = room.entities().slots().get(0);
             if (!e.loaded()) break;
             if (i % 24 == 0 && e.spriteVariant() >= 0 && e.status() == EntityStatus.ACTIVE)
                 session.playerItems().fireMagicRodFireball(e.x() + 4, e.y() - e.z() + 8, 0, 2);
+            int previousTimer = runtime.enemies().transitionCountdown(0);
+            vfx.tick();
             session.entities().tickEntitiesWithProjectileEvents(i & 255, 0x50, 0x70, 0, 0, 0, false);
+            int timer = runtime.enemies().transitionCountdown(0);
+            var parent = room.entities().slots().get(0);
+            if (parent.status() == EntityStatus.ACTIVE && timer == 128 && previousTimer == 0) cracking = true;
+            if (cracking && previousTimer == timer + 1 && timer >= 62 && timer <= 69) {
+                assertEquals(
+                        timer >= 64 ? ((timer & 2) == 0 ? 1 : -1) : 0,
+                        parent.x() - e.x(),
+                        "frame " + i + " timer " + timer + " status " + parent.status());
+                shakeCheckpoints++;
+            }
+            if (timer == 0 || parent.status() != EntityStatus.ACTIVE) cracking = false;
+            for (var trail : vfx.liveSlots()) {
+                if (trail.type() != TransientVfxType.LAVA_SPLASH || trail.countdown() != 15) continue;
+                assertEquals(0, i & 7);
+                assertEquals(0, timer);
+                assertEquals(e.x(), trail.worldX());
+                assertEquals((e.y() - e.z()) & 255, trail.worldY());
+                trailSpawns++;
+            }
             int health = runtime.enemies().enemyHealth(0);
             if (health == 8 && lastHealth > 8) shellBreak = true;
             if (shellBreak && health < lastHealth && health < 8) {
@@ -68,11 +93,10 @@ final class TurtleRockEncounterTest {
                     assertEquals(2, fragments.size());
                     var left = fragments.get(0);
                     var right = fragments.get(1);
-                    var parent = room.entities().slots().get(0);
                     assertEquals(0, left.spriteVariant());
                     assertEquals(1, right.spriteVariant());
-                    assertEquals(parent.x() - 8, left.x());
-                    assertEquals(parent.x() + 8, right.x());
+                    assertEquals(e.x() - 8, left.x());
+                    assertEquals(e.x() + 8, right.x());
                     assertEquals(parent.y(), left.y());
                     assertEquals(parent.y(), right.y());
                     assertEquals(parent.z(), left.z());
@@ -81,6 +105,8 @@ final class TurtleRockEncounterTest {
                 }
             }
         }
+        assertEquals(8, shakeCheckpoints);
+        assertTrue(trailSpawns > 1);
         assertTrue(lavaDrops);
         assertTrue(splashFirstPose && splashSecondPose);
         assertTrue(shellFragments);

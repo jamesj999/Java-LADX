@@ -117,6 +117,8 @@ final class WorldLayers {
                         state.cutLeavesEffectRenderer(),
                         state.scrollController(),
                         state.transientVfxPalette(),
+                        data.entityTilesPresent ? data.entities.spriteTiles() : null,
+                        data.objectPalettes == null ? null : data.objectPalettes[0],
                         state.frameCounter());
                 sprites.add(vfx);
             }

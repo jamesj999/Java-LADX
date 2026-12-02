@@ -35,9 +35,17 @@ splash overlay. The splash uses the last two records of `Data_005_66A5`.
 The body foam comes from `Data_005_66F5`. The shell break handler calls
 `$657F` for the two fragments, which use `HotHead2SpriteVariants`.
 Its X-offset lookup deliberately spans the adjacent `$657A/$657C` data.
-The Java comparison checks state and decoded display lists. It does not
-compare framebuffers, match the original shake and frame timing, or cover
-the separate transient splash trail from the moving lava phase.
+A second staged PyBoy capture checked the shell shake and moving trail:
+
+| Checkpoint | English DX v1.0 ROM and OAM |
+| --- | --- |
+| Moving core, samples 1000 and 1008 | Type `$0A` appears eight frames apart. At 1000 the body moves from (80,72,4) to (82,73,4) while the trail stays at (80,68). The first rendered countdown is 14 after the ROM decrements the initial 15. |
+| Trail OAM, sample 1000 | In write order, the four (X,Y,tile,attributes) entries are (96,68,`$6C`,`$20`), (88,68,`$6E`,`$20`), (80,68,`$6E`,0), and (72,68,`$6C`,0). These use the current room's 8×16 OBJ tiles and palette 0. |
+| Shell countdown 69 through 62, samples 4982–4989 | The X deltas are +1, +1, −1, −1, +1, +1, 0, 0. At 64, the fragments spawn relative to X 79 before the boss moves to X 80. |
+
+The Java room regression checks the countdown window, pre-shake fragment
+origin, and trail cadence and origin during the rod fight. The comparison
+covers selected entity and OAM checkpoints under staged inputs.
 
 ## Waking the entrance head
 
