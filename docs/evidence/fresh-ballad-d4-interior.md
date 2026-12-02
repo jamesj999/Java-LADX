@@ -86,3 +86,121 @@ also exact prefixes through frames 380,983 and 386,637, respectively.
 | Three-key suffix | `49ddb48bc015923cb8ee389a97b0efc93de32cfee1bd0259268beb60d345912a` |
 | Full controller input | `8d5be11749d671720ecc816dd6f103e9aa22e3e568189e192b290d8404676ca4` |
 | Full Java frame trace | `c505055126b5f8cf59e2f5f881d7b00fb05125d57e6b2f32064d0dee9e45c8e2` |
+
+## The $7B return shutter on develop `47946b98`
+
+The third chest leaves four Water Tektites alive. The north doorway at
+cell `$04` is macro `$F0` in [IndoorsA7B](../../LADX-Disassembly/src/data/rooms/indoors_a.asm#L3533).
+`DungeonEventsTable[$7B]` contains `$21` (kill all enemies, open locked
+doors). Bank `$14:58D1–58EF` loads that value. The
+[door event](../../LADX-Disassembly/src/code/events.asm#L181) closes the
+shutter after Link enters the interior bounds at `$02:5E7B`. The trigger
+at `$02:5FFC` waits for every entity that counts toward the clear.
+The Water Tektites count. The chest flag `$10` and north-door flag
+`$04` are independent.
+
+In Java, the connected handoff has room-status bytes `$8E` for `$78`
+and `$90` for `$7B`, shutter mask `$01`, closed doorway objects
+`$35/$36`, and three small keys. Holding Up for 240 frames leaves
+Link at (80,16) with those values intact.
+
+The English DX v1.0 PyBoy comparison used the existing
+[`staged_room` helper](../../tools/anglers-tunnel/compare.py). A warp
+directly to `$7B` at (80,16) starts outside the closure window. Its
+status is `$84`, the doorway objects are `$43/$44`, and the room
+event has yet to close the door. Holding Up crosses into `$78`.
+A second probe warped to `$78` at (80,124) and held Down for 95
+frames, scrolling into `$7B` and letting the shutter close.
+After 150 idle frames it had `$8E/$80` in the same room-status bytes
+and `$35/$36` at the doorway, with event `$21` and `wC190=1`.
+
+For the chest comparison, the second probe equipped sword on A and
+Feather on B via `$DB00/$DB01` in `$78`. After the scroll and the 150
+idle frames, it staged 36 health units, the D4 map in `$DB25/$DBCC`,
+and two keys in `$DB29/$DBD0`. It set Link to (74,88) facing up.
+A one-frame A press opened the chest. The probe waited 160 frames
+and advanced the dialog with fourteen two-frame B presses, each
+followed by 30 idle frames. The actual award set `$DB29=3` and
+`$D97B=$90`. The `$D978=$8E` status and door objects `$35/$36` persisted.
+Staging Link at (80,16) with default motion and holding Up for 240
+frames then left him at (80,16) in `$7B` with three keys, 36 health
+units and the same flags. The staged ROM comparison matches the
+Java handoff's position, key count and gate state.
+
+The connected Java solution uses sword and Feather to defeat the four
+Tektites. The last is reached by jumping east across the upper lane and
+swinging down from X139. The shutter opens, `$7B` status becomes `$94`,
+and Link scrolls north with all three keys and 36 health units.
+The shared gameplay code required no change.
+
+## Fourth key and attempted return toward Flippers
+
+The [controller suffix](../../tools/key-cavern/fresh-ballad-d4-fourth-key-java.tsv)
+starts at the three-key endpoint. It opens the east lock in `$78`, uses
+a dash-jump across the lower lane and another north along X140 in
+`$79`, and spends the second key at the north door. The last of the
+original three keys opens the block in `$6A`. From `$69`, the route
+takes the south passage through `$6F → $74 → $73 → $72`, jumps north
+to `$6D`, then crosses `$67` into the fourth chest room `$68`.
+The fresh file keeps Ballad selected throughout.
+
+The fourth key is awarded at (43,58), with 16 health units. Two return
+approaches follow the pickup.
+
+- The direct east attempt uses the lower lane, Feather jumps and bombs
+  near the cracked block. Link reaches (60,112) but never crosses the
+  obstruction into the east half of `$68`. Enemy contact takes the
+  remaining health. Continue retains the key and restores 40 health.
+- The alternate route clears the east shutter in `$77` with sword and
+  shield. Link enters `$78` at (10,82) with 24 health. The Boots and
+  Feather jump across the lower lane reaches X140 with 12 health.
+  Beetle recoil pushes Link north of the east exit as he tries to
+  realign. Holding Right with the beetles still active ends at (140,58)
+  with zero health. The final Continue returns to `$7A` with the fourth
+  key and 40 health.
+
+The recorded blocker is the return through `$78` with the beetles active
+after Continue. The earlier crossing from `$7B` reached the east exit at
+Y103 with the beetles already cleared. The connected file has yet to
+reach Cue Ball or collect Flippers.
+
+### Reproduction
+
+Use the full three-key input assembled above. The suffix includes the
+fixed holds that preserve the timing of failed lane and combat attempts.
+
+```sh
+cat "$out/java-ballad-d4-three-keys.tsv" \
+  tools/key-cavern/fresh-ballad-d4-fourth-key-java.tsv \
+  > "$out/java-ballad-d4-fourth-key.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-ballad-d4-fourth-key.tsv" \
+  -PopeningOutput="$out/java-ballad-d4-fourth-key")
+```
+
+Stock `OpeningRouteCapture` completed 5,141 checkpoints across
+411,769 frames. All 389,608 rows of the supplied three-key trace match
+byte for byte. The separate 404,897-frame capture through the fourth
+key also matches the corresponding prefix of the final capture.
+`RoomTransitionDoorsTest` and `AnglersTunnelEntranceTest` passed all
+nine tests with the same ROM.
+
+| Zero-based frame | Milestone |
+| ---: | --- |
+| 394,078 | Return north from `$7B` to `$78`, three keys held |
+| 396,288 | East lock in `$78`, two keys held |
+| 398,092 | North lock in `$79`, one key held |
+| 398,939 | Key block in `$6A`, zero keys held |
+| 401,753 | Enter `$69` |
+| 404,628 | Fourth key awarded in `$68` |
+| 405,672 | Direct east attempt ends at zero health in `$68` |
+| 405,919 | Continue in `$7A` retains the fourth key |
+| 409,030 | Alternate approach enters `$78` from `$77` |
+| 409,774 | Eastward attempt ends at zero health in `$78` |
+| 411,768 | Final checkpoint at (80,124) in `$7A` with one key and 40 health |
+
+| Recording | SHA-256 |
+| --- | --- |
+| Fourth-key continuation suffix | `2ba24d7c88c1fcb69153e513f798638ab83ffa3346824381eb3c8f26a3c57bd3` |
+| Full controller input | `a5574c54ab68442583ba0de45dd0289c9aa2413c5194a71823cb3b363399305a` |
+| Full stock Java frame trace | `de3d213dfb67a82ce69d93efbaa392e43474012557f449872fb842e5a2b7aad3` |
