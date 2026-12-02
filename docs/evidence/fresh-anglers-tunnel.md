@@ -328,3 +328,80 @@ stock capture byte for byte. No gameplay code changed.
 | Boss attempt suffix | `33213d28ceb561c02601e3b345eec0a60e6bd3c651d4751b2d52f56e9f5f5d94` |
 | Full input from file creation | `ea7c7fac6b102efd39d5e76b3c1a9f19fca233f24261e745e641bf563490d9ba` |
 | Stock frame trace | `793a8b8f1b773fd84d8750319e0909f4a05457b9a1a49f38c809e17e9a13b120` |
+
+## Fresh Surf Harp clear on develop `876941f9`
+
+The [Surf Harp recording](../../tools/key-cavern/fresh-angler-surf-harp-java.tsv)
+branches immediately after the first `down room=0xff 0` segment. Link
+starts the branch at (84,15) with 20 health units, Pegasus Boots on A
+and the level-one sword on B. All earlier inputs, including the
+Continues, are preserved. The branch uses ordinary controller inputs
+and requires no additional Continue.
+
+The [staged Java clear](anglers-tunnel-interior-route.md) supplied the
+four-frame sword presses and thirteen-frame gaps. Its eight-heart
+capacity, blue tunic and medicine were staging choices. On the fresh
+file, a first probe took Angler Fish from 10 HP to 5 HP by swinging
+right from X68–79 as the lure crossed Link's height. Link lost 12
+health units before those hits and died when the fish charged across
+his lane. The successful route moves down and left after the intro
+and turns right for the rising lure. It lands two hits before Link
+takes four units of damage. Subsequent approaches restore sword
+range after recoil. The route stays above the body during the charge
+and lands the last two hits as the lure comes back to the right.
+Link has 16 health units when the fish dies.
+
+Read-only Java diagnostics tracked the room-authored actor's HP
+and position, distinguishing it from spawned actors with the same
+type. The lure is 16 pixels up and left of the body. The English DX
+v1.0 ROM and handler at `$05:56C7–56E9` use that offset and hitbox
+entry zero for sword collision, then restore the actor position and
+configure body hitbox `$14` for contact. The new recording uses that
+geometry and changes no mechanics. The isolated original-ROM Surf
+Harp pickup in the staged comparison remains separate from this
+fresh Java fight.
+
+Link collects the heart container near X100, swims back through
+`$EF` and `$66`, and approaches the instrument at X80 in `$62`.
+The visible glints in `$63` remain open on this route.
+
+### Reproduction
+
+Use the full `java-angler-flippers.tsv` assembled above.
+
+```sh
+sed -n '/^down room=0xff 0$/{p;q;};p' \
+  tools/key-cavern/fresh-angler-boss-attempt-java.tsv > "$out/java-angler-arena-prefix.tsv"
+cat "$out/java-angler-flippers.tsv" "$out/java-angler-arena-prefix.tsv" \
+  tools/key-cavern/fresh-angler-surf-harp-java.tsv > "$out/java-angler-surf-harp.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-angler-surf-harp.tsv" \
+  -PopeningOutput="$out/java-angler-surf-harp")
+```
+
+| Recording | SHA-256 |
+|---|---|
+| Full input through the shared arena handoff | `b0f3f7ba2f20bbf8d9c7c9ff3ae9e9a148af440745d3e2c16421d8ed0fa577b9` |
+| Stock trace through the shared arena handoff | `1fd56f873612582f3b0b5c0ab7459b1519e869c174b0707032af538026c96427` |
+| Surf Harp suffix | `8709d184de27f0fb3fe474906bff83ba0e553b48e57da8b7121ba5dbeb72c5ee` |
+| Full Surf Harp input | `2c2e41c15843c66232e3b18a5641d305db78ca46bf8ba5ea9398c748aeddeced` |
+| Full stock trace | `397636e6b4434c450272df170962481d5b9376fc14b42e16e955f5366ebe0d74` |
+
+Stock `OpeningRouteCapture` completed 6,269 checkpoints across 503,326
+frames. The first 500,452 trace rows match the prior stock attempt byte
+for byte. The read-only replay also observed dungeon instrument flags
+change from `$01` to `$03` by the award dialog in `$62`.
+
+| Zero-based frame | Room | Observation |
+|---:|:---:|---|
+| 500,416 | FF | First arena frame at (84,15) |
+| 500,451 | FF | Shared handoff, 20 health units |
+| 500,853 | FF | Diagnostic checkpoint, two sword hits and 20 health units |
+| 501,593 | FF | Defeat checkpoint, Angler Fish at zero HP and Link at 16 health units |
+| 501,850 | FF | Heart container active at (100,38) |
+| 502,201 | FF | Heart capacity increases to seven |
+| 502,518 | EF | First frame back in the ladder passage |
+| 502,832 | 66 | First frame back in the Nightmare Door room |
+| 502,953 | 62 | First frame in the instrument room |
+| 503,159 | 62 | Surf Harp dialog starts at (80,59) |
+| 503,325 | 62 | Stock capture ends with “You've got the Surf Harp!” and 56 health units |
