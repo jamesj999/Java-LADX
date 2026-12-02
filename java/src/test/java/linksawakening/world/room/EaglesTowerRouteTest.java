@@ -1,6 +1,7 @@
 package linksawakening.world.room;
 
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_CRYSTAL_SWITCH;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_GRIM_CREEPER;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_HINOX;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
@@ -35,7 +36,7 @@ final class EaglesTowerRouteTest {
     }
 
     @Test
-    void cardChestDetourPreservesCollapseThroughHinoxEntry() throws Exception {
+    void cardChestDetourPreservesCollapseThroughNightmareKey() throws Exception {
         replay("cards");
     }
 
@@ -102,13 +103,22 @@ final class EaglesTowerRouteTest {
                                     "third-route-lift",
                                     "third-route-block-moved",
                                     "third-route-east-ball" -> 0x14;
-                            case "fourth-carry-1d", "fourth-ball-below", "fourth-recovered", "card-room-exit" -> 0x1D;
+                            case "fourth-carry-1d",
+                                    "fourth-ball-below",
+                                    "fourth-recovered",
+                                    "card-room-exit",
+                                    "recovery-crystal-lowered" -> 0x1D;
+                            case "recovery-upper-stair" -> 0x2A;
+                            case "recovery-upper-passage" -> 0x2E;
+                            case "recovery-grim-creeper", "recovery-grim-creeper-defeated" -> 0x28;
+                            case "recovery-key-room", "recovery-key-chest", "recovery-nightmare-key" -> 0x24;
                             case "card-chest",
                                     "card-chest-return",
                                     "north-ball-approach",
                                     "card-hookshot-fired",
                                     "card-hookshot-crossed",
-                                    "card-ball-lifted" -> 0x1C;
+                                    "card-ball-lifted",
+                                    "recovery-east-of-hinox" -> 0x1C;
                             case "detour-room-14", "upper-bomb-passage" -> 0x14;
                             case "pillar-corridor",
                                     "lower-bomb-passage",
@@ -123,7 +133,7 @@ final class EaglesTowerRouteTest {
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
                             case "west-stairs", "detour-west-stairs", "recovery-west-stairs" -> 0x17;
-                            case "detour-hinox", "recovery-hinox" -> 0x1B;
+                            case "detour-hinox", "recovery-hinox", "recovery-hinox-key" -> 0x1B;
                             case "tiles-cleared",
                                     "detour-tile-room",
                                     "return-tiles-approach",
@@ -370,7 +380,8 @@ final class EaglesTowerRouteTest {
                             "recovery-switch-room",
                             "recovery-crystal",
                             "recovery-west-stairs",
-                            "recovery-hinox" -> {
+                            "recovery-hinox",
+                            "recovery-hinox-key" -> {
                         assertEquals(4, rooms.dungeon().eaglesTower().pillars());
                         assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
                         int health = diagnostics.playerState().vitals().health();
@@ -382,7 +393,10 @@ final class EaglesTowerRouteTest {
                         switch (fields[2]) {
                             case "recovery-entrance", "recovery-shield-chest", "recovery-switch-room" -> assertEquals(
                                     0, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
-                            case "recovery-crystal", "recovery-west-stairs", "recovery-hinox" -> assertEquals(
+                            case "recovery-crystal",
+                                    "recovery-west-stairs",
+                                    "recovery-hinox",
+                                    "recovery-hinox-key" -> assertEquals(
                                     2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
                             default -> {}
                         }
@@ -401,8 +415,70 @@ final class EaglesTowerRouteTest {
                                             entity.type() == ENTITY_HINOX && entity.status() == EntityStatus.ACTIVE));
                         }
                         var status = rooms.dungeon().indoorBRoomStatusSnapshot();
+                        if (fields[2].equals("recovery-hinox-key")) {
+                            assertEquals(1, diagnostics.headlessState().smallKeys());
+                            assertEquals(0x10, status[0x1B] & 0x10);
+                            assertTrue(entities.stream().noneMatch(entity -> entity.type() == ENTITY_HINOX));
+                        }
                         for (int room : new int[] {0x14, 0x15, 0x18, 0x19}) {
                             assertEquals(0x20, status[room] & 0x20);
+                        }
+                    }
+                    case "recovery-east-of-hinox",
+                            "recovery-crystal-lowered",
+                            "recovery-upper-stair",
+                            "recovery-upper-passage",
+                            "recovery-grim-creeper",
+                            "recovery-grim-creeper-defeated",
+                            "recovery-key-room",
+                            "recovery-key-chest",
+                            "recovery-nightmare-key" -> {
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        assertEquals(1, diagnostics.headlessState().smallKeys());
+                        assertEquals(4, rooms.dungeon().eaglesTower().pillars());
+                        assertEquals(0x10, rooms.dungeon().indoorBRoomStatusSnapshot()[0x1B] & 0x10);
+                        if (!fields[2].equals("recovery-east-of-hinox")) {
+                            assertEquals(0, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                        }
+                        switch (fields[2]) {
+                            case "recovery-upper-stair" -> {
+                                assertEquals(0xDB, RoomNavigationFixture.objectAt(rooms, 0x16));
+                                assertEquals(136, diagnostics.link().position().romEntityX());
+                                assertEquals(32, diagnostics.link().position().romEntityY());
+                            }
+                            case "recovery-grim-creeper", "recovery-grim-creeper-defeated" -> {
+                                boolean defeated = fields[2].equals("recovery-grim-creeper-defeated");
+                                assertEquals(
+                                        !defeated,
+                                        entities.stream()
+                                                .anyMatch(entity -> entity.type() == ENTITY_GRIM_CREEPER
+                                                        && entity.status() == EntityStatus.ACTIVE));
+                                assertEquals(
+                                        defeated,
+                                        rooms.rooms().requireActiveRoom().shutterDoorMask() == 0);
+                                assertEquals(
+                                        defeated ? 0x20 : 0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x28] & 0x20);
+                            }
+                            case "recovery-key-room", "recovery-key-chest", "recovery-nightmare-key" -> {
+                                boolean pickedUp = fields[2].equals("recovery-nightmare-key");
+                                int chestObject =
+                                        switch (fields[2]) {
+                                            case "recovery-key-chest" -> 0xA0;
+                                            case "recovery-nightmare-key" -> 0xA1;
+                                            default -> 0x0D;
+                                        };
+                                assertEquals(chestObject, RoomNavigationFixture.objectAt(rooms, 0x28));
+                                assertEquals(
+                                        pickedUp ? 1 : 0,
+                                        diagnostics.headlessState().nightmareKey());
+                                assertEquals(
+                                        pickedUp ? 0x10 : 0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x24] & 0x10);
+                                if (fields[2].equals("recovery-key-chest")) {
+                                    assertEquals(0xA6, RoomNavigationFixture.objectAt(rooms, 0x34));
+                                    assertEquals(0xA6, RoomNavigationFixture.objectAt(rooms, 0x35));
+                                }
+                            }
+                            default -> {}
                         }
                     }
                     case "fourth-ball-below" -> assertEquals(

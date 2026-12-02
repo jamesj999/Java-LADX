@@ -442,18 +442,48 @@ the entrance TSV through `return-upstairs` and the respective shield TSV.
 
 ## Post-collapse return to Hinox and the Nightmare Key
 
-Continue the entrance and cards recordings with the updated post-collapse
-suffixes using the commands above. Java now reaches Hinox in $1B alive
-after Continue. The four pillar flags persist, the crystal is in state $02,
-and Link has zero Small Keys. This branch passes the closed Mirror Shield
-chest with shield level 1.
+The connected entrance, cards and post-collapse recordings reach the Nightmare
+Key in $24 on Java and English DX v1.0. Java starts this extension at an active
+Hinox in $1B after Continue, with four pillar flags, crystal state $02 and zero
+Small Keys. Link defeats Hinox with eight sword hits, collects the Small Key,
+uses Roc’s Feather to cross $1C, and throws a bomb north in $1D to lower the
+crystal. The route crosses $2A and $2E, clears a single Grim Creeper bat wave in
+$28, pushes both outside blocks inward in $24 and uses the Hookshot to reach the
+revealed chest from the south.
 
-The English DX v1.0 recording reaches Grim Creeper in $28 at frame 38012,
-clears the encounter by frame 39818, then reaches the Nightmare Key room
-$24. The chest is present at frame 40576 and open with the key awarded at
-frame 40884. Java's connected recording ends at Hinox.
+| Checkpoint | Room | Java frame | English DX v1.0 frame |
+| --- | --- | ---: | ---: |
+| Active Hinox | $1B | 30980 | 34470 |
+| Hinox defeated and Small Key collected | $1B | 31974 | 35389 |
+| Crystal lowered | $1D | 33102 | 36602 |
+| Upper stair arrival | $2A | 33395 | 36905 |
+| Upper passage | $2E | 33849 | 37730 |
+| Grim Creeper active | $28 | 34136 | 38012 |
+| Grim Creeper defeated | $28 | 35809 | 39818 |
+| Nightmare Key room entered | $24 | 36444 | 40232 |
+| Both blocks settled and chest revealed | $24 | 36808 | 40576 |
+| Chest open and Nightmare Key awarded | $24 | 37182 | 40884 |
+
+Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
+from `java/`. Gradle verifies the English DX v1.0 ROM. The route tests cover the
+fourth-pillar detour, the cards branch through the Nightmare Key, and the Mirror
+Shield branch. The connected replay checks Hinox removal and the key tally,
+crystal state and the $2A landing, Grim Creeper removal and shutter release,
+the two settled blocks, and both the chest state and Nightmare Key flag.
+
+Frame numbers are cumulative controller frames after the staged dungeon
+entrance. The added Java inputs span frames 30981–37182 and end at the chest
+award with two health units and the Small Key retained. The comparison covers
+route landmarks and state through the key award. The recordings use separate
+timings and do not establish frame-by-frame parity or cover the Nightmare door,
+Evil Eagle or the instrument.
 
 SHA-256 of the entrance, cards and post-collapse TSVs concatenated in order:
 
-- Java `581e73b9112b6579a3a5467513019a65cc2f36ab2557f9efc49337d2b7465d58`
+- Java `ca8de6897280d95a958641e8d49c45647d3857246174628807663591b6081f8b`
 - English DX v1.0 `686b2b23ce94f6b591dbd527fecd7ca610862e9d0fbb4d965a03353e6250967c`
+
+SHA-256 of the post-collapse TSVs:
+
+- Java `9fd12686858e7e42066312a89066bbc635ddbc860f9d3f79d960c5150511fcb8`
+- English DX v1.0 `b8dc2b0380e141c726c5e95afeb5067dca994d12b1d5eec60a39ed9d50ac09c0`

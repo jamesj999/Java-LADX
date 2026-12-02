@@ -137,3 +137,277 @@ none 12
 start 4
 none 65
 down 85 recovery-hinox
+
+# Defeat Hinox with the sword and collect the Small Key.
+left 10
+left+a 1
+none 14
+left 10
+left 10
+left 10
+left+a 1
+none 14
+left 10
+left 10
+left+a 1
+none 14
+down 10
+down 10
+down+a 1
+none 14
+right 29
+down 28
+left+a 1
+left 13
+left+a 1
+none 25
+left 25
+up+a 1
+none 14
+up 16
+up+a 1
+none 14
+right 15
+up 45
+left 5
+left+a 1
+none 60
+none 160
+none 400 recovery-hinox-key
+
+# Cross $1C with Roc’s Feather and enter $1D.
+down 15
+right 110
+down 19
+right 75 recovery-east-of-hinox
+start 4
+none 60
+b 4
+none 12
+start 4
+none 65
+right 25
+right+b 28
+right 12
+down 7
+right+b 29
+right 75
+none 55
+
+# Clear the south Zol and throw a bomb north to lower the crystal.
+start 4
+none 60
+up 4
+none 12
+left 4
+none 12
+b 4
+none 12
+start 4
+none 65
+right 62
+down 16
+left+a 1
+none 16
+right 1
+down 8
+up 2
+b 1
+none 16
+b 10
+none 17
+b 1
+none 72
+none 125 recovery-crystal-lowered
+
+# Reach the $2A stair and jump past the enemies on the route to $2E.
+right 48
+up 30
+up+a 1
+none 27
+up 3
+up+a 1
+none 23
+up 105
+none 55 recovery-upper-stair
+down 29
+start 4
+none 60
+b 4
+none 12
+start 4
+none 65
+left+b 29
+left 18
+up 34
+down 12
+left+b 33
+up 95
+none 55 recovery-upper-passage
+
+# Follow the upper passage into Grim Creeper’s room.
+up 29
+right 83
+up 25
+right 70
+none 80 recovery-grim-creeper
+
+# Dismiss the introduction and face the bat wave from the southeast corner.
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140
+down 70
+right 114
+left 1
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 7
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140 recovery-grim-creeper-defeated
+
+# Leave through the reopened north shutter for the Nightmare Key room.
+a 1
+none 140
+a 1
+none 140
+a 1
+none 140
+left 12
+up 140
+none 60 recovery-key-room
+
+# Push the outside blocks inward between Spark passes.
+left 8
+up 17
+none 28
+up+b 29
+none 8
+left 35
+down+b 23
+down 5
+left 35
+up 9
+left+b 29
+left 40
+up 16
+right 42
+none 40 recovery-key-chest
+
+# Equip the Hookshot from the south floor, cross the pit and open the chest.
+down 17
+right 72
+start 4
+none 60
+up 4
+none 12
+right 4
+none 12
+a 4
+none 12
+start 4
+none 65
+none 52
+right 19
+up 1
+a 1
+none 20
+up 7
+a 4 recovery-nightmare-key
