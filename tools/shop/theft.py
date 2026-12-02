@@ -114,8 +114,29 @@ def check(p):
     button("a", 1)
     dialog(6)
     assert bytes(name) == b"THIEF" and list(m[0xDB4F:0xDB54]) == original_name
+    p.hook_deregister(0, 0x2385)
+    p.hook_deregister(0, 0x2602)
+    tick(100)
+
+    # Stock the continued file the same way as the connected Catfish's Maw route.
+    assert m[0xDB4D] == 0
+    m[0xDB0B] = 2  # Bombs owned with zero ammo.
+    m[0xFF98], m[0xFF99], m[0xFF9E] = 0x7D, 0x45, 2
+    tick(2)
+    button("b", 1)
+    assert m[0xC509] == 4
+    m[0xFF98], m[0xFF99], m[0xFF9E] = 0x60, 0x60, 0
+    tick(25)
+    button("a", 8)
+    dialog(0x33)
+    tick(2)
+    dialog(0x35)
+    tick(100)
+    assert m[0xC509] == 0 and m[0xDB5E] == 0x07 and m[0xDB46] == 0
+    assert m[0xDB4D] == 0x10 and 2 in m[0xDB00:0xDB0C]
     print(
-        "Seen 2F, stolen shovel 36, return 38, lethal beam, bow restock, paid shield and THIEF dialog name."
+        "Seen 2F, stolen shovel 36, return 38, lethal beam, bow restock, "
+        "paid shield, THIEF dialog name, ten bombs for ten rupees."
     )
 
 

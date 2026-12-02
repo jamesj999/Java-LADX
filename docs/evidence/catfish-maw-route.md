@@ -1195,7 +1195,7 @@ the inventory and boss health diagnostics.
 | Full Java input | `bb394fb44f65e2f8ad56ef54d225ab76554570e88b8730424ba4b860d5f89caf` |
 | Full stock Java trace | `779eda18d0e3db2ffe858b4872f774b31bfe433be49a2d36b417b7815cba7cb6` |
 | Original English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
-| Staged PyBoy script | `b66af88d978951a0ace5222005594ef1eee1114de5485f7b943d2529af29ef1f` |
+| Staged PyBoy script at `b6f4ba99` | `b66af88d978951a0ace5222005594ef1eee1114de5485f7b943d2529af29ef1f` |
 | Staged PyBoy checkpoint output | `d504c4b3b1aea1a92f49b4d608a20e0e5e011223e2d1cd1da4c4d371b0a1669a` |
 
 ## Joined Face Shrine Nightmare Key via the upper B4 corridor
@@ -1262,3 +1262,104 @@ accounting were replayed in Java.
 The 1462 branch commands have SHA-256
 `dabb41e19adfa3a9f7b958a83cbee3979abd40d316b504121b357fc3d51914bd`
 when serialized as `buttons frames` with LF, including the final LF.
+
+## Fresh-file bomb purchase and first two Master Stalfos victories
+
+The [stocked controller suffix](../../tools/key-cavern/fresh-catfish-maw-stocked-java.tsv)
+branches from the previous fresh replay in `$9D` at (84,57), with 32 health
+and the Bombs item at zero ammo. The earlier fresh suffix remains available
+through its original `$95` endpoint.
+
+In the ROM, the fixed enemy drop table at `03:559D` includes bombs, and
+the random fallback at `03:55C7` includes bombs in two of its eight
+slots. The ordinary drop gate at `03:5648–566F` applies first. The
+connected opening fights had yielded hearts and rupees, so this branch
+used a deterministic shop purchase. The nearest fixed refill found was a
+variant-2 floating item in `IndoorsA9BEntities` at (72,96), worth ten bombs
+under `06:7BD0`. Three Java approaches from `$9D` reached `$9C` and
+died before clearing the two Iron Masks that gate its west shutter
+(event `$21`). The route then left D5 and played Mambo to the pond in
+overworld `$45`. The fixed bomb actor at the tree in Mabe `$91` stayed
+uncollected after two dash approaches. The shop has a ten-bomb pack for
+ten rupees after the second instrument, in the right shelf slot
+(`04:77B5`, `04:77DC`).
+
+The connected file had stolen the shovel. On the first return to the shop
+the owner opened `$38` and carried out the penalty. A normal Continue
+returned Link to the stocked shop. Link accepted offer `$33` for ten
+bombs, went east through Ukuku Prairie, and swam through the previously
+recorded tunnel into Catfish’s Maw. The first fight used a sword collapse
+before each of three bomb hits. The second fight used two collapses and
+two bombs in the successful attempt after a lower-health run died after
+its first bomb hit.
+
+| Zero-based Java frame | Connected checkpoint |
+| ---: | --- |
+| 549,202 | Shared prefix ends in `$9D` with 32 health and zero bombs. |
+| 573,787 / 575,311 | The theft penalty starts in the shop. Continue returns with 40 health. |
+| 577,415 | Paid purchase completes with ten bombs. |
+| 592,738 | Reentered `$A1` with ten bombs and the previously unlocked door. |
+| 603,687 | Returned to the first arena with 24 health and ten bombs. |
+| 604,533 / 604,866 / 605,353 | Bombs reduced the boss's HP to 190, 125 and 60. The third hit opened defeat dialog `$113`. |
+| 605,533 / 606,488 | Master Stalfos fled, setting bit `$20` in `$95`. The decoy chest in `$96` opened note dialog `$111`. |
+| 612,725 | Switch in `$91` opened the east shutter. |
+| 618,842 | Two lifts supplied two extra bombs in `$96`. A third pot supplied a heart. |
+| 626,659 | Master Stalfos fled from `$92`, setting its defeat bit. Link had 12 health and six bombs. |
+| 647,287 | Reached `$87` with 32 health and six bombs after resetting the `$91` block via `$92` and jumping through `$8E`. |
+| 648,480 | Two Zols cleared by sword and the northeast pot heart collected in `$87`. |
+| 652,629 | Alive in `$87` at (132,112), with 12 health, six bombs and the last Zol active near (46,62). |
+
+The initial route north from the second victory reached `$8E` with four
+health and died at the north approach. A west-side alternative in `$91`
+died at the block approach. Entering and returning from `$92` reset that
+block and gave a repeatable route through `$8E → $88 → $87`. In `$87`,
+the first approach to the northeast pot died. The sword-first retry
+cleared two Zols and collected the pot heart. The last Zol activated on
+the far side of the central blocks. The north shutter stayed closed.
+A bomb placement facing the block at (68,48) was rejected without
+spending ammo. Lifting the southeast pot allowed the approach to
+(132,112), where the southern blocks still stopped westward movement.
+The fresh replay stops at that live checkpoint before the third fight.
+The separately staged route above demonstrates that the room can be
+cleared and the Hookshot obtained with different inputs and state.
+
+### Original ROM comparison and replay
+
+The [refill probe](../../tools/catfish-maw/bomb-refill.py) stages English
+DX v1.0 directly in `$04:$9B` at (72,92), with Sword on A, Feather on B,
+Bombs owned and zero ammo. It checks actor `$86` variant 2 at (72,96).
+Holding B for 24 frames removes the actor and changes the ROM bomb
+counter from `$00` to `$10` in BCD. The first-arena ROM probe also
+reproduced HP 255, 254 and 190 with its existing controls. The staged
+shop check reproduced the theft penalty and Continue, then used the
+right shelf to buy ten bombs with the Bombs item already owned and zero
+ammo. Its wallet went from 17 to seven rupees. The [shop evidence](mabe-shop-theft.md)
+describes the original comparison. The stocked
+overworld detour, both complete fights and the `$87` attempts were
+controller replays in Java.
+
+Use the same `entrance_route`, `ROM` and `out` variables as above.
+
+```sh
+cat "$entrance_route" tools/key-cavern/fresh-catfish-maw-stocked-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stocked")
+python tools/catfish-maw/bomb-refill.py "$ROM"
+python tools/catfish-maw/first-stalfos.py "$ROM"
+python tools/shop/theft.py "$ROM"
+```
+
+Stock `OpeningRouteCapture` completed 7,527 checkpoints across 652,630
+frames, matching the controller probe frame for frame. The stocked route
+preserves the full entrance input byte for byte. The first 549,203 Java
+trace rows also match the previous fresh `$95` capture
+through the `$9D` branch point. The matching 531,689-frame entrance
+prefix has SHA-256
+`6f7ce8048403c7b57d006c7a833e696d536927b03b2e8178b48e1200ccd12a14`.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Stocked Java input suffix | `f916bff5733b0b1da4ad7889d876f6c76cd09aa06dbc217003a9976b453b9b1f` |
+| Full stocked Java input | `64b9c38569f9f00a5b22013cbe44bd242e9adb8222bbcc4d946930b577ef80a3` |
+| Shared Java trace through the branch | `9f8b0bf5339380ded4d260a6317f43b32a16e68bc1c1c020ffc87ab493bccc3b` |
+| Full Java trace | `f697005838bf3e188de1537c789e3dce238251a20f252f185254ed494e89dc7b` |

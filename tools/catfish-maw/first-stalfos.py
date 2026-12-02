@@ -14,7 +14,7 @@ def hold(game, button, frames):
         game.button_release(button)
 
 
-def stage(game):
+def stage(game, *, room=0x95, x=80, y=125, items=(2, 1, 10), bombs=0x30):
     game.set_emulation_speed(0)
     hold(game, None, 3800)
     game.button("start", 8)
@@ -26,20 +26,20 @@ def stage(game):
     memory = game.memory
     assert memory[0xFFF6] == 0xA3
     for offset in range(0, 20, 5):
-        memory[0xD401 + offset:0xD406 + offset] = [1, 4, 0x95, 80, 125]
+        memory[0xD401 + offset:0xD406 + offset] = [1, 4, room, x, y]
     memory[0xC280:0xC290] = [0] * 16
     memory[0xFF98], memory[0xFF99], memory[0xC11C] = 80, 112, 0
-    memory[0xDB00:0xDB0C] = [2, 1, 10, 3, 4, 8, 9, 12, 0, 0, 0, 0]
+    memory[0xDB00:0xDB0C] = [*items, 3, 4, 8, 9, 12, 0, 0, 0, 0]
     memory[0xDB65:0xDB69] = [2] * 4
     for address, value in {
         0xDB0D: 1, 0xDB49: 2, 0xDB4A: 1, 0xDB0C: 1,
-        0xDB43: 1, 0xDB44: 1, 0xDB4E: 1, 0xDB4D: 0x30,
+        0xDB43: 1, 0xDB44: 1, 0xDB4E: 1, 0xDB4D: bombs,
         0xDB5A: 64, 0xDB5B: 8,
     }.items():
         memory[address] = value
     game.button("down", 20)
     hold(game, None, 250)
-    assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (4, 0x95, 80, 115)
+    assert (memory[0xFFF7], memory[0xFFF6]) == (4, room)
 
 
 def checkpoint(game, frame, expected_hp):
@@ -62,6 +62,7 @@ def main():
     )
     try:
         stage(game)
+        assert (game.memory[0xFF98], game.memory[0xFF99]) == (80, 115)
         frame = 0
         print("frame\tx\ty\tlink_health\tstalfos_health")
         checkpoint(game, frame, 255)
