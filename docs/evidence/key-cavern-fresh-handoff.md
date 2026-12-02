@@ -183,14 +183,47 @@ cat "$out/java-continue.tsv" tools/key-cavern/fresh-boots-java.tsv > "$out/java-
 ```
 
 The single run uses the English DX v1.0 ROM identified above and ordinary
-controller input from startup through the item dialog. The stock capture
-completed all 2,647 checkpoints. Its first 195,003 frames match the
-previous trace through the refill byte for byte. This milestone covers
-the Java route through the Boots chest. The fresh-file ROM and the route
-beyond the Boots remain unverified here.
+controller input from startup through the item dialog. The original
+Boots-only capture completed all 2,647 checkpoints. Its first 195,003
+frames match the previous trace through the refill byte for byte. The
+hashes below describe the original replay ending at the Boots chest.
 
 | SHA-256 | Java |
 | --- | --- |
 | Boots suffix | `335b2611c42870cd7a72f26576f79526015be139d0649fea1b739a1d57fda52f` |
 | Full controller input | `eab5c61c4a91d6cafffb97b08231368b8064f8de844ed5d1947e64849c70d253` |
 | Full frame trace | `8831d884d65b6bbc9d541b7232af296aa8374a2a9eab0543a7f884767d2df721` |
+
+## Fresh-file Nightmare Key and return
+
+The same [Boots continuation](../../tools/key-cavern/fresh-boots-java.tsv)
+now continues from the earned Boots dialog. It follows the staged Java route
+with inventory cursor inputs adjusted for the fresh file. Link equips the
+Boots on A, dashes through the rocks in $46, and bombs the east wall in $4A.
+He equips Roc’s Feather on B in $4B and uses both items to cross the two
+pits. After opening the Nightmare Key chest in $47, he dismisses the item
+dialog and crosses both pits again to return to $4A.
+
+| Elapsed frames | Room | Checkpoint |
+| ---: | :--- | --- |
+| 202785 | `02:46` | Dashed through the rocks to (124,112) |
+| 203501 | `02:4B` | Passed the bombed wall from `$4A` |
+| 203806 | `02:4B` | Cleared the horizontal pit at y=66 |
+| 203999 | `02:47` | Crossed the vertical pit at x=140 |
+| 204141 | `02:47` | Nightmare Key flag set, item dialog open at (140,42) |
+| 204367 | `02:47` | Item dialog closed |
+| 204931 | `02:4A` | Returned across both pits with the Nightmare Key at (94,67) |
+
+Use the same stock capture command above with the updated TSV. The stock
+Java capture completed all 2,726 checkpoints over 204,931 frames. The
+continuation starts with five hearts and six bombs and finishes with five
+hearts and four bombs. All inputs after fresh start are ordinary controller
+actions. This fresh Java route ends at the return from the Nightmare Key.
+The later small keys, Slime Eye and Sea Lily’s Bell have staged evidence
+only.
+
+| SHA-256 | Java |
+| --- | --- |
+| Extended Boots suffix | `cd91328954c896bb4289576f70fd38b2a0c0127987456bbfc6efb2bb21dfa4da` |
+| Full controller input | `f258d5a30a127d7027c4f08ea416c553f22e19b53a9c7e8c66e41069b6930775` |
+| Full frame trace | `2952c2e5a4747e5e2cc1f71651036dc123cf3d0fb0ad75eb48fd5edd04619248` |
