@@ -18,7 +18,22 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class CatfishMawRouteTest {
     @Test
-    void collectsHookshotAfterAllFourMasterStalfosEncounters() throws Exception {
+    void divingAtTheWaterHoleEntersTheSideViewPassage() throws Exception {
+        var h = TradeSequenceHarness.newGame();
+        try (var game = h.game) {
+            h.d().playerState().progression().setHasFlippers(true);
+            game.debugTeleport(new Warp(1, 4, 0x8D, 88, 80, -1));
+            h.frames(5);
+            assertEquals(0x8D, h.d().headlessState().room());
+            h.press("b");
+            h.frames(80);
+            assertEquals(0xA3, h.d().headlessState().room());
+            assertEquals(88, h.d().headlessState().x());
+        }
+    }
+
+    @Test
+    void collectsHookshotAndReplaysTheReturnThroughRoom91() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -157,15 +172,26 @@ final class CatfishMawRouteTest {
                             assertEquals(EntityStatus.DYING, boss.status());
                             assertFalse(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
                         }
+                        case 910 -> {
+                            assertEquals(0x04, h.d().headlessState().map());
+                            assertEquals(0x80, room);
+                            assertNull(h.entity(0x5F));
+                            assertEquals(4, player.vitals().health());
+                            assertEquals(0x93, h.d().dialogController().romDialogId());
+                            assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+                        }
+                        case 931 -> {
+                            assertEquals(0xA1, room);
+                            assertEquals(40, player.vitals().health());
+                            assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
+                        }
                         default -> {}
                     }
                 }
             }
-            assertEquals(0x04, h.d().headlessState().map());
-            assertEquals(0x80, h.d().roomSession().rooms().currentRoomId());
-            assertNull(h.entity(0x5F));
-            assertEquals(4, player.vitals().health());
-            assertEquals(0x93, h.d().dialogController().romDialogId());
+            assertEquals(0x91, h.d().headlessState().room());
+            assertEquals(0, player.vitals().health());
+            assertEquals(0, h.d().headlessState().nightmareKey());
             assertTrue(player.inventory().owns(InventoryItem.HOOKSHOT.romValue()));
             var status = dungeon.indoorARoomStatusSnapshot();
             assertPriorVictories(status);

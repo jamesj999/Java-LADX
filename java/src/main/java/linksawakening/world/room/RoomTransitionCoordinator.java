@@ -69,6 +69,30 @@ public final class RoomTransitionCoordinator {
         }
         if (link.airborne().warpHoleControlsLink()) return;
 
+        // The Catfish's Maw water hole uses warp zero and carries Link's X into the passage ($02:507A–509F).
+        if (room.mapCategory() == Warp.CATEGORY_INDOOR
+                && room.mapId() == 4
+                && room.roomId() == 0x8D
+                && room.hasWarps()
+                && link.motion().isDiving()) {
+            int romX = link.position().romEntityX();
+            int romY = link.position().romEntityY();
+            if (romX >= 0x50 && romX < 0x60 && romY >= 0x48 && romY < 0x58) {
+                Warp source = room.firstWarp();
+                startEntranceWarp(
+                        new Warp(
+                                source.category(),
+                                source.destMap(),
+                                source.destRoom(),
+                                romX,
+                                source.destY(),
+                                source.tileLocation()),
+                        link,
+                        false);
+                return;
+            }
+        }
+
         // $02:5136-5167 uses wWarp0, independent of the door warp positions.
         if (link.status().pitWarpPending() && room.hasWarps()) {
             link.status().consumePitWarp();

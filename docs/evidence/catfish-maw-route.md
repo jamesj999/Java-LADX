@@ -2,7 +2,7 @@
 
 The Java replay starts at map `$04`, room `$A1` with a post-D4 inventory, eight hearts, flippers, medicine and Manbo's Mambo. All movement, equipment swaps, attacks and interactions after setup use controller input.
 
-The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 534 commands from `bbaa95ec` through the second Master Stalfos victory and the fireball room exit into `$8A`. That prefix records 17,667 input frames and has SHA-256 `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`. The 726-command prefix defeats the third Master Stalfos in `$84` at 25,122 input frames and has SHA-256 `f8e815ab6f6b0c6b84049d4bf8545ff1efb103dd498bc291d09640999f751780`. The full replay collects the Hookshot in `$80` in 910 commands and 33,533 input frames. Its SHA-256 is `ddfb3492c92432d90ec426d4cac20aa797bbf1826ebf18cf46858f0da5df9af7`.
+The [Java replay](../../java/src/test/resources/catfish-maw/route.txt) retains all 534 commands from `bbaa95ec` through the second Master Stalfos victory and the fireball room exit into `$8A`. That prefix records 17,667 input frames and has SHA-256 `532aa767ea79f65a825c52ae39e5e3e9a80a951f078108f9973f568adc327fbb`. The 726-command prefix defeats the third Master Stalfos in `$84` at 25,122 input frames and has SHA-256 `f8e815ab6f6b0c6b84049d4bf8545ff1efb103dd498bc291d09640999f751780`. The 910-command prefix collects the Hookshot in `$80` in 910 commands and 33,533 input frames. Its SHA-256 is `ddfb3492c92432d90ec426d4cac20aa797bbf1826ebf18cf46858f0da5df9af7`.
 
 | Command | Observed Java milestone |
 | --- | --- |
@@ -95,6 +95,56 @@ From `$84`, Link goes south to `$87` and east to `$88`, where he dies. Continue 
 
 An east-side attempt reached the intro and died when Master Stalfos swung. A west-side attempt landed the first bomb and died after advancing into the boss's recoil path. In the successful run, retreating to X=55 let the boss settle back at X=72 before the next sword strike.
 
-The connected fourth leg and pickup were verified in Java against English DX v1.0 ROM data. The earlier PyBoy comparisons cover the `$91` switch, the second encounter through its first bomb hit, the western fireball crossing and the `$8E → $88` jump. The new input sequence from `$84` onward has no matching emulator replay. The staged `CatfishMawStalfosTest` separately verifies the fourth encounter's flag gate and reward event. This run ends at pickup, before Hookshot use or the dungeon boss.
+The connected fourth leg and pickup were verified in Java against English DX v1.0 ROM data. The earlier PyBoy comparisons cover the `$91` switch, the second encounter through its first bomb hit, the western fireball crossing and the `$8E → $88` jump. The new input sequence from `$84` onward has no matching emulator replay. The staged `CatfishMawStalfosTest` separately verifies the fourth encounter's flag gate and reward event. The comparison for the fourth fight ends at pickup.
 
 Both ROM-backed tests, `CatfishMawRouteTest` and `CatfishMawStalfosTest`, passed for this replay.
+
+## Return after the Hookshot
+
+The continuation preserves all 910 Hookshot commands byte for byte. The full
+Java replay contains 1,083 commands and 43,032 input frames. Its SHA-256 is
+`1c51b6a81a00e9cedbbef3387af286e8787288becf72b308b6483d4d5b075be7`.
+
+| Command | Observed Java milestone |
+| --- | --- |
+| 925–931 | Returned east to $81 with half a heart, died, and selected Continue. Link restarted at $A1 with five hearts and the Hookshot. |
+| 965–973 | Reached $9A through $9F and $9D, lost the remaining health, and continued again. |
+| 1048–1051 | Cleared the north shutter in $9A and crossed through $95 to $96 with one heart. |
+| 1062–1063 | Exited north from $96 into $91 with half a heart. |
+| 1083 | Died in $91 at (44,58) after trying to pass the west side of its center obstacle. |
+
+The connected attempt stopped on health and routing in $91. A staged ROM
+probe at $91 (44,66) with the Feather on B also stayed at X=44 after
+Right+B for 42 frames. In both runs the jump failed to cross the obstacle
+from that approach. The original ROM probe began with more health and
+stayed alive. The connected replay leaves the Nightmare Key and boss
+door approach outstanding.
+
+### Staged checks toward the key and door
+
+PyBoy used English DX v1.0 (MD5 `07c211479386825042efb4ad31bb525f`) and
+disassembly revision `b68a5de1`. Each row starts independently from a
+house-door warp redirected to the indicated room and ROM coordinates. The
+staging set flippers, the Hookshot on A and 64 health units. Controller
+inputs drove the listed checks after room load. In the input column,
+`-` means wait and the numbers count frames.
+
+| Staged room and coordinates | Inputs | ROM result |
+| --- | --- | --- |
+| $8D (88,80) | B 1, - 80 | Dived at (88,84) and entered $A3 at (88,16). |
+| Side-view $A3 (42,48) | Down 75, Left 200, - 60 | Swam west from $A3 to $A2. |
+| Side-view $A2 (130,92) | Left 180, Up 100, Left 65, Up 130, Right 12, Up 100, - 60 | Climbed the west ladder and entered $86 at (136,26). |
+| $86 (82,42) | Left 2, A 12, - 28, Down 17, Left 18, Up 10, A 12, - 100 | Hooked the chest and pulled to (58,41). Opened it from (40,58). The chest object changed from $A0 to $A1, `wHasDungeonBossKey` became 1 and dialog $89 opened. |
+| $8B (80,54) | Up 48, - 20 | Reached (80,26) and got locked-door dialog $87 at Slime Eel's north entrance. |
+
+The Nightmare Key is the $86 chest entry in `data/chests/indoors_a.asm`.
+The $A2 warp leads to the east stairs in $86. The staged chest check starts
+on the center approach, so the connection from those stairs to the
+Hookshot firing position remains unverified. The $8B north door object
+is $F8 and the matching entrance is the south door of $85.
+
+Java already handled swimming and B dives, but lacked the $8D transition.
+The change uses the ROM bounds at $02:507A–509F and room warp zero,
+preserving Link's X at entry to $A3. The focused Java test starts
+independently in $8D and verifies that B carries Link into $A3 with
+the same X as in PyBoy.
