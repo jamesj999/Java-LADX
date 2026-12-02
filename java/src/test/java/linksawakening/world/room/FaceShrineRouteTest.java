@@ -204,7 +204,8 @@ final class FaceShrineRouteTest {
                     case "b9-from-ba" -> assertEquals(0xB9, session.rooms().currentRoomId());
                     case "dc-basement" -> assertEquals(0xDC, session.rooms().currentRoomId());
                     case "dd-basement" -> assertEquals(0xDD, session.rooms().currentRoomId());
-                    case "bf-from-basement" -> assertEquals(0xBF, session.rooms().currentRoomId());
+                    case "bf-from-basement" -> assertEquals(
+                            0xBF, session.rooms().currentRoomId());
                     case "b7-from-bf" -> assertEquals(0xB7, session.rooms().currentRoomId());
                     case "b7-bomb-refill" -> {
                         assertEquals(0xB7, session.rooms().currentRoomId());
@@ -313,7 +314,9 @@ final class FaceShrineRouteTest {
             press(game, "up", 90);
             press(game, "none", 90);
             assertEquals(0xC4, session.rooms().currentRoomId());
-            assertEquals(0x43, RoomNavigationFixture.objectAt(session, 0x04),
+            assertEquals(
+                    0x43,
+                    RoomNavigationFixture.objectAt(session, 0x04),
                     () -> "Link at " + diagnostics.link().position().romEntityX() + ","
                             + diagnostics.link().position().romEntityY() + " with key flag "
                             + session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));

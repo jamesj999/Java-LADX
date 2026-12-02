@@ -70,7 +70,8 @@ final class RoomPuzzleController {
                     && collision.entityType() == ENTITY_LIFTABLE_ROCK
                     && objectId == 0xA0
                     && dependencies.roomSessionViews().objectAtRoomLocation(loaded.room(), 0x23) == 0xA0
-                    && chests.openChest(loaded, 0x23, DungeonItemState.CHEST_NIGHTMARE_KEY).opened()) {
+                    && chests.openChest(loaded, 0x23, DungeonItemState.CHEST_NIGHTMARE_KEY)
+                            .opened()) {
                 loaded.contents().puzzles().roomEventEffectExecuted(true);
                 loaded.entities().configuration().setRoomEventEffectExecuted(true);
             }
