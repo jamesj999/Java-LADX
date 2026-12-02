@@ -400,3 +400,49 @@ same (30,72) checkpoint and the connected replay lifts the rooster again.
 The room `$24` obstruction is specific to the tested approach. The connected
 recording ends there. The existing cave replay still verifies both
 flights and pickup in `$0A:$7A` from the staged `$7B` entrance.
+
+### Foothills branch through the Tal Tal cave door
+
+The [mountain cave inputs](../../java/src/test/resources/rooster/tal-tal-cave.tsv)
+branch after action 121 of the revival recording, with Link carrying the
+rooster in overworld $25. Link flies west along the lower edge, releases the
+rooster, and clears the rocks with the Bracelet. He follows the cliff-side
+route back through $26 and east into $27, then climbs to $17. The $E1 door
+at cell $23 in `Overworld17` warps to $0A:$B6 at (80,124). He reaches
+(80,83) alive at controller frame 9132 after revival, with the follower
+flag and one loaded rooster throughout the recorded room arrivals. The
+original Bracelet-and-Ocarina setup and the separate $24 recording are
+both exercised by `RoosterRouteTest`.
+
+The connected replay ends at the first cave encounter. It enters $B6
+with four health units. Continuing straight north through the encounter
+was fatal at (74,90). Turning east from (80,83) was also fatal, at (80,91).
+These are bounded attempts with the original equipment. The representative
+probe staged a level-one sword at the same Mabe start. That enabled the
+introductory owl in $80, and the existing input recording diverged in the
+forest even when the owl dialog was cleared by controller. A separate
+probe staging the prior owl completion also diverged, so neither sword
+probe establishes a connected cave result.
+
+The verified Signpost route uses the same $17 door and crosses east from
+$B6 into $B7. In $B7 the $DD crystal at cell $25 requires a sword slash
+on the documented passage. The earlier sword-equipped cave recording
+takes $B8, $B9, $BA and $BB, then exits onto the enclosed $18 shelf. The
+room tables also place an alternate $BC exit at (136,18), east of the
+shelf obstruction. The link from this approach to the Bird Key remains
+unverified. The Bird Key cave entrance itself is $0A's cell $67 door,
+which warps to $0A:$7E at (96,124). `MapLayout10` places $7D west of
+$7E, $7B north of $7D, and the key room $7A west of $7B. The staged
+flight reference above covers the last crossing and award.
+
+The joined Java input SHA-256, for the first 121 lines of `mabe-flight.tsv`
+followed by `tal-tal-cave.tsv`, is
+`0e18cd38c14650627c3e27d23f6c33a50cf9ca749add433e7beacd289e31f9a6`.
+The replay used English DX v1.0 with SHA-256
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+
+The staged [PyBoy cave driver](../../tools/flame-shooter/post-d7-cave.py)
+again cleared the $B7 crystal with the sword and returned from $BB to
+(104,18) in $18. Its east, west and south shelf limits were X=108, X=68
+and Y=64. It starts at the $17 door with sword and Feather and supplies
+an independent cave reference for the route beyond the connected checkpoint.
