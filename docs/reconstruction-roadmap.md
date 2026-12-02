@@ -39,8 +39,9 @@ checkpoint 2229 and PyBoy at 2194.
 [Pothole Field and D3 entry](evidence/pothole-field-slime-key.md)
 [Castle route and checkpoints](evidence/kanalet-golden-leaves.md)
 
-The [fresh-file Java route](evidence/key-cavern-fresh-handoff.md#fresh-file-pegasus-boots)
-continues through the bomb refill, both Dodongos and the Pegasus Boots chest.
+The [fresh-file Java route](evidence/key-cavern-fresh-handoff.md#fresh-file-pairodd-key-and-northbound-return)
+continues through the Pegasus Boots, Nightmare Key, and the Zol and Pairodd
+small keys. Link then returns north through $44 to $40 with two small keys.
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
@@ -183,8 +184,8 @@ continues through the bomb refill, both Dodongos and the Pegasus Boots chest.
 
 ## Pending
 
-- Continue the [fresh Key Cavern route](evidence/key-cavern-fresh-handoff.md#fresh-file-pegasus-boots)
-  from the Pegasus Boots chest toward the Nightmare Key and Sea Lily’s Bell.
+- Continue the [fresh Key Cavern route](evidence/key-cavern-fresh-handoff.md#fresh-file-pairodd-key-and-northbound-return)
+  from $40 toward the remaining two small keys, the four key blocks and Sea Lily’s Bell.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, and complete reward/presentation comparisons.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).

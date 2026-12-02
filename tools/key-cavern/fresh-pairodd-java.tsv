@@ -1,0 +1,37 @@
+# Fight from just outside contact range in $48, and collect the first Pairodd’s heart.
+left 20 0
+up 28 0
+none 20 0
+left+a 2 0
+right 22 0
+down 27 0
+none 4 0
+a*+b 73 0
+down+b 10 0
+none 20 0
+
+# Trigger the remaining Pairodd to teleport, then meet it from the west.
+up 46 0
+left 38 0
+right 42 0
+down 38 0
+right+b 1 0
+a*+b 70 0
+none 45 0
+left 5 0
+none 82 0
+up 36 0
+left 64 0
+none 35 0
+
+# Follow the staged northbound route through $44 to $40.
+right 32 0
+up 150 0
+none 25 0
+up 196 0
+none 40 0
+right+a 2 0
+a* 48 0
+right 25 0
+up 120 0
+none 25 0

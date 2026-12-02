@@ -260,9 +260,8 @@ in $4D to reach the last Zol, then clears $49 and enters $48 from the east.
 | Full controller input | `a533f3f16269b3643c2a511e95f38faf28bf4a3d45762c52fe1e4f74dd7134aa` |
 | Full frame trace | `d3668d4b6d30d22ef63a2adf6a1d8b25d6767eb6fd3f5a0fb81d570fa7198d4f` |
 
-The stock capture completed all 2,886 checkpoints. The next small key is
-blocked by the Pairodd fight in $48. The four key blocks, Slime Eye and
-Sea Lily’s Bell still have staged evidence only.
+That capture completed all 2,886 checkpoints and ended before the
+Pairodd key. The fatal follow-up below records the original stopping point.
 
 To reproduce the fatal follow-up, append these rows to
 `java-post-nightmare.tsv` and capture into a separate output directory.
@@ -290,3 +289,50 @@ with zero health, one small key, and one Pairodd still active. It reported
 `becaa2b6331952a5059a119e345c415113236efd40a2f1a66798f4abd420186c`.
 The failed frame trace SHA-256 is
 `e118c9ac267094f6dd6cad06acb21379cd4c251b935a8641583a715e0556e2ed`.
+
+## Fresh-file Pairodd key and northbound return
+
+The [Pairodd continuation](../../tools/key-cavern/fresh-pairodd-java.tsv)
+starts at the 12-health handoff in $48 on develop at `6ef9ff94`. Link takes
+a hit during the first approach, stops at (104,103), and swings south at the
+Pairodd from 11 pixels away. Its heart restores him from 4 to 12 health.
+He triggers the second Pairodd’s teleport from (66,58), then approaches
+its new position from the west and kills it with the sword. The key drops
+at (40,60).
+
+Link then follows the staged route north through $44. A Zol knocks him
+west of the doorway and costs eight health units. Link cuts down the
+Zol, realigns with the door and reaches $40 with both small keys and the
+Nightmare Key. The remaining two small keys and the four key blocks are
+beyond this fresh-file checkpoint.
+
+| Elapsed frames | Room | Health | Small keys | Checkpoint |
+| ---: | :--- | ---: | ---: | --- |
+| 209069 | `02:48` | 4 | 1 | First Pairodd defeated and heart present |
+| 209145 | `02:48` | 12 | 1 | Heart healing complete |
+| 209334 | `02:48` | 12 | 1 | Second Pairodd dying |
+| 209379 | `02:48` | 12 | 1 | Small key on the floor at (40,60) |
+| 209566 | `02:48` | 12 | 2 | Pairodd key collected |
+| 209808 | `02:44` | 12 | 2 | Northward scroll settled |
+| 210264 | `02:40` | 4 | 2 | Northward scroll settled at (80,111) |
+
+Rebuild `$out/java-post-nightmare.tsv` with the preceding commands, then
+append this suffix from the repository root and run the stock Java capture
+with the same English DX v1.0 ROM.
+
+```sh
+cat "$out/java-post-nightmare.tsv" tools/key-cavern/fresh-pairodd-java.tsv > "$out/java-pairodd.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-pairodd.tsv" -PopeningOutput="$out/java-pairodd")
+```
+
+The stock capture completed 2,918 checkpoints over 210,264 frames.
+Its first 208,873 frame rows match the previous capture byte for byte.
+This extends the fresh Java route. The [staged Java and ROM runs](key-cavern-entrance-controls.md#java-route-recovery)
+provide the comparison for the later dungeon route.
+
+| SHA-256 | Java |
+| --- | --- |
+| Pairodd suffix | `a988bb4fc54ab72bfe5c00f521309c6aed7e573f1b328592e3fc1f8feeb8e357` |
+| Full controller input | `7d83966d6fbdcea51146e03e5d83c0d1fb1a3679bc6c6ce3434743364c285350` |
+| Full frame trace | `1ea65f834fe882b95c2b10f4201864deaf65a5da728bb4f87c0468d7c6360cf5` |
