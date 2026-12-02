@@ -33,7 +33,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void opensTheWestWallWithBombsEarnedBeforeTurtleRock() throws Exception {
+    void opensTheWestWallAndReachesTheGibdoRoom() throws Exception {
         replay(true, true, "west-java.tsv");
     }
 
@@ -47,12 +47,16 @@ final class TurtleRockVireTest {
                 route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock", recording)));
             }
             if (bombRefill) {
-                String checkpoint = route.stream().filter(row -> row.endsWith("\troom45")).findFirst().orElseThrow();
+                String checkpoint = route.stream()
+                        .filter(row -> row.endsWith("\troom45"))
+                        .findFirst()
+                        .orElseThrow();
                 int end = route.indexOf(checkpoint);
                 route.subList(end + 1, route.size()).clear();
                 route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/bomb-refill-java.tsv")));
                 if (hasBombs) {
                     route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/bomb-wall-java.tsv")));
+                    route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/gibdos-java.tsv")));
                 }
             }
             for (String row : route) {
@@ -114,7 +118,8 @@ final class TurtleRockVireTest {
                         assertEquals(0x49, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
                     }
                     case "armed" -> assertEquals(
-                            InventoryItem.BOMBS.romValue(), d.playerState().inventory().itemA());
+                            InventoryItem.BOMBS.romValue(),
+                            d.playerState().inventory().itemA());
                     case "openedwall" -> {
                         assertEquals(0x45, room.roomId());
                         assertEquals(0x3E, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
@@ -130,6 +135,31 @@ final class TurtleRockVireTest {
                         assertEquals(0, d.headlessState().smallKeys());
                         assertTrue(d.link().position().romEntityX() < 32);
                         assertTrue(d.link().position().romEntityY() >= 90);
+                    }
+                    case "back45" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(0x3E, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
+                        assertEquals(0, d.headlessState().smallKeys());
+                    }
+                    case "westblast" -> assertEquals(
+                            0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x32]);
+                    case "northblast" -> assertEquals(
+                            0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x34]);
+                    case "zolclear" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(0x43, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 4]);
+                    }
+                    case "gibdos", "ledge" -> {
+                        assertEquals(0x3E, room.roomId());
+                        assertEquals(
+                                2,
+                                room.entities().loadedEntities().stream()
+                                        .filter(e -> e.type() == EntityRomConstants.ENTITY_GIBDO)
+                                        .count());
+                        assertEquals(0, d.headlessState().smallKeys());
+                        if (fields[2].equals("ledge")) {
+                            assertEquals(106, d.link().position().romEntityY());
+                        }
                     }
                     case "room58" -> assertEquals(0x58, room.roomId());
                     case "switch" -> {
@@ -206,7 +236,9 @@ final class TurtleRockVireTest {
         player.inventory().setItemA(1);
         player.inventory().setItemB(10);
         player.equipmentLevels().setPowerBraceletLevel(2);
-        player.inventory().setSubscreenItems(new int[] {3, 8, hasBombs ? InventoryItem.BOMBS.romValue() : 0, 0, 0, 0, 0, 0, 0, 0});
+        player.inventory()
+                .setSubscreenItems(
+                        new int[] {3, 8, hasBombs ? InventoryItem.BOMBS.romValue() : 0, 0, 0, 0, 0, 0, 0, 0});
         player.equipmentLevels().setSwordLevel(1);
         player.vitals().setMaxHearts(14);
         player.vitals().setHealth(112);

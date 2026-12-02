@@ -372,3 +372,53 @@ pixel parity. The appended route SHA-256 values are
 for [Java](../../tools/turtle-rock/bomb-wall-java.tsv) and
 `046fa2f837650d68e137b3a2b5cc0c4ee5ddf542cb626c535dff3ba81f5794c7`
 for [PyBoy](../../tools/turtle-rock/bomb-wall-rom.tsv).
+
+## Return from the $44 lock to the $3E Gibdos
+
+On develop at `aaf4c60f`, both engines continue from the bomb-wall
+recording's `lock44` checkpoint. The initial inventory and entrance
+staging are the same as in the preceding section. Both recorded
+continuations use ordinary controller input throughout. The recovered
+PyBoy snapshots were used to explore timing. The committed ROM replay
+runs continuously from the staged entrance and loads no snapshot.
+
+| Checkpoint | Java | English DX v1.0 |
+| --- | --- | --- |
+| Back through the open wall into $45 | (10,74), 0 keys | (11,74), 0 keys |
+| West blast opens $45 cell $32 | (23,74), object $0D | (23,74), object $0D |
+| North blast opens $45 cell $34 | (75,26), object $0D | (74,26), object $0D |
+| Four hiding Zols cleared and north shutter opens | (104,26), object $43, 3 bombs | (102,26), object $43, 5 bombs |
+| Enter $3E from the south | (82,112), two Gibdos, 0 keys | (80,112), two Gibdos, 0 keys |
+| Feather jump toward the ledge | (82,106), two Gibdos, 0 keys | (80,106), two Gibdos, 0 keys |
+
+The $44 dialog timing differs. The Java suffix uses confirm presses and
+longer waits, spending two extra bombs before leaving $44. Four further
+bombs clear the $45 route in both engines. The checks compare progression
+and selected object and actor state.
+
+`MapLayout7` places $3E immediately north of $45. The Underworld 2 event
+table gives $45 event $21 (kill all enemies, open shutters) and $3E event
+$81 (kill all enemies, drop a key). `IndoorsB45Entities` places four $9B
+hiding Zols. At $03:$693C the bomb handler checks for object $A9, the
+blocks cleared along this route. `IndoorsB3EEntities` places two $1F
+Gibdos above the row-$5 ledge in `IndoorsB3E`. The key-drop producer at
+$02:$5425 places the drop at (40,60).
+
+The reproduced blocker is access to the upper floor from the southern
+landing in $3E. On the ROM, walking north, a northward Feather jump and a
+charged Pegasus Boots plus Feather jump all stopped at Y=106. A separate
+ROM probe from the same entrance placed, lifted and threw a bomb north
+from (80,111). The bomb bounced back below the ledge. Neither Gibdo was
+defeated. The upper entrance at $3E cell $10 connects west to $3D, whose
+staircase leads to overworld $02. The $02 staircase and the upper
+entry from $3D remain unplayed from this start. The third key, the $44
+unlock, Blaino and the Magic Rod remain outstanding.
+
+Reproduce with `TurtleRockVireTest` and
+`python tools/turtle-rock/vire.py ROM --gibdos`. The local English DX
+v1.0 ROM MD5 was `07c211479386825042efb4ad31bb525f` and the
+disassembly checkout was `b68a5de1`. Suffix SHA-256 values are
+`fd14cb63e7443e51a6d0a3643a7c969b822b5a1663fbedc0034cd6a4f46e2fec` for
+[Java](../../tools/turtle-rock/gibdos-java.tsv) and
+`47df85362c670e4ea62b8c110928116c3d9003330b2b043271a9de13bf061cd5` for
+[PyBoy](../../tools/turtle-rock/gibdos-rom.tsv).

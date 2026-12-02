@@ -1,0 +1,48 @@
+# Continue from lock44 in the bomb-wall route.
+a	8
+none	135
+a	8
+none	135
+a	8
+none	135
+a	8
+none	135
+a	8
+none	135
+a	8
+none	135
+up	70
+right	14
+right+b	27
+none	12
+right	50
+down	35
+right	45
+none	65	back45
+right	35
+a	8
+left	14
+none	160	westblast
+right	31
+up	40
+right	21
+down	10
+a	8
+up	18
+none	160	northblast
+down	20
+right	29
+down	1
+a	8
+left	27
+none	162
+right	27
+down	23
+a	8
+up	44
+none	155	zolclear
+left	22
+up	65
+none	50	gibdos
+up+b	32
+none	15	ledge
