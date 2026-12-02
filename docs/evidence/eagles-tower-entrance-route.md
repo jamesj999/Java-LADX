@@ -664,8 +664,9 @@ inputs, including the recorded Continue inputs. The Organ warp returns
 Link to (88,50) in overworld $0E with the keyhole's layout bit still set.
 Holding Down for 38 frames takes Link across both ladder cells and onto
 the ground at (88,88), cell $55, with shield level 2, the Organ and all nine
-hearts. The replay stops as Link steps off the ladder. All inputs after
-the initial exterior staging run continuously in one Java session.
+hearts. The replay continues from the foot of the ladder through the
+[Tal Tal shield crossing](tal-tal-flame-shooter.md#connected-crossing-from-the-opened-eagles-tower-ladder).
+All inputs after the initial exterior staging run continuously in one Java session.
 
 | Checkpoint | Controller frame |
 | --- | ---: |

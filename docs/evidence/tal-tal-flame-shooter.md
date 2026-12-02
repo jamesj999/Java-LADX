@@ -133,3 +133,59 @@ Run from `java/` with the ROM configured:
 ./gradlew test --tests '*EaglesTowerRouteTest.collapsedTowerRouteKeepsMirrorShieldThroughInstrumentExit' \
   --tests '*FlameShooterCaveTest.mirrorShieldCrossesTheStream'
 ```
+
+## Connected crossing from the opened Eagle’s Tower ladder
+
+The Java [exterior replay](eagles-tower-entrance-route.md#bird-key-through-the-exterior-ladder-descent)
+now continues in the same session from overworld $0E at (88,88), after the
+Bird Key opened the tower and the dungeon replay earned the Mirror Shield
+and Organ. The recovered controller recording travels through the eastern
+caves and west across the mountains. It includes a death and ordinary
+Continue in overworld $15. At the cave approach in $13, bombs clear the
+entrance. Link walks inside and equips the earned shield on B through the
+inventory. The Java replay stops at the upper passage across the flame
+stream.
+
+For the original-ROM comparison, the PyBoy driver stages Link at (88,28)
+in $13 with bombs on A and the Mirror Shield on B. The inputs from the
+first bomb through to the crossing run continuously. Both runs start the
+held-shield approach at (135,90) in $1F:$FE.
+
+| Checkpoint | Java | Original ROM |
+| --- | --- | --- |
+| Open cave approach in overworld $13 | (88,25), controller frame 80413 | (88,25) |
+| Settled entrance in $1F:$FE | (112,124), controller frame 80508 | (112,124) |
+| Start of held-shield approach | (135,90), controller frame 80735 | (135,90) |
+| First observed block in $1F:$EE | Tick 169, (135,72) | Tick 169, (135,72) |
+| First two observed fragments | Tick 170, (135,72) | Tick 170, (135,72) |
+| Across the upper passage | Tick 421, (96,39), HP 32 | Tick 421, (96,39), HP 72 |
+
+Ticks count from one at the start of held Up+B. The PyBoy driver prints
+zero-based frame indices. Java reports raw Y velocity $F0 at its first
+recoil observation, while the ROM reports $04 with collision ignore $08.
+The subsequent split and crossing checkpoints agree. Neither run loses
+health during the crossing. The comparison covers the cave approach and
+crossing from separate starting setups. The original-ROM route from $0E
+through the overland detours and frame-by-frame state parity remain unverified.
+
+| File or input | SHA-256 |
+| --- | --- |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
+| Java controller prefix through ladder descent (normalized inputs) | `058b853447e9f7474bbb2ddeb576900eb6474189daae5ffb1b0ec131a7961b9d` |
+| Recovered 360-input overland segment (buttons and durations only) | `ca0c7389e30ef100b18cdd2ea44e310c9e100d97e1048f3fc3fe7db16244a1c0` |
+| Committed overland TSV, including checkpoint annotations | `ca84e4d28ae9b592ce708571f4de29b540306e20c78337ad7c42c1fcc747c071` |
+| PyBoy `overland-entry.py` | `32945c7ee0f89dfebba501ae87f64b5fe9b8f581206429ea69c66e60175949a4` |
+| PyBoy `cave.py` helper | `51dfa82a7fe1cffe83d32658e03549a47e776357bbedf46f6ac350987a5b27b2` |
+
+The Java test drives the final turns from recoil and position, beyond the
+hashed input recording. With JDK 21 and the ROM configured, all five
+`EaglesTowerRouteTest` cases and all three `FlameShooterCaveTest`
+cases passed.
+
+```sh
+# From java/
+./gradlew test --tests '*EaglesTowerRouteTest' --tests '*FlameShooterCaveTest'
+
+# From the project root with PyBoy
+python tools/flame-shooter/overland-entry.py /path/to/azle.gbc
+```

@@ -5,9 +5,9 @@ import sys
 from pyboy import PyBoy
 
 
-def approach(game, level, raised):
+def approach(game, level, raised, *, stop_at_crossing=False):
     m = game.memory
-    m[0xDB44] = level
+    initial_health = m[0xDB5A]
     game.button_press("up")
     if raised:
         game.button_press("b")
@@ -22,7 +22,7 @@ def approach(game, level, raised):
         fragments = sum(m[0xC280+i] != 0 and m[0xC3A0+i] == 0xE2 and m[0xC2B0+i] == 2
                         for i in range(16))
         if protected:
-            assert health == 24 and inv == 0
+            assert health == initial_health and inv == 0
             if not blocked and ignore == 8:
                 print("block", frame, x, y, "speedY", m[0xFF9B], "ignore", ignore)
                 blocked = True
@@ -38,6 +38,8 @@ def approach(game, level, raised):
                 print("cross", frame, x, y, "HP", health)
                 game.button_release("left")
                 game.button_release("b")
+                if stop_at_crossing:
+                    return
                 for button, duration in (("left", 100), ("down", 32), ("left", 100), ("up", 24)):
                     game.button(button, duration)
                     game.tick(duration + 1, False)
@@ -114,6 +116,7 @@ def capture(cartridge):
         for level, raised in ((2, True), (2, False), (1, True)):
             state.seek(0)
             game.load_state(state)
+            m[0xDB44] = level
             approach(game, level, raised)
             for button in ("left", "up", "b"):
                 game.button_release(button)

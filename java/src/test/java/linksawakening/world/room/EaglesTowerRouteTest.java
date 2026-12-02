@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 import linksawakening.app.GameSession;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.Direction;
 import linksawakening.state.EaglesTowerState;
 import linksawakening.state.InventoryItem;
@@ -645,9 +646,91 @@ final class EaglesTowerRouteTest {
             }
             if (outsideStart) {
                 verifyOpenMountainExit(game);
+                verifyTalTalCrossing(game, directory);
             } else if (shieldAfterCollapse) {
                 verifyMountainExitBlocker(game);
             }
+        }
+    }
+
+    private static void verifyTalTalCrossing(GameSession game, Path directory) throws Exception {
+        var diagnostics = game.diagnostics();
+        var rooms = diagnostics.roomSession().rooms();
+        var player = diagnostics.playerState();
+        var inputs = Files.readAllLines(directory.resolve("tal-tal-overland-java.tsv"));
+        for (String line : inputs) {
+            String[] fields = FIELDS.split(line, -1);
+            hold(game, fields[0], Integer.parseInt(fields[1]));
+            if (fields.length == 2) continue;
+            switch (fields[2]) {
+                case "cave-approach" -> {
+                    assertEquals(Warp.CATEGORY_OVERWORLD, rooms.mapCategory());
+                    assertEquals(0x13, rooms.currentRoomId());
+                    assertEquals(88, diagnostics.headlessState().x());
+                    assertEquals(25, diagnostics.headlessState().y());
+                }
+                case "cave-entrance" -> {
+                    assertEquals(0x1F, rooms.mapId());
+                    assertEquals(0xFE, rooms.currentRoomId());
+                    assertEquals(112, diagnostics.headlessState().x());
+                    assertEquals(124, diagnostics.headlessState().y());
+                }
+                default -> throw new AssertionError("Unknown route checkpoint: " + line);
+            }
+        }
+        assertEquals(0x1F, rooms.mapId());
+        assertEquals(0xFE, rooms.currentRoomId());
+        assertEquals(135, diagnostics.headlessState().x());
+        assertEquals(90, diagnostics.headlessState().y());
+        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+        assertEquals(2, player.equipmentLevels().shieldLevel());
+        assertEquals(2, diagnostics.roomSession().dungeon().dungeonProgressFlagsSnapshot()[6] & 2);
+
+        int health = player.vitals().health();
+        boolean blocked = false;
+        boolean split = false;
+        boolean turned = false;
+        game.headlessButton("up", true);
+        game.headlessButton("b", true);
+        try {
+            for (int frame = 1; frame <= 650; frame++) {
+                game.headlessFrame();
+                assertEquals(health, player.vitals().health());
+                assertEquals(0, player.vitals().subtractHealthBuffer());
+                if (rooms.currentRoomId() != 0xEE) continue;
+                assertEquals(0x1F, rooms.mapId());
+                int x = diagnostics.headlessState().x();
+                int y = diagnostics.headlessState().y();
+                boolean recoil = diagnostics.link().status().ignoringContactCollisions();
+                if (recoil && !blocked) {
+                    System.out.printf("Tal Tal block f%d (%d,%d) speedY %d%n",
+                            frame, x, y, diagnostics.link().position().romSpeedY());
+                    blocked = true;
+                }
+                if (!split && rooms.requireActiveRoom().entities().loadedEntities().stream()
+                        .filter(e -> e.type() == 0xE2
+                                && e.spriteDefinition().address() == RomSymbols.Unknown046SpriteVariants.address())
+                        .count() >= 2) {
+                    System.out.printf("Tal Tal split f%d (%d,%d)%n", frame, x, y);
+                    split = true;
+                }
+                if (!turned && y <= 38 && recoil) {
+                    // Keep facing into the stream until the final block opens the turn.
+                    game.headlessButton("up", false);
+                    game.headlessButton("left", true);
+                    turned = true;
+                }
+                if (turned && x <= 96) {
+                    assertTrue(blocked && split);
+                    System.out.printf("Tal Tal cross f%d (%d,%d) HP %d%n", frame, x, y, health);
+                    return;
+                }
+            }
+            throw new AssertionError("Tal Tal crossing did not finish: " + diagnostics.headlessState());
+        } finally {
+            game.headlessButton("up", false);
+            game.headlessButton("left", false);
+            game.headlessButton("b", false);
         }
     }
 
