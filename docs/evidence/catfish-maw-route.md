@@ -217,7 +217,7 @@ the chest pickup.
 | 1131–1135 | Left 16, Down 20, A 12, wait 55, Down 61 | Shot south to build the bridge and crossed to (119,105). |
 | 1136–1141 | Left 80, Up 50, Right 2, Up 2, A 12, wait 100 | Opened the chest at (41,58), earned the Nightmare Key and reached dialog `$A9`. |
 
-The full [entrance replay](../../java/src/test/resources/catfish-maw/route.txt)
+The chest [entrance replay prefix](../../java/src/test/resources/catfish-maw/route.txt)
 contains 1,141 commands and 45,031 input frames. SHA-256
 `017148d6f91e5e78981b33b41d9865596f7a08941e09187a63796330664cb36d`.
 The original-ROM reference covers the water-hole-to-chest segment with its
@@ -226,3 +226,31 @@ own staging and controls.
 All eight focused Java tests passed across the route, Master Stalfos and
 Hookshot bridge suites. The staged PyBoy reference also reached the chest
 with object `$A1`, Nightmare Key flag 1 and dialog `$A9`.
+
+## Return from the Nightmare Key chest to the western shutter
+
+The [Java entrance replay](../../java/src/test/resources/catfish-maw/route.txt)
+continues from command 1141 using controller inputs in the same session.
+Link takes the stairs back to $A2, dies there and uses Continue at $A1.
+Continue restores 40 health units and retains the earned Nightmare Key
+and Hookshot. Link clears the $9A shutter and uses the previously cleared
+$95 room to reach $96, then crosses $A7 and $A6 to the fireball room.
+
+| Command | Java checkpoint | Existing English DX v1.0 evidence |
+| --- | --- | --- |
+| 1141 | Open chest object $A1, Nightmare Key flag 1, dialog $A9 in $86 | The staged water-hole replay reached the same object, key flag and dialog. |
+| 1180 | Continue brings Link back to $A1 with the key and Hookshot | No matching original-ROM Continue was recorded for this segment. |
+| 1309, 1316, 1354 | $A7 → $A6 → $89, with ladder exit at (24,32) | The staged western passage reaches the same rooms and ladder exit. |
+| 1366 | $8A at (10,103) with 4 health units, Hookshot on A and both shutters closed | The previous western ROM input sequence also reaches $8A, with 60 health units and scrolling still active. |
+
+The replay has 1,366 commands and 54,271 input frames. SHA-256
+`554a08422bd1eb30f5e974bcefecd8276fc91021750f66105741e313cf48a237`.
+The focused ROM-backed `CatfishMawRouteTest` passed all three cases.
+The ROM comparisons use independent staged starts and cover the listed states.
+
+The connected run stops at the $8A shutter. In further Java attempts the
+Anti-Fairy took the last four health units before the Stars were cleared.
+The $8B doorway reference above was recorded without a Nightmare Key and
+shows the locked-door dialog. Opening it with the earned key, defeating
+Slime Eel and collecting the heart and Wind Marimba remain unverified in
+this connected replay.

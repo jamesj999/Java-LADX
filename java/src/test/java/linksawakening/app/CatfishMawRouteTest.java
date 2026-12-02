@@ -97,7 +97,7 @@ final class CatfishMawRouteTest {
     }
 
     @Test
-    void reachesNightmareKeyWithTheEarnedHookshot() throws Exception {
+    void carriesEarnedNightmareKeyThroughTheWesternPassage() throws Exception {
         var h = TradeSequenceHarness.newGame();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -289,18 +289,44 @@ final class CatfishMawRouteTest {
                                 assertEquals(0x9D, objects[RoomConstants.ROOM_OBJECTS_BASE + location]);
                             }
                         }
+                        case 1141 -> {
+                            var state = h.d().headlessState();
+                            assertEquals(0x86, room);
+                            assertEquals(8, state.health());
+                            assertEquals(1, state.nightmareKey());
+                            assertEquals(0xA9, h.d().dialogController().romDialogId());
+                            var objects = h.d().roomSession()
+                                    .rooms()
+                                    .requireActiveRoom()
+                                    .roomObjectsArea();
+                            assertEquals(0xA1, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x22]);
+                        }
+                        case 1180 -> {
+                            assertEquals(0xA1, room);
+                            assertEquals(40, player.vitals().health());
+                            assertEquals(1, h.d().headlessState().nightmareKey());
+                            assertPriorVictories(dungeon.indoorARoomStatusSnapshot());
+                        }
+                        case 1309 -> assertEquals(0xA7, room);
+                        case 1316 -> assertEquals(0xA6, room);
+                        case 1354 -> {
+                            var state = h.d().headlessState();
+                            assertEquals(0x89, room);
+                            assertEquals(24, state.x());
+                            assertEquals(32, state.y());
+                        }
                         default -> {}
                     }
                 }
             }
             var state = h.d().headlessState();
             assertEquals(0x04, state.map());
-            assertEquals(0x86, state.room());
-            assertEquals(8, state.health());
+            assertEquals(0x8A, state.room());
+            assertEquals(10, state.x());
+            assertEquals(103, state.y());
+            assertEquals(0x0C, h.d().roomSession().rooms().requireActiveRoom().shutterDoorMask());
+            assertEquals(4, state.health());
             assertEquals(1, state.nightmareKey());
-            assertEquals(0xA9, h.d().dialogController().romDialogId());
-            var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
-            assertEquals(0xA1, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x22]);
             assertEquals(InventoryItem.HOOKSHOT.romValue(), player.inventory().itemA());
             var status = dungeon.indoorARoomStatusSnapshot();
             assertPriorVictories(status);
