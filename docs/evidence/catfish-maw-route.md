@@ -1105,3 +1105,96 @@ for this joined session.
 The 640 controller inputs in `face-shrine-east.txt` have SHA-256
 `12258a97f3361a2a129743f847f5f0cba9d0aa0b1f6e86276c3b736cb078761c`
 when serialized as `buttons frames` with LF, including the final LF.
+
+## Fresh-file approach to the first Master Stalfos
+
+The [fresh controller suffix](../../tools/key-cavern/fresh-catfish-maw-stalfos-java.tsv)
+continues the [ghost escort capture](ghost-escort.md#fresh-ballad-route-on-develop-820607a0)
+from develop `26d8ba4c`. At the handoff, Link has seven heart containers,
+28 health, and the Bombs item with zero ammunition. The route uses the
+earned Sword, Roc’s Feather, and Ocarina through the inventory menu.
+It starts with two approaches to the western shutter in `$9F`, using
+the normal Game Over menu to continue after the first attempt.
+
+Link clears the four Keese and Iron Mask to open the western shutter,
+takes the stairs from `$9E`, and crosses the rising weights in
+`$A9 → $A8`. In `$81` he clears the crystal destinations with the
+sword, pushes both blocks inward, and collects the Small Key. Mambo
+returns him to `$A1` with the key. He spends it at the north door in
+`$9F`, crosses `$9D`, and dies at the north shutter approach in
+`$9A`. A second Continue restores 40 health and preserves the unlocked
+door. On the return, Link collects an enemy heart in `$9D`, clears the
+three Stalfos in `$9A`, and enters the first arena with 24 health.
+
+| Zero-based Java frame | Observation |
+| ---: | --- |
+| 531,688 | Entrance handoff at (80,124), dungeon title open, 28 health and zero bombs. |
+| 534,844 | Continue returns Link to `$A1` with 40 health. |
+| 537,906 | West shutter cleared and `$9E` reached with 20 health. |
+| 538,880 | Exit the weight passage into `$81` at (136,90). |
+| 544,173 | Second inward block push spawns Small Key actor `$30` at (40,60). |
+| 544,803 | Collect the Small Key at (41,62), with 16 health. |
+| 545,454 | Mambo returns Link to `$A1` with the earned key. |
+| 546,400 | Through the north door into `$9D`, with the key spent. |
+| 547,828 | Second Continue returns Link to `$A1` with 40 health. |
+| 549,202 | Enemy heart brings Link to 32 health in `$9D`. |
+| 550,149 | The `$9A` north shutter is open. |
+| 550,276 / 550,654 | Settled in `$95` at (81,115), then move north to (81,84). Master Stalfos is loaded at 255 HP. |
+
+Two further attempts in `$95` used jumping slashes and charged sword
+attacks. Both lost the remaining health before the first collapse.
+The enemies fought on the approach yielded health and rupees, and
+the bomb count stayed zero. The immediate blocker for the documented
+fight strategy is acquiring bomb ammunition and carrying it to the
+arena. The fresh replay ends at the live first encounter checkpoint.
+It has no Master Stalfos victory or Hookshot pickup. Gameplay code
+is unchanged.
+
+### Original ROM cross-check
+
+The [first-encounter PyBoy probe](../../tools/catfish-maw/first-stalfos.py)
+redirects Marin’s house exit once to `$04:$95` at (80,125), with the
+first four instrument flags, post-D4 equipment, Sword on A, Bombs on B,
+30 bombs, and eight heart containers. The staging settles at (80,115).
+After that, controller input produces the following checkpoints in the
+original English DX v1.0 ROM.
+
+| Frames after staging | Link position | Link health | Master Stalfos HP |
+| ---: | --- | ---: | ---: |
+| 0 | (80,115) | 64 | 255 |
+| 379 | (103,78) | 56 | 254 |
+| 670 | (103,84) | 56 | 190 |
+
+The staged check covers the first sword collapse and bomb hit. The
+fresh Java route and the staged ROM route have different equipment,
+health, and control timing.
+
+### Reproduction
+
+Set `entrance_route` to the full Catfish’s Maw entrance input from the
+ghost escort capture, `ROM` to the local English DX v1.0 ROM, and
+`out` to a local output directory.
+
+```sh
+cat "$entrance_route" tools/key-cavern/fresh-catfish-maw-stalfos-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+/tmp/ladx-dungeon-py312/bin/python tools/catfish-maw/first-stalfos.py "$ROM"
+```
+
+The full input preserves the prior entrance recording byte for byte.
+Stock `OpeningRouteCapture` completed 6,426 checkpoints across 550,655
+frames. Its first 531,689 trace rows match the entrance capture byte for
+byte. The full trace also matches the controller replay that supplied
+the inventory and boss health diagnostics.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Prior full entrance input | `c82509fcfe79dc823fb5f09841f54e8bf8327c0447f408c359d8bccc55b480c3` |
+| Prior stock Java trace prefix | `6f7ce8048403c7b57d006c7a833e696d536927b03b2e8178b48e1200ccd12a14` |
+| D5 Java input suffix | `9c0bbb14ee5b799d886d776f98e7465480058a24ba2088500cec5130eafd94cf` |
+| Full Java input | `bb394fb44f65e2f8ad56ef54d225ab76554570e88b8730424ba4b860d5f89caf` |
+| Full stock Java trace | `779eda18d0e3db2ffe858b4872f774b31bfe433be49a2d36b417b7815cba7cb6` |
+| Original English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
+| Staged PyBoy script | `b66af88d978951a0ace5222005594ef1eee1114de5485f7b943d2529af29ef1f` |
+| Staged PyBoy checkpoint output | `d504c4b3b1aea1a92f49b4d608a20e0e5e011223e2d1cd1da4c4d371b0a1669a` |
