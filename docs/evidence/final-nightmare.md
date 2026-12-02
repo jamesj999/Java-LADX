@@ -62,8 +62,8 @@ The opening house replay completed 22 checkpoints, ending in overworld
 room $A2 at (88,82) with shield 1 and health 24. Input SHA-256 was
 `e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
 
-Remaining evidence gaps include a continuous normal-button Egg clear,
-frame-aligned sprite placement and palettes, hardware OAM priority,
+Remaining evidence gaps include the connected clear from Dethl through the
+credits, frame-aligned sprite placement and palettes, hardware OAM priority,
 RNG timing, contact damage and audio comparison. Alternate weapon responses
 beyond the demonstrated route have source coverage but lack individual
 emulator comparisons.
@@ -118,3 +118,49 @@ The opening-house route still ended at checkpoint 22 in $A2 and reproduced
 the Java trace SHA-256 recorded above. The original-ROM maze walker covers
 the same four offsets. The bank 15 book comparison and the maze walker
 started from separate staged locations.
+
+## Connected Turtle Rock route through Dethl
+
+Append the [Final Nightmare inputs](../../tools/turtle-rock/final-nightmare-java.tsv)
+to the [connected D8-to-Egg replay](turtle-rock-encounters.md#thunder-drum-exit-and-connected-egg-entry).
+The test starts from that route's original D8 staging and uses controller input
+for the remainder, including equipment changes. It enters the Egg with
+112 health, 10 Magic Powder, 16 arrows, the level-one Sword and the Rod earned
+in Turtle Rock. The library clue has never been selected on this file. The
+read-only sequence offset is `$00`, so the route uses the live ROM row
+left, left, up, right, right, up, left, up. The first seven exits reload
+`$71`; the eighth leads through `$73` to the pit into `$74`.
+
+| Frame after Egg entry | Java checkpoint | Link health |
+| ---: | --- | ---: |
+| 572 / 2,504 | Entered `$71` and solved the maze into `$73`. | 112 |
+| 2,828 | Landed at (88,80) in the arena. Dialog `$0F5` opened and room status reached `$C0`. | 112 |
+| 5,547 | Agahnim appeared after three Powder hits on Giant Gel. Seven Powder remained. | 112 |
+| 9,766 | Moldorm appeared after four sword reflections. | 96 |
+| 11,230 | Ganon appeared after the level-one Sword took Moldorm's tail HP from 255 to 239. | 72 |
+| 13,027 | Twelve spins took Ganon's HP from 255 to 231. | 36 |
+| 13,528 | The earned Rod defeated Lanmola. Dethl appeared at 255 HP. | 36 |
+| 14,667 | Six upward arrows brought Dethl to 249 HP. Ten arrows remained. | 12 |
+
+Dethl loses one HP per arrow on this ROM and starts the defeat dialog below
+240 HP. The route has exactly enough arrows if all sixteen connect. Continuing
+the same attempt along the lower-right wall exhausted Link's remaining health
+at frame 14,884. The committed recording stops after the sixth hit with
+Link alive. The Bow and Feather were equipped through the inventory and no
+purchase was needed to reach this checkpoint. The file carried five rupees,
+below the ten-rupee arrow price, and the attempt used no refill or Continue.
+
+| Java inputs | Rows | Frames | Normalized SHA-256 |
+| --- | ---: | ---: | --- |
+| Egg entry through six Dethl hits | 1,424 | 14,667 | `fe438ede975590a3c8167c3a7224bd156ae11d63d27396c09ec61d243c6b490d` |
+| Joined from D8 through six Dethl hits | 4,368 | 86,931 | `b84960800d93c7e499813648e4b3a445c61c6a1c69ccfaa2368a03c44c1fdfcc` |
+
+Hashes use the same normalization and entrance-setup exclusion as the D8
+recording. The [joined Java check](../../java/src/test/java/linksawakening/app/TurtleRockVireTest.java)
+replays the exact input rows. The staged `EggMazeGameplayTest`,
+`LibraryBookRomTest`, `FinalNightmareTest` and `EggEndingSessionTest`
+passed separately on English DX v1.0. The two existing PyBoy probes
+reproduced all four maze patterns and the staged transformations through the
+ending handoff using ROM SHA-256
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+The PyBoy probe scopes are the opened Egg and the staged arena, respectively.

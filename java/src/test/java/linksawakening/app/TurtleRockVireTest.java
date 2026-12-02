@@ -73,7 +73,7 @@ final class TurtleRockVireTest {
     }
 
     @Test
-    void opensAndEntersTheEggAfterTurtleRock() throws Exception {
+    void takesTheEggMazeIntoFinalNightmareAfterTurtleRock() throws Exception {
         replay(true, true, false, true, PostRodRoute.WIND_FISH_EGG, "west-java.tsv");
     }
 
@@ -916,12 +916,74 @@ final class TurtleRockVireTest {
                     assertEquals(124, state.y());
                     assertEquals(0x10, d.roomSession().dungeon().overworldRoomStatusSnapshot()[6] & 0x10);
                     assertRoutePrerequisites(game, true, true);
+                    replayFinalNightmare(game, held);
                     return;
                 }
                 default -> throw new AssertionError(checkpoint);
             }
         }
         throw new AssertionError("Missing Wind Fish's Egg entry checkpoint");
+    }
+
+    private static void replayFinalNightmare(GameSession game, List<String> held) throws Exception {
+        var diagnostics = game.diagnostics();
+        var session = diagnostics.roomSession();
+        var player = diagnostics.playerState();
+        int deathsAtEggEntry = player.progression().deathCount();
+        assertEquals(0, session.dungeon().eggMazeSequenceOffset());
+        assertEquals(0, session.dungeon().indoorARoomStatusSnapshot()[0xFA] & 0x20);
+        assertEquals(10, player.ammunition().magicPowderCount());
+        assertEquals(16, player.ammunition().arrowCount());
+        for (String row : Files.readAllLines(Path.of("../tools/turtle-rock/final-nightmare-java.tsv"))) {
+            if (row.startsWith("#") || row.isBlank()) continue;
+            String[] fields = row.split("\t", -1);
+            held = playHeldRow(game, fields, held);
+            if (fields.length == 2) continue;
+            String checkpoint = fields[2];
+            assertTrue(player.vitals().health() > 0, checkpoint);
+            var room = session.rooms().requireActiveRoom();
+            switch (checkpoint) {
+                case "maze-enter",
+                        "maze-turn-1",
+                        "maze-turn-2",
+                        "maze-turn-3",
+                        "maze-turn-4",
+                        "maze-turn-5",
+                        "maze-turn-6",
+                        "maze-turn-7" -> assertEquals(0x71, room.roomId(), checkpoint);
+                case "maze-turn-8" -> assertEquals(0x73, room.roomId());
+                case "arena" -> {
+                    assertEquals(8, room.mapId());
+                    assertEquals(0x74, room.roomId());
+                    assertEquals(0xF5, diagnostics.dialogController().romDialogId());
+                    assertEquals(0xC0, session.dungeon().indoorBRoomStatusSnapshot()[0x74] & 0xC0);
+                }
+                case "agahnim" -> assertEquals(7, player.ammunition().magicPowderCount());
+                case "dethl" -> {
+                    assertEquals(
+                            InventoryItem.MAGIC_ROD.romValue(),
+                            player.inventory().itemB());
+                    assertEquals(16, player.ammunition().arrowCount());
+                }
+                case "moldorm", "ganon", "ganon-cleared" -> {
+                    assertEquals(0x74, room.roomId(), checkpoint);
+                    assertEquals(
+                            InventoryItem.SWORD.romValue(), player.inventory().itemA());
+                }
+                case "dethl-first-hit" -> {
+                    assertEquals(15, player.ammunition().arrowCount());
+                    assertEquals(254, session.entityState().entityHealth(0));
+                }
+                case "dethl-sixth-hit" -> {
+                    assertEquals(10, player.ammunition().arrowCount());
+                    assertEquals(249, session.entityState().entityHealth(0));
+                    assertEquals(deathsAtEggEntry, player.progression().deathCount());
+                    return;
+                }
+                default -> throw new AssertionError(checkpoint);
+            }
+        }
+        throw new AssertionError("Missing Dethl checkpoint");
     }
 
     private static void replayRodReturn(GameSession game, List<String> held) throws Exception {
