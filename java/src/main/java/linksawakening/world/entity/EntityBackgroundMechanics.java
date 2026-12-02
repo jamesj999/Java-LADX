@@ -145,6 +145,23 @@ public final class EntityBackgroundMechanics {
         }
     }
 
+    public boolean tryStartPushedBlockFall(int slot) {
+        RoomEntity entity = this.slots.get(slot);
+        if (entity.type() != EntityRomConstants.ENTITY_PUSHED_BLOCK || entity.status() != EntityStatus.ACTIVE) {
+            return false;
+        }
+        var ground = this.physicsTables.readGroundInteraction()
+                .apply(entity, 0, 0, 0, this.physicsTables.readGroundInteractionSideScrolling());
+        if (ground.pitTransition() == null) {
+            return false;
+        }
+        // $03:5290 seeds the countdown immediately before the pit check.
+        this.combatTables.writeEnemyIgnoreHitsCountdown(slot, 0x21);
+        beginFalling(entity, ground.pitTransition(), false);
+        this.slots.replace(slot, EntitySnapshots.withStatus(entity, EntityStatus.FALLING));
+        return true;
+    }
+
     boolean gameplayEntityTimersInteractive(boolean creditsGameplay) {
         return this.roomInspection.gameplayEntityTimersInteractive(creditsGameplay);
     }

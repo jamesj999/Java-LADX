@@ -314,6 +314,44 @@ b 40 third-route-lift
 left 12
 down 8
 right 65
-none 60 third-route-push-blocked
+none 60 third-route-block-moved
 b 8
-none 120 third-route-ball-rebounded
+none 120 third-route-east-ball
+start 4
+none 55
+a 4
+none 8
+start 4
+none 55
+right 10
+right+a 32
+right 9
+none 5
+b 40
+up 21
+right 80
+none 55 third-route-return-to-15
+right 36
+none 55
+down 60
+none 55
+right 11
+down 27
+none 55 third-route-carry-19
+right 16
+down 35
+none 3
+b 8
+none 110 third-route-south-ball
+down+a 32
+right 12
+none 8
+right 6
+down 30
+left 13
+b 40
+right 33
+up 11
+none 3
+b 8
+none 240 third-pillar

@@ -419,6 +419,27 @@ final class RoomDoorAndObjectInteractionTest {
     }
 
     @Test
+    void pushedBlockIntoDeepWaterLeavesTheWaterAndDoesNotOpenTheShutter() {
+        RoomSession session = newSession();
+        session.rooms().loadIndoor(0x00, 0x04);
+        var room = session.rooms().requireActiveRoom();
+        int destinationIndex = RoomConstants.ROOM_OBJECTS_BASE + 0x33;
+        room.roomObjectsArea()[destinationIndex] = 0x0E;
+
+        for (int tick = 0; tick < 32; tick++) {
+            assertTrue(session.doors().tryPushIndoorBlock(0x15, 0x28, Direction.RIGHT, 0x08));
+        }
+        for (int frame = 0; frame < 34; frame++) {
+            session.entities().tickEntities(frame, 0x15, 0x28);
+        }
+
+        assertEquals(0x0D, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x32]);
+        assertEquals(0x0E, room.roomObjectsArea()[destinationIndex]);
+        assertTrue(room.entities().loadedEntities().stream().noneMatch(entity -> entity.type() == 0x06));
+        assertNotEquals(0, room.shutterDoorMask());
+    }
+
+    @Test
     void blockedOrUnallocatedPushedBlockLeavesItsSourceObjectIntact() {
         RoomSession blocked = newSession();
         blocked.rooms().loadIndoor(0x00, 0x04);

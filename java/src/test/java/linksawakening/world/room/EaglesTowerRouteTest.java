@@ -3,6 +3,7 @@ package linksawakening.world.room;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_CRYSTAL_SWITCH;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_BOTTOM;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_MOVING_BLOCK_LEFT_TOP;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_PUSHED_BLOCK;
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WRECKING_BALL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,7 +27,7 @@ final class EaglesTowerRouteTest {
     private static final Pattern CHORD = Pattern.compile("\\+");
 
     @Test
-    void entranceThroughSecondPillarAndEastPitBlocker() throws Exception {
+    void entranceThroughThirdPillar() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -54,15 +55,16 @@ final class EaglesTowerRouteTest {
                             case "north-passage" -> 0x04;
                             case "return-stairs-room" -> 0x03;
                             case "return-upstairs" -> 0x12;
-                            case "parked-ball", "recovered-ball" -> 0x15;
+                            case "parked-ball", "recovered-ball", "third-route-return-to-15" -> 0x15;
+                            case "third-route-carry-19", "third-route-south-ball", "third-pillar" -> 0x19;
                             case "carry-second-room",
                                     "ball-over-fence",
                                     "west-second-room",
                                     "ball-on-pillar-side",
                                     "second-pillar",
                                     "third-route-lift",
-                                    "third-route-push-blocked",
-                                    "third-route-ball-rebounded" -> 0x14;
+                                    "third-route-block-moved",
+                                    "third-route-east-ball" -> 0x14;
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
@@ -163,20 +165,44 @@ final class EaglesTowerRouteTest {
                         assertEquals(0x20, status[0x15] & 0x20);
                         assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
                     }
-                    case "third-route-lift", "third-route-push-blocked" -> {
+                    case "third-route-lift",
+                            "third-route-block-moved",
+                            "third-route-return-to-15",
+                            "third-route-carry-19" -> {
+                        assertEquals(expectedRoom, rooms.dungeon().eaglesTower().room(), line);
                         assertEquals(2, rooms.dungeon().eaglesTower().pillars());
                         assertTrue(entities.stream()
                                 .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
                                         && entity.status() == EntityStatus.LIFTED));
-                        if (fields[2].equals("third-route-push-blocked")) {
-                            // The ROM moves this block east into the pit at $67.
+                        if (fields[2].equals("third-route-block-moved")) {
                             assertEquals(0x1D, RoomNavigationFixture.objectAt(rooms, 0x67));
-                            assertEquals(0xA7, RoomNavigationFixture.objectAt(rooms, 0x66));
+                            assertEquals(0x0D, RoomNavigationFixture.objectAt(rooms, 0x66));
+                            assertTrue(entities.stream()
+                                    .anyMatch(entity -> entity.type() == ENTITY_PUSHED_BLOCK
+                                            && entity.status() == EntityStatus.FALLING
+                                            && entity.x() == 120
+                                            && entity.y() == 112));
                         }
                     }
-                    case "third-route-ball-rebounded" -> assertEquals(
-                            new EaglesTowerState(0x14, 52, 112, 2),
-                            rooms.dungeon().eaglesTower());
+                    case "third-route-east-ball" -> {
+                        assertEquals(new EaglesTowerState(0x14, 154, 112, 2), rooms.dungeon().eaglesTower());
+                        assertEquals(0x1D, RoomNavigationFixture.objectAt(rooms, 0x67));
+                        assertTrue(entities.stream().noneMatch(entity -> entity.type() == ENTITY_PUSHED_BLOCK));
+                    }
+                    case "third-route-south-ball" -> assertEquals(
+                            new EaglesTowerState(0x19, 38, 111, 2), rooms.dungeon().eaglesTower());
+                    case "third-pillar" -> {
+                        assertEquals(new EaglesTowerState(0x19, 68, 127, 3), rooms.dungeon().eaglesTower());
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        var status = rooms.dungeon().indoorBRoomStatusSnapshot();
+                        for (int room : new int[] {0x14, 0x15, 0x19}) {
+                            assertEquals(0x20, status[room] & 0x20);
+                        }
+                        assertTrue(entities.stream()
+                                .noneMatch(entity -> entity.type() == 0xA7
+                                        && entity.x() == 72
+                                        && entity.y() == 80));
+                    }
                     default -> {}
                 }
                 if (fields[2].equals("west-exit-blocked")) {

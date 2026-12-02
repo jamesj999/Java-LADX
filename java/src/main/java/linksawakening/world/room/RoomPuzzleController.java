@@ -575,23 +575,25 @@ final class RoomPuzzleController {
 
     private void finishPushedBlock(RoomRuntime loaded, int x, int y) {
         // $03:5295 checks the entity background before writing the settled block.
+        int slot = loaded.contents().puzzles().pushedBlockEntitySlot();
+        loaded.contents().puzzles().pushedBlockEntitySlot(-1);
+        boolean falling = loaded.entities().background().tryStartPushedBlockFall(slot);
         boolean submerged =
                 dependencies.overworldCollision().objectPhysicsFlagAtEntityPosition(x, y) == PhysicsFlags.DEEP_WATER;
-        int destinationIndex =
-                RoomConstants.ROOM_OBJECTS_BASE + loaded.contents().puzzles().pushedBlockDestinationLocation();
-        if (!submerged
-                && destinationIndex >= 0
-                && destinationIndex < loaded.room().roomObjectsArea().length) {
-            loaded.room().roomObjectsArea()[destinationIndex] = OBJECT_SETTLED_PUSHED_BLOCK;
+
+        if (!falling) {
+            loaded.entities().commands().removePushedBlock(slot);
+        }
+        loaded.room().replaceEntities(loaded.entities().inspection().view());
+        if (falling || submerged) {
+            return;
         }
 
-        loaded.entities()
-                .commands()
-                .removePushedBlock(loaded.contents().puzzles().pushedBlockEntitySlot());
-        loaded.room().replaceEntities(loaded.entities().inspection().view());
-
-        loaded.contents().puzzles().pushedBlockEntitySlot(-1);
-        if (submerged) return;
+        int destinationIndex =
+                RoomConstants.ROOM_OBJECTS_BASE + loaded.contents().puzzles().pushedBlockDestinationLocation();
+        if (destinationIndex >= 0 && destinationIndex < loaded.room().roomObjectsArea().length) {
+            loaded.room().roomObjectsArea()[destinationIndex] = OBJECT_SETTLED_PUSHED_BLOCK;
+        }
         dependencies.roomTileRedraw().refreshActiveRoomTilemap(loaded.contents());
         dependencies.overworldCollision().setRoom(loaded.room().roomObjectsArea());
         dependencies.overworldCollision().setGbcOverlay(null);

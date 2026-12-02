@@ -134,42 +134,48 @@ The ROM completed the wave without damage. The recordings establish
 route and puzzle milestones. Exact collision, damage and timing parity
 remain unverified.
 
-The route required no production engine edits. The Mirror Shield, later
-pillars and tower collapse are outside this replay.
+The route through the second pillar required no production engine edits.
 
-- Full Java input SHA-256 `eb344373240375ec0e8ea0243c66030b649b7720c53ab8618654338f12e87456`
-- Full ROM input SHA-256 `4ec1d205ef2ecbe8c968c0b7ff0f1b778a6a6afdedb2ca6afae29dcbe2fc0af9`
+- Java input SHA-256 through the second pillar `eb344373240375ec0e8ea0243c66030b649b7720c53ab8618654338f12e87456`
+- ROM input SHA-256 through the second pillar `4ec1d205ef2ecbe8c968c0b7ff0f1b778a6a6afdedb2ca6afae29dcbe2fc0af9`
 
-## Third pillar in the ROM and the Java push blocker
+## Third pillar in $19
 
 Both recordings continue from their second-pillar checkpoint in the same
 session. Link lifts the ball again in room $14 and walks east against the
-pushable block at cell $66, toward the pit at $67.
+pushable block at cell $66, toward the pit at $67. Before the fix, Java
+retained both tiles and the eastward throw rebounded to (52,112). The
+previous Java input SHA-256 for that observation was
+`b84c1fa0cda051943d0028a65ca89c967f4c3fd6e588370a7a8e32b6a65e4e64`.
 
 | Checkpoint | Java frame | English DX v1.0 frame |
 | --- | ---: | ---: |
 | Ball lifted after the second pillar | 13896 | 18075 |
-| Eastward push resolves | 14041, block remains at $66 | 18220, source cell clears |
-| Eastward throw settles | 14169, ball rebounds to (52,112) | 18348, ball lands at (154,112) |
-| Return to $15 carrying the ball | | 18730 |
-| Enter $19 carrying the ball | | 18936 |
-| Throw south over the pit in $19 | | 19108 |
-| Third pillar destroyed in $19 | | 19544 |
+| Source cell clears and block is falling at (120,112) | 14041 | 18220 |
+| Block is gone and eastward throw lands at (154,112) | 14169 | 18348 |
+| Return to $15 carrying the ball | 14551 | 18730 |
+| Enter $19 carrying the ball | 14850 | 18936 |
+| Southward throw settles beyond the pit in $19 | 15022 | 19108 |
+| Third pillar destroyed in $19 | 15458 | 19544 |
 
-The ROM replay equips Roc’s Feather after the first throw, jumps east
-over the pit, and carries the ball through $15 into $19. Link throws it
-south across another pit, jumps over, retrieves the ball and throws
-north from (73,102). The replay ends with Link alive, the intact pillar
-at (72,80) gone, a pillar count of three, and the $20 status bit set in
-rooms $14, $15 and $19.
+The ROM pushed-block handler seeds the hit-ignore countdown and checks
+background physics at bank `03:5295`. Pit and pit-warp physics give the
+block falling status $02, which skips writing the settled block and
+resolving the push trigger. Java now admits those two destination physics
+values and uses the shared entity pit transition after the timed push.
+The replay checks that the source becomes $0D, the pit remains $1D and
+the falling entity eventually unloads. Focused room tests cover normal
+floor settlement and deep-water removal.
 
-The focused Java test reproduces the divergence. Java retains the
-block ($A7) at $66 and the pit ($1D) at $67, and the throw rebounds.
-The Java push code screens destinations with `PhysicsFlags.blocksWalking`,
-which treats pits as blocking. The ROM clears $66 and the moving block
-enters falling status over the pit. Its pushed-block handler skips
-writing a settled block in that state at bank `03:5295`. Java verification
-ends at the obstructed throw.
+In both replays Link equips Roc’s Feather after the eastward throw,
+jumps the pit and carries the ball through $15 into $19. The southward
+throw lands at (38,111) in Java and (38,113) in the ROM. Link jumps after
+it, lifts it and throws north from (68,101) in Java and (73,102) in the
+ROM. Both runs end with Link alive, the intact pillar at (72,80) gone,
+three destroyed pillars and the $20 bit set in $14, $15 and $19.
+Java’s ball finishes at (68,127) and the ROM’s at (73,129). The replay
+verifies the connected puzzle outcome through this pillar. Exact motion,
+damage and timing parity and the remaining tower route were outside this check.
 
-- Java input SHA-256 `b84c1fa0cda051943d0028a65ca89c967f4c3fd6e588370a7a8e32b6a65e4e64`
+- Java input SHA-256 `3f71045106023b6e3cd6bf50be82971aa80cad3260f5cf507e95109a8a762721`
 - ROM input SHA-256 `a885491ab11ded58f5c2b444a15cc7b98fc0f9d1131dc806dc67791fbdf49486`
