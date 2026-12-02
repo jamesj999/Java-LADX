@@ -1,6 +1,7 @@
 """Replay the Eagle’s Tower entrance route on the original English DX ROM."""
 import argparse
 import io
+from itertools import chain
 from pathlib import Path
 
 from pyboy import PyBoy
@@ -34,10 +35,17 @@ def stage_entrance(game):
     assert (memory[0xFFF7], memory[0xFFF6], memory[0xFF98], memory[0xFF99]) == (6, 0x0E, 80, 124)
 
 
-def replay(game):
+def route_inputs(cards):
+    entrance = Path(__file__).with_name("entrance-rom.tsv").read_text().splitlines()
+    suffix_name = "cards-rom.tsv" if cards else "detour-rom.tsv"
+    suffix = Path(__file__).with_name(suffix_name).read_text().splitlines()
+    return chain(entrance, suffix)
+
+
+def replay(game, cards=False):
     memory = game.memory
     frame = 0
-    for line in Path(__file__).with_name("entrance-rom.tsv").read_text().splitlines():
+    for line in route_inputs(cards):
         if not line.strip() or line.startswith("#"):
             continue
         chord, duration, *checkpoint = line.split()
@@ -76,6 +84,7 @@ def replay(game):
             "pillar-corridor": 0x18, "lower-bomb-passage": 0x18,
             "north-ball-approach": 0x1C, "hookshot-fired": 0x1C,
             "hookshot-no-latch": 0x1C,
+            "card-chest": 0x1C, "card-room-exit": 0x1D, "card-chest-return": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
             assert memory[0xDBD0] == 1
@@ -159,6 +168,12 @@ def replay(game):
             assert memory[0xD739] == 0x0D  # Cell $28, the hidden chest.
             assert all(kind != "0x3" for kind, _, _, _ in entities)
             assert sum(kind == "0x90" and status == 5 for kind, _, _, status in entities) == 3
+        if label in {"card-chest", "card-room-exit", "card-chest-return"}:
+            assert memory[0xDB5A] > 0 and list(memory[0xDB6F:0xDB73]) == [0x1C, 83, 11, 3]
+            assert not memory[0xDA1C] & 0x10
+            if room == 0x1C:
+                assert memory[0xD739] == 0xA0
+                assert all(kind != "0x90" for kind, _, _, _ in entities)
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 
@@ -166,11 +181,12 @@ def replay(game):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True, type=Path)
+    parser.add_argument("--cards", action="store_true", help="branch after parking the ball and match the cards")
     args = parser.parse_args()
     game = PyBoy(str(args.rom), window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     try:
         stage_entrance(game)
-        replay(game)
+        replay(game, cards=args.cards)
     finally:
         game.stop(save=False)

@@ -1,0 +1,69 @@
+
+# Revisit the tile room, then open the two south bomb passages.
+down 38
+left 52
+up 29
+left 60
+none 55 detour-hinox
+left+a 44
+up 120
+none 55 detour-west-stairs
+left 82
+up 90
+right 53
+up 80
+none 55 detour-tile-room
+start 4
+none 55
+b 4
+none 8
+start 4
+none 55
+down 6
+right 65
+up 3
+b 1450 return-tiles-cleared
+up 24
+right 60
+none 55 detour-room-14
+start 4
+none 75
+left 4
+none 12
+a 4
+none 12
+right 4
+none 12
+b 4
+none 12
+start 4
+none 65
+right 29
+down 30
+a 4
+up 25
+none 180 upper-bomb-passage
+down 85
+none 55 pillar-corridor
+down 95
+a 4
+up 25
+none 180 lower-bomb-passage
+down 85
+none 55 north-ball-approach
+
+# Try the eastward hookshot from the ledge while the card chest is absent.
+start 4
+none 75
+left 4
+none 12
+down 4
+none 12
+a 4
+none 12
+start 4
+none 65
+down 28
+right 4
+a 4 hookshot-fired
+none 100 hookshot-no-latch

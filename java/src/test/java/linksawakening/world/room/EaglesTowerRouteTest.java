@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.regex.Pattern;
 import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
@@ -29,12 +30,25 @@ final class EaglesTowerRouteTest {
 
     @Test
     void entranceThroughFourthPillarDetour() throws Exception {
+        replay(false);
+    }
+
+    @Test
+    void cardChestPersistsOnReturn() throws Exception {
+        replay(true);
+    }
+
+    private static void replay(boolean cards) throws Exception {
+        var directory = Path.of("../tools/eagles-tower");
+        var inputs = new ArrayList<>(Files.readAllLines(directory.resolve("entrance-java.tsv")));
+        String suffix = cards ? "cards-java.tsv" : "detour-java.tsv";
+        inputs.addAll(Files.readAllLines(directory.resolve(suffix)));
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
             var rooms = diagnostics.roomSession();
             assertEquals(0x0E, rooms.rooms().currentRoomId());
-            for (String line : Files.readAllLines(Path.of("../tools/eagles-tower/entrance-java.tsv"))) {
+            for (String line : inputs) {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] fields = FIELDS.split(line, -1);
                 String[] buttons = fields[0].equals("none") ? new String[0] : CHORD.split(fields[0], -1);
@@ -66,7 +80,8 @@ final class EaglesTowerRouteTest {
                                     "third-route-lift",
                                     "third-route-block-moved",
                                     "third-route-east-ball" -> 0x14;
-                            case "fourth-carry-1d", "fourth-ball-below", "fourth-recovered" -> 0x1D;
+                            case "fourth-carry-1d", "fourth-ball-below", "fourth-recovered", "card-room-exit" -> 0x1D;
+                            case "card-chest", "card-chest-return" -> 0x1C;
                             case "fourth-carry-1c", "fourth-card-contact", "fourth-throw-position", "fourth-ball-north" -> 0x1C;
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
@@ -234,6 +249,15 @@ final class EaglesTowerRouteTest {
                     case "detour-hinox", "detour-west-stairs", "detour-tile-room", "return-tiles-approach" -> {
                         assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
                         assertEquals(2, diagnostics.playerState().vitals().health());
+                    }
+                    case "card-chest", "card-room-exit", "card-chest-return" -> {
+                        assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
+                        assertTrue(diagnostics.playerState().vitals().health() > 0);
+                        assertEquals(0, rooms.dungeon().indoorBRoomStatusSnapshot()[0x1C] & 0x10);
+                        if (expectedRoom == 0x1C) {
+                            assertEquals(0xA0, RoomNavigationFixture.objectAt(rooms, 0x28));
+                            assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0x90));
+                        }
                     }
                     case "fourth-ball-below" -> assertEquals(
                             new EaglesTowerState(0x1D, 51, 92, 3), rooms.dungeon().eaglesTower());

@@ -1,0 +1,38 @@
+start 4
+none 55
+down 1
+none 8
+down 1
+none 8
+a 4
+none 8
+start 4
+none 55
+
+# Match face 1 on all three cards.
+left 24
+down 12
+left 11
+left+a 8
+none 18
+left 12
+a 8
+none 18
+right 33
+right 6
+none 24
+right 57
+none 11
+a 8
+none 18
+left 23
+down 17
+left+a 8
+none 90
+up 19 card-chest
+
+# Leave through the east passage and return without opening the chest.
+right 75
+none 55 card-room-exit
+left 70
+none 55 card-chest-return

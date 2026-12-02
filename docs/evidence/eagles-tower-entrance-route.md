@@ -276,3 +276,34 @@ and tower collapse remain unverified.
 
 - Java detour input SHA-256 `bbb16307629fa007cda6ee7b9e4e26643693f8c8da38a8cd03b2d9c6eb326d7d`
 - ROM detour input SHA-256 `76d50678239d725a392e59acd8497e30e9271f7fbc9e5be0eb1c133ffe9e6171`
+
+## Card chest in $1C
+
+Both recordings branch at `fourth-ball-north`, with Link on the lower
+floor and the ball parked north of the barrier. Link equips the sword
+through the inventory and stops all three cards on face 1 in Java and
+face 0 in English DX v1.0. Both runs verify that the cards disappear and
+the closed chest ($A0) appears at cell $28. Link leaves east into $1D
+and returns. The chest is still closed, the cards stay gone, and the
+parked ball and three destroyed pillars are preserved.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Branch after parking the ball | 18605 | 22394 |
+| Closed chest verified | 19178 | 22800 |
+| Arrive in $1D | 19308 | 23058 |
+| Return to $1C and verify the closed chest | 19433 | 23178 |
+
+Reproduce with `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
+from `java/` and `/tmp/ladx-dungeon-py312/bin/python tools/eagles-tower/entrance.py --cards --rom /path/to/azle.gbc`
+from the repository root. The original detours are retained as
+`detour-java.tsv` and `detour-rom.tsv`. Each is replayed from the common
+entrance prefix, alongside the new card-chest route. The chest replay
+ends after re-entry. Hookshot traversal and ball recovery remain open.
+
+SHA-256 of the bytewise concatenation of each `entrance-*.tsv` and its
+corresponding `cards-*.tsv`. The ROM hash identifies the replay input ROM.
+
+- Java `5b3f3c088f50e26998111e52d5555b1e914410b283831926b09b333b331164db`
+- English DX v1.0 `63eb51f76ee6eec9b2709d1689c2dfc90e46db3b3774f7bd8d985ab9b73ed69a`
+- English DX v1.0 ROM `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`
