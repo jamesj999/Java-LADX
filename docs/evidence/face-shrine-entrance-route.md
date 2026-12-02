@@ -26,11 +26,41 @@ Java recording follows the ball with normal movement and presses the Bracelet
 at contact. Read-only actor positions guided the choice of inputs. The
 connected test replays fixed buttons and observes Smasher's HP at 8, 6, 4,
 2 and 0. The lift, ladder crossing and C3 arrival use the same session.
-Both engines arrive with 64 health units. The path beyond C3, Facade and the
-instrument remain open on this route.
+Both engines arrive with 64 health units. The ROM recording ends at C3.
 
-- Current Java route SHA-256 `36c64a22e099c99d9471b4d28e0a3d88dcfad570bb590314fc13fbee73ba482f`
+- Current Java route SHA-256 `d88f8b396263e2b28fcef8dd8bbd47839c1b317e305b5f0d70ab98f854114c20`
 - Current ROM route SHA-256 `ac97a52125114d4267fbe8a882e751f555719adad9b5d5bdd194e9463128d011`
+
+## Java flying-tile key and westward branch
+
+The Java replay continues in the same session. Link equips the shield on B
+through the inventory and holds it through the C3 wave. He takes damage
+during the wave and finishes it with 46 health. He re-equips Roc's Feather,
+jumps toward the dropped key, then falls through a floor gap and returns
+from DA by ladder with the key retained. Two jumps across C3's north lane
+bring him to the northeast key block. The key opens the block and Link
+takes the north exit into BB.
+
+| Java frame | Checkpoint |
+|---:|---|
+| 26805 | C3 wave cleared, shield equipped and key drop present |
+| 27059 | C3 key collected, Feather back on B |
+| 27495 | C3 key block replaced with floor and key count back to zero |
+| 27595 | Entered BB from C3 |
+| 27830 | Lifted the BB statue with the earned Powerful Bracelet |
+| 28032 | Entered BA after throwing the statue at BB's west shutter |
+
+The connected replay ends in BA at frame 28102 with 40 health, one bomb,
+and both horse pieces present. The west shutter leads onward toward the
+Nightmare Key. The ROM horse-piece handler in
+`code/entities/07_horse_piece.asm` uses paired landing states and resolves
+the room trigger when both pieces land upright. In a follow-up controller
+probe, Link lifted the nearby pot with the Bracelet, then tried the
+Bracelet beside the horse pieces at (68,64) and (83,73). Both pieces stayed
+active at their spawn positions with sprite variant -1, and the west
+shutter stayed closed. Java has generic lift eligibility for the pieces,
+with no active horse-piece pickup handler or paired landing resolution.
+Facade and the Coral Triangle remain beyond this gate.
 
 ## Earlier BB approach
 

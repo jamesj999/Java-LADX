@@ -676,3 +676,57 @@ up 60
 up+left 62
 up 65
 none 70 c3-arrival
+
+# C3 flying-tile key and westward route to the paired horse pieces
+start 8
+none 90
+left 1
+none 1
+left 1
+none 1
+right 1
+none 1
+right 1
+b 1
+none 8
+start 8
+none 60
+b 1300 c3-shield-wave
+start 8
+none 90
+b 1
+none 8
+start 8
+none 60
+right 20
+down+b 31
+up 28 c3-key-collected
+up+b 25
+right+b 30
+right 6
+right+b 30
+right 6
+right+b 30
+up 55
+none 70
+right 15
+right+b 30
+right 13
+right+b 31
+right 35
+right 60 c3-key-block-open
+left 5
+up 95 bb-from-c3
+none 70
+up+b 30
+up 35
+left 49
+up 13
+up+a 8
+down+a 30 bb-statue-lifted
+down 16
+left 20
+left+a 1
+none 55
+left 110 ba-from-bb
+none 70

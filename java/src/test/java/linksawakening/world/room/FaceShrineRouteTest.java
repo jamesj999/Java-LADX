@@ -8,8 +8,10 @@ import java.nio.file.Path;
 import java.util.regex.Pattern;
 import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
+import linksawakening.state.InventoryItem;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.transition.Warp;
@@ -20,7 +22,7 @@ final class FaceShrineRouteTest {
     private static final Pattern FIELDS = Pattern.compile("\\s+");
 
     @Test
-    void entranceThroughSmasherToFlyingTiles() throws Exception {
+    void entranceThroughSmasherAndFlyingTileKey() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -83,7 +85,7 @@ final class FaceShrineRouteTest {
                         assertEquals(
                                 bombsBeforeBraceletChest, player.ammunition().bombCount());
                     }
-                    case "bd-statue-lifted", "d0-lifted", "c9-statue-lifted", "c8-statue-lifted", "statue-lifted" -> assertTrue(
+                    case "bb-statue-lifted", "bd-statue-lifted", "d0-lifted", "c9-statue-lifted", "c8-statue-lifted", "statue-lifted" -> assertTrue(
                             session.rooms().requireActiveRoom().entities().loadedEntities().stream()
                                     .anyMatch(
                                             entity -> entity.type() == 0x9D && entity.status() == EntityStatus.LIFTED));
@@ -117,6 +119,29 @@ final class FaceShrineRouteTest {
                         assertEquals(0xC3, session.rooms().currentRoomId());
                         assertEquals(24, diagnostics.link().position().romEntityX());
                         assertEquals(32, diagnostics.link().position().romEntityY());
+                    }
+                    case "c3-shield-wave" -> {
+                        assertEquals(0xC3, session.rooms().currentRoomId());
+                        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+                        assertTrue(session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT));
+                    }
+                    case "c3-key-collected" -> {
+                        assertEquals(0xC3, session.rooms().currentRoomId());
+                        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "c3-key-block-open" -> {
+                        assertEquals(0xC3, session.rooms().currentRoomId());
+                        assertEquals(0x0D, RoomNavigationFixture.objectAt(session, 0x18));
+                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "bb-from-c3" -> assertEquals(0xBB, session.rooms().currentRoomId());
+                    case "ba-from-bb" -> {
+                        assertEquals(0xBA, session.rooms().currentRoomId());
+                        assertEquals(2, session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_HORSE_PIECE)
+                                .count());
                     }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(0xD0, session.rooms().currentRoomId());

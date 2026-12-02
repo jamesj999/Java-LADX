@@ -97,7 +97,9 @@ small keys. Link then returns north through $44 to $40 with two small keys.
 - From the D5 entrance, a Java controller replay defeats the first Master
   Stalfos, reads his note and reaches the second Stalfos in $92. [Catfish’s Maw route](evidence/catfish-maw-route.md)
 - From the D6 entrance, Java and the ROM clear the three Wizrobes in $D3,
-  open the 50-rupee chest and bomb through to $C2. [Face Shrine route](evidence/face-shrine-entrance-route.md)
+  open the 50-rupee chest, earn the Powerful Bracelet, and defeat Smasher
+  en route to $C3. Java continues through the flying-tile key and the $BB
+  statue shutter to the paired horse pieces in $BA. [Face Shrine route](evidence/face-shrine-entrance-route.md)
 - Controlled D4/D5 fights reach the heart rewards for Angler Fish and Slime
   Eel. The same room runtime handles Cue Ball, paired Ghomas, and all four
   Master Stalfos encounters through the hookshot reward. All three dive
