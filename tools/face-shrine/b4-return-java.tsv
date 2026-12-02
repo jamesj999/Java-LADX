@@ -166,22 +166,3 @@ right 112 c0-crystal-before-blast
 down 16 c0-crystal-after-blast
 right 26
 none 65 c1-key-return
-# Equip Roc's Feather and cross the C1 gaps to the north exit.
-down 55
-start 8
-none 90
-a 1
-none 8
-start 8
-none 60
-right+a 30
-right 52
-right+a 38
-up 75
-left 6
-up 50
-none 65 b9-key-return
-# The south alcove is separated from the basement stair by a wall.
-up 50
-up+a 51
-left 65 b9-south-alcove

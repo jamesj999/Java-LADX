@@ -126,7 +126,7 @@ closed key block at (36,34) on the same C6 inputs.
 The connected recording spent the BE chest key on the CC gate and the C3
 drop on the C3 key block. It stops at the next locked block in C6. The ROM
 event table lists B4's kill-all Small Key drop ($81), and the entity table
-places two Wizrobes there. The original recording ends there. The B4 branch below collects the drop.
+places two Wizrobes there. That recording ends there. The B4 branch below collects the drop and reaches the same block with a key.
 
 ## B4 Wizrobe key branch
 
@@ -176,8 +176,6 @@ This return uses the earned inventory and position throughout.
 | 20932 | The crystal remains at state 2 before the blast |
 | 20948 | The blast has changed the switch state to 0 |
 | 21039 | Link is in C1 at (10,80) with one Small Key and switch state 0 |
-| 21585 | Roc's Feather clears the C1 gaps and Link enters B9 at (124,121) |
-| 21751 | The B9 south alcove stops Link at (124,114), with the key still in hand |
 
 On baseline `8a0d0ace`, state was 0 at frame 20932 and 2 at frame 20948.
 The Java trace recorded a generic throw hit as the bomb passed (20,103),
@@ -223,14 +221,50 @@ right 14
 none 100
 ```
 
-The south entrance to B9 does not give access to the basement stair on this
-branch. A staged ROM check from B9 at (124,121) with Roc's Feather and state 0
-also stopped at (124,114) after 50 frames of Up, 51 of Up+A and 65 of Left.
-Right leads into BA's lower lane. The connected B4 replay ends with the key
-unspent. The separate BA-to-C6 replay still reaches the closed key block.
+## Connected B4 key spend in C6
 
-The Java return TSV SHA-256 is
-`502a407a6ecee7f93704e1a786d895934e283b8bab41f53e63f0c059e8ef6ff7`.
+The earlier Java return went north from C1 and entered B9 from the south
+at (124,121). The wall stopped Link at (124,114), and a staged English DX
+v1.0 replay reproduced that stop with the same Feather inputs. The
+verified entrance-to-stairs recording comes west through BA's horse-piece
+shutter and arrives in B9 at (122,67). That doorway leads to the floor
+above the stairs. A Java trial through B8 instead entered the raised west
+lane at (29,50), where the wall blocked movement toward the stairs.
+
+The connected B4 replay now exits C1 to the south, returns to C8, and
+follows the east wing to BE and CC. The BE chest takes the Small Key count
+from one to two, and the CC gate takes it back to one. The replay beats
+Smasher with four ball throws and takes the BD stairs to C3. The C3 drop
+and key block repeat the same two-to-one accounting. From BB, Link opens
+BA's shutters, takes the west doorway at mid-room height, and reaches the
+B9 stairs.
+
+| Java input frame | Checkpoint |
+|---:|---|
+| 21241 | Returned to C8 from C1 with one Small Key |
+| 29652 | BE chest opened, two Small Keys |
+| 33096 | Entered CC through its gate with one Small Key |
+| 34165 | Fourth ball hit defeated Smasher |
+| 37943 | C3 key block opened, one Small Key |
+| 41386 | BA horse-piece shutters open |
+| 41555 | Entered B9 from BA at (121,67) |
+| 41890 | Entered DC at (24,19) with one Small Key |
+| 42356 | Reached DD |
+| 42987 | Climbed out into BF |
+| 46167 | Collected the ten-bomb refill in B7 |
+| 49484 | Both C7 Dodongo Snakes defeated |
+| 49727 | Entered C6 through C7's west shutter |
+| 50009 | Hookshot reached the west platform at (58,48) |
+| 50462 | At the closed C6 block at (36,32), with one Small Key |
+| 50494 | Tile $11 changed from $DE to $0D and the key count returned to zero |
+
+The Java replay uses fixed controller inputs after the D4 entrance setup
+and stops in C6 at the unlock. The ROM evidence for B4 pickup and C6 key
+spend remains the separate staged checks above. The connected continuation
+through BA, the basement, and the unlock was replayed in Java.
+
+- Current Java return TSV SHA-256 `481117ff0f9acaff8f8d93c0ceaea0da42e3c3426c1d0fc825037dc02cd57f59`
+- Java basement continuation TSV SHA-256 `6dcc9c8f954f931826d7404494617e05539658583b3547f8e0aca3112f1689a2`
 
 ## Staged B6 reward and C4 door
 

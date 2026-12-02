@@ -32,7 +32,7 @@ final class FaceShrineRouteTest {
     }
 
     @Test
-    void entranceThroughB4AndBackToB9WithTheKey() throws Exception {
+    void entranceThroughB4AndTheBasementSpendsTheKeyInC6() throws Exception {
         replayEntrance(true);
     }
 
@@ -45,7 +45,9 @@ final class FaceShrineRouteTest {
         if (branchToB4) {
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-java.tsv")));
             route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-return-java.tsv")));
+            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-basement-java.tsv")));
         }
+        int carriedB4Keys = branchToB4 ? 1 : 0;
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -135,7 +137,9 @@ final class FaceShrineRouteTest {
                     case "tiles-cleared" -> assertEquals(0x43, RoomNavigationFixture.objectAt(session, 0x04));
                     case "cc-entered" -> {
                         assertEquals(0xCC, session.rooms().currentRoomId());
-                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                        assertEquals(
+                                carriedB4Keys,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
                     case "cc-wall-open" -> assertTrue(RoomNavigationFixture.objectAt(session, 0x04) != 0x47);
                     case "smasher-hit-1", "smasher-hit-2", "smasher-hit-3", "smasher-hit-4" -> {
@@ -171,12 +175,16 @@ final class FaceShrineRouteTest {
                         assertEquals(
                                 InventoryItem.ROCS_FEATHER.romValue(),
                                 player.inventory().itemB());
-                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                        assertEquals(
+                                1 + carriedB4Keys,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
                     case "c3-key-block-open" -> {
                         assertEquals(0xC3, session.rooms().currentRoomId());
                         assertEquals(0x0D, RoomNavigationFixture.objectAt(session, 0x18));
-                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                        assertEquals(
+                                carriedB4Keys,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
                     case "bb-from-c3" -> assertEquals(0xBB, session.rooms().currentRoomId());
                     case "ba-from-bb" -> {
@@ -278,20 +286,27 @@ final class FaceShrineRouteTest {
                         assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
                         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
-                    case "b9-key-return", "b9-south-alcove" -> {
-                        assertEquals(0xB9, session.rooms().currentRoomId());
-                        assertEquals(124, diagnostics.link().position().romEntityX());
-                        assertEquals(
-                                fields[2].equals("b9-key-return") ? 121 : 114,
-                                diagnostics.link().position().romEntityY());
-                        assertEquals(0, RoomDebugFixture.of(session).entitySwitchBlocksStateForTest());
+                    case "c8-key-return" -> {
+                        assertEquals(0xC8, session.rooms().currentRoomId());
                         assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
-                    case "b9-from-ba" -> assertEquals(0xB9, session.rooms().currentRoomId());
-                    case "dc-basement" -> assertEquals(0xDC, session.rooms().currentRoomId());
-                    case "dd-basement" -> assertEquals(0xDD, session.rooms().currentRoomId());
-                    case "bf-from-basement" -> assertEquals(
-                            0xBF, session.rooms().currentRoomId());
+                    case "b9-from-ba", "dc-basement", "dd-basement", "bf-from-basement" -> {
+                        int expectedRoom =
+                                switch (fields[2]) {
+                                    case "b9-from-ba" -> 0xB9;
+                                    case "dc-basement" -> 0xDC;
+                                    case "dd-basement" -> 0xDD;
+                                    case "bf-from-basement" -> 0xBF;
+                                    default -> throw new IllegalArgumentException(fields[2]);
+                                };
+                        assertEquals(expectedRoom, session.rooms().currentRoomId());
+                        if (expectedRoom == 0xB9) {
+                            assertEquals(67, diagnostics.link().position().romEntityY());
+                        }
+                        assertEquals(
+                                carriedB4Keys,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
                     case "b7-from-bf" -> assertEquals(0xB7, session.rooms().currentRoomId());
                     case "b7-bomb-refill" -> {
                         assertEquals(0xB7, session.rooms().currentRoomId());
@@ -307,16 +322,29 @@ final class FaceShrineRouteTest {
                     case "c6-from-c7" -> assertEquals(0xC6, session.rooms().currentRoomId());
                     case "c6-hookshot-crossed" -> {
                         assertEquals(0xC6, session.rooms().currentRoomId());
-                        assertEquals(56, diagnostics.link().position().romEntityX());
-                        assertEquals(47, diagnostics.link().position().romEntityY());
+                        assertEquals(
+                                branchToB4 ? 58 : 56,
+                                diagnostics.link().position().romEntityX());
+                        assertEquals(
+                                branchToB4 ? 48 : 47,
+                                diagnostics.link().position().romEntityY());
                     }
                     case "c6-key-block" -> {
                         assertEquals(0xC6, session.rooms().currentRoomId());
                         assertEquals(36, diagnostics.link().position().romEntityX());
-                        assertEquals(34, diagnostics.link().position().romEntityY());
+                        assertEquals(
+                                branchToB4 ? 32 : 34,
+                                diagnostics.link().position().romEntityY());
                         assertEquals(0xDE, RoomNavigationFixture.objectAt(session, 0x11));
-                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                        assertEquals(
+                                carriedB4Keys,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                         assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+                    }
+                    case "b4-key-spent" -> {
+                        assertEquals(0xC6, session.rooms().currentRoomId());
+                        assertEquals(0x0D, RoomNavigationFixture.objectAt(session, 0x11));
+                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
                     case "smasher" -> assertEquals(0xC5, session.rooms().currentRoomId());
                     case "back-d0", "d0-statues" -> assertEquals(
@@ -329,7 +357,9 @@ final class FaceShrineRouteTest {
                     case "small-key-room" -> assertEquals(0xBE, session.rooms().currentRoomId());
                     case "small-key" -> {
                         assertEquals(0xBE, session.rooms().currentRoomId());
-                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                        assertEquals(
+                                1 + carriedB4Keys,
+                                session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
                     }
                     case "d1-cleared" -> assertEquals(0x43, RoomNavigationFixture.objectAt(session, 0x07));
                     case "back-d1", "d1-first-bomb", "east-key-route" -> assertEquals(
