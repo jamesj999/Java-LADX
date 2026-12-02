@@ -1,0 +1,29 @@
+# Continue from refillmenu with Bombs in the subscreen and 10 bombs.
+down	10
+left	10
+a	1
+none	12
+start	1
+none	60	armed
+right	5
+down	65
+left	57
+up	12
+left	65
+up	22
+left	2
+none	20
+a	1
+none	181	openedwall
+left	60	room44
+left	42
+up	46
+left	21
+left+b	27
+none	12
+left	35
+down	80
+right	10
+down	35
+down+b	48
+none	40	lock44

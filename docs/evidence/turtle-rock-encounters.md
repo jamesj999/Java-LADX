@@ -328,3 +328,47 @@ afterward. The new input SHA-256 values are
 for [Java](../../tools/turtle-rock/bomb-refill-java.tsv) and
 `d780924c1d66f6e6c46223c160d1622c0773c3f7cacf1bf10b0aa0d126bee3e6`
 for [PyBoy](../../tools/turtle-rock/bomb-refill-rom.tsv).
+
+## Bombs carried into the two-key route
+
+This staged post-D7 entrance adds equipable Bombs ($02) in the third
+subscreen slot, with zero initial ammunition. The inventory item
+represents equipment already carried in the verified Face Shrine clear.
+The route starts from the existing D8 entrance setup with a level-one
+sword, Roc's Feather, Powerful Bracelet and Pegasus Boots. Java stages
+the entrance warp and PyBoy redirects the house exit before entry. This
+is a fresh fixture for the D8 route rather than a save imported from D7.
+The recorded inputs after staging include the existing entrance Vire retry,
+both key pickups and expenditures, and the $45 floating refill. They
+perform no subsequent inventory, ammunition or world-state writes.
+The preceding no-Bombs replay remains the negative case.
+
+| Checkpoint | Java | English DX v1.0 |
+| --- | --- | --- |
+| $45 floating refill | 10 bombs | BCD $10 bombs |
+| Subscreen swap | Bombs on A, Feather on B | Bombs on A, Feather on B |
+| Blast from (20,74) | 9 bombs, $45 cell $40 becomes $3E | 9 bombs, $45 cell $40 becomes $3E |
+| Walk west into $44 | (149,74), paired cell $49 is $3E | (135,74), paired cell $49 is $3E |
+| West-bank approach to the next lock | (20,96), 0 keys, cell $61 is $DE | (23,96), 0 keys, cell $61 is $DE |
+
+Walking and jumping directly west on the ROM's lower approach ended at
+the central lava near X=70. Both recorded routes instead go north and
+jump left across the narrow upper gap, then go south on the west bank.
+The southward approach and Feather attempt stop at Y=96. The first
+remaining gate on this line is the $44 key block at cell $61, next to
+the southwest exit to $43. Both keys from the reused route have already
+been spent. The $45 north shutter leads to a separate key route in $3E,
+with no passage east to Blaino. The $4B stairs alternative was probed
+above and exits on the Medicine route. No further key collection is
+included here. The replay ends at the $44 gate before the $43 stairs,
+Blaino or the Magic Rod.
+
+Run `TurtleRockVireTest` and
+`python tools/turtle-rock/vire.py ROM --bomb-wall`. The comparison checks
+inventory, ammunition, wall objects, room entry and the next lock on the
+original English DX v1.0 ROM in PyBoy. It does not establish frame or
+pixel parity. The appended route SHA-256 values are
+`dba56ec55df45b04a1bca2e198d5a8dff17ad93e9b8ee1d3deb31810c8b372e5`
+for [Java](../../tools/turtle-rock/bomb-wall-java.tsv) and
+`046fa2f837650d68e137b3a2b5cc0c4ee5ddf542cb626c535dff3ba81f5794c7`
+for [PyBoy](../../tools/turtle-rock/bomb-wall-rom.tsv).

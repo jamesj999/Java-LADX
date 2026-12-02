@@ -6,7 +6,8 @@ from pathlib import Path
 from pyboy import PyBoy
 
 
-def capture(rom, west=False, bomb_refill=False):
+def capture(rom, west=False, bomb_refill=False, bomb_wall=False):
+    bomb_refill |= bomb_wall
     game = PyBoy(rom, window="null", sound_emulated=False, cgb=True,
                  ram_file=io.BytesIO(bytes(0x8000)))
     game.set_emulation_speed(0)
@@ -33,6 +34,9 @@ def capture(rom, west=False, bomb_refill=False):
         mem[0xFF98], mem[0xFF99], mem[0xC11C] = 80, 112, 0
         mem[0xDB01], mem[0xDB4E] = 1, 1
         mem[0xDB00], mem[0xDB02], mem[0xDB03], mem[0xDB43] = 10, 3, 8, 2
+        if bomb_wall:
+            mem[0xDB04] = 2
+        assert mem[0xDB4D] == 0
         mem[0xDB5A], mem[0xDB5B] = 112, 14
         game.button("down", 16)
         game.tick(120, False)
@@ -94,6 +98,8 @@ def capture(rom, west=False, bomb_refill=False):
         if bomb_refill:
             end = next(i for i, row in enumerate(route) if row.endswith("\troom45"))
             route[end + 1:] = Path(__file__).with_name("bomb-refill-rom.tsv").read_text().splitlines()
+        if bomb_wall:
+            route += Path(__file__).with_name("bomb-wall-rom.tsv").read_text().splitlines()
         for row in route:
             if not row or row.startswith("#"):
                 continue
@@ -125,7 +131,16 @@ def capture(rom, west=False, bomb_refill=False):
             elif checkpoint in (["refill"], ["refillmenu"]):
                 assert mem[0xFFF6] == 0x45 and mem[0xDB4D] == 0x10
                 assert mem[0xD751] == 0x49 and not slots(0x86)
-                assert 2 not in [mem[0xDB00 + i] for i in range(12)]
+                assert (2 in mem[0xDB00:0xDB0C]) == bomb_wall
+            elif checkpoint == ["armed"]:
+                assert mem[0xDB01] == 2
+            elif checkpoint == ["openedwall"]:
+                assert mem[0xFFF6] == 0x45 and mem[0xD751] == 0x3E and mem[0xDB4D] == 9
+            elif checkpoint == ["room44"]:
+                assert mem[0xFFF6] == 0x44 and mem[0xD75A] == 0x3E
+            elif checkpoint == ["lock44"]:
+                assert mem[0xFFF6] == 0x44 and mem[0xD772] == 0xDE and mem[0xDBD0] == 0
+                assert mem[0xFF98] < 32 and mem[0xFF99] >= 90
             elif checkpoint == ["room58"]:
                 assert mem[0xFFF6] == 0x58
             elif checkpoint == ["switch"]:
@@ -172,4 +187,5 @@ def capture(rom, west=False, bomb_refill=False):
 
 if __name__ == "__main__":
     with open(sys.argv[1], "rb") as rom:
-        capture(rom, west="--west" in sys.argv[2:], bomb_refill="--bomb-refill" in sys.argv[2:])
+        capture(rom, west="--west" in sys.argv[2:], bomb_refill="--bomb-refill" in sys.argv[2:],
+                bomb_wall="--bomb-wall" in sys.argv[2:])

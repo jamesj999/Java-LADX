@@ -1,7 +1,6 @@
 package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -20,22 +19,27 @@ import org.junit.jupiter.api.Test;
 final class TurtleRockVireTest {
     @Test
     void replaysFromTheEntranceThroughTheKeyholeBlock() throws Exception {
-        replay(false, "east-java.tsv", "smasher-java.tsv", "rod-approach-java.tsv");
+        replay(false, false, "east-java.tsv", "smasher-java.tsv", "rod-approach-java.tsv");
     }
 
     @Test
     void collectsBothKeysAndOpensTheEastDoor() throws Exception {
-        replay(false, "west-java.tsv");
+        replay(false, false, "west-java.tsv");
     }
 
     @Test
     void collectsTheFloatingBombRefillWithNoBombInventoryItem() throws Exception {
-        replay(true, "west-java.tsv");
+        replay(true, false, "west-java.tsv");
     }
 
-    private static void replay(boolean bombRefill, String... recordings) throws Exception {
+    @Test
+    void opensTheWestWallWithBombsEarnedBeforeTurtleRock() throws Exception {
+        replay(true, true, "west-java.tsv");
+    }
+
+    private static void replay(boolean bombRefill, boolean hasBombs, String... recordings) throws Exception {
         try (var game = new GameSession((pcm, rate) -> {})) {
-            clearEntranceVire(game);
+            clearEntranceVire(game, hasBombs);
             var d = game.diagnostics();
             var rooms = d.roomSession().rooms();
             var route = new ArrayList<String>();
@@ -47,6 +51,9 @@ final class TurtleRockVireTest {
                 int end = route.indexOf(checkpoint);
                 route.subList(end + 1, route.size()).clear();
                 route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/bomb-refill-java.tsv")));
+                if (hasBombs) {
+                    route.addAll(Files.readAllLines(Path.of("../tools/turtle-rock/bomb-wall-java.tsv")));
+                }
             }
             for (String row : route) {
                 if (row.startsWith("#") || row.isBlank()) continue;
@@ -101,10 +108,28 @@ final class TurtleRockVireTest {
                     case "refill", "refillmenu" -> {
                         assertEquals(0x45, room.roomId());
                         assertEquals(10, d.playerState().ammunition().bombCount());
-                        assertFalse(d.playerState().inventory().owns(InventoryItem.BOMBS.romValue()));
+                        assertEquals(hasBombs, d.playerState().inventory().owns(InventoryItem.BOMBS.romValue()));
                         assertTrue(room.entities().loadedEntities().stream()
                                 .noneMatch(e -> e.type() == FloatingItemMotion.ENTITY_FLOATING_ITEM));
                         assertEquals(0x49, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
+                    }
+                    case "armed" -> assertEquals(
+                            InventoryItem.BOMBS.romValue(), d.playerState().inventory().itemA());
+                    case "openedwall" -> {
+                        assertEquals(0x45, room.roomId());
+                        assertEquals(0x3E, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x40]);
+                        assertEquals(9, d.playerState().ammunition().bombCount());
+                    }
+                    case "room44" -> {
+                        assertEquals(0x44, room.roomId());
+                        assertEquals(0x3E, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x49]);
+                    }
+                    case "lock44" -> {
+                        assertEquals(0x44, room.roomId());
+                        assertEquals(0xDE, room.roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x61]);
+                        assertEquals(0, d.headlessState().smallKeys());
+                        assertTrue(d.link().position().romEntityX() < 32);
+                        assertTrue(d.link().position().romEntityY() >= 90);
                     }
                     case "room58" -> assertEquals(0x58, room.roomId());
                     case "switch" -> {
@@ -174,17 +199,18 @@ final class TurtleRockVireTest {
         }
     }
 
-    private static void clearEntranceVire(GameSession game) {
+    private static void clearEntranceVire(GameSession game, boolean hasBombs) {
         game.initializeHeadlessNewGame();
         var d = game.diagnostics();
         var player = d.playerState();
         player.inventory().setItemA(1);
         player.inventory().setItemB(10);
         player.equipmentLevels().setPowerBraceletLevel(2);
-        player.inventory().setSubscreenItems(new int[] {3, 8, 0, 0, 0, 0, 0, 0, 0, 0});
+        player.inventory().setSubscreenItems(new int[] {3, 8, hasBombs ? InventoryItem.BOMBS.romValue() : 0, 0, 0, 0, 0, 0, 0, 0});
         player.equipmentLevels().setSwordLevel(1);
         player.vitals().setMaxHearts(14);
         player.vitals().setHealth(112);
+        assertEquals(0, player.ammunition().bombCount());
         game.debugTeleport(new Warp(1, 7, 0x5D, 80, 64, -1));
         game.headlessButton("up", true);
         var rooms = d.roomSession().rooms();
