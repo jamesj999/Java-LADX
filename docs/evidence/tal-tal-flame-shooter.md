@@ -161,12 +161,47 @@ held-shield approach at (135,90) in $1F:$FE.
 | Across the upper passage | Tick 421, (96,39), HP 32 | Tick 421, (96,39), HP 72 |
 
 Ticks count from one at the start of held Up+B. The PyBoy driver prints
-zero-based frame indices. Java reports raw Y velocity $F0 at its first
-recoil observation, while the ROM reports $04 with collision ignore $08.
-The subsequent split and crossing checkpoints agree. Neither run loses
-health during the crossing. The comparison covers the cave approach and
-crossing from separate starting setups. The original-ROM route from $0E
-through the overland detours and frame-by-frame state parity remain unverified.
+zero-based frame indices. Both runs retain their starting health during the
+crossing. The comparison covers the cave approach and crossing from separate
+starting setups. The original-ROM route from $0E through the overland detours
+and frame-by-frame state parity remain unverified.
+
+The reported first-block Y speed difference comes from sampling different
+phases. The ROM shield branch at $03:6EC5–6ECE writes $04 to `hLinkSpeedY`,
+writes $08 to the collision-ignore timer, and advances the projectile state.
+On the next movement tick, $02:44C2 decrements the timer and calls
+`UpdateFinalLinkPosition`, which integrates the stored speed in sixteenths
+of a pixel. The child checks contact before processing its latched state
+and splitting ($15:4DD5–4DF8), so the next tick can refresh the timer.
+
+Java's `FlameShooter.checkContact` emits the same $04 and $08.
+`LinkWriteApplier.applyProjectileResponses` queues the velocity and sets the
+timer. The route's `romSpeedY()` reads `lastRomSpeedY`, which still holds the
+$F0 used by Link movement earlier in the block tick. `LinkDamage.tickRecoil`
+consumes the queued $04 on the next tick and publishes it as the last
+movement speed.
+
+A PyBoy hook at $03:6EC5, immediately before the shield write, read
+$F0 at (135,72) on tick 169. The end-of-tick ROM sample read $04.
+On tick 170 the hook read $04 and timer $07 before the contact restored
+the timer to $08. The ROM Y fraction (`wC11B`) advanced from $00 to $40
+on that tick. The Java exterior replay and staged ROM crossing produced
+the following end-of-tick observations. X held at 135 throughout.
+
+| Held Up+B tick | Y in both runs | Java last movement speed | ROM stored Y speed | Java recoil active / ROM ignore timer |
+| --- | --- | --- | --- | --- |
+| 168 | 73 | $F0 | $F0 | No / $00 |
+| 169 (block) | 72 | $F0 | $04 | Yes / $08 |
+| 170 (split) | 72 | $04 | $04 | Yes / $08 |
+| 171–172 | 72 | $04 | $04 | Yes / $07–$06 |
+| 173–176 | 73 | $04 | $04 | Yes / $05–$02 |
+| 177 | 74 | $04 | $04 | Yes / $01 |
+| 178 | 74 | $04 | $04 | No / $00 |
+
+The recoil motion, first shield contact, and split agree in this window.
+The Java exterior replay and all three `FlameShooterCaveTest` cases passed.
+The staged ROM `cave.py` controls also took damage with the Mirror Shield
+lowered or the level-one shield raised.
 
 | File or input | SHA-256 |
 | --- | --- |
