@@ -199,22 +199,37 @@ from the west, lift the ball again, and carry it back into $1C at y=89.
 | Ball settles below the barrier in $1D | 15830 | 19904 |
 | Ball lifted again on the lower floor of $1D | 18298 | 22085 |
 | Ball carried west into $1C | 18409 | 22241 |
-| Java stopped by card contact in $1C | 18592 | |
-| ROM ball settles north of the barrier in $1C | | 22394 |
+| Java takes card contact and keeps the ball lifted | 18467 | |
+| Java reaches the north throw position | 18507 | |
+| Ball settles north of the barrier in $1C | 18605 | 22394 |
 
 The ledge throw settles at (51,92) in Java and (51,96) in the ROM.
 On the final carry in $1C the ROM walks to (83,79), throws north and
 settles the ball at (83,11), with 2 health and three destroyed pillars.
-The east card is at (104,114) before the ROM starts walking west.
-In Java the east card stays at (104,94) during that approach. From
-(141,89) with 4 health, Link moves west and is knocked back to
-(119,89) with 2 health and the ball still lifted. Waiting 45 or 125
-frames at the entrance produced the same contact checkpoint. Continuing
-with `up 10, b 8, none 90` left the ball on the south floor at
-(119,111) and Link at zero health in both attempts. The Java recording
-ends at the first contact with the ball still held. Another timing or
-clearing the cards before carrying the ball may change the outcome.
-The recordings leave the route into $18 and the fourth pillar unverified.
 
-- Java input SHA-256 `b6c4dfc59876667c7f6313aa297b53362b8f000773e35fbc7b0460f60571c187`
+The east card starts at (104,96) in both runs. The Three-of-a-Kind
+handler at `06:4931` applies movement and background collision before
+dispatching its state. At `06:49AB` and `06:49B7` it draws the duration
+and direction for the next movement interval. Java's traced approach
+selected north (Y speed −12) and reached (104,94), where the wall stopped
+further northward movement. The ROM selected south (Y speed +12) on its
+first interval, reached (104,114) by frame 22240, then selected north and
+stopped at (104,94) by frame 22336. Java also moved the card east in a
+longer wait probe, reaching (107,94) at frame 18601. The observed
+stationary position is consistent with the ROM wall response. The two
+routes reach the room with different random timing, and Java's random
+source uses a fixed scanline input where ROM routine `00:280D` reads
+rLY. These observations leave exact random sequence parity unverified.
+The route extension required no production gameplay edits.
+
+The original Java input waited 125 frames before walking west and ended
+at first contact. The extended replay walks west immediately for 58
+frames from (141,89), takes one hit and reaches (119,89) with the ball
+still lifted. It continues west for 30 frames during post-hit
+invulnerability, then uses `up 10, b 8, none 90`. Link throws from
+(89,79) and finishes with 2 health and three destroyed pillars. The
+recordings end at the successful north throw in $1C.
+
+- Original Java approach input SHA-256 `b6c4dfc59876667c7f6313aa297b53362b8f000773e35fbc7b0460f60571c187`
+- Extended Java input SHA-256 `f45dffcfff291757eeab986623feca0e2410138593ea27e855c15adc8cf7ac96`
 - ROM input SHA-256 `177cfed81566c8d00520362b7f732d6c1dd18ad0c9b5a5753deb622cd6a62af4`

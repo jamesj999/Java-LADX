@@ -27,7 +27,7 @@ final class EaglesTowerRouteTest {
     private static final Pattern CHORD = Pattern.compile("\\+");
 
     @Test
-    void entranceThroughFourthPillarApproach() throws Exception {
+    void entranceThroughFourthPillarNorthThrow() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -66,7 +66,7 @@ final class EaglesTowerRouteTest {
                                     "third-route-block-moved",
                                     "third-route-east-ball" -> 0x14;
                             case "fourth-carry-1d", "fourth-ball-below", "fourth-recovered" -> 0x1D;
-                            case "fourth-carry-1c", "fourth-card-contact" -> 0x1C;
+                            case "fourth-carry-1c", "fourth-card-contact", "fourth-throw-position", "fourth-ball-north" -> 0x1C;
                             case "ball-detour" -> 0x11;
                             case "second-pit-landing" -> 0x06;
                             case "west-first-floor" -> 0x05;
@@ -208,7 +208,11 @@ final class EaglesTowerRouteTest {
                         assertTrue(entities.stream()
                                 .noneMatch(entity -> entity.type() == 0xA7 && entity.x() == 72 && entity.y() == 80));
                     }
-                    case "fourth-carry-1d", "fourth-recovered", "fourth-carry-1c", "fourth-card-contact" -> {
+                    case "fourth-carry-1d",
+                            "fourth-recovered",
+                            "fourth-carry-1c",
+                            "fourth-card-contact",
+                            "fourth-throw-position" -> {
                         assertEquals(expectedRoom, rooms.dungeon().eaglesTower().room());
                         assertEquals(3, rooms.dungeon().eaglesTower().pillars());
                         assertTrue(diagnostics.playerState().vitals().health() > 0);
@@ -216,9 +220,22 @@ final class EaglesTowerRouteTest {
                                 .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
                                         && entity.status() == EntityStatus.LIFTED));
                     }
+                    case "fourth-ball-north" -> {
+                        assertEquals(new EaglesTowerState(0x1C, 89, 11, 3), rooms.dungeon().eaglesTower());
+                        assertEquals(2, diagnostics.playerState().vitals().health());
+                        assertTrue(entities.stream()
+                                .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                        && entity.status() == EntityStatus.ACTIVE
+                                        && entity.x() == 89
+                                        && entity.y() == 11));
+                    }
                     case "fourth-ball-below" -> assertEquals(
                             new EaglesTowerState(0x1D, 51, 92, 3), rooms.dungeon().eaglesTower());
                     default -> {}
+                }
+                if (fields[2].equals("fourth-throw-position")) {
+                    assertEquals(89, diagnostics.link().position().romEntityX());
+                    assertEquals(79, diagnostics.link().position().romEntityY());
                 }
                 if (fields[2].equals("west-exit-blocked")) {
                     assertEquals(20, diagnostics.link().position().romEntityX());

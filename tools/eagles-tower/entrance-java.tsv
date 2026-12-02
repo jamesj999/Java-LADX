@@ -417,5 +417,8 @@ right 35
 b 22 fourth-recovered
 up 6
 left 105 fourth-carry-1c
-none 125
 left 58 fourth-card-contact
+left 30
+up 10 fourth-throw-position
+b 8
+none 90 fourth-ball-north
