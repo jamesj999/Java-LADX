@@ -134,7 +134,7 @@ inputs drove the listed checks after room load. In the input column,
 | $8D (88,80) | B 1, - 80 | Dived at (88,84) and entered $A3 at (88,16). |
 | Side-view $A3 (42,48) | Down 75, Left 200, - 60 | Swam west from $A3 to $A2. |
 | Side-view $A2 (130,92) | Left 180, Up 100, Left 65, Up 130, Right 12, Up 100, - 60 | Climbed the west ladder and entered $86 at (136,26). |
-| $86 (82,42) | Left 2, A 12, - 28, Down 17, Left 18, Up 10, A 12, - 100 | Hooked the chest and pulled to (58,41). Opened it from (40,58). The chest object changed from $A0 to $A1, `wHasDungeonBossKey` became 1 and dialog $89 opened. |
+| $86 (82,42) | Left 2, A 12, - 28, Down 17, Left 18, Up 10, A 12, - 100 | Hooked the chest and pulled to (58,41). Opened it from (40,58). The chest object changed from $A0 to $A1, `wHasDungeonBossKey` became 1 and the pickup dialog opened. |
 | $8B (80,54) | Up 48, - 20 | Reached (80,26) and got locked-door dialog $87 at Slime Eel's north entrance. |
 
 The Nightmare Key is the $86 chest entry in `data/chests/indoors_a.asm`.
@@ -148,3 +148,38 @@ The change uses the ROM bounds at $02:507A–509F and room warp zero,
 preserving Link's X at entry to $A3. The focused Java test starts
 independently in $8D and verifies that B carries Link into $A3 with
 the same X as in PyBoy.
+
+## Connected water-hole route to the Nightmare Key
+
+Each engine ran one continuous controller replay starting at the water-hole
+approach in map `$04`, room `$8D`, with the Hookshot on A, flippers and eight
+hearts. Java started from a room warp to (88,80) and settled for five frames.
+PyBoy redirected the house exit to the same coordinates and settled at (88,84).
+The original ROM was English DX v1.0, MD5
+`07c211479386825042efb4ad31bb525f`. The routes use different swim inputs
+and compare progression, bridge terrain and pickup state at the checkpoints.
+
+| Checkpoint | Original ROM | Java |
+| --- | --- | --- |
+| Dive into `$A3` | Command 2 at (88,16) | Command 2 at (88,16) |
+| Swim west into `$A2` | Command 5 at (124,91) | Command 7 at (132,94) |
+| Climb the west ladder to `$86` | Command 10 at (136,26) | Command 14 at (136,26) |
+| Shoot south from the east ledge | Command 14 leaves `$9D` bridge objects at `$27–$67`, with `$17` still floor | Command 18 produces the same objects |
+| Walk south across the bridge | Command 15 at (119,107) | Command 19 at (119,105) |
+| Open the chest from the south | Command 20 opens it at (40,58) with 64 health units | Command 24 opens it at (41,58) with 48 health units |
+
+The chest object changes from `$A0` to `$A1` at `$22`, the Nightmare Key
+flag changes from 0 to 1 and dialog `$A9` appears in both engines. The
+ROM dialog index comes from `wDialogIndex` at `$C173`.
+
+In Java, firing at the ledge originally let pit suction continue during the
+shot. Link fell before he could use the bridge. The bridge also extended
+past the landing and rewrote the north wall. The ground pass now follows
+the active-Hookshot branch at `$02:7549`. The bridge's stop condition uses
+the vertical collision point from `$15:744E` and `$03:7ACD`, with the
+existing pre-move position still selecting the object to rewrite.
+
+- [ROM controls](../../tools/catfish-maw/nightmare-key-rom-controls.txt) contain 21 commands and 1,454 frames. SHA-256 `be90b5e3d2c798a02ab089950090a4a621c46235374f12aef933446e8e0396b8`.
+- [Java controls](../../java/src/test/resources/catfish-maw/nightmare-key-route.txt) contain 25 commands and 2,206 frames. SHA-256 `b20e4e5ccdef10b96b93cdca0b9387b5f3a11c814e951ddbcd0509d5429c8e35`.
+- [PyBoy replay](../../tools/catfish-maw/nightmare-key.py) takes the local ROM path. Run `python tools/catfish-maw/nightmare-key.py /path/to/azle.gbc` from the project root.
+- The ROM-backed `CatfishMawRouteTest` and `HookshotBridgeRuntimeTest` cover the replay and bridge regression. The separate 1,083-command entrance replay retains the hash recorded above and still ends in `$91`.
