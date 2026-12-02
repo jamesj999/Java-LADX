@@ -107,7 +107,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 - From the D5 entrance, a Java controller replay defeats all four Master
   Stalfos encounters. After the third victory in $84, Link uses Continue and
   crosses the western side-view passage to $81, then enters $80 and collects
-  the Hookshot. [Catfish’s Maw route](evidence/catfish-maw-route.md)
+  the Hookshot. The same replay opens the Nightmare door, lands eight core
+  hits on Slime Eel, collects the heart container, and earns the Wind Marimba
+  in $82. [Catfish’s Maw route](evidence/catfish-maw-route.md#connected-heart-container-and-wind-marimba)
 - From the D6 entrance, Java and the ROM clear the three Wizrobes in $D3,
   open the 50-rupee chest, earn the Powerful Bracelet, and defeat Smasher
   en route to $C3. Java continues through the flying-tile key and the $BB
