@@ -545,3 +545,40 @@ from `java/`. From the repository root, run
 | --- | --- | --- |
 | Rooftop TSV | `68a774a6ae76ac81ca2a055b5858bc56397a13339565c21bc9e1f7e8e89612d8` | `f723fb96481b83b06feed3ec9f28c6cf096d969689aa901dae7c5cde5f680a3d` |
 | Entrance, cards, post-collapse and rooftop TSVs concatenated in order | `6e8ebad834f80fde64df2c76a63f5189449e4818f1a7ab57f147b2048d62799b` | `d32f6aaf4f2918a89a8c83aaa017c7b0e64148d921f511db948992c7e2186cba` |
+
+## Mirror Shield after tower collapse
+
+The Java route follows the card-chest branch through the fourth pillar, then
+follows the existing Continue and crystal recovery inputs. With the Hookshot
+equipped and crystal in state $02, it branches at the west end of $15 before the
+recovery route's `down 170` toward the west stairs. The
+[controller inputs](../../tools/eagles-tower/shield-after-collapse-java.tsv)
+drop through $19 to $0B, cross $0F, and follow the north passage of $10 into $0C
+before taking the stair to $1A. Walking directly to the north passage in $10
+avoids the damage taken when reusing the pre-collapse timing in that room.
+
+| Landmark | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| Fourth pillar and collapse flag in $18 | 24299 | 28528 |
+| Crystal restored to $02 in $08 | 28500 | 31990 |
+| Pit landing at (40,64) in $0B | 29896 | 33199 |
+| Closed chest, stair landing at (104,48) in $1A | 30802 | 14369 (independent shield route) |
+| Hookshot crossing in $1A | 30908 | 14651 (independent shield route) |
+| Shield pickup at (56,58) in $1A | 30955 | 14699 (independent shield route) |
+
+The Java checkpoint verifies shield level 2, the open chest at cell $23,
+room $1A's chest bit and the retained collapse flag and four pillars. Link has
+four health units. The joined replay ends at pickup. The independent Java card
+route still reaches the Organ of Evening Calm.
+
+For the joined ROM probe, concatenate the entrance and cards ROM inputs,
+post-collapse ROM inputs up to the first `down 170` (exclusive), and mirror-shield
+ROM inputs from `down 46` onward. Replay with the card and post-collapse checks.
+The probe matched the pit landing with four pillars and then stayed in $10 at
+the expected chest-arrival checkpoint (frame 34385). The chest and equipment
+landmarks above come from the verified independent ROM pickup.
+
+The joined Java input SHA-256 is
+`76967328507db81e9449688c134d6923a7f90aea9991d9f418c308065427e0a7`.
+Run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`
+from `java/`.

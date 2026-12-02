@@ -46,6 +46,11 @@ final class EaglesTowerRouteTest {
         replay("mirror-shield");
     }
 
+    @Test
+    void collapsedTowerRouteCollectsMirrorShield() throws Exception {
+        replay("shield-after-collapse");
+    }
+
     private static void replay(String branch) throws Exception {
         var directory = Path.of("../tools/eagles-tower");
         var inputs = new ArrayList<>(Files.readAllLines(directory.resolve("entrance-java.tsv")));
@@ -56,7 +61,17 @@ final class EaglesTowerRouteTest {
             }
             inputs.subList(checkpoint + 1, inputs.size()).clear();
         }
-        inputs.addAll(Files.readAllLines(directory.resolve(branch + "-java.tsv")));
+        boolean shieldAfterCollapse = branch.equals("shield-after-collapse");
+        String pillarBranch = shieldAfterCollapse ? "cards" : branch;
+        inputs.addAll(Files.readAllLines(directory.resolve(pillarBranch + "-java.tsv")));
+        if (shieldAfterCollapse) {
+            var recovery = Files.readAllLines(directory.resolve("post-collapse-java.tsv"));
+            // Branch from the west end of $15 before the recovery route heads to $17.
+            int westStairSection = recovery.indexOf("# Reach the west stair through $12 and the $06 pit landing.");
+            int split = westStairSection + recovery.subList(westStairSection, recovery.size()).indexOf("down 170");
+            inputs.addAll(recovery.subList(0, split));
+            inputs.addAll(Files.readAllLines(directory.resolve("shield-after-collapse-java.tsv")));
+        }
         if (branch.equals("cards")) {
             inputs.addAll(Files.readAllLines(directory.resolve("post-collapse-java.tsv")));
             inputs.addAll(Files.readAllLines(directory.resolve("rooftop-java.tsv")));
@@ -228,6 +243,10 @@ final class EaglesTowerRouteTest {
                             2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
                     case "mirror-shield-closed", "mirror-shield-crossed", "mirror-shield-pickup" -> {
                         boolean pickedUp = fields[2].equals("mirror-shield-pickup");
+                        if (shieldAfterCollapse && pickedUp) {
+                            assertEquals(4, rooms.dungeon().eaglesTower().pillars());
+                            assertEquals(4, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
+                        }
                         assertEquals(
                                 pickedUp ? 2 : 1,
                                 diagnostics.playerState().equipmentLevels().shieldLevel());
