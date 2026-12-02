@@ -56,3 +56,74 @@ Against the previous full capture, only the small-key counter differed, for
 56 frames. The integrated bank 03 pickup change checks that dropped keys
 are on the ground before collection. The route controls and reproduction
 commands are in [the Slime Key record](pothole-field-slime-key.md).
+
+## Fresh Ballad route on develop `820607a0`
+
+The [fresh controller suffix](../../tools/key-cavern/fresh-ballad-ghost-d5-java.tsv)
+starts at the settled [Manbo’s Pond handoff](fresh-ballad-manbos-mambo.md).
+Link equips the earned level-one Bracelet and heads south. Ghost actor
+`$D4` appears on the first crossing into `$55`, then follows Link through
+Ukuku Prairie and Toronbo Shores. Link approaches the abandoned house from
+`$E6`, enters, advances the tour and uses Mambo to reach the grave from
+the south. The farewell plays and the actor disappears.
+
+After burial, the recording follows the eastern route through `$25–$29`
+and `$3B–$9B`. The first attempt to take the Java water route via `$AB`
+is knocked back into `$9B`. The westbound alternative reaches dry ground
+using the stairs, where enemy damage leads to Game Over. Continue returns
+Link to Manbo’s Pond. A second eastern attempt ends in Game Over in
+`$25`. The recording uses Continue again, crosses Ukuku Prairie and joins
+the verified `$99–$D8` approach. Link reaches the dry `$D8` steps, swims
+out to `$D9`, dives through both tunnel rooms and enters Catfish’s Maw
+with 28 health. The ghost stays absent through both Continues and the
+doorway opens. No gameplay code change was required.
+
+| Zero-based Java frame | Observation |
+| ---: | --- |
+| 487,534 | Settled pond handoff in `$45` at (56,96). |
+| 487,932 | First `$55` frame at (89,15). The ghost actor is present at the settled checkpoint. |
+| 503,457 | The ghost asks Link to enter its house in `$F6`. |
+| 503,959 / 504,983 | House entry at (80,124), then return to `$F6` after the grave request. |
+| 507,896 / 508,143 | Grave farewell opens and closes in `$64` at (56,121). The ghost is gone at the settled checkpoint. |
+| 515,588 | First arrival at the `$9B` landing on the eastern route. |
+| 517,436 / 520,826 | Continue returns Link to Manbo’s Pond after each Game Over. |
+| 529,918 | Dry `$D8` steps at (88,94). |
+| 530,395 / 530,883 | First frames in `$11:$C0` and `$11:$C1`. |
+| 531,341 | Surface inside the `$D9` enclosure at (72,96). |
+| 531,580 / 531,671 | D5 entry at (80,124), then the dungeon title dialog. |
+
+The existing staged PyBoy house-to-D5 comparison reproduced the checkpoint
+output hash above. A separate extension of the staged
+[Manbo probe](../../tools/anglers-tunnel/manbo.py) read `$DB79 = 1` at the
+pond and observed actor `$D4` after crossing south into `$55`. It used
+the staged Surf Harp starting room and prior inventory from that probe,
+while the staged escort comparison starts outside the house at `$F6`.
+Together they check the activation seam, house and grave state changes,
+and the D5 entrance. The Java route starts from a fresh file, with normal
+input throughout. Its capture verifies the ghost’s appearance and
+departure, dialog and room checkpoints, and the accessible D5 doorway.
+The direct checks of indoor status bits and quest bytes are from the
+staged ROM reference. D5 interior play and audiovisual parity were outside
+scope.
+
+Append the suffix to the same full pond input used for the preceding
+capture. Use a local ROM and output directory.
+
+```sh
+cat "$pond_route" tools/key-cavern/fresh-ballad-ghost-d5-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+/tmp/ladx-dungeon-py312/bin/python tools/ghost-escort/checkpoints.py "$ROM"
+```
+
+Stock `OpeningRouteCapture` completed 6,178 checkpoints across 531,689
+frames. Its first 487,535 trace rows match the prior pond capture byte
+for byte. The entire trace also matches the exploratory controller
+recording after the timed attempts were converted to fixed input holds.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Pond stock trace prefix | `1d86e1a303cd4b3bd2e223c6948d7c6c3323fc89f277f92f25e14b6760d002ad` |
+| Ghost escort and D5 input suffix | `94b6e68f5db25fb106c018d449b5d1f277bac60777d1e81b543354aed7e6e9d9` |
+| Full controller input | `c82509fcfe79dc823fb5f09841f54e8bf8327c0447f408c359d8bccc55b480c3` |
+| Full stock Java frame trace | `6f7ce8048403c7b57d006c7a833e696d536927b03b2e8178b48e1200ccd12a14` |
