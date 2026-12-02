@@ -186,3 +186,123 @@ none 59 switch-room
 right 56
 down 58
 down+a 18 crystal-hit
+
+# Return via the north passage and the stairs in $03.
+none 60
+left 45
+up 100
+none 45 north-passage
+up 71
+left 35
+none 52 return-stairs-room
+left 78
+up 30
+none 85 return-upstairs
+down 54
+left 46
+down 65
+none 55 parked-ball
+down 170
+up 10
+right 6
+none 2
+b 24 recovered-ball
+left 55
+none 55 carry-second-room
+
+# Carry around the east fence via $11 and throw south from the northwest alcove.
+left 12
+up 40
+right 40
+up 120
+none 55
+up 23
+none 55 ball-detour
+up 59
+left 84
+left 33
+down 135
+none 55
+b 8
+none 130 ball-over-fence
+
+
+# Equip the Feather, descend through the pit and take the western stair route.
+start 4
+none 55
+down 1
+none 8
+down 1
+none 8
+right 1
+none 8
+a 4
+none 8
+start 4
+none 55
+right 3
+up 65
+none 55
+up 55
+right 85
+down 55
+none 55
+down 8
+down+a 30
+down 50
+left 70
+none 100 second-pit-landing
+none 50
+left+a 9
+up 20
+none 6
+left+a 12
+up 21
+none 6
+up 6
+left 105
+none 56 west-first-floor
+left 61
+down 90
+none 56
+down 8
+right 33
+up 35
+none 86 west-stairs
+
+# Enter $13 through the revolving door and shield against its tile wave.
+left 40
+up 105
+none 56
+down+a 27
+left 40
+up+a 24
+up 100
+none 56
+start 4
+none 76
+up 1
+none 10
+up 1
+none 10
+a 4
+none 8
+start 4
+none 55
+right 62
+left 2
+a 1450 tiles-cleared
+up 24
+right 55
+none 55 west-second-room
+
+# Retrieve the ball from the west floor and throw it north at the pillar.
+right 44
+down 21
+none 2
+b 20 ball-on-pillar-side
+right 33
+up 3
+none 3
+b 8
+none 450 second-pillar

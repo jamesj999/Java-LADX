@@ -59,6 +59,11 @@ def replay(game):
             "unlocked-door": 0x0C, "stairs": 0x1A, "ball-room": 0x16,
             "lift": 0x16, "carry": 0x1A, "return": 0x16, "throw": 0x16,
             "ball-across": 0x15, "pit-landing": 0x07, "switch-room": 0x08, "crystal-hit": 0x08,
+            "north-passage": 0x04, "return-stairs-room": 0x03, "return-upstairs": 0x12,
+            "parked-ball": 0x15, "recovered-ball": 0x15, "carry-second-room": 0x14,
+            "ball-detour": 0x11, "ball-over-fence": 0x14, "second-pit-landing": 0x06,
+            "west-first-floor": 0x05, "west-stairs": 0x17, "tiles-cleared": 0x13,
+            "west-second-room": 0x14, "ball-on-pillar-side": 0x14, "second-pillar": 0x14,
             "west-gate": 0x15, "first-pillar": 0x15, "west-exit-blocked": 0x15,
         }[label], (frame, label, hex(room))
         if label == "small-key":
@@ -79,6 +84,25 @@ def replay(game):
             assert ("0x66", 72, 96, 5) in entities
             assert memory[0xD6FB] == (2 if label == "crystal-hit" else 0)
             assert memory[0xDB72] == 1
+        if label in {"crystal-hit", "north-passage", "return-stairs-room", "return-upstairs", "parked-ball"}:
+            assert list(memory[0xDB6F:0xDB73]) == [0x15, 38, 104, 1]
+            assert memory[0xD6FB] == 2
+        if label == "parked-ball":
+            assert ("0xa8", 38, 104, 5) in entities
+        if label in {"recovered-ball", "carry-second-room", "ball-detour", "ball-on-pillar-side"}:
+            assert memory[0xDB6F] == room and memory[0xDB72] == 1
+            assert any(kind == "0xa8" and status == 7 for kind, _, _, status in entities)
+        if label in {"ball-over-fence", "second-pit-landing", "west-first-floor", "west-stairs",
+                     "tiles-cleared", "west-second-room"}:
+            assert list(memory[0xDB6F:0xDB73]) == [0x14, 55, 113, 1]
+        if label == "second-pit-landing":
+            assert (memory[0xFF98], memory[0xFF99]) == (120, 112)
+        if label == "tiles-cleared":
+            assert memory[0xD75A] == 0x0B
+        if label == "second-pillar":
+            assert list(memory[0xDB6F:0xDB73]) == [0x14, 88, 113, 2]
+            assert memory[0xDA14] & 0x20 and memory[0xDA15] & 0x20
+            assert ("0xa7", 88, 64, 5) not in entities
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 

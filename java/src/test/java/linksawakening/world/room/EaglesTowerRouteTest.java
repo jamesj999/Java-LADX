@@ -26,7 +26,7 @@ final class EaglesTowerRouteTest {
     private static final Pattern CHORD = Pattern.compile("\\+");
 
     @Test
-    void entranceToFirstFloorCrystal() throws Exception {
+    void entranceToSecondPillar() throws Exception {
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -51,6 +51,20 @@ final class EaglesTowerRouteTest {
                             case "west-gate", "first-pillar", "west-exit-blocked", "ball-across" -> 0x15;
                             case "pit-landing" -> 0x07;
                             case "switch-room", "crystal-hit" -> 0x08;
+                            case "north-passage" -> 0x04;
+                            case "return-stairs-room" -> 0x03;
+                            case "return-upstairs" -> 0x12;
+                            case "parked-ball", "recovered-ball" -> 0x15;
+                            case "carry-second-room",
+                                    "ball-over-fence",
+                                    "west-second-room",
+                                    "ball-on-pillar-side",
+                                    "second-pillar" -> 0x14;
+                            case "ball-detour" -> 0x11;
+                            case "second-pit-landing" -> 0x06;
+                            case "west-first-floor" -> 0x05;
+                            case "west-stairs" -> 0x17;
+                            case "tiles-cleared" -> 0x13;
                             case "ball-room", "lift", "return", "gate-intact" -> 0x16;
                             default -> throw new IllegalArgumentException(line);
                         };
@@ -79,8 +93,11 @@ final class EaglesTowerRouteTest {
                         assertTrue(
                                 entities.stream().anyMatch(entity -> entity.type() == ENTITY_MOVING_BLOCK_LEFT_BOTTOM));
                     }
-                    case "ball-across" -> {
+                    case "ball-across", "parked-ball" -> {
                         assertParkedBall(rooms);
+                        if (fields[2].equals("parked-ball")) {
+                            assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                        }
                         assertTrue(entities.stream()
                                 .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
                                         && entity.status() == EntityStatus.ACTIVE
@@ -102,6 +119,46 @@ final class EaglesTowerRouteTest {
                         assertEquals(
                                 fields[2].equals("crystal-hit") ? 2 : 0,
                                 RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                    }
+                    case "north-passage", "return-stairs-room", "return-upstairs" -> {
+                        assertParkedBall(rooms);
+                        assertEquals(2, RoomDebugFixture.of(rooms).entitySwitchBlocksStateForTest());
+                    }
+                    case "recovered-ball", "carry-second-room", "ball-detour", "ball-on-pillar-side" -> {
+                        assertEquals(expectedRoom, rooms.dungeon().eaglesTower().room(), line);
+                        assertEquals(1, rooms.dungeon().eaglesTower().pillars(), line);
+                        assertTrue(
+                                entities.stream()
+                                        .anyMatch(entity -> entity.type() == ENTITY_WRECKING_BALL
+                                                && entity.status() == EntityStatus.LIFTED),
+                                line);
+                    }
+                    case "ball-over-fence",
+                            "second-pit-landing",
+                            "west-first-floor",
+                            "west-stairs",
+                            "tiles-cleared",
+                            "west-second-room" -> {
+                        assertEquals(
+                                new EaglesTowerState(0x14, 55, 111, 1),
+                                rooms.dungeon().eaglesTower(),
+                                line);
+                        if (fields[2].equals("second-pit-landing")) {
+                            assertEquals(120, diagnostics.link().position().romEntityX());
+                            assertEquals(112, diagnostics.link().position().romEntityY());
+                        }
+                        if (fields[2].equals("tiles-cleared")) {
+                            assertEquals(0x0B, RoomNavigationFixture.objectAt(rooms, 0x49));
+                        }
+                    }
+                    case "second-pillar" -> {
+                        assertEquals(
+                                new EaglesTowerState(0x14, 87, 111, 2),
+                                rooms.dungeon().eaglesTower());
+                        var status = rooms.dungeon().indoorBRoomStatusSnapshot();
+                        assertEquals(0x20, status[0x14] & 0x20);
+                        assertEquals(0x20, status[0x15] & 0x20);
+                        assertTrue(entities.stream().noneMatch(entity -> entity.type() == 0xA7));
                     }
                     default -> {}
                 }

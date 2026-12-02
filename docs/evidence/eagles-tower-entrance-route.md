@@ -1,4 +1,4 @@
-# Eagle’s Tower entrance to the first-floor crystal
+# Eagle’s Tower entrance through the second pillar
 
 Both replays start at the production D7 entrance, map $06 room $0E at
 (80,124). The initial inventory includes the previous six instrument flags,
@@ -44,9 +44,7 @@ Link recovered the ball after the first pillar in both runs. Both stopped
 at (20,80) with the ball lifted and the raised crystal block $DC at cell
 $51 obstructing the west approach to $14. A separate Java attempt to
 approach the crystal in $1A from the north stopped at (135,64), short of
-the switch at (136,112). The Mirror Shield, the other three pillars and tower collapse remain outside
-the connected replay. The
-existing staged last-pillar and save/reopen tests still pass.
+the switch at (136,112). The existing staged last-pillar and save/reopen tests also passed at this milestone.
 
 Reproduce from the repository root with
 `/tmp/ladx-dungeon-py312/bin/python tools/eagles-tower/entrance.py --rom /path/to/azle.gbc`.
@@ -76,9 +74,8 @@ after the existing entrance setup.
 | 11,974 | `$08` | A downward sword strike changed `wSwitchBlocksState` from 0 to 2. The ball still belonged to room `$15` at (38,104), and the pillar count was one. |
 
 The state change matches the XOR at bank `00:1EF5`. The same PyBoy command
-above checks all four milestones. Extended input SHA-256
+above checks all four milestones. Input SHA-256 through the ROM crystal strike
 `f85bd3c8ccc2f2720771eb3c0527ac724d05ba7fe770b9ba62fd0b9dc6752897`.
-The return to the ball and second pillar remain unverified.
 
 The extended Java replay continues in the same session from frame 6,607.
 It uses Java-specific timings to line up the same throw and approach the
@@ -92,5 +89,53 @@ switch from the north. No engine change was needed.
 | 7,560 | `$08` | Link struck downward from the pit approach and the switch state became `$02`. The ball remained in `$15` at (38,104) with one destroyed pillar. |
 
 From `java/`, run `./gradlew test --tests '*EaglesTowerRouteTest' -Pla.rom=/path/to/azle.gbc`.
-Extended Java input SHA-256
+Java input SHA-256 through the crystal strike
 `bb02eabb4c5c44b8782f5a3c755cafbda0b417c585adf009dbc5509fe17c4c4e`.
+
+## Return to the ball and break the pillar in $14
+
+The [Java inputs](../../tools/eagles-tower/entrance-java.tsv) and
+[ROM inputs](../../tools/eagles-tower/entrance-rom.tsv) continue from the
+crystal strike in the same session. Link goes north to $04, west to $03
+and up the stairs to $12. From there he goes south into $15, pushes the
+block near the west passage, lifts the parked ball with the Bracelet and
+carries it west into $14. The crystal remains in state $02 throughout the
+return.
+
+Link carries the ball around the east fence via $11 and throws it south
+from the northwest alcove in $14. He returns around the east side, uses
+Roc's Feather to cross the spikes and drops through the pit into $06.
+He crosses west to $05, takes the stairs in $09, and pushes through the
+revolving door from $17 into $13. He holds the shield through the flying
+tile wave, enters $14 from the west, lifts the ball again and throws it
+north at the pillar from nearly the same position in both runs.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| North passage to $04 | 7810 | 12165 |
+| Stairs in $03 lead back up to $12 | 8161 | 12516 |
+| Ball still parked at (38,104) on return to $15 | 8381 | 12737 |
+| Ball lifted in $15 | 8593 | 12949 |
+| Ball carried into $14 | 8703 | 13059 |
+| Ball thrown onto the west floor of $14 | 9552 | 13761 |
+| Link lands in $06 at (120,112) | 10340 | 14519 |
+| West stairs lead to $17 | 11000 | 15179 |
+| Tile wave clears and east door opens in $13 | 13135 | 17314 |
+| Ball lifted on the pillar side in $14 | 13356 | 17535 |
+| Second pillar destroyed in $14 | 13853 | 18032 |
+
+Both runs verify the pillar count of two, the $20 room-status bit for
+both $14 and $15, and the removal of the intact pillar at (88,64).
+Java threw north from (87,106) and finished with the ball at (87,111).
+The ROM threw from (88,105) and finished with the ball at (88,113).
+The earlier throw across the fence settled at (55,111) in Java and
+(55,113) in the ROM. Java lost 15 health units while shielding in $13.
+The ROM completed the wave without damage. The recordings establish
+route and puzzle milestones. Exact collision, damage and timing parity
+remain unverified.
+
+The route required no production engine edits. The Mirror Shield, later
+pillars and tower collapse are outside this replay.
+
+- Full Java input SHA-256 `eb344373240375ec0e8ea0243c66030b649b7720c53ab8618654338f12e87456`
+- Full ROM input SHA-256 `4ec1d205ef2ecbe8c968c0b7ff0f1b778a6a6afdedb2ca6afae29dcbe2fc0af9`
