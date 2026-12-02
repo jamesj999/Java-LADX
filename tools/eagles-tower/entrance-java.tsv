@@ -355,3 +355,67 @@ up 11
 none 3
 b 8
 none 240 third-pillar
+
+# Fourth pillar approach: recover the ball and check the east card contact.
+left 14
+down+a 22
+none 14
+down 8
+b 22
+down 76
+none 65 fourth-carry-1d
+left 25
+down 28
+b 8
+none 90 fourth-ball-below
+up 30
+right 20
+up 105
+none 15
+up 5
+left 33
+up+a 42
+up 75
+none 55
+right 58
+up 20
+none 115
+up 64
+left 115
+none 55
+left 139
+up 20
+left 75
+none 55
+left 53
+down 90
+none 56
+down 8
+right 37
+up 35
+none 86
+down 86
+left 16
+down 90
+none 55
+down 31
+right+a 62
+none 55
+up 18
+right 70
+none 55
+right 37
+down 8
+right+a 38
+down 15
+right 110
+none 55
+up 14
+right 80
+none 55
+right 35
+b 22 fourth-recovered
+up 6
+left 105 fourth-carry-1c
+none 125
+left 58 fourth-card-contact

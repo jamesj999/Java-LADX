@@ -68,6 +68,8 @@ def replay(game):
             "third-route-lift": 0x14, "third-route-block-moved": 0x14,
             "third-route-east-ball": 0x14, "third-route-return-to-15": 0x15,
             "third-route-carry-19": 0x19, "third-route-south-ball": 0x19, "third-pillar": 0x19,
+            "fourth-carry-1d": 0x1D, "fourth-ball-below": 0x1D, "fourth-recovered": 0x1D,
+            "fourth-carry-1c": 0x1C, "fourth-ball-north": 0x1C,
         }[label], (frame, label, hex(room))
         if label == "small-key":
             assert memory[0xDBD0] == 1
@@ -121,6 +123,15 @@ def replay(game):
             assert memory[0xDB72] == 3 and memory[0xDB5A] > 0
             assert all(memory[0xDA00 + destroyed] & 0x20 for destroyed in (0x14, 0x15, 0x19))
             assert ("0xa7", 72, 80, 5) not in entities
+        if label.startswith("fourth-"):
+            assert memory[0xDB72] == 3 and memory[0xDB5A] == 2
+            assert memory[0xDB6F] == room
+        if label in {"fourth-carry-1d", "fourth-recovered", "fourth-carry-1c"}:
+            assert any(kind == "0xa8" and status == 7 for kind, _, _, status in entities)
+        if label == "fourth-ball-below":
+            assert ("0xa8", 51, 96, 5) in entities
+        if label == "fourth-ball-north":
+            assert ("0xa8", 83, 11, 5) in entities
         print(frame, label, f"{room:02X}", memory[0xFF98], memory[0xFF99],
               list(memory[0xDB6F:0xDB73]), entities)
 

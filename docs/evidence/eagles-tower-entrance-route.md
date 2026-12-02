@@ -179,3 +179,42 @@ damage and timing parity and the remaining tower route were outside this check.
 
 - Java input SHA-256 `3f71045106023b6e3cd6bf50be82971aa80cad3260f5cf507e95109a8a762721`
 - ROM input SHA-256 `a885491ab11ded58f5c2b444a15cc7b98fc0f9d1131dc806dc67791fbdf49486`
+
+## Fourth pillar approach in $1D and $1C
+
+Both inputs continue from the third-pillar checkpoint. The English DX v1.0
+recording uses the supplied retrieval sequence and reaches $1D at (73,39)
+with 2 health. Java starts the retrieval at (88,81), so its recording
+aligns with the ball before jumping and lifting. Both throw south from
+(52,64), then leave the ball on the lower floor of $1D.
+
+The detour goes back through $19 and $15, drops to $07, and goes west
+through $06 and $05 to the stairs in $09. From $17 it passes through
+the Hinox room $1B and the card room $1C. Both runs then enter $1D
+from the west, lift the ball again, and carry it back into $1C at y=89.
+
+| Checkpoint | Java frame | English DX v1.0 frame |
+| --- | ---: | ---: |
+| First arrival in $1D with the ball lifted | 15679 | 19753 |
+| Ball settles below the barrier in $1D | 15830 | 19904 |
+| Ball lifted again on the lower floor of $1D | 18298 | 22085 |
+| Ball carried west into $1C | 18409 | 22241 |
+| Java stopped by card contact in $1C | 18592 | |
+| ROM ball settles north of the barrier in $1C | | 22394 |
+
+The ledge throw settles at (51,92) in Java and (51,96) in the ROM.
+On the final carry in $1C the ROM walks to (83,79), throws north and
+settles the ball at (83,11), with 2 health and three destroyed pillars.
+The east card is at (104,114) before the ROM starts walking west.
+In Java the east card stays at (104,94) during that approach. From
+(141,89) with 4 health, Link moves west and is knocked back to
+(119,89) with 2 health and the ball still lifted. Waiting 45 or 125
+frames at the entrance produced the same contact checkpoint. Continuing
+with `up 10, b 8, none 90` left the ball on the south floor at
+(119,111) and Link at zero health in both attempts. The Java recording
+ends at the first contact with the ball still held. Another timing or
+clearing the cards before carrying the ball may change the outcome.
+The recordings leave the route into $18 and the fourth pillar unverified.
+
+- Java input SHA-256 `b6c4dfc59876667c7f6313aa297b53362b8f000773e35fbc7b0460f60571c187`
+- ROM input SHA-256 `177cfed81566c8d00520362b7f732d6c1dd18ad0c9b5a5753deb622cd6a62af4`
