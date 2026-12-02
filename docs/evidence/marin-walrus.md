@@ -161,4 +161,6 @@ state-change rows. Both cases in `MarinJourneyRomTest` passed.
 
 ## Coverage limits
 
-The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The walrus comparisons cover dialogs and progression states. The fresh Java replay ends at the first desert room.
+The walrus sequence reproduces the song, dance, splash, dialogs and exit. Sleep bubbles, the airborne shadow, bunny hops, post-clear walrus encounters and special follower reactions are outside this route. The walrus comparisons cover dialogs and progression states. The escort capture ends at the first desert room. The
+[fresh Angler Key route](angler-key-waterfall.md#fresh-java-route-from-the-walrus-to-the-angler-key)
+continues from that checkpoint.
