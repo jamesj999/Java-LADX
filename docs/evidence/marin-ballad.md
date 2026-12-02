@@ -54,3 +54,51 @@ and state-trace SHA-256 was `1e2a408a6f06f19e442f2ba5363c30a70b203c4bc55124e3a1f
 The route and total duration matched the earlier Kanalet recording. The first
 different trace row was frame 133,584 inside room $10:$A6. All map and room
 transitions occurred on the same frames.
+
+## Fresh Java route from the Dream Shrine
+
+From develop at `8d0fda40`, append the
+[187 controller segments](../../tools/key-cavern/fresh-marin-ballad-java.tsv)
+to the full [fresh Dream Shrine recording](dream-shrine.md#fresh-file-ocarina-and-return-to-mabe).
+The handoff is outside the shrine in overworld `$83` at (40,66), with the
+earned Ocarina in backpack slot 6 (zero-based) and the song mask clear.
+
+Link recruits Marin in `$F5` and takes the upper beach back west. After
+Game Over in `$C3`, Continue returns him to the shrine exterior with both
+the Ocarina and Marin. He crosses Ukuku Prairie and takes the tunnel into
+Animal Village, then approaches the walrus from `$FC`. After the splash
+and the bunny's call, Marin leaves the party. Link walks back to `$DC`
+and speaks to her from (88,76). The route ends after her final lesson
+dialog closes.
+
+```sh
+cat "$out/java-dream-ocarina.tsv" tools/key-cavern/fresh-marin-ballad-java.tsv \
+  > "$out/java-marin-ballad.tsv"
+(cd java && ./gradlew captureOpeningRoute -PopeningAllowContinue=true \
+  -PopeningRoute="$out/java-marin-ballad.tsv" -PopeningOutput="$out/java-marin-ballad")
+```
+
+| Checkpoint | Observation |
+| ---: | --- |
+| 3953 | Outside the Dream Shrine with item `$09` and song mask `$00`. |
+| 4001 | The beach conversation returns to `$F5` with dialog `$01F` and the follower flag set. |
+| 4036 | Continue returns Link to `$83` with 40 health and Marin following. |
+| 4123 | Room `$FD` has status `$A0`. Marin's village flag is set and the follower flag is clear. |
+| 4129 | Marin is in `$DC` at (88,64). |
+| 4136–4140 | The lesson opens `$004`, then presents `$016` and `$013`. The song mask changes from `$00` to `$04`, with song index 0 and the Ocarina still in slot 6. |
+
+Read-only diagnostics checked inventory, song selection and the Marin and
+walrus progression fields during a separate replay of these same inputs.
+The original-ROM evidence above covers the staged lesson.
+
+The stock Java capture completed 4,140 checkpoints in 287,917 frames and
+ended in `$DC` at (88,76) with 36 health. Its first 254,787 frame rows
+matched the verified Dream Shrine trace byte for byte.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Dream Shrine input through the handoff | `aff9d8daccfcb7e6e9fc4d1fb6974ccb07b6a4413bb42d26a3d070511494760f` |
+| Dream Shrine trace through the handoff | `14167daca8ee37815a796720c62a5795afeefca88e8b128ec137f1aa17c75921` |
+| Ballad suffix | `6860b47513ff50395c5d22cf07723f2ffbe528bf31120a353b668439bbd943b8` |
+| Full controller input | `74e157963570e395124ec24a0f587cdfa8557bec3fbf2111bb66c6801d75b57d` |
+| Full Java frame trace | `f681f86cd3846f69c26991d8c1c4f6e196c5433eb52258eab637bdf1126d51e6` |
