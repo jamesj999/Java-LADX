@@ -277,7 +277,7 @@ covered by the separate [entrance checks](tal-tal-flame-shooter.md#paid-frogs-so
 
 | SHA-256 scope | Digest |
 | --- | --- |
-| Java executable route source | `dd894f6b417a7780c74de7fe3985bb8e469abced0a1f6205976585f043ab6f51` |
+| Minimal Java executable route source at `c802678f` | `dd894f6b417a7780c74de7fe3985bb8e469abced0a1f6205976585f043ab6f51` |
 | PyBoy probe transcript | `aec8daf1ee30d89fa74033d4b6600bc622c91e8791dd8e7f1b2231877e010848` |
 | English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
 
@@ -287,4 +287,76 @@ From `java/` with the ROM configured, run the focused checks.
 ./gradlew test --tests '*SignpostMamuRouteTest' --tests '*MamuLessonTest' \
   --tests '*TurtleRockEntranceTest' \
   --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent'
+```
+
+### Post-D7 equipment branch through the mountain caves
+
+The expanded Signpost replay shares the fourteen clues, the 300-rupee
+lesson, and the route to the B7 crystal with the minimal branch. Its
+initial setup adds the level-one sword, ten Bombs, Pegasus Boots, and
+the Mirror Shield to the four maze items. The Bracelet and Ocarina
+keep their original menu slots. The fixture starts with nine full hearts,
+the existing debug-start Flippers, 300 rupees and Marin’s Ballad. Mamu’s
+lesson still debits all 300 rupees and changes the song mask from $04
+to $05, with Frog’s Song selected. The route retains that selection
+through the last checkpoint.
+
+After the initial placement at the first sign, the Java branches advance
+by controller inputs. The expanded branch equips the sword in the
+inventory, cuts B7 cell $25 from $DD to $0D, pushes the east and south
+blocks and takes the stairs into $B8. It crosses into $B9, takes the
+stairs into $BA, and continues east to $BB. Link re-equips the Feather,
+jumps diagonally onto the far lip of the pit and walks out to overworld
+$18 at (104,18). The minimal branch keeps its intact-crystal and
+blocked-jump checks.
+
+The BB exit lands on an enclosed eastern shelf. From Y=58, held Right
+ends at X=108 beside the $C8 column and held Left ends at X=68 against
+the cliff. Held Down stops at Y=64. The ROM probe reproduced these limits.
+A Feather jump from the shelf and a staged ROM Boots-and-Feather attempt
+also stayed on the shelf. A bounded ROM search from BB's west entrance
+using directions and Feather jumps did not reach BC, whose alternate
+exit would land east of the $C8 column. Backtracking via the B6 door
+and the $26 ladder reached $16, where the west seam stopped Link at
+(20,104) against $C8. PyBoy reproduced that stop, including after a bomb
+and a Feather jump. The $17 north seam also reached $07's lower ledge,
+where upward travel at X=104 and X=120 stopped at Y=106, below the
+entrance to the proven westbound cave.
+
+The connected Signpost replay therefore ends on the $18 shelf. The
+existing Eagle’s Tower exterior route still reaches the western approach
+and sleeping head. The paid-song entrance test and separate ROM head
+probe still reach $07:$5D. A continuous Signpost-to-western-mountains
+and D8 connection remains open.
+
+The [PyBoy cave driver](../../tools/flame-shooter/post-d7-cave.py)
+stages $17 at (56,64) with a level-one sword and Feather, then runs
+continuously by controller. It compares the crystal mutation, cave room
+order, BB pit exit, and $18 shelf limits. The B9 alignment and the BB jump
+setup use engine-specific inputs. The staged ROM flame driver reproduced
+the shield block, crossing to (96,39), and exit to $03 at (72,80).
+The separate ROM head driver cleared the head on tick 1768 with 24 health
+and entered D8. The separate staged $13 driver opened the bombable
+entrance and reached $1F:$FE, then stopped at its exact X=135 assertion
+with X=134 and Y=90. The staged runs do not measure continuous route or
+frame parity.
+
+| SHA-256 scope | Digest |
+| --- | --- |
+| Java Signpost replay source | `023ef605e933702b13cd11037dc64bfe6fa3ad5011cdf1f6b28877e158f12351` |
+| PyBoy $17 through $18 driver | `550afb6fff919853cdc18a07dd881a8ae58e878d2ee625762e34ad58aedfda3a` |
+| PyBoy staged flame driver | `51dfa82a7fe1cffe83d32658e03549a47e776357bbedf46f6ac350987a5b27b2` |
+| PyBoy staged head driver | `9ab6a47b0f656cccb97e23b73b63ed27c697c46bbf7676b5ddc952670b0d9374` |
+| English DX v1.0 ROM | `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60` |
+
+With the ROM configured, the focused Java suite ran nine checks.
+
+```sh
+# From java/
+./gradlew test --tests '*SignpostMamuRouteTest' --tests '*MamuLessonTest' \
+  --tests '*TurtleRockEntranceTest' --tests '*FlameShooterCaveTest' \
+  --tests '*EaglesTowerRouteTest.exteriorUnlockThroughEarnedRewardsAndLadderDescent'
+
+# From the project root
+/tmp/ladx-dungeon-py312/bin/python tools/flame-shooter/post-d7-cave.py /path/to/azle.gbc
 ```

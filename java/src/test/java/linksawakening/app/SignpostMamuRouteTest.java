@@ -14,6 +14,15 @@ import org.junit.jupiter.api.Test;
 final class SignpostMamuRouteTest {
     @Test
     void carryFrogsSongFromSignpostMazeToTalTalMountain() throws Exception {
+        replay(false);
+    }
+
+    @Test
+    void carryFrogsSongThroughMountainCavesWithPostTowerEquipment() throws Exception {
+        replay(true);
+    }
+
+    private static void replay(boolean postTower) throws Exception {
         var h = TradeSequenceHarness.start();
         try (var game = h.game) {
             var player = h.d().playerState();
@@ -25,6 +34,20 @@ final class SignpostMamuRouteTest {
             player.equipmentLevels().setPowerBraceletLevel(1);
             player.progression().setOcarinaSongFlags(4);
             player.wallet().setRupees(300);
+            if (postTower) {
+                // Keep the Bracelet and Ocarina in the first two cursor slots.
+                for (var item : new InventoryItem[] {
+                    InventoryItem.SWORD, InventoryItem.BOMBS, InventoryItem.PEGASUS_BOOTS, InventoryItem.SHIELD
+                }) {
+                    player.inventory().giveInventoryItem(item.romValue());
+                }
+                player.equipmentLevels().setSwordLevel(1);
+                player.equipmentLevels().setShieldLevel(2);
+                player.ammunition().setBombCount(10);
+                assertTrue(player.progression().hasFlippers());
+                player.vitals().setMaxHearts(9);
+                player.vitals().setHealth(72);
+            }
             // Start at the first sign with the traversal items already collected.
             game.debugTeleport(new Warp(0, 0, 0xC4, 88, 122, -1));
             walk(h, "up", 2);
@@ -174,7 +197,12 @@ final class SignpostMamuRouteTest {
             h.frames(300);
             assertFalse(session.transitions().ocarinaPlaying());
 
-            travelFromLessonToMountainCrystal(h);
+            travelFromLessonToMountainCrystal(h, postTower);
+            if (postTower) {
+                crossMountainCaves(h);
+            } else {
+                verifyCrystalStopsFeatherJump(h);
+            }
             assertEquals(5, player.progression().ocarinaSongFlags());
             assertEquals(2, player.progression().selectedSongIndex());
             assertEquals(0, player.wallet().rupees());
@@ -182,7 +210,7 @@ final class SignpostMamuRouteTest {
         }
     }
 
-    private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h) {
+    private static void travelFromLessonToMountainCrystal(TradeSequenceHarness h, boolean postTower) {
         var game = h.game;
         var session = h.d().roomSession();
         var player = h.d().playerState();
@@ -316,6 +344,7 @@ final class SignpostMamuRouteTest {
         walk(h, "right", 145);
         h.frames(65);
         assertEquals(0xB7, session.rooms().currentRoomId());
+        if (postTower) equip(h, InventoryItem.SWORD, "a", "left", "down");
         x(h, 40);
         walk(h, "up", 60);
         walk(h, "right", 45);
@@ -323,11 +352,94 @@ final class SignpostMamuRouteTest {
         y(h, 42);
         walk(h, "right", 5);
         assertCrystalIntact(h);
+    }
+
+    private static void verifyCrystalStopsFeatherJump(TradeSequenceHarness h) {
         // The crystal at the east edge of this ledge stops the Feather jump.
         jump(h, "right", 28);
-        assertEquals(0xB7, session.rooms().currentRoomId());
+        assertRoom(h, 0x0A, 0xB7);
         assertTrue(coordinate(h, true) < 88, () -> h.d().headlessState().toString());
         assertCrystalIntact(h);
+    }
+
+    private static void crossMountainCaves(TradeSequenceHarness h) {
+        var room = h.d().roomSession().rooms().requireActiveRoom();
+        h.press("a");
+        h.frames(24);
+        assertEquals(
+                0x0D, room.roomObjectsArea()[ROOM_OBJECTS_BASE + 0x25],
+                () -> h.d().headlessState().toString());
+        // Push the blocks east and south to reach the staircase into B8.
+        walk(h, "right", 110);
+        walk(h, "down", 110);
+        walk(h, "right", 20);
+        h.frames(65);
+        assertRoom(h, 0x0A, 0xB8);
+        walk(h, "right", 130);
+        h.frames(60);
+        assertRoom(h, 0x0A, 0xB9);
+        walk(h, "right", 60);
+        h.frames(60);
+        walk(h, "down", 20);
+        h.frames(60);
+        walk(h, "right", 80);
+        h.frames(60);
+        assertRoom(h, 0x0A, 0xBA);
+        walk(h, "right", 45);
+        h.frames(60);
+        assertRoom(h, 0x0A, 0xBB);
+        // The lower lip of the pit is narrow. Jump diagonally onto the exit floor.
+        equip(h, InventoryItem.ROCS_FEATHER, "b");
+        y(h, 80);
+        x(h, 36);
+        y(h, 93);
+        x(h, 48);
+        h.game.headlessButton("right", true);
+        h.game.headlessButton("down", true);
+        h.press("b");
+        h.frames(33);
+        h.game.headlessButton("right", false);
+        h.game.headlessButton("down", false);
+        h.frames(15);
+        x(h, 76);
+        walk(h, "down", 25);
+        h.frames(100);
+        assertRoom(h, 0, 0x18);
+        assertEquals(104, h.d().link().position().romEntityX());
+        assertEquals(18, h.d().link().position().romEntityY());
+
+        // Test the direct exits from this shelf. The C8 obstacle and cliff bound it.
+        walk(h, "down", 40);
+        walk(h, "right", 145);
+        assertRoom(h, 0, 0x18);
+        assertEquals(108, h.d().link().position().romEntityX());
+        walk(h, "left", 145);
+        assertRoom(h, 0, 0x18);
+        assertEquals(68, h.d().link().position().romEntityX());
+        walk(h, "down", 100);
+        assertRoom(h, 0, 0x18);
+        assertEquals(64, h.d().link().position().romEntityY());
+    }
+
+    private static void assertRoom(TradeSequenceHarness h, int map, int room) {
+        var rooms = h.d().roomSession().rooms();
+        assertEquals(map, rooms.mapId(), () -> h.d().headlessState().toString());
+        assertEquals(room, rooms.currentRoomId(), () -> h.d().headlessState().toString());
+    }
+
+    private static void equip(TradeSequenceHarness h, InventoryItem item, String button, String... directions) {
+        h.press("start");
+        h.frames(80);
+        for (String direction : directions) {
+            h.press(direction);
+            h.frames(20);
+        }
+        h.press(button);
+        h.frames(40);
+        h.press("start");
+        h.frames(80);
+        var inventory = h.d().playerState().inventory();
+        assertEquals(item.romValue(), button.equals("a") ? inventory.itemA() : inventory.itemB());
     }
 
     private static void assertCrystalIntact(TradeSequenceHarness h) {
