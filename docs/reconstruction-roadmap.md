@@ -91,6 +91,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   and enters Angler’s Tunnel. A staged Java test also verifies the cliff and
   entrance after reopening the save.
   [Waterfall and entry evidence](evidence/angler-key-waterfall.md#fresh-java-route-from-yarna-desert-to-d4)
+- The fresh-file Java replay defeats Cue Ball with 12 health units, pulls
+  the handle in `$61`, and collects the Flippers from the chest in `$60`.
+  [Fresh D4 checkpoints](evidence/fresh-anglers-tunnel.md#fresh-flippers-route-on-develop-26216295)
 - From a staged post-D4 start, Java and the original ROM take the ghost through the house and back to its grave using Manbo’s Mambo. A second start at the lakeshore connects the flipper dive, both tunnel rooms and the D5 doorway at (80,124). [Ghost escort and D5 entrance checkpoints](evidence/ghost-escort.md)
 - A staged D4 entrance replay earns four small keys and the Flippers, defeats
   Cue Ball, and solves both glint rooms. Link rides the Thwomp to the ladder

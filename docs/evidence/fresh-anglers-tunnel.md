@@ -147,3 +147,85 @@ reproduction section above.
 | Cue Ball attempt suffix | `9d558ce6a187e1af9d607b3265c62c11468199fe13f4b0f354f2e7e437e5ebfe` |
 | Full fresh Cue Ball attempt | `5c5261db9b5940f9d416b8489facedb1f8086637dd25fc971d0e1ccc82a460e8` |
 | Stock partial trace, 424,109 frames | `f00affd5ff9fa208cf807527292cabed344ae29b64874e06ee143598b2f8a890` |
+
+## Fresh Flippers route on develop `26216295`
+
+The [Flippers suffix](../../tools/key-cavern/fresh-angler-flippers-java.tsv)
+branches after the 40-frame wait immediately following the first entry
+into `$64`. All input through that wait is shared with the recorded
+Cue Ball attempt. The earlier attempt is retained as a reproduction of
+the 12-health failure.
+
+Moving straight up from the entry, fighting from the left at X52, and
+facing down from (83,105) each exhausted the 12 health units.
+The successful branch moves right from (83,115) to (103,115), faces up
+and waits 90 frames before starting four-frame sword presses with
+eleven-frame gaps. The earlier strike timing intercepts Cue Ball as it
+turns onto the south leg. Link keeps all 12 health units through the
+defeat. The miniboss fairy refills him to 48.
+
+The route goes around the east side of the return warp in `$64`, turns
+north at X86, and holds Up through the scroll and the moving blocks in
+`$61`. At (120,31) it equips the Power Bracelet on B and uses the
+staged handle pull. In `$60` the staged chest approach ended near the
+east wall with enemies still active. The fresh suffix recovers to X72,
+uses intermittent sword presses while approaching Y58, and opens the
+chest. The read-only driver showed the Flippers progression flag set and
+dialog `$9C` at (72,58), with 20 health units.
+
+### Cue Ball damage
+
+A read-only Java probe of the original failed route observed a single
+eight-unit damage enqueue at frame 424,008 and 80 frames of
+invincibility. The buffer decayed by one on alternating frames beginning
+at 424,010, taking health from 12 to 4. The next enqueue occurred at
+424,100, after invincibility expired. The two-frame cadence therefore
+reflects buffered application of each hit to gameplay health and the
+heart display.
+
+The ROM Cue Ball handler at `$06:4BB4–4BE0` skips collision while Link
+is airborne and uses the patrol direction and spin state to select
+sword armor before calling the shared collision routine. In a staged
+PyBoy run on English DX v1.0, a house-exit warp to `$64` at (83,111)
+with 24 health produced the same eight-unit buffer and 80-frame
+invincibility on contact. Reading `$DB94`, `$DB5A` and `$DBC7`
+showed the buffer drain and health decrease on alternating frames,
+from 24 to 16, matching the health update at `$02:6385–6399`. This
+comparison covers the damage cadence. The Java route required only
+controller input changes.
+
+### Reproduction
+
+With `java-angler-interior.tsv` from the south-passage reproduction above:
+
+```sh
+sed -n '/^up room=0x64 0$/{p;n;p;q;};p' \
+  tools/key-cavern/fresh-angler-cue-ball-attempt-java.tsv > "$out/java-cue-prefix.tsv"
+cat "$out/java-angler-interior.tsv" "$out/java-cue-prefix.tsv" \
+  tools/key-cavern/fresh-angler-flippers-java.tsv > "$out/java-angler-flippers.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-angler-flippers.tsv" \
+  -PopeningOutput="$out/java-angler-flippers")
+```
+
+The stock capture completed all 5,985 checkpoints across 428,447 frames.
+Its first 423,848 frame rows match the failed Cue Ball capture byte for
+byte. The stock checkpoints show Cue Ball's defeat and fairy spawn at
+12 health, the handle crossing, and the chest reward actor at (72,36).
+
+| Zero-based Java trace frame | Room | Observation |
+|---:|:---:|---|
+| 423,847 | 64 | Shared handoff at (83,115) with 12 health |
+| 424,955 | 64 | Cue Ball gone, fairy active, Link still at 12 health |
+| 425,837 | 61 | First frame in the handle room |
+| 426,764 | 61 | Handle fully pulled at (120,80) |
+| 426,895 | 60 | First frame in the Flippers room |
+| 428,446 | 60 | Flippers chest reward and dialog at (72,58), 20 health |
+
+| Recording | SHA-256 |
+|---|---|
+| Cue Ball prefix extracted from the prior attempt | `88c11ab26aece9bdf28d5d16b35f6949d90f381ba90bc4d7aaa23c6460a8d92d` |
+| Full shared input through the handoff | `2a6778b478491e10742f0029cc34f11be8af1bfe8c123b7a8aa13a021e15c3a9` |
+| Flippers suffix | `31e6e3a9b0ffee52c00036f376a1e167a267149a83700b9fa79478a5ce7f1569` |
+| Full fresh Flippers input | `271414f6fafde50bd75f00d61674bb1986a2e47977d0eca19053cdddd3383ee9` |
+| Stock Flippers trace | `9d474e5ec2d7ad45e76889b17296ba873148bf8636d4ccb80ac13ba7d80bf559` |
