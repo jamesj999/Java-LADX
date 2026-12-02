@@ -274,3 +274,69 @@ capture byte for byte, including the final `$7A` handoff.
 | Flippers continuation suffix | `f31f2ef82b01323199cd35eee05cabb7bb3b43a437eb695a89cba1183c563379` |
 | Full controller input | `0fdb28b8f54b00029beaf273ecdb426d710ceec6fc40acd1a41b4ea202d4ba4a` |
 | Full stock Java frame trace | `a1efd00111bfcb3ad4de87e05f0fcf0b2400effe144383d6e72bb68baae38612` |
+
+## Surf Harp from the 44-health Flippers handoff
+
+The [Surf Harp suffix](../../tools/key-cavern/fresh-ballad-d4-surf-harp-java.tsv)
+extends the Flippers capture from develop `dc12f522` using controller
+inputs and two normal Continues. Link clears the Zols and Gels in
+`$69` to drop the key, then uses Roc’s Feather and Flippers to reach
+and collect it in `$7C`. The hidden glints in `$67` require
+(88,64), (120,48), (120,80), (40,80), (40,48) on this file. Sword
+swings clear the Keese that interrupted the initial crossings.
+
+Link rides the Thwomp, opens the Nightmare Key chest in `$76`, and
+returns east from `$72` at Y52 after the Y32 and Y41 approaches stall.
+The basement key opens the block in `$6E`. Two Feather jumps along
+Y42 reach X116 in `$6C`, where Link turns south into the approach to
+the Nightmare Door. An exploratory Angler Fish attempt reached one boss
+HP before Link died. The recorded fight strikes left as the lure
+returns from the dash, then swims right and turns the sword toward the
+lure for the last hit. Link collects the heart container and leaves
+through `$EF` and `$66`. Read-only diagnostics at the award showed
+Flippers, the earned equipment including the Ocarina, Ballad song
+mask `$04` with selection 0, and instrument progression `$03`.
+
+The [PyBoy checkpoints](../../tools/anglers-tunnel/compare.py) ran on
+English DX v1.0 and confirmed the basement key, key block, Thwomp ride,
+Nightmare Key and Surf Harp pickup in isolated rooms. The script
+redirects the house exit and stages inventory, health and relevant
+progression. The [glint probe](dungeon-puzzle-entities.md#anglers-tunnel-glint-sequences)
+with selector 0 and staged tile entries confirmed the five positions
+above and the staircase write at cell `$18`. These ROM checks cover
+individual milestones. The connected Ballad route and the Angler Fish
+fight inputs were verified in Java.
+
+Append the suffix to the full Flippers input assembled above.
+
+```sh
+cat "$out/java-ballad-d4-flippers.tsv" tools/key-cavern/fresh-ballad-d4-surf-harp-java.tsv \
+  > "$out/java-ballad-d4-surf-harp.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-ballad-d4-surf-harp.tsv" \
+  -PopeningOutput="$out/java-ballad-d4-surf-harp")
+/tmp/ladx-dungeon-py312/bin/python tools/anglers-tunnel/compare.py --rom "$ROM"
+```
+
+Stock `OpeningRouteCapture` completed 5,709 checkpoints across 481,368
+frames. The full input retains the Flippers input byte for byte, and
+all 423,278 stock trace rows through the Flippers handoff match.
+
+| Zero-based stock frame | Milestone |
+| ---: | --- |
+| 439,161 | Basement key collected in `$7C` |
+| 449,579 | Descend the hidden glint stairs into `$1F` |
+| 450,405 / 450,505 | Board the Thwomp at (82,81) and ride to (82,32) |
+| 450,806 | Nightmare Key awarded in `$76` |
+| 464,758 | Basement key spent in `$6E` |
+| 473,927 | Cross the Nightmare Door into `$66` |
+| 478,468 | Enter Angler Fish’s arena at (84,15) with 12 health |
+| 479,661 | Angler Fish dying, Link at 8 health |
+| 480,101 | Heart capacity is seven after the pickup |
+| 481,201 / 481,367 | Award dialog starts and settles on “You've got the Surf Harp!” at 56 health |
+
+| Recording | SHA-256 |
+| --- | --- |
+| Surf Harp suffix | `422743021e4065629b0f4dfe0130b995fa35d3e61182f0c1c4221653d43db30e` |
+| Full controller input | `0a6f066a3a829fd5449871638fffdaabda4291bd5c72872b4c07463262e6331d` |
+| Full stock Java frame trace | `596717b1c9ad0cfad3cb228bdd99eb13154bcd46340868934d7309fecb52bd5f` |
