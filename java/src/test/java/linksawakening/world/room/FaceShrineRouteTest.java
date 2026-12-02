@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -27,6 +28,23 @@ final class FaceShrineRouteTest {
 
     @Test
     void entranceThroughDodongosToTheC6KeyBlock() throws Exception {
+        replayEntrance(false);
+    }
+
+    @Test
+    void entranceThroughB4WithStagedC6AndC4Approaches() throws Exception {
+        replayEntrance(true);
+    }
+
+    private static void replayEntrance(boolean branchToB4) throws Exception {
+        var route = new ArrayList<String>();
+        for (String line : Files.readAllLines(Path.of("../tools/face-shrine/entrance-java.tsv"))) {
+            route.add(line);
+            if (branchToB4 && line.endsWith(" crystal-restored")) break;
+        }
+        if (branchToB4) {
+            route.addAll(Files.readAllLines(Path.of("../tools/face-shrine/b4-java.tsv")));
+        }
         try (var game = new GameSession(new RomRandomByteSource(0xA2))) {
             stageEntrance(game);
             var diagnostics = game.diagnostics();
@@ -35,7 +53,7 @@ final class FaceShrineRouteTest {
             assertEquals(0xD4, session.rooms().currentRoomId());
             assertEquals(1, player.equipmentLevels().powerBraceletLevel());
             int bombsBeforeBraceletChest = -1;
-            for (String line : Files.readAllLines(Path.of("../tools/face-shrine/entrance-java.tsv"))) {
+            for (String line : route) {
                 if (line.startsWith("#") || line.isBlank()) continue;
                 String[] fields = FIELDS.split(line, -1);
                 game.headlessButton(fields[0], true);
@@ -201,6 +219,33 @@ final class FaceShrineRouteTest {
                         assertEquals(0x0B, RoomNavigationFixture.objectAt(session, 0x39));
                         assertEquals(0x0C, RoomNavigationFixture.objectAt(session, 0x49));
                     }
+                    case "bb-upper-corridor" -> assertEquals(
+                            0xBB, session.rooms().currentRoomId());
+                    case "b4-wizrobes", "b4-key-dropped" -> {
+                        assertEquals(0xB4, session.rooms().currentRoomId());
+                        var entities =
+                                session.rooms().requireActiveRoom().entities().loadedEntities();
+                        boolean cleared = fields[2].equals("b4-key-dropped");
+                        assertEquals(
+                                cleared ? 0 : 2,
+                                entities.stream()
+                                        .filter(entity -> entity.type() == EntityRomConstants.ENTITY_WIZROBE)
+                                        .count());
+                        assertEquals(
+                                cleared,
+                                entities.stream()
+                                        .anyMatch(entity -> entity.type() == EntityRomConstants.ENTITY_KEY_DROP_POINT
+                                                && entity.x() == 40
+                                                && entity.y() == 60));
+                        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                    }
+                    case "b4-key-collected", "b4-key-retained" -> {
+                        assertEquals(
+                                fields[2].equals("b4-key-collected") ? 0xB4 : 0xBB,
+                                session.rooms().currentRoomId());
+                        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+                        assertEquals(50, player.wallet().rupees());
+                    }
                     case "b9-from-ba" -> assertEquals(0xB9, session.rooms().currentRoomId());
                     case "dc-basement" -> assertEquals(0xDC, session.rooms().currentRoomId());
                     case "dd-basement" -> assertEquals(0xDD, session.rooms().currentRoomId());
@@ -271,7 +316,78 @@ final class FaceShrineRouteTest {
             }
             assertEquals(2, player.equipmentLevels().powerBraceletLevel());
             assertTrue(player.vitals().health() > 0);
+            if (branchToB4) {
+                stagedC6ApproachWithEarnedKey(game);
+            }
         }
+    }
+
+    private static void stagedC6ApproachWithEarnedKey(GameSession game) {
+        var diagnostics = game.diagnostics();
+        var session = diagnostics.roomSession();
+        session.transitions().loadWarpDestination(new Warp(1, 5, 0xC6, 28, 34, -1));
+        diagnostics.link().position().setRoomEntryRomPosition(28, 34);
+        press(game, "none", 65);
+        assertEquals(0xDE, RoomNavigationFixture.objectAt(session, 0x11));
+        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+        press(game, "up", 42);
+        assertEquals(0xC6, session.rooms().currentRoomId());
+        assertEquals(
+                0x0D,
+                RoomNavigationFixture.objectAt(session, 0x11),
+                () -> "C6 Link at (" + diagnostics.link().position().romEntityX() + ","
+                        + diagnostics.link().position().romEntityY() + ")");
+        assertEquals(0, session.dungeon().view().currentItemFlag(DungeonItemState.SMALL_KEYS_INDEX));
+        press(game, "up", 78);
+        press(game, "none", 65);
+        assertEquals(0xBE, session.rooms().currentRoomId());
+        press(game, "up", 145);
+        press(game, "none", 65);
+        assertEquals(0xB6, session.rooms().currentRoomId());
+        assertEquals(0xA0, RoomNavigationFixture.objectAt(session, 0x23));
+        // Clear the two pots on the west approach before lifting one to throw at the chest.
+        press(game, "left", 4);
+        press(game, "up", 80);
+        press(game, "start", 8);
+        press(game, "none", 90);
+        press(game, "right", 1);
+        press(game, "none", 1);
+        press(game, "a", 1);
+        press(game, "none", 8);
+        press(game, "start", 8);
+        press(game, "none", 60);
+        assertEquals(
+                InventoryItem.POWER_BRACELET.romValue(),
+                diagnostics.playerState().inventory().itemA());
+        press(game, "a", 3);
+        press(game, "down+a", 24);
+        press(game, "none", 1);
+        press(game, "down", 1);
+        press(game, "a", 1);
+        press(game, "none", 65);
+        press(game, "up", 35);
+        press(game, "a", 3);
+        press(game, "down+a", 24);
+        press(game, "none", 1);
+        press(game, "down", 1);
+        press(game, "a", 1);
+        press(game, "none", 65);
+        press(game, "up", 22);
+        press(game, "right", 32);
+        press(game, "down", 16);
+        press(game, "a", 3);
+        press(game, "up+a", 24);
+        press(game, "down", 18);
+        press(game, "up", 1);
+        press(game, "a", 30);
+        press(game, "none", 150);
+        assertEquals(
+                0xA1,
+                RoomNavigationFixture.objectAt(session, 0x23),
+                () -> "B6 Link at (" + diagnostics.link().position().romEntityX() + ","
+                        + diagnostics.link().position().romEntityY() + ")");
+        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+        openStagedNightmareDoor(game);
     }
 
     @Test
@@ -300,29 +416,35 @@ final class FaceShrineRouteTest {
             assertEquals(0xA1, RoomNavigationFixture.objectAt(session, 0x23));
             assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
 
-            for (int page = 0; page < 12 && diagnostics.dialogController().isActive(); page++) {
-                press(game, "a", 1);
-                press(game, "none", 60);
-            }
-            assertFalse(diagnostics.dialogController().isActive());
-
-            // Stage the C4 approach using the B6 award from this session.
-            session.transitions().loadWarpDestination(new Warp(1, 5, 0xC4, 80, 112, -1));
-            diagnostics.link().position().setRoomEntryRomPosition(80, 112);
-            press(game, "none", 65);
-            assertEquals(0xA4, RoomNavigationFixture.objectAt(session, 0x04));
-            press(game, "up", 90);
-            press(game, "none", 90);
-            assertEquals(0xC4, session.rooms().currentRoomId());
-            assertEquals(
-                    0x43,
-                    RoomNavigationFixture.objectAt(session, 0x04),
-                    () -> "Link at " + diagnostics.link().position().romEntityX() + ","
-                            + diagnostics.link().position().romEntityY() + " with key flag "
-                            + session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
-            assertEquals(0x44, RoomNavigationFixture.objectAt(session, 0x05));
-            assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+            openStagedNightmareDoor(game);
         }
+    }
+
+    private static void openStagedNightmareDoor(GameSession game) {
+        var diagnostics = game.diagnostics();
+        var session = diagnostics.roomSession();
+        for (int page = 0; page < 12 && diagnostics.dialogController().isActive(); page++) {
+            press(game, "a", 1);
+            press(game, "none", 60);
+        }
+        assertFalse(diagnostics.dialogController().isActive());
+
+        // Stage the C4 approach using the B6 award from this session.
+        session.transitions().loadWarpDestination(new Warp(1, 5, 0xC4, 80, 112, -1));
+        diagnostics.link().position().setRoomEntryRomPosition(80, 112);
+        press(game, "none", 65);
+        assertEquals(0xA4, RoomNavigationFixture.objectAt(session, 0x04));
+        press(game, "up", 90);
+        press(game, "none", 90);
+        assertEquals(0xC4, session.rooms().currentRoomId());
+        assertEquals(
+                0x43,
+                RoomNavigationFixture.objectAt(session, 0x04),
+                () -> "Link at " + diagnostics.link().position().romEntityX() + ","
+                        + diagnostics.link().position().romEntityY() + " with key flag "
+                        + session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
+        assertEquals(0x44, RoomNavigationFixture.objectAt(session, 0x05));
+        assertEquals(1, session.dungeon().view().currentItemFlag(DungeonItemState.NIGHTMARE_KEY_INDEX));
     }
 
     private static void press(GameSession game, String chord, int frames) {

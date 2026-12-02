@@ -42,6 +42,49 @@ def hookshot_and_key_block(game):
     print("Staged C6 Hookshot arrives at (56,47) and the key block stops Link at (36,34)")
 
 
+def wizrobe_key(game):
+    stage_entrance(game, destination=(0xB4, 24, 111), bracelet_level=2)
+    memory = game.memory
+    memory[0xDB00], memory[0xDB01], memory[0xDB03] = 6, 2, 3
+    assert (memory[0xC18E], memory[0xDBD0]) == (0x81, 0)
+
+    def entities(entity_type):
+        return [slot for slot in range(16)
+                if memory[0xC280 + slot] and memory[0xC3A0 + slot] == entity_type]
+
+    assert len(entities(0x21)) == 2
+    play(game, (("up", 35), ("right", 32), ("a", 1), ("right", 48),
+                ("", 125), ("up", 20), ("a", 1), ("", 208)))
+    assert not entities(0x21)
+    key_slot, = entities(0x30)
+    assert (memory[0xC200 + key_slot], memory[0xC210 + key_slot]) == (40, 60)
+    play(game, (("left", 64), ("up", 17), ("", 65), ("left", 36),
+                ("up", 5), ("", 65)))
+    assert (memory[0xFFF6], memory[0xDBD0]) == (0xB4, 1)
+    assert not entities(0x30)
+    print("Staged B4 bombs defeat both Wizrobes and Link collects the drop at (40,60)")
+
+
+def spend_key_to_nightmare_key(game):
+    stage_entrance(game, destination=(0xC6, 28, 34), bracelet_level=2)
+    memory = game.memory
+    memory[0xDBD0] = memory[0xDB33] = 1  # Stage the independently verified B4 pickup.
+    assert memory[0xD722] == 0xDE
+    play(game, (("up", 15), ("", 15), ("up", 5)))
+    assert (memory[0xFFF6], memory[0xD722], memory[0xDBD0]) == (0xC6, 0x0D, 0)
+    play(game, (("up", 70), ("", 65)))
+    assert (memory[0xFFF6], memory[0xDBD0], memory[0xDB33]) == (0xBE, 0, 0)
+    play(game, (("up", 145), ("", 65)))
+    assert (memory[0xFFF6], memory[0xD734], memory[0xDBCF]) == (0xB6, 0xA0, 0)
+    play(game, (("right", 4), ("up", 65), ("", 30), ("up", 1),
+                ("a", 3), ("down+a", 24), ("", 1), ("down", 1), ("a", 1), ("", 65),
+                ("up", 35), ("a", 3), ("down+a", 24), ("", 1), ("down", 1), ("a", 1),
+                ("", 65), ("up", 22), ("right", 32), ("down", 16),
+                ("a", 3), ("up+a", 24), ("down", 18), ("up", 1), ("a", 30), ("", 150)))
+    assert (memory[0xFFF6], memory[0xD734], memory[0xDBCF], memory[0xDB32]) == (0xB6, 0xA1, 1, 1)
+    print("Staged C6 key is spent, and controller inputs reach B6 and earn the Nightmare Key")
+
+
 def nightmare_key(game):
     stage_entrance(game, destination=(0xB6, 56, 74), bracelet_level=2)
     memory = game.memory
@@ -70,7 +113,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True, type=Path)
     args = parser.parse_args()
-    for check in (stairs, hookshot_and_key_block, nightmare_key, nightmare_door):
+    for check in (stairs, hookshot_and_key_block, wizrobe_key, spend_key_to_nightmare_key,
+                  nightmare_key, nightmare_door):
         game = PyBoy(str(args.rom), window="null", sound_emulated=False, cgb=True,
                      ram_file=io.BytesIO(bytes(0x8000)))
         try:

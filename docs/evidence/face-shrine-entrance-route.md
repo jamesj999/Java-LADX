@@ -126,8 +126,49 @@ closed key block at (36,34) on the same C6 inputs.
 The connected recording spent the BE chest key on the CC gate and the C3
 drop on the C3 key block. It stops at the next locked block in C6. The ROM
 event table lists B4's kill-all Small Key drop ($81), and the entity table
-places two Wizrobes there. The connected replay has yet to collect that
-drop or pass the C6 block.
+places two Wizrobes there. The original recording ends there. The B4 branch below collects the drop.
+
+## B4 Wizrobe key branch and staged continuation
+
+`b4-java.tsv` forks from the existing entrance inputs immediately after
+`crystal-restored` at input frame 8271. Link keeps the 50 rupees and earned
+Powerful Bracelet. He uses a delayed bomb at C8 to change the crystal state,
+takes the west branch through C1 and C0, and uses the upper route from B3
+through B9, BA and BB to reach B4. Controller inputs kill both Wizrobes,
+collect the key and return to BB with one Small Key.
+
+| Java input frame | Checkpoint |
+|---:|---|
+| 13191 | On the upper corridor in BB |
+| 13453 | Two Wizrobes in B4 |
+| 14171 | Both Wizrobes cleared and the key is at (40,60) |
+| 14242 | B4 key collected |
+| 14438 | Back in BB with one Small Key and 50 rupees |
+
+The English DX v1.0 ROM verifier starts separately at B4 (24,111) with
+Bombs equipped. It kills the same two Wizrobes, observes the $30 drop at
+(40,60) and collects it. Java spent three bombs including a miss. The
+staged ROM inputs spent two bombs.
+
+The Java test then stages C6 at (28,34) in the same session. It carries
+the earned B4 key into C6, spends it on block $11 and changes the tile
+from $DE to $0D. Controller inputs continue north through BE to B6,
+clear the west approach pots, and throw a pot to earn the Nightmare Key.
+The equivalent ROM check stages C6 at the same position with one Small
+Key, then uses controller inputs through B6. It verifies the block tile
+and both Small Key counters, and checks the B6 chest and both Nightmare
+Key flags. The button timings differ between recordings.
+
+Java stages the C4 approach with the earned B6 key and stops at the
+opened door. PyBoy stages C4 and its key flags separately. The existing
+Java recording through the closed C6 block remains available. To complete
+the continuous route, BB still needs a controller path into the C6
+approach, and B6 needs a controller path back to C4. The test uses
+position and room staging for those two links. Neither Java stage writes
+the earned key flags.
+
+The Java B4 branch TSV SHA-256 is
+`bb6585a0bd01bcadd0367a4b25c565dc64e58a51e154b53fd7197466657ad4da`.
 
 ## Staged B6 reward and C4 door
 
