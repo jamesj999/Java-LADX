@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
+import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.room.RoomConstants;
 import linksawakening.world.transition.Warp;
@@ -920,7 +921,12 @@ final class CatfishMawRouteTest {
     }
 
     private static void replayFaceShrineKey(TradeSequenceHarness h) throws Exception {
-        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/face-shrine-key.txt");
+        replayFaceShrineBranch(h, "face-shrine-key.txt");
+        replayFaceShrineBranch(h, "face-shrine-nightmare-door.txt");
+    }
+
+    private static void replayFaceShrineBranch(TradeSequenceHarness h, String recording) throws Exception {
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/" + recording);
         assertNotNull(route);
         try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
             for (String line; (line = reader.readLine()) != null; ) {
@@ -981,6 +987,33 @@ final class CatfishMawRouteTest {
                         assertEquals(1, state.nightmareKey());
                         assertEquals(0xA1, h.d().roomSession().rooms().requireActiveRoom()
                                 .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
+                    }
+                    case "d1-continue" -> {
+                        assertEquals(0xD4, state.room());
+                        assertEquals(1, state.nightmareKey());
+                        assertEquals(6, h.d().playerState().ammunition().bombCount());
+                    }
+                    case "bd-refill" -> {
+                        assertEquals(0xBD, state.room());
+                        assertEquals(16, h.d().playerState().ammunition().bombCount());
+                    }
+                    case "cb-cleared" -> {
+                        assertEquals(0xCB, state.room());
+                        assertNull(h.entity(EntityRomConstants.ENTITY_WIZROBE));
+                        assertEquals(15, h.d().playerState().ammunition().bombCount());
+                    }
+                    case "c4-locked", "c4-open" -> {
+                        assertEquals(0xC4, state.room());
+                        assertEquals(1, state.nightmareKey());
+                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        boolean opened = fields[2].equals("c4-open");
+                        assertEquals(opened ? 0x43 : 0xA4, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x04]);
+                        assertEquals(opened ? 0x44 : 0xA5, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x05]);
+                    }
+                    case "bc-entered" -> {
+                        assertEquals(0xBC, state.room());
+                        assertEquals(1, state.nightmareKey());
+                        assertNotNull(h.entity(EntityRomConstants.ENTITY_FACADE));
                     }
                     default -> throw new IllegalArgumentException("Unknown Face Shrine checkpoint: " + fields[2]);
                 }

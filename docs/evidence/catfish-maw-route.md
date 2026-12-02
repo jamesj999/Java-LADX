@@ -1363,3 +1363,53 @@ prefix has SHA-256
 | Full stocked Java input | `64b9c38569f9f00a5b22013cbe44bd242e9adb8222bbcc4d946930b577ef80a3` |
 | Shared Java trace through the branch | `9f8b0bf5339380ded4d260a6317f43b32a16e68bc1c1c020ffc87ab493bccc3b` |
 | Full Java trace | `f697005838bf3e188de1537c789e3dce238251a20f252f185254ed494e89dc7b` |
+
+## Joined run from the B6 award through the Nightmare door
+
+`face-shrine-nightmare-door.txt` starts immediately after the B6 award in
+the `10226f6d` joined run. The award leaves Link with 44 health units,
+five bombs, the Bracelet on A and the Hookshot on B. This continuation
+uses the existing controller harness in the same session. The earlier
+recordings remain intact.
+
+The return through BE and C6 follows the west-lane and water-lane inputs
+in `nightmare-return-java.tsv` and `nightmare-ammo-java.tsv`. The joined
+inventory puts different items under the cursor, and the CD inputs
+reached the bomb pot without the Feather equipped. Link collected the
+bomb but reached D1 with four health units. Contact and a projectile
+ended that attempt before the west shutter clear. Controller Continue
+retained the B6 key and all six bombs. The recorded recovery takes the
+Smasher warp from D4 through C5 to BD, jumps for the ten-bomb refill, and
+runs the basement through DB and DA to C3.
+
+The CA return clears the hiding Zols and crosses east into CB. The
+`facade-arena-java.tsv` bomb approach worked with the joined inventory
+after equipping bombs on A and retaining the Feather on B. The first
+pit traversal from (27,107) sent Link back to CA. In the recorded traversal,
+one frame of Up aligns Link at (27,106) before the west jump sequence.
+Another ten frames of Left at the north wall align Link at x=80 for the
+C4 exit.
+
+| Frames after the Bracelet checkpoint | Room | Checkpoint |
+|---:|---|---|
+| 69212 | B6 | Chest awards the Nightmare Key, five bombs and 44 health units on hand |
+| 73454 | CD | Pot pickup increases bombs from five to six |
+| 73761 | D1 | Four health units and four active Wizrobes |
+| 74716 | D4 | Continue retains the Nightmare Key and six bombs |
+| 75403 | BD | Floating refill increases bombs from six to sixteen |
+| 76562 | C3 | Basement return at (24,32) |
+| 78855 | CB | Entered from CA at (10,99), with 20 health units |
+| 79264 | CB | Bomb placed at (70,61) |
+| 79460 | CB | Wizrobe cleared, with 15 bombs remaining |
+| 80201 | C4 | Arrived at (80,112) with the earned key and door tiles `$A4/$A5` |
+| 80381 | C4 | North door tiles `$43/$44` after approaching with the B6 key |
+| 80411 | BC | Crossed the doorway at (80,128) with Facade loaded, 20 health units and 15 bombs |
+
+The 298 continuation commands have SHA-256
+`58ae58f5d8d327e087fc9efb132e00503cdcab3004910277515fa5c954ecc840`
+in the same `buttons frames` serialization. The joined Java regression
+checks the award, key retention through Continue, refill, Wizrobe clear,
+both C4 door states and BC entry. It stops at the doorway transition.
+
+The joined Catfish’s Maw regression and all three `FaceShrineRouteTest`
+tests passed with the local English DX v1.0 ROM.
