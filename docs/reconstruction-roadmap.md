@@ -99,6 +99,7 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   The fresh route defeats Angler Fish, collects the heart container and earns
   the Surf Harp. The visible glints in `$63` remain open.
   [Fresh Surf Harp clear](evidence/fresh-anglers-tunnel.md#fresh-surf-harp-clear-on-develop-876941f9)
+- The same fresh file returns to the overworld and reaches Manbo’s cave. Manbo refuses because the file lacks the Ocarina. [Fresh Manbo approach and river probes](evidence/fresh-manbo-approach.md)
 - From a staged post-D4 start, Java and the original ROM take the ghost through the house and back to its grave using Manbo’s Mambo. A second start at the lakeshore connects the flipper dive, both tunnel rooms and the D5 doorway at (80,124). [Ghost escort and D5 entrance checkpoints](evidence/ghost-escort.md)
 - A staged D4 entrance replay earns four small keys and the Flippers, defeats
   Cue Ball, and solves both glint rooms. Link rides the Thwomp to the ladder
