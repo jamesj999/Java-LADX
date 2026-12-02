@@ -5,6 +5,7 @@
 # Local ROM dumps and generated ROM builds
 *.gb
 *.gbc
+*.gbc.ram
 *.sav
 *.ss*
 
