@@ -87,6 +87,20 @@ def passages(rom):
         slot = actor_slot(m, 0x30)
         assert (m[0xC200+slot], m[0xC210+slot]) == (56, 117)
         print("7C basement key", m[0xC200+slot], m[0xC210+slot])
+        m[0xDB0C] = 1  # Stage Flippers for the flooded part of the passage.
+        assert m[0xDBD0] == 0
+        for chord, frames in (("left", 56), ("none", 130), ("right", 24),
+                              ("down+b", 90), ("left", 128), ("down", 20)):
+            buttons(game, chord, frames)
+        assert (m[0xFFF6], m[0xDBD0]) == (0x7C, 1)
+        print("7C basement key collected", m[0xFF98], m[0xFF99], "keys", m[0xDBD0])
+    with staged_room(rom, [1, 3, 0x6E, 26, 126]) as game:
+        m = game.memory
+        m[0xDBD0] = 1  # Stage the basement key for the key block approach.
+        for chord, frames in (("up", 60), ("right", 14), ("up", 42)):
+            buttons(game, chord, frames)
+        assert (m[0xFFF6], m[0xDBD0]) == (0x6E, 0)
+        print("6E key block", m[0xFF98], m[0xFF99], "keys", m[0xDBD0])
     with staged_room(rom, [2, 3, 0x1E, 56, 112]) as game:
         m = game.memory
         slot = actor_slot(m, 0xD8)

@@ -229,3 +229,102 @@ byte. The stock checkpoints show Cue Ball's defeat and fairy spawn at
 | Flippers suffix | `31e6e3a9b0ffee52c00036f376a1e167a267149a83700b9fa79478a5ce7f1569` |
 | Full fresh Flippers input | `271414f6fafde50bd75f00d61674bb1986a2e47977d0eca19053cdddd3383ee9` |
 | Stock Flippers trace | `9d474e5ec2d7ad45e76889b17296ba873148bf8636d4ccb80ac13ba7d80bf559` |
+
+## Fresh route from Flippers to Angler Fish on develop `0abdd440`
+
+Append the [boss attempt](../../tools/key-cavern/fresh-angler-boss-attempt-java.tsv)
+to the full Flippers input above. The suffix uses ordinary controller
+inputs from the Flippers dialog through the first Angler Fish attempt.
+It includes the failed approaches and Continue inputs that lead to the
+successful basement and Nightmare Key routes. Fixed 2,001-frame holds
+with a one-frame release preserve the timing of exploratory attempts
+that ran into a wall or missed a room transition.
+
+After the Flippers award, the south door in `$60` stayed shut while
+enemies were active. Continue retained Flippers. The return warp and
+the moving-block room provided a way back to `$64`. From there Link
+took the east crossing from `$69` into `$6A` and descended its staircase.
+Holding Left alone in the basement led to repeated damage near the
+floor of `$7D`. Equipping Roc’s Feather on B, jumping and swimming
+left, then climbing before the west boundary reached `$7C`. The key
+settled at (56,117). Link swam down from the shelf at X116, crossed
+underwater and picked it up.
+
+The direct return through `$7D` ended on the spikes. Continue retained
+the small key. Link took the lower approach through `$69 → $68 → $67`,
+solved the hidden five-tile sequence, and descended the revealed
+stairs. The sequence was (40,80), (120,80), (40,48), (120,48), (88,64).
+The route reached `$67` from the east, so the visible puzzle in `$63`
+remains open on this fresh file.
+
+The Thwomp ride opened the path to the Nightmare Key. A return through
+`$72` stalled at the east edge near (140,32), including a Feather
+attempt. After Continue, Link reached `$73` via `$69 → $6F → $74`,
+stepped on the switch, and used the basement key in `$6E`. He swam
+through `$5F → $5E` and climbed into the west side of `$6D`.
+In `$6C`, a horizontal dash-jump from Y48 stalled against the
+obstacle at X132. A higher Feather approach, then a turn south at
+X116, reached the central lane. Link opened the Nightmare Door,
+descended through `$EF`, and entered Angler Fish’s arena.
+
+The encounter starts with 20 health units. The first hit after the intro
+takes Link to 8. Sword pulses while swimming down and right fail to reach
+the lure. A diagonal swim closes the distance, but the second attempt,
+repeated B from (65,70) facing right, ends with Link at zero health and
+Angler Fish still active. The same input then selects Continue. This is
+a reproducible fight failure at the recorded position and timing. The
+Surf Harp remains open.
+
+### Original-ROM comparison
+
+The [PyBoy comparison](../../tools/anglers-tunnel/compare.py) uses English
+DX v1.0 with isolated rooms reached through a redirected house exit.
+The fresh Java and staged ROM inputs start at different points in the
+game. The comparisons cover puzzle order, passage motion, enemy
+placement and item state.
+
+| Milestone | Fresh Java | Original ROM evidence |
+|---|---|---|
+| Basement pickup | Key settled at (56,117); one small key at (54,102) | Key settled at (56,117); one small key after swimming left from (116,97), with Flippers staged |
+| Hidden glints | Pattern 2 revealed the stairs and Link descended to `$1F` | The staged [four-selector probe](dungeon-puzzle-entities.md#anglers-tunnel-glint-sequences) observed the same pattern and the staircase write at `$18` |
+| Thwomp | Bottomed at Y100. Link boarded at (82,81), rose to (82,32) and exited at (40,112) | Bottomed at Y99. Link boarded at (82,81), rose to (83,32) and exited at (40,112) |
+| Nightmare Key | Chest awarded the key at (40,42) | Same chest and pickup position |
+| Key block | Consumed the basement key in `$6E` at (40,58) | Approached from the south and consumed one staged key in `$6E` |
+| Angler Fish | Arena `$FF` loaded actor `$65` at (104,48), then dialog `$B2` | The [staged boss comparison](d4-d5-bosses.md#original-rom-state-comparisons) observed the same initial position, with 10 boss HP |
+
+### Reproduction
+
+Use the full `java-angler-flippers.tsv` from the preceding reproduction.
+
+```sh
+cat "$out/java-angler-flippers.tsv" tools/key-cavern/fresh-angler-boss-attempt-java.tsv \
+  > "$out/java-angler-boss-attempt.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/java-angler-boss-attempt.tsv" \
+  -PopeningOutput="$out/java-angler-boss-attempt")
+python tools/anglers-tunnel/compare.py --rom "$ROM"
+```
+
+Stock `OpeningRouteCapture` completed 6,219 checkpoints in 501,712 frames.
+All 428,447 frame rows through the Flippers award match the previous
+stock capture byte for byte. No gameplay code changed.
+
+| Zero-based frame | Room | Checkpoint |
+|---:|:---:|---|
+| 442,752 | 7D | Enter the basement from `$6A` |
+| 443,779 | 7C | Collect the fallen small key |
+| 451,408 | 1F | Descend the hidden glint stairs |
+| 452,233 / 452,331 | 1E | Board the Thwomp and ride to Y32 |
+| 452,452 | 72 | Exit the ladder at (40,112) |
+| 452,634 | 76 | Nightmare Key flag set |
+| 468,071 | 6E | Small key count falls to zero at the key block |
+| 496,031 | 66 | Enter after unlocking the Nightmare Door |
+| 500,416 | FF | Enter Angler Fish’s arena |
+| 501,470 | FF | Health reaches zero at (63,76) |
+| 501,711 | 7A | Continue ends at the entrance with the Nightmare Key |
+
+| Recording | SHA-256 |
+|---|---|
+| Boss attempt suffix | `33213d28ceb561c02601e3b345eec0a60e6bd3c651d4751b2d52f56e9f5f5d94` |
+| Full input from file creation | `ea7c7fac6b102efd39d5e76b3c1a9f19fca233f24261e745e641bf563490d9ba` |
+| Stock frame trace | `793a8b8f1b773fd84d8750319e0909f4a05457b9a1a49f38c809e17e9a13b120` |

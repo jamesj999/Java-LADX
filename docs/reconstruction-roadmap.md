@@ -94,6 +94,11 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 - The fresh-file Java replay defeats Cue Ball with 12 health units, pulls
   the handle in `$61`, and collects the Flippers from the chest in `$60`.
   [Fresh D4 checkpoints](evidence/fresh-anglers-tunnel.md#fresh-flippers-route-on-develop-26216295)
+- The continuation recovers the basement key, solves the hidden glints,
+  rides the Thwomp, earns the Nightmare Key and reaches Angler Fish.
+  The recorded fight runs out of health. The visible glints and Surf Harp
+  remain open on the fresh route.
+  [Fresh Angler Fish attempt](evidence/fresh-anglers-tunnel.md#fresh-route-from-flippers-to-angler-fish-on-develop-0abdd440)
 - From a staged post-D4 start, Java and the original ROM take the ghost through the house and back to its grave using Manbo’s Mambo. A second start at the lakeshore connects the flipper dive, both tunnel rooms and the D5 doorway at (80,124). [Ghost escort and D5 entrance checkpoints](evidence/ghost-escort.md)
 - A staged D4 entrance replay earns four small keys and the Flippers, defeats
   Cue Ball, and solves both glint rooms. Link rides the Thwomp to the ladder
