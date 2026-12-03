@@ -16,6 +16,7 @@ import java.util.List;
 import linksawakening.app.screen.GameplayScreen;
 import linksawakening.app.screen.RoomPictureScreen;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.EaglesTowerState;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
@@ -181,6 +182,11 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.TOWER_ORGAN_EXIT);
     }
 
+    @Test
+    void entersTurtleRockFromTheFundedOrganExit() throws Exception {
+        replayEntrance(RouteEnd.TURTLE_ROCK_ENTRANCE);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
@@ -196,7 +202,8 @@ final class CatfishMawRouteTest {
         MIRROR_SHIELD,
         TOWER_PILLARS,
         TOWER_NIGHTMARE_KEY,
-        TOWER_ORGAN_EXIT
+        TOWER_ORGAN_EXIT,
+        TURTLE_ROCK_ENTRANCE
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -901,7 +908,8 @@ final class CatfishMawRouteTest {
                                 || end == RouteEnd.MIRROR_SHIELD
                                 || end == RouteEnd.TOWER_PILLARS
                                 || end == RouteEnd.TOWER_NIGHTMARE_KEY
-                                || end == RouteEnd.TOWER_ORGAN_EXIT) {
+                                || end == RouteEnd.TOWER_ORGAN_EXIT
+                                || end == RouteEnd.TURTLE_ROCK_ENTRANCE) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1190,8 +1198,9 @@ final class CatfishMawRouteTest {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            boolean withNightmareKey =
-                                    end == RouteEnd.TOWER_NIGHTMARE_KEY || end == RouteEnd.TOWER_ORGAN_EXIT;
+                            boolean withOrgan =
+                                    end == RouteEnd.TOWER_ORGAN_EXIT || end == RouteEnd.TURTLE_ROCK_ENTRANCE;
+                            boolean withNightmareKey = end == RouteEnd.TOWER_NIGHTMARE_KEY || withOrgan;
                             boolean withCollapse = end == RouteEnd.TOWER_PILLARS || withNightmareKey;
                             boolean withMirrorShield = end == RouteEnd.MIRROR_SHIELD || withCollapse;
                             boolean withTower = end == RouteEnd.EAGLES_TOWER || withMirrorShield;
@@ -1213,7 +1222,8 @@ final class CatfishMawRouteTest {
                                     if (withMirrorShield) replayFundedMirrorShield(h);
                                     if (withCollapse) replayFundedTowerPillars(h);
                                     if (withNightmareKey) replayFundedTowerNightmareKey(h);
-                                    if (end == RouteEnd.TOWER_ORGAN_EXIT) replayFundedTowerOrganExit(h);
+                                    if (withOrgan) replayFundedTowerOrganExit(h);
+                                    if (end == RouteEnd.TURTLE_ROCK_ENTRANCE) replayFundedTurtleRockEntrance(h);
                                 } else {
                                     assertEquals(8, player.vitals().health());
                                 }
@@ -1776,6 +1786,111 @@ final class CatfishMawRouteTest {
         assertNull(h.entity(EntityRomConstants.ENTITY_ROOSTER));
         assertTrue(player.inventory().owns(InventoryItem.SHIELD.romValue()));
         assertFundedTowerCollapseRetained(h);
+    }
+
+    private static void replayFundedTurtleRockEntrance(TradeSequenceHarness h) throws Exception {
+        var diagnostics = h.d();
+        var session = diagnostics.roomSession();
+        var player = diagnostics.playerState();
+        var dungeon = session.dungeon();
+        var inventory = player.inventory();
+        assertRoutePosition(h, 0, 0x0E, 88, 50);
+        assertEquals(0x10, dungeon.overworldRoomStatusSnapshot()[0x0E] & 0x10);
+        assertEquals(2, dungeon.dungeonProgressFlagsSnapshot()[6] & 2);
+        assertEquals(2, player.equipmentLevels().shieldLevel());
+        assertEquals(1, player.equipmentLevels().swordLevel());
+        assertTrue(inventory.owns(InventoryItem.SHIELD.romValue()));
+        assertTrue(inventory.owns(InventoryItem.SWORD.romValue()));
+        assertTrue(inventory.owns(InventoryItem.HOOKSHOT.romValue()));
+        assertTrue(inventory.owns(InventoryItem.OCARINA.romValue()));
+        assertTrue(player.progression().hasFlippers());
+        assertEquals(1, player.ammunition().bombCount());
+        assertEquals(3, player.progression().ocarinaSongFlags());
+        assertEquals(1, player.progression().selectedSongIndex());
+        assertFalse(session.story().followerFlags().roosterFollowing());
+
+        int flameApproachHealth = 0;
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/organ-exit-to-turtle-rock.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "tower-ladder" -> assertRoutePosition(h, 0, 0x0E, 88, 88);
+                    case "eastern-cave-exit" -> assertRoutePosition(h, 0, 0x1E, 56, 16);
+                    case "west-passage" -> assertRoutePosition(h, 0, 0x1D, 24, 48);
+                    case "bridge-ladder" -> assertRoutePosition(h, 0, 0x0C, 53, 102);
+                    case "western-trail" -> assertRoutePosition(h, 0, 0x15, 136, 64);
+                    case "cave-open" -> {
+                        assertRoutePosition(h, 0, 0x13, 88, 26);
+                        assertEquals(Warp.CATEGORY_OVERWORLD, session.rooms().mapCategory());
+                        var objects = session.rooms().requireActiveRoom().roomObjectsArea();
+                        assertEquals(0xE1, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x05]);
+                        assertEquals(0, player.ammunition().bombCount());
+                    }
+                    case "cave-entrance" -> assertRoutePosition(h, 0x1F, 0xFE, 112, 124);
+                    case "flame-approach" -> {
+                        assertRoutePosition(h, 0x1F, 0xFE, 135, 90);
+                        assertEquals(InventoryItem.SHIELD.romValue(), inventory.itemB());
+                        flameApproachHealth = player.vitals().health();
+                    }
+                    case "flame-block" -> {
+                        assertRoutePosition(h, 0x1F, 0xEE, 135, 72);
+                        assertTrue(diagnostics.link().status().ignoringContactCollisions());
+                        assertEquals(0, player.vitals().subtractHealthBuffer());
+                    }
+                    case "flame-split" -> {
+                        assertRoutePosition(h, 0x1F, 0xEE, 135, 72);
+                        assertEquals(
+                                2,
+                                session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                        .filter(entity -> entity.type() == EntityRomConstants.ENTITY_FLAME_SHOOTER
+                                                && entity.spriteDefinition().address()
+                                                        == RomSymbols.Unknown046SpriteVariants.address())
+                                        .count());
+                    }
+                    case "flame-crossing" -> {
+                        assertRoutePosition(h, 0x1F, 0xEE, 96, 39);
+                        assertTrue(flameApproachHealth > 0);
+                        assertEquals(flameApproachHealth, player.vitals().health());
+                        assertEquals(0, player.vitals().subtractHealthBuffer());
+                    }
+                    case "western-cave-exit" -> assertRoutePosition(h, 0, 0x03, 72, 80);
+                    case "head-asleep", "head-awake" -> {
+                        assertRoutePosition(h, 0, 0x10, 88, 80);
+                        assertEquals(Warp.CATEGORY_OVERWORLD, session.rooms().mapCategory());
+                        assertEquals(0, dungeon.overworldRoomStatusSnapshot()[0x10] & 0x20);
+                        assertEquals(InventoryItem.SWORD.romValue(), inventory.itemA());
+                        assertEquals(InventoryItem.OCARINA.romValue(), inventory.itemB());
+                        assertEquals(2, player.progression().selectedSongIndex());
+                        var head = h.entity(EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD);
+                        assertNotNull(head);
+                        boolean awake = fields[2].equals("head-awake");
+                        assertEquals(awake, session.transitions().ocarinaPlaying());
+                        assertEquals(awake ? 16 : 1, session.entityState().entityHealth(head.slot()));
+                    }
+                    case "head-cleared" -> {
+                        assertEquals(0x10, session.rooms().currentRoomId());
+                        assertEquals(0x20, dungeon.overworldRoomStatusSnapshot()[0x10] & 0x20);
+                        assertNull(h.entity(EntityRomConstants.ENTITY_TURTLE_ROCK_HEAD));
+                    }
+                    default -> throw new AssertionError("Unknown Turtle Rock entrance checkpoint: " + line);
+                }
+            }
+        }
+        assertRoutePosition(h, 7, 0x5D, 80, 124);
+        assertEquals(Warp.CATEGORY_INDOOR, session.rooms().mapCategory());
+        assertTrue(diagnostics.dialogController().isActive());
+        assertEquals(0x20, dungeon.overworldRoomStatusSnapshot()[0x10] & 0x20);
+        assertEquals(2, dungeon.dungeonProgressFlagsSnapshot()[6] & 2);
+        assertTrue(inventory.owns(InventoryItem.SHIELD.romValue()));
+        assertEquals(2, player.equipmentLevels().shieldLevel());
+        assertEquals(3, player.progression().ocarinaSongFlags());
+        assertEquals(2, player.progression().selectedSongIndex());
+        assertTrue(player.vitals().health() > 0);
     }
 
     private static void assertFundedPillar(TradeSequenceHarness h, int room, int count) {

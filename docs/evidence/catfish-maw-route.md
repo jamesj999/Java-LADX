@@ -2893,3 +2893,66 @@ that walked off the west edge continued falling below the playfield in
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.exitsFundedEaglesTowerWithTheOrganAndMirrorShield')
 ```
+
+### Funded Organ exit through Turtle Rock entry
+
+The [controller suffix](../../java/src/test/resources/catfish-maw/organ-exit-to-turtle-rock.txt)
+continues the same funded Java session from the ordinary Organ warp at
+`7027986b`, replayed on develop with the west-edge fix `31642bd4`. At
+overworld `$0E (88,50)`, Link has 80 health, the Organ, the earned level-two
+Mirror Shield and Hookshot, his level-one sword, flippers, the Ocarina and one
+bomb. The rooster flag is clear and the opened tower layout bit `$10` is set.
+The Ocarina's learned mask is `$03`. Manbo’s Mambo is selected at index 1,
+so the suffix selects the already learned Frog’s Song at index 2 through the
+inventory at Turtle Rock.
+
+The suffix follows the eastern passages from the
+[D7 overland recording](../../tools/eagles-tower/tal-tal-overland-java.tsv),
+including the Feather jump in `$0A:$82`, and uses the
+[Signpost route’s western approach](tal-tal-flame-shooter.md#connected-signpost-maze-replay-through-turtle-rock-entry)
+for the water, ladders, Hookshot anchors and western caves. It opens the
+flame cave with the last bomb, uses the raised Mirror Shield, and fights
+with the level-one sword after playing Frog’s Song. The same session runs
+on controller inputs through the D8 title, with no Continue in this suffix.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 38 | Descends the opened tower ladder to `$0E (88,88)` with 80 health. |
+| 1,906 / 3,091 | Leaves the eastern cave passages at `$1E (56,16)` and `$1D (24,48)`. |
+| 3,680 / 6,429 | Climbs the ladder to `$0C (53,102)`, crosses the Hookshot bridges and exits the western caves in `$15 (136,64)`. |
+| 8,545 / 8,640 | Spends the last bomb at `$13 (88,26)`, opening cell `$05` from `$BA` to `$E1`, then enters `$1F:$FE (112,124)`. |
+| 8,930 | Lines up at `$1F:$FE (135,90)` with the Mirror Shield equipped on B and 44 health. |
+| 9,099 / 9,100 | Blocks the flame at `$1F:$EE (135,72)` on shield tick 169 and observes the two fragments on tick 170. |
+| 9,351 / 9,671 | Reaches `$1F:$EE (96,39)` at unchanged health on shield tick 421, then exits to `$03 (72,80)`. |
+| 10,897 / 10,899 | At `$10 (88,80)`, Link has 36 health, the sword on A and the Ocarina on B. Frog’s Song raises the head from 1 to 16 HP. |
+| 12,604 | Sixteen sword hits defeat the head. It is gone, `$10` has clear bit `$20` and Link has 28 health. |
+| 12,913 | Settles at the D8 entrance `$07:$5D (80,124)` with 28 health, the title dialog and the retained Organ, Mirror Shield and songs. |
+
+The 428-command annotated suffix SHA-256 is
+`8ad341c078f22bfc94ea1562033fc4e52ae70a3997ffa729f38883f38441ca2d`.
+The two-column input SHA-256 is
+`2d1beb43ec9b53097c20d3905189d5ba23cb35e04cf7610f48bf95c02cd86edb`.
+
+PyBoy 2.8.1 on English DX v1.0 reproduced the cave and fight milestones in
+separate staged runs. The [cave driver](../../tools/flame-shooter/overland-entry.py)
+entered at `$1F:$FE (112,124)`, blocked and split the flame on the same
+shield ticks, and crossed at `(96,39)` with its starting 72 health.
+A local variant started at `$13 (88,26)` with one bomb, held A for two
+frames, waited 185 frames and observed room status bit `$04` and zero
+bombs. It used 23 Right frames to align in `$FE` and reproduced the same
+crossing checkpoints. The [head driver](../../tools/flame-shooter/head.py)
+staged the sword and Frog’s Song at `$10 (88,80)`, counted 16 single-HP
+hits, cleared the head on tick 1,768 after the song and entered `$07:$5D`
+with 24 health. The staged checks cover the local gameplay outcomes. The
+Organ-to-D8 connection and its retained save state were exercised in Java.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.entersTurtleRockFromTheFundedOrganExit')
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*EaglesTowerEncounterTest.westEdgeFallLandsOnLowerBalconyAndLinkCanUseDoorway' \
+  --tests '*FlameShooterCaveTest' --tests '*TurtleRockEntranceTest')
+
+python tools/flame-shooter/overland-entry.py "$ROM"
+python tools/flame-shooter/head.py "$ROM"
+```
