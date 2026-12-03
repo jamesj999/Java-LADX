@@ -868,3 +868,83 @@ route through the award are Java evidence.
 
 With PyBoy 2.9.0, both staged variants reached `$BA` at the
 `$B9` routing assertion. The project pins 2.8.1 for the comparison.
+
+## Fresh-file Bird Key through Eagle’s Tower entry
+
+The suffix starts at frame 916,987 in `46279123` with the Bird Key
+award dialog open, four health, and the rooster active. It follows the
+funded route out of the key cave and east over the `$0B` bridge.
+[Controller suffix](../../tools/key-cavern/fresh-bird-key-to-eagles-tower-java.tsv)
+[Funded directions](catfish-maw-route.md#funded-bird-key-pickup-through-eagles-tower-entry)
+
+The first attempt at the `$F9` seam ends in Game Over after Link releases
+the rooster beside the fish. After Continue, the east scroll leads to
+`$F6`. Link runs out of health while trying the lanes there, uses Continue
+to return to `$F9`, and exits to the western shelf of `$1D`. Re-entering
+through the cave door and moving right as he releases the rooster takes
+Link into `$FA`. The recording retains these attempts and Continues.
+
+Link follows the funded cave route from the eastern shelf, taking the
+four-health pit hit at the `$86→$87` seam and lifting the rooster again.
+Contact with the Tektite at the northeast door of `$1F` forces another
+Continue. On the retry, Link releases the rooster at the lower door and
+walks into `$8C`. The route through `$8D`, `$9A` and `$8E` reaches the
+tower ridge. Link pulls and throws the rock with the Powerful Bracelet,
+pushes into the keyhole, and climbs the opened ladder.
+
+| Frame | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 916,987 | Bird Key award in `$0A:$7A (74,59)` with the rooster active | 4 |
+| 920,685 | Leaves the key cave at overworld `$0A (120,112)` | 4 |
+| 923,717 / 924,515 | First Continue at `$F9 (32,124)`, then the east scroll lands in `$F6 (10,26)` | 40 |
+| 927,407 / 928,344 | Leaves `$F9` at the western shelf of `$1D (24,48)`, then re-enters and crosses east to `$FA (10,26)` | 40 |
+| 929,003 | Reaches the eastern shelf of `$1D (120,80)` with the rooster active | 40 |
+| 933,722 | Airborne with the rooster at `$0A:$87 (92,131)` after the pit hit | 36 |
+| 936,603 | Enters `$0A:$8C (94,96)` after the Tektite retry | 40 |
+| 937,462 | Reaches the tower ridge at overworld `$0F (72,80)` | 36 |
+| 937,958 | At overworld `$0E (36,97)`, with rock `$20` at cell `$51`, keyhole `$54` at `$41`, and layout bit `$10` clear | 36 |
+| 938,753 | At `(24,90)` after opening the tower. Bit `$10` is set, cell `$25` is door `$E1`, and cells `$35` and `$45` are ladder `$77`. | 36 |
+| 939,200 / 939,386 | Title visible, then dismissed, in indoor `$06:$0E (80,124)` | 36 |
+
+At entry, the Bird Key count is one, the opened layout and rooster flag
+persist, and the rooster entity is absent indoors. The waterfall drain
+bit `$10` in `$2B` stays clear. The recording ends in the entrance room.
+The listed frames are end-of-command checkpoints. The item count, flags,
+and layout cells were read from live diagnostics during discovery.
+[Original follower loader](../../LADX-Disassembly/src/code/bank1.asm#L2052)
+
+Set `bird_route` to the full input from `46279123` through frame 916,987,
+`ROM` to the local English DX v1.0 ROM, and `out` to a local output
+directory. The capture used the unmodified `OpeningRouteCapture` and
+engine sources from `46279123` compiled privately with JDK 21 while the
+shared build was in use.
+
+```sh
+cat "$bird_route" tools/key-cavern/fresh-bird-key-to-eagles-tower-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The suffix adds 393 fixed controller commands over 22,399 frames.
+Stock capture completed 12,975 checkpoints and 939,386 frames. The full
+input preserves the previous input byte for byte, and the first 916,987
+stock trace rows match the Bird Key capture. The full stock trace matches
+the discovery trace byte for byte.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 916,987 | `119e6c58d79c0be69bcb6c844c12a58c618b1e690c5bfd5b29dbb779559937af` |
+| Stock Java trace prefix through frame 916,987 | `c773eb624ba5a1713002a4bbb2457fcab9807cc72bb04e618a5d38f57757500c` |
+| Eagle’s Tower input suffix | `bea045cad05ec120e80db61158d04070c2e7bf0cd2f68cfc4e13f7da83bf699d` |
+| Full Java input | `68f7e090abc2b4b7f6004dd611e1e116c561ecdc0d98419cb52c58fe0d02e9db` |
+| Full stock Java trace | `479d1a61bf2e63b5c0f33cf97e6cf84d6fe31d8649208d0b26ae7af5af807e1b` |
+
+The existing PyBoy 2.8.1 comparison starts staged in room `$17` with
+equipment and follower state supplied. With the waterfall drained, it
+checks the award, the `$7E` exit and the eastern shelf of `$1D` using
+different inputs and health. Its undrained branch takes the westbound
+Hookshot route from `$0A`. The separate staged D7 comparison starts
+inside the dungeon. The connected undrained return, Continues, keyhole
+opening and title dismissal are verified by this Java replay.
+[Staged mountain comparison](eagles-tower-encounters.md#bird-key-cave-exit-through-eagles-tower-entry)
+[Staged D7 comparison](eagles-tower-entrance-route.md)
