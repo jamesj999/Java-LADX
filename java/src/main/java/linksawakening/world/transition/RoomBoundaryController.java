@@ -175,9 +175,17 @@ public final class RoomBoundaryController {
             // room boundary API, so suppress every room fallback.
             return RoomBoundaryDecision.none();
         }
-        if (state.mapId() == 6
-                && ((roomId == 0xE8 && state.linkY() >= SCROLL_BOTTOM)
-                        || (roomId == 0xF8 && state.linkY() < SCROLL_TOP))) return null;
+        if (state.mapId() == 6) {
+            // $02:6C99–6CB1 gives the vertical scroll priority at the corners.
+            if (roomId == 0xE8 && state.linkY() >= SCROLL_BOTTOM) {
+                return adjacentScroll(
+                        RoomBoundaryDecision.Type.INDOOR_SCROLL, ScrollController.DOWN, state.linkX(), state.linkY());
+            }
+            if (roomId == 0xF8 && state.linkY() < SCROLL_TOP) {
+                return adjacentScroll(
+                        RoomBoundaryDecision.Type.INDOOR_SCROLL, ScrollController.UP, state.linkX(), state.linkY());
+            }
+        }
         if (roomId == 0xE8 || roomId == 0xF8 || roomId == 0xFD) {
             return RoomBoundaryDecision.none();
         }

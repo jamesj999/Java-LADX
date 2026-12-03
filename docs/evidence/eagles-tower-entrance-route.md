@@ -582,6 +582,59 @@ from `java/`. From the repository root, run
 | Rooftop TSV | `68a774a6ae76ac81ca2a055b5858bc56397a13339565c21bc9e1f7e8e89612d8` | `f723fb96481b83b06feed3ec9f28c6cf096d969689aa901dae7c5cde5f680a3d` |
 | Entrance, cards, post-collapse and rooftop TSVs concatenated in order | `6e8ebad834f80fde64df2c76a63f5189449e4818f1a7ab57f147b2048d62799b` | `d32f6aaf4f2918a89a8c83aaa017c7b0e64148d921f511db948992c7e2186cba` |
 
+### West-edge fall and recovery
+
+The west-edge fall recorded in the [funded Organ route](catfish-maw-route.md#funded-nightmare-key-through-the-organ-exit)
+should scroll from `$06:$E8` down to `$F8`, land on the lower balcony, and leave
+Link free to reach the doorway back into `$2E`. In the disassembly,
+`$02:6C99–6CB1` checks vertical edges first. At a horizontal edge,
+`$02:6D13–6D37` restores X and zeros horizontal speed for the tower rooms,
+then runs background collision. The lower room places balcony object `$6C`
+in row 5, column 0, and its doorway warp leads to `$2E` at `(24,16)`.
+
+The [Java check](../../java/src/test/java/linksawakening/app/EaglesTowerEncounterTest.java)
+stages Link at `(72,80)` on the cleared rooftop with 24 health units. The
+English DX v1.0 run used PyBoy 2.8.1 in CGB mode and a fresh in-memory save.
+It used the existing entrance tool's new-file inputs, redirected Marin's
+house exit to warp bytes `02 06 E8 48 50`, and set clear bit `$20` in `$E8`
+and `$2E`. The house exit was triggered from `(80,112)` with Down held for
+16 frames, and the ROM ran 150 frames to settle on the rooftop. Java used
+the same 150-frame settle after teleporting.
+All movement after setup used ordinary controller input.
+
+| Frame after setup | Input since previous checkpoint | Java and English DX v1.0 |
+| ---: | --- | --- |
+| 180 | Left for 180 frames | Grounded at `$F8 (4,80)` while pressing the west boundary. |
+| 243 | Right for 63 frames | `$F8 (67,80)` in front of the doorway. |
+| 333 | Up for one frame, then neutral for 89 | `$2E (24,16)`, with all 24 health units. |
+
+The two-column input SHA-256 is
+`f903b3948a244133cd6668309cfe128cce90ca4f98f6321bcb0dc7912f729454`.
+Before the correction, Java stayed in `$E8` at the corner and reached
+`(4,576)` by frame 180. Java gave the horizontal clamp precedence over the
+downward scroll and skipped its floor probe on attempted horizontal crossings.
+After the correction the room, position, landing, and doorway checkpoints
+match. Java settles on the balcony earlier than the ROM. Holding Up through
+the entire doorway transition can send Java back into `$F8` after arriving
+in `$2E`, while the ROM stayed in `$2E` over the same 90-frame hold.
+
+A separate ROM branch from the live-fight `roof-eagle-ready` checkpoint
+at frame 45,685 also landed at `$F8 (4,80)` and returned to `$2E` with no
+health loss. It used `left 130`, `none 50`, `right 62`, and `up 90` from
+`$E8 (88,80)`. The two-column SHA-256 of the ROM prefix to that checkpoint is
+`9078c01b76800c2fa7c3888e2d4ae3e5df309a68f58fb60869c3c1c47eec08f2`.
+
+The focused Java checks passed the funded Mirror Shield and Organ replay,
+the staged Eagle's Tower routes, and the side-view motion and room boundary
+tests. The English DX Organ replay with `--cards --post-collapse --rooster`
+also passed through the overworld exit at frame 53,818.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*EaglesTowerEncounterTest.westEdgeFallLandsOnLowerBalconyAndLinkCanUseDoorway' \
+  --tests '*CatfishMawRouteTest.exitsFundedEaglesTowerWithTheOrganAndMirrorShield')
+```
+
 ## Mirror Shield after tower collapse
 
 The Java route follows the card-chest branch through the fourth pillar, then

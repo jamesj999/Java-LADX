@@ -1,6 +1,7 @@
 package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -15,6 +16,50 @@ import org.junit.jupiter.api.Test;
 
 @RequiresRom
 final class EaglesTowerEncounterTest {
+    @Test
+    void westEdgeFallLandsOnLowerBalconyAndLinkCanUseDoorway() throws Exception {
+        var h = TradeSequenceHarness.newGame();
+        try (var game = h.game) {
+            var d = h.d();
+            var rooms = d.roomSession();
+            var dungeon = rooms.dungeon();
+            var indoorB = dungeon.indoorBRoomStatusSnapshot();
+            indoorB[0xE8] |= 0x20;
+            indoorB[0x2E] |= 0x20;
+            rooms.story()
+                    .restoreRoomStatuses(
+                            dungeon.overworldRoomStatusSnapshot(),
+                            dungeon.indoorARoomStatusSnapshot(),
+                            indoorB,
+                            dungeon.colorDungeonRoomStatusSnapshot());
+            game.debugTeleport(new Warp(Warp.CATEGORY_SIDESCROLL, 6, 0xE8, 72, 80, -1));
+            h.frames(150);
+            assertEquals(0xE8, rooms.rooms().currentRoomId());
+            assertEquals(80, d.link().position().romEntityY());
+
+            game.headlessButton("left", true);
+            h.frames(180);
+            assertEquals(0xF8, rooms.rooms().currentRoomId());
+            assertEquals(80, d.link().position().romEntityY());
+            assertEquals(4, d.link().position().romEntityX());
+            assertFalse(d.link().airborne().isAirborne());
+
+            game.headlessButton("left", false);
+            game.headlessButton("right", true);
+            h.frames(63);
+            game.headlessButton("right", false);
+            assertEquals(67, d.link().position().romEntityX());
+            assertEquals(80, d.link().position().romEntityY());
+
+            h.press("up");
+            h.frames(89);
+            assertEquals(0x2E, rooms.rooms().currentRoomId());
+            assertEquals(24, d.link().position().romEntityX());
+            assertEquals(16, d.link().position().romEntityY());
+            assertEquals(24, d.playerState().vitals().health());
+        }
+    }
+
     private static void setup(GameSession game, int category, int room) throws Exception {
         game.initializeHeadlessNewGame();
         game.debugTeleport(new Warp(category, 6, room, 72, 72, -1));

@@ -148,17 +148,20 @@ final class LinkSideView {
     }
 
     void moveSideViewAndCollide(int speedX, int speedY, int mask) {
-        int oldX = linkMotion.get().position().subX(),
-                oldY = linkMotion.get().position().subY();
-        linkMotion.get().position().subX(linkMotion.get().position().subX() + speedX);
-        linkMotion.get().position().subY(linkMotion.get().position().subY() + speedY);
+        var position = linkMotion.get().position();
+        int oldX = position.subX(), oldY = position.subY();
+        position.subX(oldX + speedX);
+        position.subY(oldY + speedY);
         sideViewGrounded = standingOnSideViewEntity;
-        if (linkMotion.get().position().romEntityX() < 4
-                || linkMotion.get().position().romEntityX() >= 156
-                || linkMotion.get().position().romEntityY() < 12
-                || linkMotion.get().position().romEntityY() >= 128) return;
-        int x = linkMotion.get().position().romEntityX(),
-                y = linkMotion.get().position().romEntityY();
+        int x = position.romEntityX(), y = position.romEntityY();
+        if (y < 12 || y >= 128) return;
+        if (x < 4 || x >= 156) {
+            if (!linkStateMachine.get().roomPhysics().atEaglesTowerSideView()) return;
+            // $02:6D13–6D37 restores X and clears its speed before the floor probe.
+            position.subX((oldX & ~0xF) | (position.subX() & 0xF));
+            x = position.romEntityX();
+            speedX = sideViewSpeedX = 0;
+        }
         if (speedX != 0
                 && (sideViewSolidAt(x + (speedX > 0 ? 3 : -3), y - 8)
                         || linkServices.get().collision.objectIdAtPoint(x + (speedX > 0 ? 3 : -3), y - 8) == 0xFF)) {
