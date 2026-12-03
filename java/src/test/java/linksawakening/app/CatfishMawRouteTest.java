@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import linksawakening.app.screen.GameplayScreen;
 import linksawakening.app.screen.RoomPictureScreen;
+import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.state.EaglesTowerState;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
@@ -175,6 +176,11 @@ final class CatfishMawRouteTest {
         replayEntrance(RouteEnd.TOWER_NIGHTMARE_KEY);
     }
 
+    @Test
+    void exitsFundedEaglesTowerWithTheOrganAndMirrorShield() throws Exception {
+        replayEntrance(RouteEnd.TOWER_ORGAN_EXIT);
+    }
+
     private enum RouteEnd {
         KEYHOLE,
         TAIL_CONTACT,
@@ -189,7 +195,8 @@ final class CatfishMawRouteTest {
         EAGLES_TOWER,
         MIRROR_SHIELD,
         TOWER_PILLARS,
-        TOWER_NIGHTMARE_KEY
+        TOWER_NIGHTMARE_KEY,
+        TOWER_ORGAN_EXIT
     }
 
     private static void replayEntrance(RouteEnd end) throws Exception {
@@ -893,7 +900,8 @@ final class CatfishMawRouteTest {
                                 || end == RouteEnd.EAGLES_TOWER
                                 || end == RouteEnd.MIRROR_SHIELD
                                 || end == RouteEnd.TOWER_PILLARS
-                                || end == RouteEnd.TOWER_NIGHTMARE_KEY) {
+                                || end == RouteEnd.TOWER_NIGHTMARE_KEY
+                                || end == RouteEnd.TOWER_ORGAN_EXIT) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1182,7 +1190,9 @@ final class CatfishMawRouteTest {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            boolean withCollapse = end == RouteEnd.TOWER_PILLARS || end == RouteEnd.TOWER_NIGHTMARE_KEY;
+                            boolean withNightmareKey =
+                                    end == RouteEnd.TOWER_NIGHTMARE_KEY || end == RouteEnd.TOWER_ORGAN_EXIT;
+                            boolean withCollapse = end == RouteEnd.TOWER_PILLARS || withNightmareKey;
                             boolean withMirrorShield = end == RouteEnd.MIRROR_SHIELD || withCollapse;
                             boolean withTower = end == RouteEnd.EAGLES_TOWER || withMirrorShield;
                             boolean withBirdKey = end == RouteEnd.BIRD_KEY || withTower;
@@ -1202,7 +1212,8 @@ final class CatfishMawRouteTest {
                                     if (withTower) replayFundedEaglesTowerEntry(h);
                                     if (withMirrorShield) replayFundedMirrorShield(h);
                                     if (withCollapse) replayFundedTowerPillars(h);
-                                    if (end == RouteEnd.TOWER_NIGHTMARE_KEY) replayFundedTowerNightmareKey(h);
+                                    if (withNightmareKey) replayFundedTowerNightmareKey(h);
+                                    if (end == RouteEnd.TOWER_ORGAN_EXIT) replayFundedTowerOrganExit(h);
                                 } else {
                                     assertEquals(8, player.vitals().health());
                                 }
@@ -1669,6 +1680,101 @@ final class CatfishMawRouteTest {
         assertEquals(1, h.d().headlessState().nightmareKey());
         int d7KeyIndex = 6 * DungeonItemState.ITEM_FLAG_SIZE + DungeonItemState.NIGHTMARE_KEY_INDEX;
         assertEquals(1, dungeon.dungeonItemFlagsSnapshot()[d7KeyIndex]);
+        assertFundedTowerCollapseRetained(h);
+    }
+
+    private static void replayFundedTowerOrganExit(TradeSequenceHarness h) throws Exception {
+        var diagnostics = h.d();
+        var session = diagnostics.roomSession();
+        var player = diagnostics.playerState();
+        var dungeon = session.dungeon();
+        int startingHearts = player.vitals().maxHearts();
+        assertRoutePosition(h, 6, 0x24, 136, 58);
+        assertEquals(16, player.vitals().health());
+        assertTrue(session.story().followerFlags().roosterFollowing());
+        assertEquals(0, dungeon.dungeonProgressFlagsSnapshot()[6] & 2);
+
+        var route = CatfishMawRouteTest.class.getResourceAsStream("/catfish-maw/eagles-tower-organ-exit.txt");
+        assertNotNull(route);
+        try (var reader = new BufferedReader(new InputStreamReader(route, StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                var fields = line.split(" ", 3);
+                play(h, fields[0] + " " + fields[1]);
+                if (fields.length == 2) continue;
+                switch (fields[2]) {
+                    case "continue" -> {
+                        assertRoutePosition(h, 6, 0x0E, 80, 124);
+                        assertEquals(40, player.vitals().health());
+                        assertEquals(1, diagnostics.headlessState().nightmareKey());
+                        assertEquals(2, player.equipmentLevels().shieldLevel());
+                    }
+                    case "nightmare-passage" -> {
+                        assertEquals(0x2B, session.rooms().currentRoomId());
+                        assertEquals(4, dungeon.indoorBRoomStatusSnapshot()[0x2D] & 4);
+                    }
+                    case "eagle-intro" -> {
+                        assertEquals(0xE8, session.rooms().currentRoomId());
+                        assertNotNull(h.entity(EntityRomConstants.ENTITY_EVIL_EAGLE));
+                        assertTrue(diagnostics.dialogController().isActive());
+                    }
+                    case "first-hit", "second-hit", "eagle-defeated" -> {
+                        assertEquals(0xE8, session.rooms().currentRoomId());
+                        var eagle = session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                .filter(entity -> entity.type() == EntityRomConstants.ENTITY_EVIL_EAGLE
+                                        && entity.slot() > 3
+                                        && entity.spriteDefinition().variantCount() == 4)
+                                .findFirst()
+                                .orElseThrow();
+                        int expectedHealth =
+                                switch (fields[2]) {
+                                    case "first-hit" -> 10;
+                                    case "second-hit" -> 8;
+                                    default -> 0;
+                                };
+                        assertEquals(expectedHealth, session.entityState().entityHealth(eagle.slot()));
+                        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+                        assertEquals(2, player.equipmentLevels().shieldLevel());
+                    }
+                    case "heart" -> {
+                        assertEquals(0xE8, session.rooms().currentRoomId());
+                        assertEquals(startingHearts + 1, player.vitals().maxHearts());
+                        assertEquals(0x20, dungeon.indoorBRoomStatusSnapshot()[0xE8] & 0x20);
+                        assertEquals(0x20, dungeon.indoorBRoomStatusSnapshot()[0x2E] & 0x20);
+                    }
+                    case "organ-award", "organ-hint", "organ-ending", "organ-completion" -> {
+                        assertEquals(0x2C, session.rooms().currentRoomId());
+                        assertEquals(2, dungeon.dungeonProgressFlagsSnapshot()[6] & 2);
+                        boolean complete = fields[2].equals("organ-completion");
+                        assertEquals(!complete, session.story().followerFlags().roosterFollowing());
+                        int dialogId =
+                                switch (fields[2]) {
+                                    case "organ-award" -> 0x106;
+                                    case "organ-hint" -> 0x156;
+                                    default -> -1;
+                                };
+                        assertEquals(dialogId >= 0, diagnostics.dialogController().isActive());
+                        if (dialogId >= 0) assertEquals(dialogId, diagnostics.dialogController().romDialogId());
+                        assertEquals(
+                                !complete,
+                                session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                        .anyMatch(entity -> entity.type()
+                                                        == EntitySpriteHandlerCatalog.ENTITY_INSTRUMENT_OF_THE_SIRENS
+                                                && entity.sourceLoadOrder() >= 0));
+                    }
+                    default -> throw new AssertionError("Unknown tower Organ checkpoint: " + line);
+                }
+            }
+        }
+
+        assertRoutePosition(h, 0, 0x0E, 88, 50);
+        assertEquals(Warp.CATEGORY_OVERWORLD, session.rooms().mapCategory());
+        assertEquals(startingHearts + 1, player.vitals().maxHearts());
+        assertTrue(player.vitals().health() > 0);
+        assertEquals(2, dungeon.dungeonProgressFlagsSnapshot()[6] & 2);
+        assertFalse(session.story().followerFlags().roosterFollowing());
+        assertNull(h.entity(EntityRomConstants.ENTITY_ROOSTER));
+        assertTrue(player.inventory().owns(InventoryItem.SHIELD.romValue()));
         assertFundedTowerCollapseRetained(h);
     }
 

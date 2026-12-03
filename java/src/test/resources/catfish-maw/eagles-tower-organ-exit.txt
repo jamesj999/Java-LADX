@@ -1,0 +1,324 @@
+# Continue the funded D7 route from the open Nightmare Key chest.
+- 240
+a 2
+- 45
+a 2
+- 45
+a 2
+- 45
+a 2
+- 45
+a 2
+- 45
+down 26
+left 16
+down 100
+- 60
+
+# Follow the staged approach through $28 and the lower half of $2E.
+down 35
+left 103
+up 18
+left 61
+- 55
+left 12
+down 48
+left 153
+- 55
+left 27
+left+b 37
+left 37
+up 117
+- 55
+up 27
+right 8
+up 55
+left 32
+up 45
+right 1
+- 80
+a 95
+- 25
+a 100
+- 30
+down 145
+- 55
+down 33
+right 88
+- 55
+right 8
+up 70
+right 6
+up 14
+- 70
+right 16
+up 150
+- 100
+down 18
+left 27
+- 55
+down 21
+left 109
+up 116
+- 55
+right 20
+up 116
+- 55
+
+# Continue after the Goombas and return via the Grim Creeper warp.
+- 240
+a 8
+- 280 continue
+up 55
+- 75
+- 45
+
+# Take the stairs and use the Hookshot to reach the eastern ledge in $2B.
+left 60
+up 24
+left 65
+- 55
+left 12
+down 48
+left 153
+- 55
+down 21
+left 109
+up 38
+left 36
+up+b 28
+up 101
+- 55
+right 8
+up 110
+- 55 nightmare-passage
+up 27
+right 8
+up 55
+left 32
+up 45
+right 1
+- 80
+a 95
+- 25
+a 100
+- 30
+right 5
+a 100
+- 30
+
+# Return through upper $2D and reach the rooftop ladder in $2E.
+down 145
+- 55
+down 33
+right 88
+- 55
+right 8
+up 70
+right 6
+up 14
+- 70
+
+# Climb the ladder, dismiss the rider's introduction and equip the Mirror Shield.
+start 4
+- 65
+up 4
+- 12
+b 4
+- 12
+start 4
+- 65
+right 16
+up 150
+- 100 eagle-intro
+a 2
+- 55
+a 2
+- 55
+a 2
+- 55
+a 2
+- 55
+a 2
+- 55
+a 2
+- 55
+a 2
+- 55
+a 2
+- 55
+start 4
+- 65
+left 4
+- 12
+b 4
+- 12
+start 4
+- 65
+up 620
+- 40
+
+# Use the rooftop ladder and attack low passes with the Hookshot.
+down 8
+up 3
+down 16
+up 3
+down 16
+up 3
+down 16
+up 4
+down 16
+up 3
+up 6
+right 1
+a 60
+left 17
+- 100
+right 17
+down 8
+- 15
+down 8
+up 2
+down 2
+down 2
+down 2
+up 100
+- 100
+down 8
+- 18
+up 115
+- 125
+- 12
+- 8
+- 218
+down 8
+up 2
+up 5
+right 1
+a 36
+- 48
+right 20
+- 132
+left 1
+- 24
+a 12 first-hit
+- 266
+down 8
+- 15
+- 80
+up 55
+- 82
+- 240
+- 240
+- 240
+- 240
+- 240
+right 1
+- 12
+a 24
+- 215
+a 24 second-hit
+- 250
+- 8
+- 6
+- 6
+a 24
+- 240
+- 12
+- 12
+
+# Face the gusts with the shield and keep it raised until the feathers pass.
+left 20
+- 6
+left+b 180
+left+b 79
+b 190
+b 12
+b 18
+b 28
+b 62
+b 3
+a 12
+b 255
+b 25
+b 30
+b 61
+a 12
+b 255
+b 24
+left+b 245
+left+b 32
+b 192
+left+b 9
+b 20
+b 10
+b 240
+a 18 eagle-defeated
+
+# Close the defeat dialog and wait for the falling heart.
+- 100
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+left 22
+- 500 heart
+
+# Descend the ladder and cross the reopened passage to the Organ.
+right 14
+down 160
+- 40
+left 24
+up 8
+- 95
+right 95
+- 50
+down 13
+right 100
+- 40
+left 28
+up 105
+- 60
+up 75
+- 100 organ-award
+
+# Dismiss the award dialog and wait for the instrument hint.
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+a 2
+- 60
+- 1100 organ-hint
+
+# Dismiss the hint, watch the completion frame and let the ordinary warp settle.
+a 2
+- 60
+a 2
+- 25
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1 organ-ending
+- 1 organ-completion
+- 153

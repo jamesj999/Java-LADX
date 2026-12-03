@@ -2843,3 +2843,53 @@ verified in the connected Java replay.
 (cd java && ./gradlew test -Pla.rom="$ROM" \
   --tests '*CatfishMawRouteTest.earnsNightmareKeyAfterFundedEaglesTowerCollapse')
 ```
+
+### Funded Nightmare Key through the Organ exit
+
+The [controller suffix](../../java/src/test/resources/catfish-maw/eagles-tower-organ-exit.txt)
+starts at the open Nightmare Key chest in `$06:$24 (136,58)` from `fd6bd1a5`,
+with 16 health units, zero Small Keys, nine heart containers, the Mirror
+Shield and the rooster follower flag. It plays forward in the same funded
+Java session. Goombas deplete Link’s health during the first approach.
+Continue restores 40 health at the entrance, and the Grim Creeper warp
+returns Link to `$28` with the Nightmare Key and Mirror Shield.
+
+Java’s first Hookshot hit took Evil Eagle from 12 to 10 HP. Before the fix,
+later passes left it at 10 HP through suffix frame 24,015. The ROM decrements
+the bird’s hit cooldown in its own active handler at `$05:5B78`. Java’s
+shared countdown skips an entity while generic projectile recoil is active.
+The bird handles its own recoil, so its handler now advances the cooldown
+when the shared clock has skipped it.
+
+| Suffix frame | Connected Java checkpoint |
+| ---: | --- |
+| 3,918 | Continue settles in `$06:$0E (80,124)` with 40 health, the Nightmare Key and the Mirror Shield. |
+| 5,126 | Reaches `$2B` through the Nightmare door and sets the north-door bit in `$2D`. |
+| 6,739 | The rider’s introduction opens in rooftop room `$E8`. |
+| 9,346 / 11,328 | Hookshot hits reduce Evil Eagle to 10 and then 8 HP. |
+| 13,924 | The sixth Hookshot hit defeats Evil Eagle. Link has eight health and the Mirror Shield equipped. |
+| 15,042 | The falling heart raises the maximum from nine to ten containers, restores 80 health and sets clear bit `$20` in `$E8` and `$2E`. |
+| 16,049 / 17,521 | Award dialog `$106` and hint dialog `$156` open in `$2C`. Instrument bit `$02` is set and the rooster flag remains set. |
+| 17,616 / 17,617 | The rooster flag is still set after the hint closes. It clears on the next frame as the Organ entity unloads, with Link still in `$2C`. |
+| 17,770 | The ordinary instrument exit settles in overworld `$0E (88,50)` with the Organ, 80 health, the Mirror Shield and the rooster flag clear. |
+
+The 301-command annotated suffix SHA-256 is
+`470cfc08e7270fa74d63c95135efc95927f2efc81184be7d582e45e017d9ec1b`.
+The two-column input SHA-256 is
+`3a56439109a854c418a9e0317885c4149f5a35d1e8649332651303a4d69ba76b`.
+
+The [staged English DX v1.0 route](eagles-tower-entrance-route.md#rooster-departure-at-the-organ)
+passed again on PyBoy 2.8.1. It defeats Evil Eagle at frame 49,943, collects
+the heart at 51,207, awards the Organ at 52,098, clears the rooster flag in
+`$2C` at 53,672 and lands in overworld `$0E (88,50)` by 53,818. Those
+frames start at the staged dungeon entrance. The ROM setup uses a level-one
+shield and its own inventory, health and controller timings. This comparison
+covers progression milestones and the follower clear before the warp.
+The funded route stays on the rooftop platform. An exploratory attempt
+that walked off the west edge continued falling below the playfield in
+`$E8` and then `$F8`.
+
+```sh
+(cd java && ./gradlew test -Pla.rom="$ROM" \
+  --tests '*CatfishMawRouteTest.exitsFundedEaglesTowerWithTheOrganAndMirrorShield')
+```

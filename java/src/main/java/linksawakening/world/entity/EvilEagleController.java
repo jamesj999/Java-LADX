@@ -77,7 +77,13 @@ public final class EvilEagleController {
             } else if (mounted && e.spriteVariant() >= 0) f.replaceEntity(e.withSpriteVariant(-1));
         } else if (s == bird) {
             if (e.status() == EntityStatus.DYING) advanceDeath(f, e, timer);
-            else advanceBird(f, e, timer);
+            else {
+                // $05:5B78 advances the bird's cooldown even when a projectile set generic recoil.
+                if (!f.gates().ignoreHitsDecrementedBeforeHandler() && f.slot().ignoreHits(s) > 0) {
+                    f.slot().decrementIgnoreHits(s);
+                }
+                advanceBird(f, e, timer);
+            }
         } else if (e.spriteDefinition() == bat) {
             int frame = f.inputs().frame();
             var m = motions[s];
