@@ -948,3 +948,75 @@ inside the dungeon. The connected undrained return, Continues, keyhole
 opening and title dismissal are verified by this Java replay.
 [Staged mountain comparison](eagles-tower-encounters.md#bird-key-cave-exit-through-eagles-tower-entry)
 [Staged D7 comparison](eagles-tower-entrance-route.md)
+
+## Fresh-file Eagle’s Tower entry through the Mirror Shield
+
+The controller suffix continues the fresh Java file from `4d58e538` at
+frame 939,386. Link starts in `$06:$0E (80,124)` with the title dismissed,
+36 health,
+the level-one shield, earned gear and the rooster flag. The suffix uses
+ordinary controls and follows the funded route through the timed gate,
+the first-floor crystal and the chest approach.
+[Controller suffix](../../tools/eagles-tower/fresh-mirror-shield-java.tsv)
+[Funded route](catfish-maw-route.md#funded-eagles-tower-entry-through-the-mirror-shield)
+
+After the first Game Over, Link defeats the two Like Likes with the
+sword and spends their Small Key on the north door in `$10`. He tries
+the Hookshot and a thrown bomb from the north side of the wall in
+`$1A`, then pulls the handle in `$16`, crosses to `$15`, and drops
+to the first floor. He strikes the `$08` crystal with the Hookshot
+from the west aisle and returns upstairs
+through `$03`. The first return through the spike hall ends in a second
+Game Over. Continue retains the opened north door and resets the
+crystal. On the retry, Link uses Roc’s Feather to cross the entrance
+hall without damage, repeats the crystal detour, and uses the Pegasus
+Boots on the return through the east side of the hall.
+
+| Frame | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 939,386 | Dismissed title at the tower entrance in `$06:$0E` | 36 |
+| 942,085 | First Continue at the tower entrance | 40 |
+| 943,156 | Collects the Small Key in `$10 (40,60)` | 4 |
+| 943,537 / 943,690 | Spends the key to reach `$0C` and takes the stairs to the closed chest in `$1A` | 12 |
+| 946,939 | Crosses the lowered blocks on the west side of `$08` after hitting the crystal | 12 |
+| 949,299 | Second Continue at the tower entrance | 40 |
+| 952,162 | Walks onto the lowered blocks in `$08 (6,96)` after striking the crystal again | 40 |
+| 953,533 | Lands in `$0B (40,64)` on the return from upstairs | 36 |
+| 954,901 / 955,210 | Returns to the closed chest landing `(104,48)` and Hookshots across to `(72,47)` | 24 |
+| 955,254 | Opens the Mirror Shield chest in `$1A (56,58)` | 24 |
+
+The final A press changes cell `$23` from `$A0` to `$A1`, raises the
+shield level from 1 to 2 and spawns the chest item entity. The recording
+ends on that press, during the item lift and before the award dialog.
+Frames in the table count completed updates. The stock trace uses
+zero-based row indices, so the award is on row 955,253.
+
+Set `d7_route` to the full fresh input from `4d58e538` through frame
+939,386, `ROM` to the local English DX v1.0 ROM, and `out` to a local
+output directory.
+
+```sh
+cat "$d7_route" tools/eagles-tower/fresh-mirror-shield-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The suffix adds 270 fixed commands over 15,868 frames. The stock
+`OpeningRouteCapture` and engine were compiled from committed develop
+`31642bd4` with JDK 21 in a private directory. Stock capture completed
+13,245 checkpoints and 955,254 frames. The input prefix and the first
+939,386 stock trace rows match the previous capture byte for byte. The
+full stock trace also matches the discovery trace from `4d58e538` byte
+for byte.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 939,386 | `68f7e090abc2b4b7f6004dd611e1e116c561ecdc0d98419cb52c58fe0d02e9db` |
+| Stock Java trace prefix through frame 939,386 | `479d1a61bf2e63b5c0f33cf97e6cf84d6fe31d8649208d0b26ae7af5af807e1b` |
+| Mirror Shield input suffix | `abfd1ffef4a6d902c68205a256b9cfd166fb2dcbb286b4b36da1560c7299e2b4` |
+| Full Java input | `b7521e8141e34568493f3679ee96594533e9655d2347f90d7935880a6ee3e040` |
+| Full stock Java trace | `899aedf57e4a1e54adcd26652585986b3dc6ad9fc143fd3985d79cd3f71eda68` |
+
+The original-ROM comparison uses its own staged start and verifies the
+Hookshot crossing and chest award.
+[Staged Mirror Shield comparison](eagles-tower-entrance-route.md#mirror-shield-pickup-in-1a)
