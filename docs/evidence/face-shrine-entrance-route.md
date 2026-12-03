@@ -779,3 +779,92 @@ the live discovery session. Verification covers this Java replay.
 | Mamu input suffix | `c3d5886a9b24c6e1282f02165ee6f3cdea09e15b91be4677e44e5e37371df448` |
 | Full Java input | `a34dbb802b2c6f3019e6982fc682b245d22a465ef42c26ec30f7593eff382df5` |
 | Full stock Java trace | `049cd6a5195758501337ab97172c0a5f8ee1e3e47ecd7e6dee65eeb9268a162a` |
+
+## Fresh-file rooster revival and Bird Key
+
+The controller suffix starts on Mamu’s farewell in `ed891940` at frame
+886,549 with eight health, all three songs, Frog’s Song selected and
+14 rupees. Link exits to the Signpost Maze and plays Manbo’s Mambo.
+The first forest attempt ends in `$42` and the southwest retry ends in
+`$72`. Both use the normal Game Over Continue. From the pond, Link
+then crosses Ukuku Prairie and reaches Mabe through `$A2`. The
+recording retains both forest attempts.
+[Controller suffix](../../tools/key-cavern/fresh-mamu-to-bird-key-java.tsv)
+[Funded revival route](catfish-maw-route.md#funded-lesson-through-the-mabe-grave-exit)
+
+Link pushes Mabe’s vane, plays Frog’s Song from (88,91) and dismisses
+the revival dialog. He lifts the rooster with the Powerful Bracelet and
+releases it before leaving the grave. With the follower active, he plays
+Mambo again and uses the funded approach over the `$44` pits and through
+`$25` to the `$17` cave entrance. Inside, he uses the east walking lane
+of `$B6` and cuts the `$B7` crystal with the sword. A Feather jump
+reaches the enclosed shelf through `$BB`. Link re-enters and dashes with
+the Boots to the eastern exit through `$BC`.
+[Funded mountain route](catfish-maw-route.md#funded-grave-exit-through-the-bird-key)
+
+The waterfall is still running. Link swims east to the `$1C` ladder and
+flies over the `$0B` bridge with the rooster, preserving his last four
+health. He enters the cave from `$0A`, flies through `$7D`, `$7B`
+and `$7A`, releases the rooster and walks up to collect the key.
+
+| Frame | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 887,279 | Mamu’s exit to `$00:$D4 (136,48)` | 8 |
+| 890,494 | First Continue returns to the pond after `$42` | 40 |
+| 893,910 | Second Continue returns to `$00:$45 (56,96)` after `$72` | 40 |
+| 900,100 | Mabe reached at `$00:$92 (20,128)` | 32 |
+| 900,656 | Vane moves, setting village bit `$20`, and stairs lead to `$1F:$F4` | 32 |
+| 902,324 | Revival dialog `$16D` in `$1F:$E4` | 32 |
+| 902,729 / 902,853 | Grave bit `$20` and follower flag set, then rooster lifted at (88,79) with Link at height 20 | 32 |
+| 903,196 | Grave exit to `$00:$92 (88,82)` with the rooster following | 32 |
+| 908,538 | Mountain cave entrance at `$0A:$B6 (80,124)` | 28 |
+| 909,035 / 909,060 | `$B7` crystal at cell `$25` changes from `$DD` to `$0D` | 28 |
+| 910,588 / 911,423 | The `$BB` and `$BC` exits reach `$18 (104,18)` and `$18 (136,18)` | 4 |
+| 913,830 / 914,429 | Ladder reaches `$0C (53,128)`, then the rooster carries Link across `$0B` to (24,103) | 4 |
+| 914,786 | Bird Key cave entered at `$0A:$7E (96,124)` | 4 |
+| 916,987 | Bird Key count reaches one, `$7A` collection bit `$10` is set, and award dialog `$A5` is open at `$0A:$7A (74,59)` | 4 |
+
+The rooster is active, the learned song mask is `$07`, the wallet still
+holds 14 rupees, and waterfall drain bit `$10` in `$2B` is clear at
+the award checkpoint. The milestone frames are end-of-command checkpoints.
+Read-only discovery diagnostics supplied item counts, status bits, dialog
+IDs and follower state.
+
+Set `mamu_route` to the full input from `ed891940` through frame
+886,549, `ROM` to the local English DX v1.0 ROM, and `out` to a
+local output directory.
+
+```sh
+cat "$mamu_route" tools/key-cavern/fresh-mamu-to-bird-key-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The suffix adds 551 fixed controller commands over 30,438 frames. Stock
+`OpeningRouteCapture` completed 12,582 checkpoints and 916,987 frames.
+The full input preserves the input through Mamu’s lesson byte for byte,
+and the first 886,549 stock trace rows match the Mamu capture. The full
+stock trace matches the discovery trace byte for byte.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 886,549 | `a34dbb802b2c6f3019e6982fc682b245d22a465ef42c26ec30f7593eff382df5` |
+| Stock Java trace prefix through frame 886,549 | `049cd6a5195758501337ab97172c0a5f8ee1e3e47ecd7e6dee65eeb9268a162a` |
+| Bird Key input suffix | `566dbb1156c763bac20ccaffa967efa467a9ea100aab7dd9955a09e9e39f1dbb` |
+| Full Java input | `119e6c58d79c0be69bcb6c844c12a58c618b1e690c5bfd5b29dbb779559937af` |
+| Full stock Java trace | `c773eb624ba5a1713002a4bbb2457fcab9807cc72bb04e618a5d38f57757500c` |
+
+The original-ROM village comparison uses its own staged start with the
+Bracelet, Ocarina and Frog’s Song already available. It covers the vane,
+revival, lift and grave exit. The room-`$17` driver also stages the
+rooster and equipment. With PyBoy 2.8.1, both variants verify the crystal
+cut and `$18` exits. The drained variant reaches the award at (68,58).
+The undrained variant crosses the waterfall and ladder to `$0C` and
+reaches the westbound approach at `$0A` before taking a separate
+Hookshot route. The fresh-file Continues and the connected undrained
+route through the award are Java evidence.
+[Staged village comparison](catfish-maw-route.md#funded-lesson-through-the-mabe-grave-exit)
+[Staged mountain driver](../../tools/rooster/bird-key-from-room-17.py)
+
+With PyBoy 2.9.0, both staged variants reached `$BA` at the
+`$B9` routing assertion. The project pins 2.8.1 for the comparison.
