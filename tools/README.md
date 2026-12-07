@@ -54,6 +54,15 @@ are preserved by the shared-helper cleanup.
 | `rom/gen_symbols.py` | RGBDS `.sym` and exact-label list (`rom/symbols.txt`); see CLI help | Generated `RomSymbols.java` | No capture task; see [ROM symbols](../docs/ROM_SYMBOLS.md) |
 | `rom/test_gen_symbols.py` | Synthetic symbol text and checked-in Java declarations | Unit assertions; optional local-ROM check skips when absent | None |
 | `common.py`, `test_common.py` | Shared root/default ROM paths, output argument/folder helpers, RGB555 conversion and pixel masks | Reusable helpers and synthetic unit assertions | None |
+| `angler-key/` | Local Angler's Key fight and milestone probes; scripts encode route/setup inputs | Printed checkpoint observations | ROM/emulator probes; no Java task |
+| `anglers-tunnel/` | Manbo/entrance routes; paired `*-rom.tsv` and `*-java.tsv` fixtures | Local route/checkpoint observations | Java route fixtures; no registered capture task |
+| `catfish-maw/` | Catfish's Maw progression, keys, bosses and passage probes; control/probe text fixtures | Local checkpoint observations | No registered task |
+| `eagles-tower/` | Tower routes and scenarios; paired ROM/Java TSVs plus Java-only continuations | Route replay/comparison inputs | Java route harness; no capture task |
+| `face-shrine/` | Entrance, mural, Armos and dungeon routes; TSV/control fixtures | Local route observations | Java route fixtures; no capture task |
+| `final-nightmare/`, `ghost-escort/`, `rooster/` | Checkpoint and route probes for ending, escort, and rooster sequences | Printed/local checkpoint observations | ROM/emulator probes; no Java task |
+| `flame-shooter/` | Cave, head, overland, D7 and Turtle Rock probes | Local observations | ROM/emulator probes; no Java task |
+| `key-cavern/`, `turtle-rock/` | Dungeon routes and progression; paired ROM/Java TSVs and Java-only route extensions | Route replay inputs | Java route harness; no capture task |
+| `shop/` | Shop theft behavior probe | Local observation | ROM/emulator probe; no Java task |
 
 `audio/capture.gradle` and `sword-rng/capture.gradle` register local capture
 JavaExec tasks against the test runtime; they are not public-CI tasks.

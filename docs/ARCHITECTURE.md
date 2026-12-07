@@ -9,7 +9,9 @@ Runtime graphics and world data come from that ROM.
 
 The ROM and LADX disassembly are the technical sources of truth.
 The simulation advances in 60 Hz frames and reconstructs ROM state machines,
-rather than running a general Game Boy CPU emulator.
+rather than running a general Game Boy CPU emulator. A bounded `RomRoutineCpu`
+interprets selected LR35902 subroutines through explicit `Bus` and `hostCall`
+boundaries; it is used selectively and does not execute the game as a whole.
 Byte-sized counters, slot ordering, intentional offsets and input edges are
 observable behavior. A refactor must preserve them without behavior changes.
 Replay checkpoints and emulator comparisons establish bounded fidelity;
@@ -266,7 +268,9 @@ through `MusicRequests`. `OpeningActions` names its dependencies;
 
 ROM sequencing, deterministic synthesis, pure sample transport and host output.
 Only `audio.openal` may reference LWJGL. Browser models are headless.
-Key types: MusicDriver, MusicVoiceEmitter, GameBoyApu, FrameAudioMixer, OpenAlStream.
+Key types: MusicDriver, MusicVoiceEmitter, GameBoyApu, FrameAudioMixer,
+OpenAlStream and `RomSoundEffectEngine`. ROM-backed SFX routines use the bounded
+`RomRoutineCpu`; the music driver remains a direct 60 Hz reconstruction.
 The APU diagnostic tap normalizes absence to a no-op observer.
 
 ### `config`
@@ -290,6 +294,8 @@ state objects for shared stage, time and hardware-map/scroll data. Palette
 arithmetic and default-ROM construction have separate, stateless responsibilities.
 
 Entry points accept Rom; unused byte-array compatibility delegates are removed.
+`RomCinematic` uses bounded ROM subroutine execution for `EggEnding` and
+`RoomPicture`; the intro pipeline remains a native Java reconstruction.
 IntroRomData preserves its defensive copy and format bounds. Pre-update snapshot
 timing, frame counters and immutable published copies retain their original
 semantics; no collaborator receives the IntroSequence owner.
@@ -455,6 +461,11 @@ aggregate methods and RomUtil delegates are removed. The five app wiring byte
 handoffs are migrated, and no public backing-array escape hatch remains.
 Package-visible backingStorage supports identity assertions in ROM tests. Shared storage,
 partial-buffer validation timing and read bounds are unchanged.
+`RomRoutineCpu` is a bounded LR35902 subroutine interpreter, not a general CPU
+or machine emulator. Callers supply an explicit memory `Bus` and `hostCall`
+boundary. It is selected for ROM-backed SFX, `FinalNightmare`, `Vire`,
+`MamuStage`, `EggEnding` and `RoomPicture`; the 60 Hz Java simulation remains
+the engine's primary execution model.
 
 ### `save`
 
@@ -546,6 +557,7 @@ Key types: room, transition, object, entity.
 
 Room facade, decoded room state, loading, palettes, tilemaps, mutations and entity integration.
 Key types: RoomSession, RoomSessionContext, RoomLoadCoordinator, RoomObjectMutations.
+`MamuStage` uses the bounded `RomRoutineCpu` interpreter for Mamu's song sequence.
 
 ### `world.transition`
 
@@ -561,6 +573,8 @@ Key types: OverworldBushInteraction, BombObjectInteraction, SwitchBlockAnimation
 
 ROM slot orchestration, owned state, scoped controller services, collision and frame requests.
 Key types: RoomEntityRuntime, EntityMotionRegistry, EntityPhysicsTables, EntityCombatTables, EntityFrameExecution.
+Selected late-game routines (`FinalNightmare`, `Vire`) run through `RomEntityRoutine`
+on `RomRoutineCpu`; entity scheduling and other behavior remain Java state machines.
 
 ### `world.entity.handler`
 

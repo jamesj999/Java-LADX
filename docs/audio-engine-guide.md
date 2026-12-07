@@ -92,7 +92,9 @@ The audio implementation lives under `java/src/main/java/linksawakening/audio`.
 - `SoundEffectPlayer`: 60 Hz SFX playback facade.
 - `RomSoundEffectTables`: reads SFX handler pointers from ROM bank `0x1F`.
 - `RomSoundEffectEngine`: ROM memory/register bus, requests and channel ownership.
-- `SfxCpu`: one cohesive ROM instruction interpreter owning private registers,
+- `RomRoutineCpu`: bounded LR35902 subroutine interpreter in `linksawakening.rom`,
+  with a caller-supplied bus and host-call boundary; used by the SFX engine.
+  It owns private registers,
   reusable stack, flags and ALU operations. There is no interpreter superclass.
 
 `linksawakening.audio.browser`
