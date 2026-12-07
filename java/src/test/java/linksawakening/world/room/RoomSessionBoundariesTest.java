@@ -174,23 +174,13 @@ final class RoomSessionBoundariesTest {
         fillActiveObjects(session, 0x01); // Indoors1 object $01 is normal pit.
 
         RoomDebugFixture.of(session).setEntityIgnoreHitsCountdownForTest(entity.slot(), 1);
-        assertFalse(RoomSessionInspection.component(session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        entity,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        entity.x(),
-                        entity.y())
+        assertFalse(RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(entity, EntityBackgroundCollisionResult.RIGHT, entity.x(), entity.y())
                 .blocked());
 
         RoomDebugFixture.of(session).setEntityIgnoreHitsCountdownForTest(entity.slot(), 0);
-        assertTrue(RoomSessionInspection.component(session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        entity,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        entity.x(),
-                        entity.y())
+        assertTrue(RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(entity, EntityBackgroundCollisionResult.RIGHT, entity.x(), entity.y())
                 .blocked());
     }
 

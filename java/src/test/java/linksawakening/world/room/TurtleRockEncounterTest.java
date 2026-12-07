@@ -1,7 +1,11 @@
 package linksawakening.world.room;
 
-import static linksawakening.world.entity.EntityRomConstants.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_BLAINO;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_HEART_CONTAINER;
+import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOT_HEAD;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import linksawakening.entity.Link;
 import linksawakening.entity.LinkSpriteSheet;

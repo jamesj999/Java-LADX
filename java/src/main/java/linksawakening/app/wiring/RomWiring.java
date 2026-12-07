@@ -1,8 +1,8 @@
 package linksawakening.app.wiring;
 
 import java.io.InputStream;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.app.state.SceneState;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.gpu.Framebuffer;
 import linksawakening.gpu.GPU;
 import linksawakening.rom.Rom;

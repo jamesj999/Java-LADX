@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** Construction belongs to wiring; domain-local helpers and state values stay with their owner. */
@@ -43,10 +44,30 @@ class AppPackageTest {
     }
 
     @Test
-    void gameplayHasNoAppDependency() throws Exception {
+    void onlyEntryPointAndRecordingHostIntegrationDependOnApp() throws Exception {
+        // RecordingControl installs the PCM tap via RecordingHost, which implements the app host port.
+        Set<String> hostDecorators =
+                Set.of("linksawakening/recording/RecordingControl", "linksawakening/recording/RecordingHost");
         for (var type : ClassFileReferences.classes()) {
-            if (!type.name().startsWith("linksawakening/gameplay/")) continue;
-            for (var ref : type.references()) assertFalse(ref.startsWith(APP), type.name() + " -> " + ref);
+            if (type.name().startsWith(APP) || type.name().equals("linksawakening/Main")) continue;
+            for (var ref : type.references()) {
+                if (!ref.startsWith(APP)) continue;
+                assertTrue(
+                        ref.equals(APP + "host/Host") && hostDecorators.contains(type.name()),
+                        type.name() + " -> " + ref);
+            }
+        }
+    }
+
+    @Test
+    void diagnosticsHaveNoEngineDependencies() throws Exception {
+        String diagnostics = "linksawakening/diagnostics/";
+        for (var type : ClassFileReferences.classes()) {
+            if (!type.name().startsWith(diagnostics)) continue;
+            for (var ref : type.references()) {
+                assertFalse(
+                        ref.startsWith("linksawakening/") && !ref.startsWith(diagnostics), type.name() + " -> " + ref);
+            }
         }
     }
 

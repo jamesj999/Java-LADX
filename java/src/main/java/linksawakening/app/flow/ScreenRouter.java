@@ -2,7 +2,6 @@ package linksawakening.app.flow;
 
 import java.util.Objects;
 import linksawakening.app.audio.MusicDirector;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.app.screen.ScreenKind;
 import linksawakening.app.services.InputServices;
 import linksawakening.app.services.PlayerServices;
@@ -12,6 +11,7 @@ import linksawakening.app.services.WorldServices;
 import linksawakening.app.state.SessionState;
 import linksawakening.config.AppConfig;
 import linksawakening.cutscene.IntroCutsceneScript;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.entity.Link;
 import linksawakening.scene.BackgroundScene;
 import linksawakening.scene.BackgroundSceneCatalog;

@@ -2,6 +2,7 @@ package linksawakening.world.room;
 
 import linksawakening.physics.OverworldCollision;
 import linksawakening.world.entity.EnemyDropResolver;
+import linksawakening.world.entity.EntityBackgroundCollisionResult;
 import linksawakening.world.entity.EntityTypeRules;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.RoomEntityRuntime;
@@ -19,11 +20,43 @@ final class RoomDebugFixture {
     }
 
     int overworldRoomStatusForTest(int roomId) {
-        return RoomSessionInspection.component(session, RoomWorldState.class).overworldRoomStatusForTest(roomId);
+        return roomStatus(session.dungeon().overworldRoomStatusSnapshot(), roomId);
     }
 
     int indoorRoomStatusForTest(int mapId, int roomId) {
-        return RoomSessionInspection.component(session, RoomWorldState.class).indoorRoomStatusForTest(mapId, roomId);
+        var world = RoomSessionInspection.component(session, RoomWorldState.class);
+        return roomStatus(world.indoorStatusTableForMap(mapId), roomId);
+    }
+
+    private static int roomStatus(byte[] table, int roomId) {
+        if (roomId < 0 || roomId >= table.length) {
+            throw new IllegalArgumentException("Room id out of range: " + roomId);
+        }
+        return Byte.toUnsignedInt(table[roomId]);
+    }
+
+    int tailCaveKeyholeCountdown() {
+        return RoomSessionInspection.loadedRoom(session).contents().puzzles().tailCaveKeyholeCountdown();
+    }
+
+    int nextWorldMusicTrackCountdown() {
+        return RoomSessionInspection.loadedRoom(session).contents().puzzles().nextWorldMusicTrackCountdown();
+    }
+
+    EntityBackgroundCollisionResult entityBackgroundCollisionResult(
+            RoomEntity entity, int direction, int nextX, int nextY) {
+        return RoomSessionInspection.component(session, RoomCollisionQueries.class)
+                .entityBackgroundCollisionResult(
+                        RoomSessionInspection.loadedRoom(session), entity, direction, nextX, nextY);
+    }
+
+    EntityBackgroundCollisionResult entityBackgroundCollisionResult(
+            RoomEntity entity, int direction, int nextX, int nextY, int frameCounter) {
+        var loaded = RoomSessionInspection.loadedRoom(session);
+        int ignoreHitsCountdown = loaded.entities().enemies().enemyIgnoreHitsCountdown(entity.slot());
+        return RoomSessionInspection.component(session, RoomCollisionQueries.class)
+                .entityBackgroundCollisionResult(
+                        loaded, entity, direction, nextX, nextY, ignoreHitsCountdown, frameCounter);
     }
 
     void setEnemyDropCountersForTest(int droppedItemCount, int droppedBombArrowCount) {

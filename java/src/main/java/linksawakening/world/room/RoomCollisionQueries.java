@@ -166,18 +166,6 @@ final class RoomCollisionQueries {
         return resolution.result();
     }
 
-    EntityBackgroundCollisionResult entityBackgroundCollisionResultForTest(
-            RoomRuntime loaded, RoomEntity entity, int direction, int nextX, int nextY) {
-        return entityBackgroundCollisionResult(loaded, entity, direction, nextX, nextY);
-    }
-
-    EntityBackgroundCollisionResult entityBackgroundCollisionResultForTest(
-            RoomRuntime loaded, RoomEntity entity, int direction, int nextX, int nextY, int frameCounter) {
-        int ignoreHitsCountdown = loaded.entities().enemies().enemyIgnoreHitsCountdown(entity.slot());
-        return entityBackgroundCollisionResult(
-                loaded, entity, direction, nextX, nextY, ignoreHitsCountdown, frameCounter);
-    }
-
     // Identity distinguishes cache generations or explicit sentinels; equal payloads must not coalesce.
     @SuppressWarnings("ReferenceEquality")
     RoomEntityGroundInteraction.Result entityGroundInteraction(

@@ -593,11 +593,7 @@ final class GameplayRouteScenario {
                         0x01,
                         route.playerState.progression().tailKeyCount() != 0));
         assertEquals(0x10, RoomDebugFixture.of(route.session).overworldRoomStatusForTest(0xD3) & 0x10);
-        assertEquals(
-                0xDF,
-                RoomSessionInspection.component(route.session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(route.session).contents()));
+        assertEquals(0xDF, RoomDebugFixture.of(route.session).tailCaveKeyholeCountdown());
         route.rumbleTicks = 0;
         route.shookRight = false;
         route.shookLeft = false;

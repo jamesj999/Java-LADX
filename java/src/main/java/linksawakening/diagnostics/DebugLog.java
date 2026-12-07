@@ -1,7 +1,7 @@
-package linksawakening.app.debug;
+package linksawakening.diagnostics;
 
 /**
- * Small shared destination for application diagnostic messages. Stateless utility; no session state is
+ * Small shared destination for engine diagnostic messages. Stateless utility; no session state is
  * retained.
  */
 public final class DebugLog {

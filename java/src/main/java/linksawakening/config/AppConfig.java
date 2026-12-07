@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import linksawakening.app.debug.DebugLog;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.input.InputConfig;
 
 /** Launch preferences and key bindings loaded from a strict JSON object. */

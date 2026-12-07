@@ -32,8 +32,8 @@ import static org.lwjgl.glfw.GLFW.glfwWindowHint;
 import static org.lwjgl.glfw.GLFW.glfwWindowShouldClose;
 
 import java.util.function.BiConsumer;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.audio.openal.OpenAlPcmSoundOutput;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.gameplay.PcmSoundOutput;
 import linksawakening.gpu.Framebuffer;
 import linksawakening.input.KeyCodes;

@@ -1,6 +1,7 @@
 package linksawakening.world.room;
 
 import java.util.Objects;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.entity.Link;
 import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.gameplay.GameplaySoundSink;
@@ -160,7 +161,7 @@ public final class RoomTransitionCoordinator {
             if (warp.tileLocation() == linkTile) {
                 if (dependencies.roomTransitionController().ghostRefusesDoor(room.roomId())) return;
                 final Warp target = warp;
-                System.out.println("Warp trigger: tile=" + String.format("%02X", linkTile)
+                DebugLog.log("Warp trigger: tile=" + String.format("%02X", linkTile)
                         + " → cat=" + target.category()
                         + " map=" + String.format("%02X", target.destMap())
                         + " room=" + String.format("%02X", target.destRoom())
@@ -318,7 +319,7 @@ public final class RoomTransitionCoordinator {
         }
         if (boundary.type() == RoomBoundaryDecision.Type.INDOOR_FRONT_DOOR_WARP) {
             Warp target = room.firstWarp();
-            System.out.println("Indoor front-door exit → cat=" + target.category()
+            DebugLog.log("Indoor front-door exit → cat=" + target.category()
                     + " map=" + String.format("%02X", target.destMap())
                     + " room=" + String.format("%02X", target.destRoom())
                     + " at (" + target.destX() + "," + target.destY() + ")");

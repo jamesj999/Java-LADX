@@ -22,8 +22,8 @@ import static linksawakening.input.KeyCodes.KEY_UP;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.config.AppConfig;
+import linksawakening.diagnostics.DebugLog;
 
 /** Configurable engine key bindings with the legacy numeric key namespace. */
 public final class InputConfig {

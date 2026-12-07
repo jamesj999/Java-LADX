@@ -845,18 +845,11 @@ final class RoomDoorAndObjectInteractionTest {
                 RoomSessionInspection.component(session, RoomEntityBridge.class).consumePendingMusicTrack());
         assertEquals(0x10, RoomDebugFixture.of(session).overworldRoomStatusForTest(0xD3) & 0x10);
         assertEquals(0xC2, session.rooms().activeRoomOrNull().roomObjectsArea()[gateIndex]);
-        assertEquals(
-                0xDF,
-                RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents()));
+        assertEquals(0xDF, RoomDebugFixture.of(session).tailCaveKeyholeCountdown());
 
         assertEquals(0, session.doors().tickTailCaveKeyholeSequence());
         assertEquals(List.of(GameplaySoundEvent.DOOR_UNLOCKED), sounds);
-        while (RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents())
-                > 0x18) {
+        while (RoomDebugFixture.of(session).tailCaveKeyholeCountdown() > 0x18) {
             session.doors().tickTailCaveKeyholeSequence();
         }
         int gateTileX = 0x06 * 2;
@@ -864,10 +857,7 @@ final class RoomDoorAndObjectInteractionTest {
         int gateTopLeft = gateTileY * RoomConstants.ROOM_TILE_WIDTH + gateTileX;
         assertEquals(0x0C, session.rooms().activeRoomOrNull().tileIds()[gateTopLeft]);
         assertEquals(0x1F, session.rooms().activeRoomOrNull().tileIds()[gateTopLeft + RoomConstants.ROOM_TILE_WIDTH]);
-        while (RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents())
-                > 0x08) {
+        while (RoomDebugFixture.of(session).tailCaveKeyholeCountdown() > 0x08) {
             session.doors().tickTailCaveKeyholeSequence();
         }
         assertEquals(0xE3, session.rooms().activeRoomOrNull().roomObjectsArea()[gateIndex]);
@@ -948,21 +938,11 @@ final class RoomDoorAndObjectInteractionTest {
                 0x00,
                 RoomSessionInspection.component(session, RoomEntityBridge.class).consumePendingMusicTrack());
 
-        while (RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents())
-                > 0x0A) {
+        while (RoomDebugFixture.of(session).tailCaveKeyholeCountdown() > 0x0A) {
             session.doors().tickTailCaveKeyholeSequence();
         }
-        assertEquals(
-                0x50,
-                RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .nextWorldMusicTrackCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents()));
-        while (RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents())
-                > 1) {
+        assertEquals(0x50, RoomDebugFixture.of(session).nextWorldMusicTrackCountdown());
+        while (RoomDebugFixture.of(session).tailCaveKeyholeCountdown() > 1) {
             session.doors().tickTailCaveKeyholeSequence();
         }
         assertTrue(session.doors().tailCaveKeyholeSequenceActive());
@@ -971,9 +951,7 @@ final class RoomDoorAndObjectInteractionTest {
         session.doors().tickTailCaveKeyholeSequence();
         assertFalse(session.doors().tailCaveKeyholeSequenceActive());
 
-        int remainingMusicFrames = RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                .nextWorldMusicTrackCountdownForTest(
-                        RoomSessionInspection.loadedRoom(session).contents());
+        int remainingMusicFrames = RoomDebugFixture.of(session).nextWorldMusicTrackCountdown();
         for (int frame = 1; frame < remainingMusicFrames; frame++) {
             session.doors().tickTailCaveKeyholeSequence();
             assertEquals(
@@ -1276,25 +1254,17 @@ final class RoomDoorAndObjectInteractionTest {
                 .orElseThrow();
 
         fillActiveObjects(session, 0x0E); // Overworld deep-water physics $07.
-        EntityBackgroundCollisionResult water = RoomSessionInspection.component(session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        octorok,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        octorok.x(),
-                        octorok.y());
+        EntityBackgroundCollisionResult water = RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(
+                        octorok, EntityBackgroundCollisionResult.RIGHT, octorok.x(), octorok.y());
         assertFalse(water.blocked());
         assertEquals(0x0E, water.objectId());
         assertEquals(PhysicsFlags.DEEP_WATER, water.physicsFlag());
 
         fillActiveObjects(session, 0x00); // Overworld solid physics $01.
-        EntityBackgroundCollisionResult solid = RoomSessionInspection.component(session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        octorok,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        octorok.x(),
-                        octorok.y());
+        EntityBackgroundCollisionResult solid = RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(
+                        octorok, EntityBackgroundCollisionResult.RIGHT, octorok.x(), octorok.y());
         assertTrue(solid.blocked());
         assertEquals(0x00, solid.objectId());
         assertEquals(PhysicsFlags.SOLID, solid.physicsFlag());
@@ -1312,15 +1282,9 @@ final class RoomDoorAndObjectInteractionTest {
         RoomDebugFixture.of(indoor).setEntityThrownDirectionForTest(indoorEntity.slot(), 0x01);
         RoomDebugFixture.of(indoor).setEntityLedgeTimerForTest(indoorEntity.slot(), 0x02);
 
-        EntityBackgroundCollisionResult indoorResult = RoomSessionInspection.component(
-                        indoor, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(indoor),
-                        indoorEntity,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        indoorEntity.x(),
-                        indoorEntity.y(),
-                        0x01);
+        EntityBackgroundCollisionResult indoorResult = RoomDebugFixture.of(indoor)
+                .entityBackgroundCollisionResult(
+                        indoorEntity, EntityBackgroundCollisionResult.RIGHT, indoorEntity.x(), indoorEntity.y(), 0x01);
         assertFalse(indoorResult.blocked());
         assertEquals(0x01, RoomDebugFixture.of(indoor).entityLedgeTimerForTest(indoorEntity.slot()));
 
@@ -1334,9 +1298,8 @@ final class RoomDoorAndObjectInteractionTest {
         RoomDebugFixture.of(outdoor).setEntityThrownDirectionForTest(outdoorEntity.slot(), 0x01);
         RoomDebugFixture.of(outdoor).setEntityLedgeTimerForTest(outdoorEntity.slot(), 0x02);
 
-        EntityBackgroundCollisionResult evenFrame = RoomSessionInspection.component(outdoor, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(outdoor),
+        EntityBackgroundCollisionResult evenFrame = RoomDebugFixture.of(outdoor)
+                .entityBackgroundCollisionResult(
                         outdoorEntity,
                         EntityBackgroundCollisionResult.RIGHT,
                         outdoorEntity.x(),
@@ -1345,9 +1308,8 @@ final class RoomDoorAndObjectInteractionTest {
         assertFalse(evenFrame.blocked());
         assertEquals(0x02, RoomDebugFixture.of(outdoor).entityLedgeTimerForTest(outdoorEntity.slot()));
 
-        EntityBackgroundCollisionResult oddFrame = RoomSessionInspection.component(outdoor, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(outdoor),
+        EntityBackgroundCollisionResult oddFrame = RoomDebugFixture.of(outdoor)
+                .entityBackgroundCollisionResult(
                         outdoorEntity,
                         EntityBackgroundCollisionResult.RIGHT,
                         outdoorEntity.x(),

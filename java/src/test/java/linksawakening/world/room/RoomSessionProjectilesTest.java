@@ -292,9 +292,8 @@ final class RoomSessionProjectilesTest {
         session.rooms().loadInitialOverworld(0x92);
         fillActiveObjects(session, 0x6E);
 
-        EntityBackgroundCollisionResult result = RoomSessionInspection.component(session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
+        EntityBackgroundCollisionResult result = RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(
                         syntheticEntity(HookshotChainMotion.ENTITY_TYPE),
                         EntityBackgroundCollisionResult.RIGHT,
                         0x40,

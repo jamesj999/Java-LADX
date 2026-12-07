@@ -1,8 +1,8 @@
 package linksawakening.app.input;
 
 import java.util.Objects;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.app.state.DebugState;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.entity.Link;
 
 /**

@@ -2,8 +2,8 @@ package linksawakening.audio.openal;
 
 import java.util.Objects;
 import java.util.function.IntSupplier;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.audio.music.ReusableFramePcmOutput;
+import linksawakening.diagnostics.DebugLog;
 
 /** Native PCM output with queue pressure handling and device recovery. */
 public final class OpenAlPcmSoundOutput implements ReusableFramePcmOutput {

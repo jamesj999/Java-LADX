@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import linksawakening.app.debug.DebugLog;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.gpu.Framebuffer;
 
 /**

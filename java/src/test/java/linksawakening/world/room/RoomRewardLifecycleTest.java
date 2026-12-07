@@ -1021,24 +1021,14 @@ final class RoomRewardLifecycleTest {
         assertTrue(session.doors()
                 .tryUnlockKeyCavernKeyhole(0x5A, 0x4A, Direction.fromJavaOrUnknown(Direction.UP.javaIndex()), 0x01, 6));
         assertEquals(0x10, RoomDebugFixture.of(session).overworldRoomStatusForTest(0xB5) & 0x10);
-        assertEquals(
-                0xDF,
-                RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents()));
+        assertEquals(0xDF, RoomDebugFixture.of(session).tailCaveKeyholeCountdown());
         int gateTopLeft = 2 * RoomConstants.ROOM_TILE_WIDTH + 12;
-        while (RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents())
-                > 0xD8) {
+        while (RoomDebugFixture.of(session).tailCaveKeyholeCountdown() > 0xD8) {
             session.doors().tickTailCaveKeyholeSequence();
         }
         assertEquals(0x0C, session.rooms().activeRoomOrNull().tileIds()[gateTopLeft]);
         assertEquals(0x1C, session.rooms().activeRoomOrNull().tileIds()[gateTopLeft + RoomConstants.ROOM_TILE_WIDTH]);
-        while (RoomSessionInspection.component(session, RoomDoorInteractions.class)
-                        .tailCaveKeyholeCountdownForTest(
-                                RoomSessionInspection.loadedRoom(session).contents())
-                > 0xC8) {
+        while (RoomDebugFixture.of(session).tailCaveKeyholeCountdown() > 0xC8) {
             session.doors().tickTailCaveKeyholeSequence();
         }
         assertEquals(0x0C, session.rooms().activeRoomOrNull().tileIds()[gateTopLeft]);
@@ -1125,37 +1115,20 @@ final class RoomRewardLifecycleTest {
 
         fillActiveObjects(session, 0xDB);
         RoomDebugFixture.of(session).setEntitySwitchBlocksStateForTest(0x00);
-        EntityBackgroundCollisionResult lower = RoomSessionInspection.component(session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        entity,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        entity.x(),
-                        entity.y());
+        EntityBackgroundCollisionResult lower = RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(entity, EntityBackgroundCollisionResult.RIGHT, entity.x(), entity.y());
         assertFalse(lower.blocked());
         assertEquals(0xDB, lower.objectId());
         assertEquals(0x04, lower.physicsFlag());
 
         fillActiveObjects(session, 0xDC);
-        EntityBackgroundCollisionResult raisedStateZero = RoomSessionInspection.component(
-                        session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        entity,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        entity.x(),
-                        entity.y());
+        EntityBackgroundCollisionResult raisedStateZero = RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(entity, EntityBackgroundCollisionResult.RIGHT, entity.x(), entity.y());
         assertTrue(raisedStateZero.blocked());
 
         RoomDebugFixture.of(session).setEntitySwitchBlocksStateForTest(0x02);
-        EntityBackgroundCollisionResult raisedStateTwo = RoomSessionInspection.component(
-                        session, RoomCollisionQueries.class)
-                .entityBackgroundCollisionResultForTest(
-                        RoomSessionInspection.loadedRoom(session),
-                        entity,
-                        EntityBackgroundCollisionResult.RIGHT,
-                        entity.x(),
-                        entity.y());
+        EntityBackgroundCollisionResult raisedStateTwo = RoomDebugFixture.of(session)
+                .entityBackgroundCollisionResult(entity, EntityBackgroundCollisionResult.RIGHT, entity.x(), entity.y());
         assertFalse(raisedStateTwo.blocked());
     }
 

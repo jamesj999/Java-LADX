@@ -12,7 +12,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
-import linksawakening.app.debug.DebugLog;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.state.EaglesTowerState;
 import linksawakening.state.FollowerFlags;
 import linksawakening.state.PlayerState;

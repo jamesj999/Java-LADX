@@ -13,7 +13,6 @@ import static linksawakening.world.room.RoomConstants.ROOM_OBJECTS_BASE;
 import static linksawakening.world.room.RoomConstants.ROOM_OBJECT_ROW_STRIDE;
 
 import java.util.Objects;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.app.gameplay.DebugScroll;
 import linksawakening.app.screen.FileSaveScreen;
 import linksawakening.app.screen.GameplayScreen;
@@ -29,6 +28,7 @@ import linksawakening.app.services.WorldServices;
 import linksawakening.app.state.SessionState;
 import linksawakening.config.AppConfig;
 import linksawakening.cutscene.CutsceneManager;
+import linksawakening.diagnostics.DebugLog;
 import linksawakening.gameplay.GameplayDialogInput;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;

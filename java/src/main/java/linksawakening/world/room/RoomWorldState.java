@@ -156,20 +156,6 @@ final class RoomWorldState implements RoomDungeon {
         System.arraycopy(flags, 0, dungeonProgressFlags, 0, flags.length);
     }
 
-    int overworldRoomStatusForTest(int roomId) {
-        if (roomId < 0 || roomId >= overworldRoomStatus.length) {
-            throw new IllegalArgumentException("Room id out of range: " + roomId);
-        }
-        return Byte.toUnsignedInt(overworldRoomStatus[roomId]);
-    }
-
-    int indoorRoomStatusForTest(int mapId, int roomId) {
-        if (roomId < 0 || roomId >= 0x100) {
-            throw new IllegalArgumentException("Room id out of range: " + roomId);
-        }
-        return Byte.toUnsignedInt(indoorStatusTableForMap(mapId)[roomId]);
-    }
-
     int findIndoorMapPosition(int mapId, int roomId) {
         int layoutOffset = indoorMapLayoutOffset(mapId);
         if (layoutOffset < 0 || layoutOffset + INDOOR_MAP_LAYOUT_SIZE > romData.size()) {

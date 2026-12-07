@@ -8,8 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
-import linksawakening.app.debug.DebugLog;
 import linksawakening.app.host.Host;
+import linksawakening.diagnostics.DebugLog;
 
 /** Owns session recording, including encoder lifetime, frame capture and host status updates. */
 public final class RecordingControl implements AutoCloseable {

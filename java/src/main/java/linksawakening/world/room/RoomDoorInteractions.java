@@ -779,14 +779,6 @@ final class RoomDoorInteractions implements RoomDoors {
                 || contents.puzzles().tailCaveFinalMotionBlockPending();
     }
 
-    int tailCaveKeyholeCountdownForTest(RoomContents contents) {
-        return contents.puzzles().tailCaveKeyholeCountdown();
-    }
-
-    int nextWorldMusicTrackCountdownForTest(RoomContents contents) {
-        return contents.puzzles().nextWorldMusicTrackCountdown();
-    }
-
     void writeTailCaveGateAnimationFrame(RoomContents contents, int countdown) {
         if (contents.room().roomId() != ROOM_OW_TAIL_CAVE_ENTRANCE
                 && contents.room().roomId() != ROOM_OW_KEY_CAVERN_ENTRANCE) {

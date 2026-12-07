@@ -105,7 +105,7 @@ host initialization; the control decorates the host when wiring builds it.
 | `app.gameplay.interaction` | Bushes, lifting, dialogs and their input gates |
 | `app.gameplay.recovery` | Pass-out animation, game-over presentation and recovery |
 | `app.story` | Opening-story state machines and music/restoration ports |
-| `app.debug` | Eager editor/overlay ownership, teleportation and logging |
+| `app.debug` | Eager editor/overlay ownership and teleportation |
 
 `SessionWiring` runs once. `SubsystemWiring` builds ROM-backed services through
 `RomWiring`, `AudioWiring`, `UiWiring`, `WorldWiring` and `PlayerWiring` in dependency
@@ -140,9 +140,11 @@ Domain-local helpers may construct each other; state/service values, entry types
 and diagnostic snapshots are exempt. For example, gameplay phases own their
 local adapters and recovery presentations, while wiring connects gameplay to
 input, screens and audio. `app.gameplay`, `app.screen` and `app.story` cannot
-reference wiring. Only `app.host` may reference LWJGL. Top-level `gameplay` cannot
-depend on any `app` type. `architecture.AppPackageTest` checks these rules through
-the shared class-file reader, including constructor method references.
+reference wiring. Only `app.host` may reference LWJGL from within `app`.
+External packages cannot depend on `app`. The exceptions are the `Main` entry
+point and the two recording host integration classes described below.
+`architecture.AppPackageTest` checks these rules through the shared class-file
+reader, including constructor method references.
 
 Consumer-owned ports express cross-domain dependencies: `ScreenNavigator`,
 `SaveActions`, `SessionLifecycle`, `InputCompletion`, `GameplayScreenDriver`,
@@ -292,6 +294,11 @@ IntroRomData preserves its defensive copy and format bounds. Pre-update snapshot
 timing, frame counters and immutable published copies retain their original
 semantics; no collaborator receives the IntroSequence owner.
 
+### `diagnostics`
+
+`DebugLog` provides shared diagnostic logging through the JDK logger. The package
+has no dependencies on application or engine domains.
+
 ### `dialog`
 
 Dialog state, ROM text layout, font and box rendering.
@@ -423,6 +430,9 @@ owns encoder processes and frame/audio output; RecordingHost taps mixed PCM
 before device buffering. GameSession calls begin before update and capture
 after composition. Turning recording off detaches the audio tap before closing
 the encoder. Recording-off frame paths allocate no objects.
+The recording package's exception to the app boundary covers the
+`app.host.Host` port. `RecordingControl` installs the audio tap and
+`RecordingHost` implements the decorator.
 
 ### `render`
 
