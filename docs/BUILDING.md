@@ -106,13 +106,13 @@ slot. Closing the menu does not undo edits or automatically save them.
 
 ## Code style and checks
 
-Java uses Spotless with Palantir Java Format. From `java/`, run
+Java uses Spotless 8.12.0 with Palantir Java Format 2.50.0. From `java/`, run
 `./gradlew spotlessApply` before committing and `./gradlew spotlessCheck` to
 check formatting without edits. With a local ROM configured, the pre-merge gate
 is `./gradlew spotlessApply check`. `check` includes `spotlessCheck`, both Java
 compilations and `fullTest`.
 
-Error Prone 2.43.0 (Gradle plugin 5.0.0) and javac lint run for main and tests.
+Error Prone 2.43.0 (Gradle plugin 5.2.0) and javac lint run for main and tests.
 All enabled diagnostics fail compilation through `-Werror`; Error Prone errors
 are not downgraded. Only `ArrayRecordComponent` is disabled, because intentional
 ROM/pixel array payloads do not promise deep value equality. Javac `serial` and
@@ -122,7 +122,9 @@ reason, checked by `architecture.SuppressionReasonTest`. The complete check
 triage and preserved suspected defect are in
 [build-hardening.md](archive/history/build-hardening.md).
 
-The daemon heap is bounded at 3 GB without heap dumps. Project parallelism and
+The daemon heap is bounded at 3 GB without heap dumps. Gradle's configuration
+cache is enabled by default. Pass `--no-configuration-cache` to troubleshoot
+configuration or use an incompatible local init script. Project parallelism and
 build caching remain opt-in. The `test` and `routeReplayTest` tasks use half the
 available processors, rounded down and bounded to one through four test JVMs,
 subject to Gradle's worker limit. Set `-PtestForks=1` for a serial run.
