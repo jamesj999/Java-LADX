@@ -13,6 +13,7 @@ import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.gpu.GPU;
 import linksawakening.physics.OverworldCollision;
 import linksawakening.rom.Rom;
+import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EntityRomConstants;
@@ -50,8 +51,9 @@ final class RoomLoadCoordinator implements RoomRooms {
             if (indoorRoom < 0) indoorRoom = dependencies.location().respawnIndoorRoom();
             if (warp.category() == Warp.CATEGORY_INDOOR && (warp.destMap() < 0x0A || warp.destMap() == 0xFF)) {
                 var rom = dependencies.romData();
-                var address = new linksawakening.rom.RomAddress(
-                        0x14, warp.destMap() == 0xFF ? 0x4E3C : 0x4DF1 + warp.destMap() * 5);
+                var address = warp.destMap() == 0xFF
+                        ? RomSymbols.Data_014_4E3C
+                        : RomSymbols.Data_014_4DF1.plus(warp.destMap() * 5);
                 spawn = new Warp(
                         rom.u8(address),
                         rom.u8(address.plus(1)),
@@ -59,9 +61,7 @@ final class RoomLoadCoordinator implements RoomRooms {
                         rom.u8(address.plus(3)),
                         rom.u8(address.plus(4)),
                         -1);
-                indoorRoom = warp.destMap() == 0xFF
-                        ? 0x3A
-                        : rom.u8(new linksawakening.rom.RomAddress(0x14, 0x4E41 + warp.destMap()));
+                indoorRoom = warp.destMap() == 0xFF ? 0x3A : rom.u8(RomSymbols.Data_014_4E41.plus(warp.destMap()));
             }
             dependencies.location().setRespawnPoint(spawn, indoorRoom);
         }

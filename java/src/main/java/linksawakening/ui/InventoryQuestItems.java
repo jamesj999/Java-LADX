@@ -35,10 +35,10 @@ final class InventoryQuestItems {
 
     InventoryQuestItems(Rom rom) {
         this.rom = rom;
-        for (int i = 0; i < template.length; i++) template[i] = read(0x5994 + i);
-        for (int i = 0; i < itemOffsets.length; i++) itemOffsets[i] = read(0x59C7 + i);
-        baseAttributes = readBytes(0x596A, 0x1F);
-        dungeonAttributes = readBytes(0x5989, 0x0B);
+        for (int i = 0; i < template.length; i++) template[i] = rom.u8(RomSymbols.data_020_5994.plus(i));
+        for (int i = 0; i < itemOffsets.length; i++) itemOffsets[i] = rom.u8(RomSymbols.data_020_59C7.plus(i));
+        baseAttributes = rom.u8Table(RomSymbols.data_020_596A, 0x1F);
+        dungeonAttributes = rom.u8Table(RomSymbols.Data_020_5989, 0x0B);
     }
 
     void prepare(int[] baseTiles, int[] baseAttrs, int[][] basePalettes, Progression progress, byte[] dungeonItems) {
@@ -117,14 +117,16 @@ final class InventoryQuestItems {
     }
 
     private void loadTradePalette(int trade) {
-        tradeAttribute = read(0x5AEE + trade);
-        int colorIndex = read(0x5E0B + trade);
+        tradeAttribute = rom.u8(RomSymbols.TradingItemPaletteIndexes.plus(trade));
+        int colorIndex = rom.u8(RomSymbols.InventoryTradingItemPaletteIndex.plus(trade));
         overridesTradeColors = colorIndex != 0;
         if (overridesTradeColors) {
-            int pointer = 0x5DFB + colorIndex * 2;
-            int source = read(pointer) | read(pointer + 1) << 8;
-            for (int i = 1; i <= 2; i++, source += 2) {
-                tradePalette[i] = RomBank.decodeRgb555(read(source) | read(source + 1) << 8);
+            RomAddress pointer = RomSymbols.InventoryTradingItemPaletteTable.plus((colorIndex - 1) * 2);
+            RomAddress paletteData = RomSymbols.InventoryTradingItemPalettes;
+            RomAddress source = paletteData.plus(rom.u16le(pointer) - paletteData.address());
+            for (int i = 1; i <= 2; i++) {
+                RomAddress color = source.plus((i - 1) * 2);
+                tradePalette[i] = RomBank.decodeRgb555(rom.u8(color) | rom.u8(color.plus(1)) << 8);
             }
         }
     }
@@ -135,16 +137,6 @@ final class InventoryQuestItems {
             System.arraycopy(tiles, row * WIDTH, map, start, WIDTH);
             System.arraycopy(attributes, row * WIDTH, attrs, start, WIDTH);
         }
-    }
-
-    private int read(int address) {
-        return rom.u8(new RomAddress(0x20, address));
-    }
-
-    private int[] readBytes(int address, int length) {
-        int[] result = new int[length];
-        for (int i = 0; i < length; i++) result[i] = read(address + i);
-        return result;
     }
 
     private static void applyCommands(int[] data, int[] target) {

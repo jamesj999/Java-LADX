@@ -12,7 +12,7 @@ import linksawakening.app.services.RomServices;
 import linksawakening.app.services.WorldServices;
 import linksawakening.app.state.SaveState;
 import linksawakening.app.state.SessionState;
-import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.save.SaveRamStore;
 import linksawakening.save.SaveSlotState;
 import linksawakening.startup.NewGameStartProfile;
@@ -175,8 +175,8 @@ public final class SaveCoordinator implements SaveActions {
             player.playerState()
                     .vitals()
                     .setHealth(rom.romData()
-                            .u8(new RomAddress(1, 0x5295)
-                                    .plus(player.playerState().vitals().maxHearts())));
+                            .u8(RomSymbols.MaxHeartsToStartingHealthTable.plus(
+                                    player.playerState().vitals().maxHearts())));
         }
         state.opening().clear();
         player.link().status().finishGameOver();

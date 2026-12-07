@@ -8,6 +8,7 @@ import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.gpu.EntitySpriteTileSnapshot;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
 import linksawakening.state.OcarinaLessons;
 import linksawakening.state.ShopPurchases;
@@ -17,7 +18,7 @@ import linksawakening.world.room.ChestContentsTable;
 
 /** Entity composition root: validates named inputs and constructs owners in dependency order. */
 public final class RoomEntityRuntimeBuilder {
-    private static final RomAddress TRADING_ITEM_DIALOGS = new RomAddress(0x07, 0x54C2);
+    private static final RomAddress TRADING_ITEM_DIALOGS = RomSymbols.TradingItemDialogs;
 
     // Builder input; validated or resolved to an explicit source by build().
     private final RoomEntitySnapshot initial;

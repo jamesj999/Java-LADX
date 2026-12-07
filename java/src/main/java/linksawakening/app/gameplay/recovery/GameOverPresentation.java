@@ -10,8 +10,8 @@ import linksawakening.gpu.GPU;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.PlayerState;
 import linksawakening.state.PowerUp;
 import linksawakening.ui.FileMenuFrameSnapshot;
@@ -83,8 +83,8 @@ public final class GameOverPresentation {
             }
             case 2 -> {
                 // TilemapsPointersTable[$0A] points into bank $08; attrmaps are bank $24.
-                tiles = RomBank.decodeBackgroundMap(this.rom, new RomAddress(0x08, 0x698F), tiles);
-                attributes = RomBank.decodeBackgroundMap(this.rom, new RomAddress(0x24, 0x61E5), attributes);
+                tiles = RomBank.decodeBackgroundMap(this.rom, RomSymbols.GameOverTilemap, tiles);
+                attributes = RomBank.decodeBackgroundMap(this.rom, RomSymbols.GameOverAttrmap, attributes);
                 stage = 3;
             }
             case 3 -> {

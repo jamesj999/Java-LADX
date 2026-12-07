@@ -9,12 +9,6 @@ import linksawakening.rom.RomSymbols;
 /** Reads banked ROM SFX handler pointer tables. */
 final class RomSoundEffectTables {
     static final int SFX_BANK = RomSymbols.SfxPointersTable1.bank();
-    static final int JINGLE_BEGIN_TABLE = RomSymbols.SfxPointersTable1.address();
-    static final int JINGLE_CONTINUE_TABLE = RomSymbols.SfxPointersTable2.address();
-    static final int WAVE_BEGIN_TABLE = RomSymbols.WaveSfxHandlersTable1.address();
-    static final int WAVE_CONTINUE_TABLE = RomSymbols.WaveSfxHandlersTable2.address();
-    static final int NOISE_BEGIN_TABLE = RomSymbols.NoiseSfxHandlersTable1.address();
-    static final int NOISE_CONTINUE_TABLE = RomSymbols.NoiseSfxHandlersTable2.address();
 
     private final Rom romData;
 
@@ -35,17 +29,20 @@ final class RomSoundEffectTables {
         if (id <= 0 || id > 0xFF) {
             throw new IllegalArgumentException("SFX id out of range: " + id);
         }
-        int table = tableBase(namespace, begin);
-        int offset = new RomAddress(SFX_BANK, table + ((id - 1) * 2)).offset();
-        requireReadable(offset, 2);
-        return romData.u16le(new RomAddress(SFX_BANK, table + ((id - 1) * 2)));
+        RomAddress entry = table(namespace, begin).plus((id - 1) * 2);
+        requireReadable(entry.offset(), 2);
+        return romData.u16le(entry);
     }
 
     int tableBase(SoundEffectNamespace namespace, boolean begin) {
+        return table(namespace, begin).address();
+    }
+
+    private static RomAddress table(SoundEffectNamespace namespace, boolean begin) {
         return switch (namespace) {
-            case JINGLE -> begin ? JINGLE_BEGIN_TABLE : JINGLE_CONTINUE_TABLE;
-            case WAVE -> begin ? WAVE_BEGIN_TABLE : WAVE_CONTINUE_TABLE;
-            case NOISE -> begin ? NOISE_BEGIN_TABLE : NOISE_CONTINUE_TABLE;
+            case JINGLE -> begin ? RomSymbols.SfxPointersTable1 : RomSymbols.SfxPointersTable2;
+            case WAVE -> begin ? RomSymbols.WaveSfxHandlersTable1 : RomSymbols.WaveSfxHandlersTable2;
+            case NOISE -> begin ? RomSymbols.NoiseSfxHandlersTable1 : RomSymbols.NoiseSfxHandlersTable2;
         };
     }
 

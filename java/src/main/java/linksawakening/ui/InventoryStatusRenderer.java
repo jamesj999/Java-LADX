@@ -5,6 +5,7 @@ import linksawakening.render.HardwareFrame;
 import linksawakening.render.IndexedRenderer;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.PlayerState;
 
 /** RenderInventoryStatus in bank $20. */
@@ -16,7 +17,7 @@ final class InventoryStatusRenderer {
     InventoryStatusRenderer(Rom rom) {
         this.rom = rom;
         for (int i = 0; i < 0x400; i++) {
-            tiles.writeVRAM(0x400 + i, (byte) rom.u8(new RomAddress(0x35, 0x4000 + i)));
+            tiles.writeVRAM(0x400 + i, (byte) rom.u8(RomSymbols.ColorDungeonNpcTiles.plus(i)));
         }
     }
 
@@ -44,28 +45,37 @@ final class InventoryStatusRenderer {
     }
 
     private void draw(int y, PlayerState player, SpriteSink sink) {
-        drawRow(sink, LEFT, y, pointer(0x6474 + player.equipmentLevels().tunicType() * 2), 4);
+        drawRow(
+                sink,
+                LEFT,
+                y,
+                pointer(RomSymbols.TunicStatusOAMTable.plus(
+                        player.equipmentLevels().tunicType() * 2)),
+                4);
         sink.draw(LEFT + 32, y, 0x7C, 3);
         // Eleven sprites are emitted on the first line. The LCD selects the first ten.
         int hearts = Math.min(3, player.progression().heartPieces());
-        drawRow(sink, LEFT + 40, y, pointer(0x64A2 + hearts * 2), 5);
-        drawRow(sink, LEFT, y + 16, 0x64AA, 3);
-        drawRow(sink, LEFT + 24, y + 16, 0x64B0 + player.progression().photoCount() * 4, 2);
-        drawRow(sink, LEFT + 40, y + 16, 0x64E4, 5);
+        drawRow(sink, LEFT + 40, y, pointer(RomSymbols.Data_020_64A2.plus(hearts * 2)), 5);
+        drawRow(sink, LEFT, y + 16, RomSymbols.Data_020_64AA, 3);
+        drawRow(
+                sink,
+                LEFT + 24,
+                y + 16,
+                RomSymbols.Data_020_64B0.plus(player.progression().photoCount() * 4),
+                2);
+        drawRow(sink, LEFT + 40, y + 16, RomSymbols.Data_020_64E4, 5);
     }
 
-    private int pointer(int address) {
-        return read(address) | read(address + 1) << 8;
+    private RomAddress pointer(RomAddress entry) {
+        int address = rom.u8(entry) | rom.u8(entry.plus(1)) << 8;
+        return entry.plus(address - entry.address());
     }
 
-    private void drawRow(SpriteSink sink, int x, int y, int address, int count) {
-        for (int i = 0; i < count; i++, address += 2) {
-            sink.draw(x + i * 8, y, read(address), read(address + 1));
+    private void drawRow(SpriteSink sink, int x, int y, RomAddress row, int count) {
+        for (int i = 0; i < count; i++) {
+            RomAddress entry = row.plus(i * 2);
+            sink.draw(x + i * 8, y, rom.u8(entry), rom.u8(entry.plus(1)));
         }
-    }
-
-    private int read(int address) {
-        return rom.u8(new RomAddress(0x20, address));
     }
 
     private interface SpriteSink {

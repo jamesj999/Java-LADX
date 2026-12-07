@@ -10,6 +10,7 @@ import static linksawakening.world.entity.EntityTypeRules.isLaserType;
 import java.util.Arrays;
 import java.util.Objects;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.handler.EntityHandlerFamilies;
 import linksawakening.world.entity.motion.BombiteMotion;
 import linksawakening.world.entity.motion.BooBuddyMotion;
@@ -331,14 +332,10 @@ final class EntityRoomInitialization {
         }
     }
 
-    // These symbols are not yet in the shared generated RomSymbols allowlist.
-    private static final RomAddress ENTITYPRESENTATIONROM_HEART_PIECE_VARIANTS =
-            new RomAddress(0x03, 0x5B17); // HeartPieceSpriteVariants
-    private static final RomAddress ENTITYPRESENTATIONROM_INSTRUMENT_PALETTE =
-            new RomAddress(0x36, 0x7096); // InstrumentPalette
-    private static final RomAddress ENTITYPRESENTATIONROM_INSTRUMENT_WARP_SPRITES =
-            new RomAddress(0x06, 0x773C); // Data_006_773C
-    private static final RomAddress ENTITYPRESENTATIONROM_HINT_TILES = new RomAddress(0x07, 0x6493); // Data_007_6493
-    private static final RomAddress ENTITYPRESENTATIONROM_HINT_ATTRIBUTES =
-            new RomAddress(0x07, 0x64DB); // Data_007_64F6, unpatched ROM
+    private static final RomAddress ENTITYPRESENTATIONROM_HEART_PIECE_VARIANTS = RomSymbols.HeartPieceSpriteVariants;
+    private static final RomAddress ENTITYPRESENTATIONROM_INSTRUMENT_PALETTE = RomSymbols.InstrumentPalette;
+    private static final RomAddress ENTITYPRESENTATIONROM_INSTRUMENT_WARP_SPRITES = RomSymbols.Data_006_773C;
+    private static final RomAddress ENTITYPRESENTATIONROM_HINT_TILES = RomSymbols.Data_007_6493;
+    // The label resolves to $07:64DB in the unpatched ROM.
+    private static final RomAddress ENTITYPRESENTATIONROM_HINT_ATTRIBUTES = RomSymbols.Data_007_64F6;
 }

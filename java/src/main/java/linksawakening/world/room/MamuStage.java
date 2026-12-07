@@ -22,7 +22,7 @@ final class MamuStage implements RomRoutineCpu.Bus {
 
     @Override
     public int read8(int address) {
-        if (address < 0x4000) return rom.u8(new RomAddress(0, address));
+        if (address < 0x4000) return rom.u8(RomAddress.fromOffset(address));
         if (address < 0x8000) return rom.u8(new RomAddress(bank, address));
         return ram[address - 0xC000];
     }

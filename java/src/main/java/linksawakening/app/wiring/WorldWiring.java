@@ -5,8 +5,8 @@ import linksawakening.app.services.VisualServices;
 import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.physics.OverworldCollision;
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
+import linksawakening.rom.RomSymbols;
 import linksawakening.state.OcarinaLessons;
 import linksawakening.state.PlayerState;
 import linksawakening.state.ShopPurchases;
@@ -33,7 +33,7 @@ final class WorldWiring {
     private WorldWiring() {}
 
     static VisualServices visuals(Rom romData, RomRandomByteSource random, byte[] framebuffer) {
-        int[] shield = RomBank.loadPalettes(romData, new RomAddress(0x05, 0x4C94), 1)[0];
+        int[] shield = RomBank.loadPalettes(romData, RomSymbols.data_005_4C94, 1)[0];
         var sheet = TransientVfxSpriteSheet.loadFromRom(romData);
         return new VisualServices(
                 new TransientVfxSystem(16),

@@ -4,6 +4,7 @@ import linksawakening.dialog.DialogController;
 import linksawakening.gpu.GPU;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.scene.BackgroundScene;
 import linksawakening.scene.BackgroundSceneCatalog;
 import linksawakening.scene.BackgroundSceneLoader;
@@ -42,8 +43,8 @@ public final class WorldMapLayer implements HardwareRenderLayer {
         playerRoom = cursor = iconRoom = roomId;
         icon = iconFor(cursor);
         frame = iconIn = iconOut = 0;
-        var tileTable = new RomAddress(0x20, 0x568B);
-        var attrTable = new RomAddress(0x20, 0x578B);
+        var tileTable = RomSymbols.InnerWorldMapTilemap;
+        var attrTable = RomSymbols.InnerWorldMapAttrmap;
         for (int room = 0; room < 256; room++) {
             int cell = 34 + (room >> 4) * 32 + (room & 15);
             boolean visited = libraryMap || (statuses[room] & 0x80) != 0;
@@ -83,7 +84,7 @@ public final class WorldMapLayer implements HardwareRenderLayer {
     }
 
     private int specialLocation(int room) {
-        int value = mapByte(0x5959 + room);
+        int value = rom.u8(RomSymbols.MapSpecialLocationNamesTable.plus(room));
         return value < 16 && (libraryMap || (statuses[room] & 0x20) == 0) ? 0 : value;
     }
 
@@ -94,9 +95,9 @@ public final class WorldMapLayer implements HardwareRenderLayer {
 
     public int locationDialogIndex() {
         int special = specialLocation(cursor);
-        if (special != 0) return mapByte(0x5909 + special);
+        if (special != 0) return rom.u8(RomSymbols.MapSpecialLocationNamesLookupTable.plus(special));
         if (cursor == 0x24 || cursor == 0x34) return 0x76;
-        return mapByte(0x58C9 + ((cursor >> 2) & 0x38) + ((cursor >> 1) & 7));
+        return rom.u8(RomSymbols.MapLocationNamesTable.plus(((cursor >> 2) & 0x38) + ((cursor >> 1) & 7)));
     }
 
     public int locationDialogTable() {
@@ -129,24 +130,20 @@ public final class WorldMapLayer implements HardwareRenderLayer {
         dialog.submit(hardware, tiles);
     }
 
-    private int mapByte(int address) {
-        return rom.u8(new RomAddress(1, address));
-    }
-
     private void renderIcon(RenderContext context) {
         int quadrant = (iconRoom >= 0x70 ? 2 : 0) + ((iconRoom & 15) < 8 ? 1 : 0);
-        int x = mapByte(0x5C41 + quadrant) - 8;
-        int y = mapByte(0x5C45 + quadrant) - 16;
+        int x = rom.u8(RomSymbols.Data_001_5C41.plus(quadrant)) - 8;
+        int y = rom.u8(RomSymbols.Data_001_5C45.plus(quadrant)) - 16;
         int phase = iconOut > 0 ? (16 - iconOut) / 4 : Math.max(0, iconIn - 1) / 4;
-        int rect = 0x5BAD + phase * 32;
+        RomAddress rect = RomSymbols.Data_001_5BAD.plus(phase * 32);
         for (int i = 7; i >= 0; i--) {
-            int at = rect + i * 4;
-            sprite(context, x + (byte) mapByte(at + 1), y + (byte) mapByte(at), mapByte(at + 2), mapByte(at + 3));
+            RomAddress at = rect.plus(i * 4);
+            sprite(context, x + rom.s8(at.plus(1)), y + rom.s8(at), rom.u8(at.plus(2)), rom.u8(at.plus(3)));
         }
         if (phase == 0 && icon != 0) {
-            int at = 0x5C2D + (icon - 1) * 4;
-            sprite(context, x, y, mapByte(at), mapByte(at + 1));
-            sprite(context, x + 8, y, mapByte(at + 2), mapByte(at + 3));
+            RomAddress at = RomSymbols.Data_001_5C2D.plus((icon - 1) * 4);
+            sprite(context, x, y, rom.u8(at), rom.u8(at.plus(1)));
+            sprite(context, x + 8, y, rom.u8(at.plus(2)), rom.u8(at.plus(3)));
         }
     }
 

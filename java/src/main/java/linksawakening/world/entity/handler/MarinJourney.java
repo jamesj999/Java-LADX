@@ -5,7 +5,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_MARIN_AT_THE
 import static linksawakening.world.entity.EntityRomConstants.ENTITY_WALRUS;
 
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntitySnapshots;
@@ -185,7 +185,7 @@ public final class MarinJourney implements MarinJourneyProgress {
         int frame = f.inputs().frameCounter();
         int pose = e.spriteVariant();
         if (walrus == Walrus.WAKE || walrus == Walrus.DANCE) {
-            pose = rom.u8(new RomAddress(0x18, 0x5A80 + ((frame >>> 4) & 7)));
+            pose = rom.u8(RomSymbols.Data_018_5A80.plus((frame >>> 4) & 7));
             if (ready(f) && (frame & 31) == 0) f.playerSpawns().spawnMusicalNote(e.x(), e.y(), frame >>> 5);
         } else if (walrus == Walrus.DEPART) {
             if (ready(f)) marinX -= 12;
@@ -249,7 +249,7 @@ public final class MarinJourney implements MarinJourneyProgress {
             }
             case DANCE -> {
                 int frame = f.inputs().frameCounter();
-                variant = rom.u8(new RomAddress(0x18, 0x5616 + danceIndex));
+                variant = rom.u8(RomSymbols.Data_018_5616.plus(danceIndex));
                 if ((frame & 7) == 0 && ++danceIndex < 0x60 && (danceIndex & 15) == 0) {
                     speedZ = 0x10;
                     TradeNpcSupport.jingle(f, e, 0x24);

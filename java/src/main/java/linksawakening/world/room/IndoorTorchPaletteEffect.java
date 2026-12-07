@@ -3,6 +3,7 @@ package linksawakening.world.room;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
+import linksawakening.rom.RomSymbols;
 
 /**
  * GBC indoor torch palette state from {@code palettes.asm:func_021_53F3} and
@@ -105,7 +106,7 @@ final class IndoorTorchPaletteEffect {
 
     int backgroundPalette(int frame) {
         // UpdatePaletteEffectForInteractiveObjects at $14:4C82.
-        return romData.u8(new RomAddress(0x14, 0x4C20 + effectAddress + (frame & 3)));
+        return romData.u8(RomSymbols.Data_014_4C20.plus(effectAddress + (frame & 3)));
     }
 
     int effectAddress() {

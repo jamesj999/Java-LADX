@@ -1,8 +1,9 @@
 package linksawakening.rom;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+import com.sun.source.tree.AnnotatedTypeTree;
 import com.sun.source.tree.LiteralTree;
 import com.sun.source.tree.NewClassTree;
 import com.sun.source.util.JavacTask;
@@ -10,11 +11,9 @@ import com.sun.source.util.TreeScanner;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 
@@ -27,18 +26,7 @@ class WorldRomConstantGuardTest {
             "\\bint\\s+(\\w*(?:_BANK(?:_[AB])?|_ADDR(?:_[AB])?|_ADDRESS))\\s*=\\s*(?:0[xX][0-9a-fA-F]+|[0-9]+)\\b");
 
     @Test
-    void inlineLiteralRomAddressesAreLimitedToExistingCallSites() throws IOException {
-        Path baseline = Path.of("src/test/resources/rom/legacy-inline-rom-addresses.txt");
-        var remaining = new ArrayList<>(Files.readAllLines(baseline).stream()
-                .filter(line -> !line.isBlank() && !line.startsWith("#"))
-                .toList());
-        for (String address : inlineLiteralRomAddresses()) {
-            assertTrue(remaining.remove(address), () -> address + ": use RomSymbols for inline ROM locations");
-        }
-        assertTrue(remaining.isEmpty(), () -> "Remove migrated inline ROM addresses from the baseline: " + remaining);
-    }
-
-    private static List<String> inlineLiteralRomAddresses() throws IOException {
+    void ownedSourcesDoNotUseInlineLiteralRomAddresses() throws IOException {
         Path root = Path.of("src/main/java").toAbsolutePath();
         List<Path> sources;
         try (var paths = Files.walk(root)) {
@@ -48,7 +36,6 @@ class WorldRomConstantGuardTest {
                     .toList();
         }
         var compiler = ToolProvider.getSystemJavaCompiler();
-        var addresses = new ArrayList<String>();
         try (var files = compiler.getStandardFileManager(null, null, null)) {
             var parser = (JavacTask) compiler.getTask(
                     null, files, null, List.of("-proc:none"), null, files.getJavaFileObjectsFromPaths(sources));
@@ -66,13 +53,12 @@ class WorldRomConstantGuardTest {
             var addressCalls = new TreeScanner<Void, String>() {
                 @Override
                 public Void visitNewClass(NewClassTree constructor, String file) {
-                    String type = constructor.getIdentifier().toString();
+                    var identifier = constructor.getIdentifier();
+                    if (identifier instanceof AnnotatedTypeTree annotated) identifier = annotated.getUnderlyingType();
+                    String type = identifier.toString();
                     if ((type.equals("RomAddress") || type.equals("linksawakening.rom.RomAddress"))
                             && Boolean.TRUE.equals(numericLiteral.scan(constructor.getArguments(), null))) {
-                        String arguments = constructor.getArguments().stream()
-                                .map(Object::toString)
-                                .collect(Collectors.joining(", "));
-                        addresses.add(file + " (" + arguments + ")");
+                        fail(file + ": use RomSymbols for inline ROM location " + constructor);
                     }
                     return super.visitNewClass(constructor, file);
                 }
@@ -84,7 +70,6 @@ class WorldRomConstantGuardTest {
                 addressCalls.scan(unit, file);
             }
         }
-        return addresses;
     }
 
     @Test

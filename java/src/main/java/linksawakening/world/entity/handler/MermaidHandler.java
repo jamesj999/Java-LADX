@@ -5,7 +5,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_MERMAID;
 import java.util.ArrayList;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntitySnapshots;
@@ -25,7 +25,7 @@ final class MermaidHandler {
     private int diveOffset = 0x30;
 
     private MermaidHandler(Rom rom, EntityFrameExecution f) {
-        bob = rom.u8Table(new RomAddress(7, 0x46B3), 8);
+        bob = rom.u8Table(RomSymbols.Data_007_46B3, 8);
         submerging = f.sprites().decodePair(ENTITY_MERMAID, 7, 0x4683, 4);
         jumping = f.sprites().decodeRectangle(ENTITY_MERMAID, 7, 0x469B, 2, 3);
         var water = f.sprites().decodePair(ENTITY_MERMAID, 7, 0x4693, 1);

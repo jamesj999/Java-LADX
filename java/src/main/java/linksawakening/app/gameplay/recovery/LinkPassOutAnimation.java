@@ -3,6 +3,7 @@ package linksawakening.app.gameplay.recovery;
 import java.util.Objects;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 
 /**
  * Bank 1 LinkPassOutHandler's countdown-driven presentation, before screen loading. Created for one pass-out
@@ -10,8 +11,8 @@ import linksawakening.rom.RomAddress;
  */
 final class LinkPassOutAnimation {
     // Exact unadjusted bank-1 labels in src/code/game_over.asm.
-    private static final RomAddress ANIMATION = new RomAddress(1, 0x41CF);
-    private static final RomAddress PALETTE = new RomAddress(1, 0x41E7);
+    private static final RomAddress ANIMATION = RomSymbols.Data_001_41CF;
+    private static final RomAddress PALETTE = RomSymbols.Data_001_41E7;
     private final Rom rom;
     private int countdown = 0xBF;
 

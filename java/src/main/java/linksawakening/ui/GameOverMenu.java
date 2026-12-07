@@ -6,7 +6,7 @@ import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.input.InputConfig;
 import linksawakening.input.InputState;
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 
 /** $01:42D9-4370; options are save/continue, save/quit, and continue. */
 public final class GameOverMenu {
@@ -36,6 +36,6 @@ public final class GameOverMenu {
 
     public IntroSprite cursor() {
         return new IntroSprite(
-                0xBE, 0x24 - 8, rom.u8(new RomAddress(1, 0x4336).plus(selected)) - 16, 0, false, false, 16);
+                0xBE, 0x24 - 8, rom.u8(RomSymbols.Data_001_4336.plus(selected)) - 16, 0, false, false, 16);
     }
 }

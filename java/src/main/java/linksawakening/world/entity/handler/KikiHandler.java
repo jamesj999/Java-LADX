@@ -7,7 +7,7 @@ import static linksawakening.world.entity.motion.RomVectorMath.addSpeedToPositio
 import java.util.ArrayList;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntitySnapshots;
@@ -35,11 +35,11 @@ final class KikiHandler {
     }
 
     private KikiHandler(Rom rom, EntityFrameExecution f) {
-        goalX = rom.u8Table(new RomAddress(7, 0x5978), 7);
-        goalY = rom.u8Table(new RomAddress(7, 0x597F), 7);
-        startX = rom.u8Table(new RomAddress(7, 0x5986), 7);
-        startY = rom.u8Table(new RomAddress(7, 0x598D), 7);
-        plankY = rom.u8Table(new RomAddress(7, 0x5994), 3);
+        goalX = rom.u8Table(RomSymbols.Data_007_5978, 7);
+        goalY = rom.u8Table(RomSymbols.Data_007_597F, 7);
+        startX = rom.u8Table(RomSymbols.Data_007_5986, 7);
+        startY = rom.u8Table(RomSymbols.Data_007_598D, 7);
+        plankY = rom.u8Table(RomSymbols.Data_007_5994, 3);
         var poses = new ArrayList<TradeNpcSprites>();
         var bananas = f.sprites().decodePair(TYPE, 7, 0x594D, 1);
         for (int dir = 0; dir < 2; dir++) {

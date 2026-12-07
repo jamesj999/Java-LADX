@@ -2,10 +2,11 @@ package linksawakening.cutscene;
 
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 
 /** ROM picture scenes that return to the current room via FileSaveFadeOut. */
 public abstract sealed class RoomPicture extends RomCinematic permits EaglesTowerCollapse, FaceShrineMural, MarinBeach {
-    private static final RomAddress DIALOG_AND_PALETTES = new RomAddress(0, 0x101A);
+    private static final RomAddress DIALOG_AND_PALETTES = RomSymbols.returnFromGameplayHandler;
 
     RoomPicture(Rom rom, int gameplay, int frame, int tunic, int[] name) {
         super(rom, gameplay, frame, tunic, name);

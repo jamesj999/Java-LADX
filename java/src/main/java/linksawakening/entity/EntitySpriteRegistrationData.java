@@ -138,257 +138,279 @@ import linksawakening.world.entity.EntityRoomLoader;
 /** Immutable family registration recipes. Lookup preserves contextual priority and all map selector branches. */
 final class EntitySpriteRegistrationData {
     /** ZoraSpriteVariants at $18:$49C0. */
-    private static final RomAddress AQUATIC_ZORA_SPRITE_VARIANTS = new RomAddress(0x18, 0x49C0);
+    private static final RomAddress AQUATIC_ZORA_SPRITE_VARIANTS = RomSymbols.ZoraSpriteVariants;
     /** SandCrabSpriteVariants at $15:$7320. */
-    private static final RomAddress AQUATIC_SAND_CRAB_SPRITE_VARIANTS = new RomAddress(0x15, 0x7320);
+    private static final RomAddress AQUATIC_SAND_CRAB_SPRITE_VARIANTS = RomSymbols.SandCrabSpriteVariants;
     /** BlooperSpriteVariants at $07:$5BF1. */
-    private static final RomAddress AQUATIC_BLOOPER_SPRITE_VARIANTS = new RomAddress(0x07, 0x5BF1);
+    private static final RomAddress AQUATIC_BLOOPER_SPRITE_VARIANTS = RomSymbols.BlooperSpriteVariants;
     /** WaterTektiteSpriteVariants at $07:$752D. */
-    private static final RomAddress AQUATIC_WATER_TEKTITE_SPRITE_VARIANTS = new RomAddress(0x07, 0x752D);
+    private static final RomAddress AQUATIC_WATER_TEKTITE_SPRITE_VARIANTS = RomSymbols.WaterTektiteSpriteVariants;
 
     /** HardHatBeetleCaveBSpriteVariants from azle.sym. */
-    private static final RomAddress ARMOREDENEMY_HARD_HAT_BEETLE_CAVE_BSPRITE_VARIANTS = new RomAddress(0x6, 0x4f34);
+    private static final RomAddress ARMOREDENEMY_HARD_HAT_BEETLE_CAVE_BSPRITE_VARIANTS =
+            RomSymbols.HardHatBeetleCaveBSpriteVariants;
     /** HardHatBeetleSpriteVariants from azle.sym. */
-    private static final RomAddress ARMOREDENEMY_HARD_HAT_BEETLE_SPRITE_VARIANTS = new RomAddress(0x6, 0x4f2c);
+    private static final RomAddress ARMOREDENEMY_HARD_HAT_BEETLE_SPRITE_VARIANTS =
+            RomSymbols.HardHatBeetleSpriteVariants;
     /** SpikedBeetle2SpriteVariants from azle.sym. */
-    private static final RomAddress ARMOREDENEMY_SPIKED_BEETLE2_SPRITE_VARIANTS = new RomAddress(0x7, 0x7794);
+    private static final RomAddress ARMOREDENEMY_SPIKED_BEETLE2_SPRITE_VARIANTS =
+            RomSymbols.SpikedBeetle2SpriteVariants;
     /** SpikedBeetle1SpriteVariants from azle.sym. */
-    private static final RomAddress ARMOREDENEMY_SPIKED_BEETLE1_SPRITE_VARIANTS = new RomAddress(0x7, 0x7784);
+    private static final RomAddress ARMOREDENEMY_SPIKED_BEETLE1_SPRITE_VARIANTS =
+            RomSymbols.SpikedBeetle1SpriteVariants;
 
     /** MoblinSpriteVariants at $03:$5917. */
-    private static final RomAddress ARMOREDENEMY_MOBLIN_SPRITE_VARIANTS = new RomAddress(0x03, 0x5917);
+    private static final RomAddress ARMOREDENEMY_MOBLIN_SPRITE_VARIANTS = RomSymbols.MoblinSpriteVariants;
     /** Data_018_77ED at $18:$77ED. */
-    private static final RomAddress ARMOREDENEMY_DATA_018_77ED = new RomAddress(0x18, 0x77ED);
+    private static final RomAddress ARMOREDENEMY_DATA_018_77ED = RomSymbols.Data_018_77ED;
     /** MadBomberSpriteVariants at $06:$4126. */
-    private static final RomAddress ARMOREDENEMY_MAD_BOMBER_SPRITE_VARIANTS = new RomAddress(0x06, 0x4126);
+    private static final RomAddress ARMOREDENEMY_MAD_BOMBER_SPRITE_VARIANTS = RomSymbols.MadBomberSpriteVariants;
     /** EntityArrowSpriteVariants at $03:$6BC6. */
-    private static final RomAddress ARMOREDENEMY_ENTITY_ARROW_SPRITE_VARIANTS = new RomAddress(0x03, 0x6BC6);
+    private static final RomAddress ARMOREDENEMY_ENTITY_ARROW_SPRITE_VARIANTS = RomSymbols.EntityArrowSpriteVariants;
     /** ArmosStatueSpriteVariants at $06:$7446. */
-    private static final RomAddress ARMOREDENEMY_ARMOS_STATUE_SPRITE_VARIANTS = new RomAddress(0x06, 0x7446);
+    private static final RomAddress ARMOREDENEMY_ARMOS_STATUE_SPRITE_VARIANTS = RomSymbols.ArmosStatueSpriteVariants;
     /** IronMasksMaskSpriteVariants at $03:$5B80. */
-    private static final RomAddress ARMOREDENEMY_IRON_MASKS_MASK_SPRITE_VARIANTS = new RomAddress(0x03, 0x5B80);
+    private static final RomAddress ARMOREDENEMY_IRON_MASKS_MASK_SPRITE_VARIANTS =
+            RomSymbols.IronMasksMaskSpriteVariants;
 
     private static final int BOSS_MAP_TURTLE_ROCK = 0x07;
     private static final int BOSS_MAP_EAGLES_TOWER = 0x06;
     /** Data_006_527A, Data_006_523A and Data_006_51FA select the dungeon Hinox palette lists. */
-    private static final RomAddress BOSS_TURTLE_ROCK_HINOX = new RomAddress(0x06, 0x527A);
+    private static final RomAddress BOSS_TURTLE_ROCK_HINOX = RomSymbols.Data_006_527A;
 
-    private static final RomAddress BOSS_EAGLES_TOWER_HINOX = new RomAddress(0x06, 0x523A);
-    private static final RomAddress BOSS_DEFAULT_HINOX = new RomAddress(0x06, 0x51FA);
+    private static final RomAddress BOSS_EAGLES_TOWER_HINOX = RomSymbols.Data_006_523A;
+    private static final RomAddress BOSS_DEFAULT_HINOX = RomSymbols.Data_006_51FA;
 
     /** Data_006_6E1E at $06:$6E1E. */
-    private static final RomAddress BOSS_DATA_006_6E1E = new RomAddress(0x06, 0x6E1E);
+    private static final RomAddress BOSS_DATA_006_6E1E = RomSymbols.Data_006_6E1E;
     /** ThreeOfAKindSpriteVariants at $06:$4911. */
-    private static final RomAddress BOSS_THREE_OF_AKIND_SPRITE_VARIANTS = new RomAddress(0x06, 0x4911);
+    private static final RomAddress BOSS_THREE_OF_AKIND_SPRITE_VARIANTS = RomSymbols.ThreeOfAKindSpriteVariants;
     /** Data_006_5523 at $06:$5523. */
-    private static final RomAddress BOSS_DATA_006_5523 = new RomAddress(0x06, 0x5523);
+    private static final RomAddress BOSS_DATA_006_5523 = RomSymbols.Data_006_5523;
 
     /** CuccoSpriteVariants at $05:$4514. */
-    private static final RomAddress COMPANION_CUCCO_SPRITE_VARIANTS = new RomAddress(0x05, 0x4514);
+    private static final RomAddress COMPANION_CUCCO_SPRITE_VARIANTS = RomSymbols.CuccoSpriteVariants;
     /** BowWowAtHomeSpriteVariants at $05:$4000. */
-    private static final RomAddress COMPANION_BOW_WOW_AT_HOME_SPRITE_VARIANTS = new RomAddress(0x05, 0x4000);
+    private static final RomAddress COMPANION_BOW_WOW_AT_HOME_SPRITE_VARIANTS = RomSymbols.BowWowAtHomeSpriteVariants;
     /** DogSpriteVariants at $19:$48CA. */
-    private static final RomAddress COMPANION_DOG_SPRITE_VARIANTS = new RomAddress(0x19, 0x48CA);
+    private static final RomAddress COMPANION_DOG_SPRITE_VARIANTS = RomSymbols.DogSpriteVariants;
     /** ButterflyOAMAttributes at $06:$6BBD. */
-    private static final RomAddress COMPANION_BUTTERFLY_OAMATTRIBUTES = new RomAddress(0x06, 0x6BBD);
+    private static final RomAddress COMPANION_BUTTERFLY_OAMATTRIBUTES = RomSymbols.ButterflyOAMAttributes;
 
     /** LiftableStatueSpriteRect_BottleGrotto from azle.sym. */
     private static final RomAddress CONTEXTUALOBJECT_LIFTABLE_STATUE_SPRITE_RECT_BOTTLE_GROTTO =
-            new RomAddress(0x19, 0x4010);
+            RomSymbols.LiftableStatueSpriteRect_BottleGrotto;
     /** LiftableStatueSpriteRect from azle.sym. */
-    private static final RomAddress CONTEXTUALOBJECT_LIFTABLE_STATUE_SPRITE_RECT = new RomAddress(0x19, 0x4000);
+    private static final RomAddress CONTEXTUALOBJECT_LIFTABLE_STATUE_SPRITE_RECT = RomSymbols.LiftableStatueSpriteRect;
 
     /** KeeseCaveBSpriteVariants from azle.sym. */
-    private static final RomAddress DUNGEONCREATURE_KEESE_CAVE_BSPRITE_VARIANTS = new RomAddress(0x6, 0x6710);
+    private static final RomAddress DUNGEONCREATURE_KEESE_CAVE_BSPRITE_VARIANTS = RomSymbols.KeeseCaveBSpriteVariants;
     /** KeeseSpriteVariants from azle.sym. */
-    private static final RomAddress DUNGEONCREATURE_KEESE_SPRITE_VARIANTS = new RomAddress(0x6, 0x6708);
+    private static final RomAddress DUNGEONCREATURE_KEESE_SPRITE_VARIANTS = RomSymbols.KeeseSpriteVariants;
     /** BouncingBombiteEntityHandler from azle.sym. */
-    private static final RomAddress DUNGEONCREATURE_BOUNCING_BOMBITE_ENTITY_HANDLER = new RomAddress(0x4, 0x7e0d);
+    private static final RomAddress DUNGEONCREATURE_BOUNCING_BOMBITE_ENTITY_HANDLER =
+            RomSymbols.BouncingBombiteEntityHandler;
     /** BouncingBombite1SpriteVariants from azle.sym. */
-    private static final RomAddress DUNGEONCREATURE_BOUNCING_BOMBITE1_SPRITE_VARIANTS = new RomAddress(0x4, 0x7df5);
+    private static final RomAddress DUNGEONCREATURE_BOUNCING_BOMBITE1_SPRITE_VARIANTS =
+            RomSymbols.BouncingBombite1SpriteVariants;
     /** Bombite2SpriteVariants from azle.sym. */
-    private static final RomAddress DUNGEONCREATURE_BOMBITE2_SPRITE_VARIANTS = new RomAddress(0x4, 0x7d07);
+    private static final RomAddress DUNGEONCREATURE_BOMBITE2_SPRITE_VARIANTS = RomSymbols.Bombite2SpriteVariants;
     /** Bombite1SpriteVariants from azle.sym. */
-    private static final RomAddress DUNGEONCREATURE_BOMBITE1_SPRITE_VARIANTS = new RomAddress(0x4, 0x7cef);
+    private static final RomAddress DUNGEONCREATURE_BOMBITE1_SPRITE_VARIANTS = RomSymbols.Bombite1SpriteVariants;
 
     /** SnakeSpriteVariants at $07:$683E. */
-    private static final RomAddress DUNGEONCREATURE_SNAKE_SPRITE_VARIANTS = new RomAddress(0x07, 0x683E);
+    private static final RomAddress DUNGEONCREATURE_SNAKE_SPRITE_VARIANTS = RomSymbols.SnakeSpriteVariants;
     /** WizrobeSpriteVariants at $06:$7604. */
-    private static final RomAddress DUNGEONCREATURE_WIZROBE_SPRITE_VARIANTS = new RomAddress(0x06, 0x7604);
+    private static final RomAddress DUNGEONCREATURE_WIZROBE_SPRITE_VARIANTS = RomSymbols.WizrobeSpriteVariants;
     /** WizrobeProjectileSpriteVariants at $06:$65E1. */
-    private static final RomAddress DUNGEONCREATURE_WIZROBE_PROJECTILE_SPRITE_VARIANTS = new RomAddress(0x06, 0x65E1);
+    private static final RomAddress DUNGEONCREATURE_WIZROBE_PROJECTILE_SPRITE_VARIANTS =
+            RomSymbols.WizrobeProjectileSpriteVariants;
     /** MimicSpriteVariants at $19:$6A8D. */
-    private static final RomAddress DUNGEONCREATURE_MIMIC_SPRITE_VARIANTS = new RomAddress(0x19, 0x6A8D);
+    private static final RomAddress DUNGEONCREATURE_MIMIC_SPRITE_VARIANTS = RomSymbols.MimicSpriteVariants;
     /** MiniMoldormSpriteVariants at $04:$5A49. */
-    private static final RomAddress DUNGEONCREATURE_MINI_MOLDORM_SPRITE_VARIANTS = new RomAddress(0x04, 0x5A49);
+    private static final RomAddress DUNGEONCREATURE_MINI_MOLDORM_SPRITE_VARIANTS = RomSymbols.MiniMoldormSpriteVariants;
     /** LikeLikeSpriteVariants at $06:$7DD4. */
-    private static final RomAddress DUNGEONCREATURE_LIKE_LIKE_SPRITE_VARIANTS = new RomAddress(0x06, 0x7DD4);
+    private static final RomAddress DUNGEONCREATURE_LIKE_LIKE_SPRITE_VARIANTS = RomSymbols.LikeLikeSpriteVariants;
     /** PolsVoiceSpriteVariants at $06:$7373. */
-    private static final RomAddress DUNGEONCREATURE_POLS_VOICE_SPRITE_VARIANTS = new RomAddress(0x06, 0x7373);
+    private static final RomAddress DUNGEONCREATURE_POLS_VOICE_SPRITE_VARIANTS = RomSymbols.PolsVoiceSpriteVariants;
     /** PairoddSpriteVariants at $04:$5DD1. */
-    private static final RomAddress DUNGEONCREATURE_PAIRODD_SPRITE_VARIANTS = new RomAddress(0x04, 0x5DD1);
+    private static final RomAddress DUNGEONCREATURE_PAIRODD_SPRITE_VARIANTS = RomSymbols.PairoddSpriteVariants;
     /** PairoddProjectileSpriteVariants at $04:$5EF4. */
-    private static final RomAddress DUNGEONCREATURE_PAIRODD_PROJECTILE_SPRITE_VARIANTS = new RomAddress(0x04, 0x5EF4);
+    private static final RomAddress DUNGEONCREATURE_PAIRODD_PROJECTILE_SPRITE_VARIANTS =
+            RomSymbols.PairoddProjectileSpriteVariants;
 
     /** Data_015_4A15 at $15:$4A15. */
-    private static final RomAddress HAZARD_DATA_015_4A15 = new RomAddress(0x15, 0x4A15);
+    private static final RomAddress HAZARD_DATA_015_4A15 = RomSymbols.Data_015_4A15;
     /** MaskedMimicGoriyaSpriteVariants at $19:$4796. */
-    private static final RomAddress HAZARD_MASKED_MIMIC_GORIYA_SPRITE_VARIANTS = new RomAddress(0x19, 0x4796);
+    private static final RomAddress HAZARD_MASKED_MIMIC_GORIYA_SPRITE_VARIANTS =
+            RomSymbols.MaskedMimicGoriyaSpriteVariants;
     /** AntiFairySpriteVariants at $06:$786E. */
-    private static final RomAddress HAZARD_ANTI_FAIRY_SPRITE_VARIANTS = new RomAddress(0x06, 0x786E);
+    private static final RomAddress HAZARD_ANTI_FAIRY_SPRITE_VARIANTS = RomSymbols.AntiFairySpriteVariants;
     /** SparkSpriteVariants at $06:$6615. */
-    private static final RomAddress HAZARD_SPARK_SPRITE_VARIANTS = new RomAddress(0x06, 0x6615);
+    private static final RomAddress HAZARD_SPARK_SPRITE_VARIANTS = RomSymbols.SparkSpriteVariants;
     /** LaserSpriteVariants at $04:$6C2D. */
-    private static final RomAddress HAZARD_LASER_SPRITE_VARIANTS = new RomAddress(0x04, 0x6C2D);
+    private static final RomAddress HAZARD_LASER_SPRITE_VARIANTS = RomSymbols.LaserSpriteVariants;
     /** SpikeTrapSpriteVariants at $06:$74FA. */
-    private static final RomAddress HAZARD_SPIKE_TRAP_SPRITE_VARIANTS = new RomAddress(0x06, 0x74FA);
+    private static final RomAddress HAZARD_SPIKE_TRAP_SPRITE_VARIANTS = RomSymbols.SpikeTrapSpriteVariants;
     // Thwomp body rectangle Data_019_5768 at $19:5768.
-    private static final RomAddress THWOMP_BODY = new RomAddress(0x19, 0x5768);
+    private static final RomAddress THWOMP_BODY = RomSymbols.Data_019_5768;
     // ThwimpSpriteVariants, azle.sym 19:56BD.
-    private static final RomAddress HAZARD_THWIMP_SPRITE_VARIANTS = new RomAddress(0x19, 0x56BD);
+    private static final RomAddress HAZARD_THWIMP_SPRITE_VARIANTS = RomSymbols.ThwimpSpriteVariants;
 
     /** CrowSpriteVariants at $06:$5C89. */
-    private static final RomAddress OVERWORLDCREATURE_CROW_SPRITE_VARIANTS = new RomAddress(0x06, 0x5C89);
+    private static final RomAddress OVERWORLDCREATURE_CROW_SPRITE_VARIANTS = RomSymbols.CrowSpriteVariants;
     /** BuzzBlobSpriteVariants at $18:$7729. */
-    private static final RomAddress OVERWORLDCREATURE_BUZZ_BLOB_SPRITE_VARIANTS = new RomAddress(0x18, 0x7729);
+    private static final RomAddress OVERWORLDCREATURE_BUZZ_BLOB_SPRITE_VARIANTS = RomSymbols.BuzzBlobSpriteVariants;
     /** OctorokSpriteVariants at $03:$57FB. */
-    private static final RomAddress OVERWORLDCREATURE_OCTOROK_SPRITE_VARIANTS = new RomAddress(0x03, 0x57FB);
+    private static final RomAddress OVERWORLDCREATURE_OCTOROK_SPRITE_VARIANTS = RomSymbols.OctorokSpriteVariants;
     /** OctorokRockSpriteVariants at $03:$6A1E. */
-    private static final RomAddress OVERWORLDCREATURE_OCTOROK_ROCK_SPRITE_VARIANTS = new RomAddress(0x03, 0x6A1E);
+    private static final RomAddress OVERWORLDCREATURE_OCTOROK_ROCK_SPRITE_VARIANTS =
+            RomSymbols.OctorokRockSpriteVariants;
     /** TektiteSpriteVariants at $06:$78B7. */
-    private static final RomAddress OVERWORLDCREATURE_TEKTITE_SPRITE_VARIANTS = new RomAddress(0x06, 0x78B7);
+    private static final RomAddress OVERWORLDCREATURE_TEKTITE_SPRITE_VARIANTS = RomSymbols.TektiteSpriteVariants;
     /** LeeverSpriteVariants at $04:$7EE5. */
-    private static final RomAddress OVERWORLDCREATURE_LEEVER_SPRITE_VARIANTS = new RomAddress(0x04, 0x7EE5);
+    private static final RomAddress OVERWORLDCREATURE_LEEVER_SPRITE_VARIANTS = RomSymbols.LeeverSpriteVariants;
     /** WingedOctorokSpriteVariants at $07:$562D. */
-    private static final RomAddress OVERWORLDCREATURE_WINGED_OCTOROK_SPRITE_VARIANTS = new RomAddress(0x07, 0x562D);
+    private static final RomAddress OVERWORLDCREATURE_WINGED_OCTOROK_SPRITE_VARIANTS =
+            RomSymbols.WingedOctorokSpriteVariants;
     /** PincerSpriteVariants at $07:$542B. */
-    private static final RomAddress OVERWORLDCREATURE_PINCER_SPRITE_VARIANTS = new RomAddress(0x07, 0x542B);
+    private static final RomAddress OVERWORLDCREATURE_PINCER_SPRITE_VARIANTS = RomSymbols.PincerSpriteVariants;
     /** PeaHatSpriteVariants at $07:$6701. */
-    private static final RomAddress OVERWORLDCREATURE_PEA_HAT_SPRITE_VARIANTS = new RomAddress(0x07, 0x6701);
+    private static final RomAddress OVERWORLDCREATURE_PEA_HAT_SPRITE_VARIANTS = RomSymbols.PeaHatSpriteVariants;
 
     /** SirensInstrument2SpriteVariants at $03:$5D83. */
-    private static final RomAddress PICKUP_SIRENS_INSTRUMENT2_SPRITE_VARIANTS = new RomAddress(0x03, 0x5D83);
+    private static final RomAddress PICKUP_SIRENS_INSTRUMENT2_SPRITE_VARIANTS =
+            RomSymbols.SirensInstrument2SpriteVariants;
     /** DroppableHeartSprite at $03:$5D36. */
-    private static final RomAddress PICKUP_DROPPABLE_HEART_SPRITE = new RomAddress(0x03, 0x5D36);
+    private static final RomAddress PICKUP_DROPPABLE_HEART_SPRITE = RomSymbols.DroppableHeartSprite;
     /** DroppableRupeeSprite at $03:$609C. */
-    private static final RomAddress PICKUP_DROPPABLE_RUPEE_SPRITE = new RomAddress(0x03, 0x609C);
+    private static final RomAddress PICKUP_DROPPABLE_RUPEE_SPRITE = RomSymbols.DroppableRupeeSprite;
     /** data_003_6157 at $03:$6157. */
-    private static final RomAddress PICKUP_DATA_003_6157 = new RomAddress(0x03, 0x6157);
+    private static final RomAddress PICKUP_DATA_003_6157 = RomSymbols.data_003_6157;
     /** KeyDropSpriteTable at $03:$5C78. */
-    private static final RomAddress PICKUP_KEY_DROP_SPRITE_TABLE = new RomAddress(0x03, 0x5C78);
+    private static final RomAddress PICKUP_KEY_DROP_SPRITE_TABLE = RomSymbols.KeyDropSpriteTable;
     /** Data_003_5B95 at $03:$5B95. */
-    private static final RomAddress PICKUP_DATA_003_5B95 = new RomAddress(0x03, 0x5B95);
+    private static final RomAddress PICKUP_DATA_003_5B95 = RomSymbols.Data_003_5B95;
     /** PieceOfPowerSpriteVariants at $03:$5B65. */
-    private static final RomAddress PICKUP_PIECE_OF_POWER_SPRITE_VARIANTS = new RomAddress(0x03, 0x5B65);
+    private static final RomAddress PICKUP_PIECE_OF_POWER_SPRITE_VARIANTS = RomSymbols.PieceOfPowerSpriteVariants;
     /** Data_003_5B5B at $03:$5B5B. */
-    private static final RomAddress PICKUP_DATA_003_5B5B = new RomAddress(0x03, 0x5B5B);
+    private static final RomAddress PICKUP_DATA_003_5B5B = RomSymbols.Data_003_5B5B;
     /** HeartPieceEntitySprite at $03:$5A4D. */
-    private static final RomAddress PICKUP_HEART_PIECE_ENTITY_SPRITE = new RomAddress(0x03, 0x5A4D);
+    private static final RomAddress PICKUP_HEART_PIECE_ENTITY_SPRITE = RomSymbols.HeartPieceEntitySprite;
     /** Entity13Handler at $03:$59D8. */
-    private static final RomAddress PICKUP_ENTITY13_HANDLER = new RomAddress(0x03, 0x59D8);
+    private static final RomAddress PICKUP_ENTITY13_HANDLER = RomSymbols.Entity13Handler;
     /** DroppableArrowSprite at $03:$6079. */
-    private static final RomAddress PICKUP_DROPPABLE_ARROW_SPRITE = new RomAddress(0x03, 0x6079);
+    private static final RomAddress PICKUP_DROPPABLE_ARROW_SPRITE = RomSymbols.DroppableArrowSprite;
     /** DroppableBombsSprite at $03:$5FC0. */
-    private static final RomAddress PICKUP_DROPPABLE_BOMBS_SPRITE = new RomAddress(0x03, 0x5FC0);
+    private static final RomAddress PICKUP_DROPPABLE_BOMBS_SPRITE = RomSymbols.DroppableBombsSprite;
     /** SleepyToadstoolSprite at $03:$5D47. */
-    private static final RomAddress PICKUP_SLEEPY_TOADSTOOL_SPRITE = new RomAddress(0x03, 0x5D47);
+    private static final RomAddress PICKUP_SLEEPY_TOADSTOOL_SPRITE = RomSymbols.SleepyToadstoolSprite;
     /** DroppableMagicPowderSprite at $03:$6055. */
-    private static final RomAddress PICKUP_DROPPABLE_MAGIC_POWDER_SPRITE = new RomAddress(0x03, 0x6055);
+    private static final RomAddress PICKUP_DROPPABLE_MAGIC_POWDER_SPRITE = RomSymbols.DroppableMagicPowderSprite;
     /** HidingSlimeKeySprite at $03:$5FFB. */
-    private static final RomAddress PICKUP_HIDING_SLIME_KEY_SPRITE = new RomAddress(0x03, 0x5FFB);
+    private static final RomAddress PICKUP_HIDING_SLIME_KEY_SPRITE = RomSymbols.HidingSlimeKeySprite;
     /** DroppableSeashellSprite at $03:$5FD1. */
-    private static final RomAddress PICKUP_DROPPABLE_SEASHELL_SPRITE = new RomAddress(0x03, 0x5FD1);
+    private static final RomAddress PICKUP_DROPPABLE_SEASHELL_SPRITE = RomSymbols.DroppableSeashellSprite;
 
     /** BushcrawlerIndoorSpriteVariants from azle.sym. */
-    private static final RomAddress PLANT_BUSHCRAWLER_INDOOR_SPRITE_VARIANTS = new RomAddress(0x7, 0x401a);
+    private static final RomAddress PLANT_BUSHCRAWLER_INDOOR_SPRITE_VARIANTS =
+            RomSymbols.BushcrawlerIndoorSpriteVariants;
     /** BushcrawlerOutdoorSpriteVariants from azle.sym. */
-    private static final RomAddress PLANT_BUSHCRAWLER_OUTDOOR_SPRITE_VARIANTS = new RomAddress(0x7, 0x4012);
+    private static final RomAddress PLANT_BUSHCRAWLER_OUTDOOR_SPRITE_VARIANTS =
+            RomSymbols.BushcrawlerOutdoorSpriteVariants;
 
     /** GopongaFlowerSpriteVariants at $06:$63F4. */
-    private static final RomAddress PLANT_GOPONGA_FLOWER_SPRITE_VARIANTS = new RomAddress(0x06, 0x63F4);
+    private static final RomAddress PLANT_GOPONGA_FLOWER_SPRITE_VARIANTS = RomSymbols.GopongaFlowerSpriteVariants;
     /** Data_006_6316 at $06:$6316. */
-    private static final RomAddress PLANT_DATA_006_6316 = new RomAddress(0x06, 0x6316);
+    private static final RomAddress PLANT_DATA_006_6316 = RomSymbols.Data_006_6316;
     /** GopongaFlowerProjectileSpriteList at $06:$638F. */
-    private static final RomAddress PLANT_GOPONGA_FLOWER_PROJECTILE_SPRITE_LIST = new RomAddress(0x06, 0x638F);
+    private static final RomAddress PLANT_GOPONGA_FLOWER_PROJECTILE_SPRITE_LIST =
+            RomSymbols.GopongaFlowerProjectileSpriteList;
     /** Data_036_6FC2 at $36:$6FC2. */
-    private static final RomAddress PLANT_DATA_036_6FC2 = new RomAddress(0x36, 0x6FC2);
+    private static final RomAddress PLANT_DATA_036_6FC2 = RomSymbols.Data_036_6FC2;
 
     /** EntityArrowSpriteVariants at $03:$6BC6. */
-    private static final RomAddress PLAYERPROJECTILE_ENTITY_ARROW_SPRITE_VARIANTS = new RomAddress(0x03, 0x6BC6);
+    private static final RomAddress PLAYERPROJECTILE_ENTITY_ARROW_SPRITE_VARIANTS =
+            RomSymbols.EntityArrowSpriteVariants;
     /** BoomerangSpriteVariants at $19:$4451. */
-    private static final RomAddress PLAYERPROJECTILE_BOOMERANG_SPRITE_VARIANTS = new RomAddress(0x19, 0x4451);
+    private static final RomAddress PLAYERPROJECTILE_BOOMERANG_SPRITE_VARIANTS = RomSymbols.BoomerangSpriteVariants;
     /** MagicRodFireballSpriteVariants at $03:$69AA. */
-    private static final RomAddress PLAYERPROJECTILE_MAGIC_ROD_FIREBALL_SPRITE_VARIANTS = new RomAddress(0x03, 0x69AA);
+    private static final RomAddress PLAYERPROJECTILE_MAGIC_ROD_FIREBALL_SPRITE_VARIANTS =
+            RomSymbols.MagicRodFireballSpriteVariants;
     /** Data_018_7ABA at $18:$7ABA. */
-    private static final RomAddress PLAYERPROJECTILE_DATA_018_7ABA = new RomAddress(0x18, 0x7ABA);
+    private static final RomAddress PLAYERPROJECTILE_DATA_018_7ABA = RomSymbols.Data_018_7ABA;
     /** MusicalNoteEntityHandler at $05:$7EF8. */
-    private static final RomAddress PLAYERPROJECTILE_MUSICAL_NOTE_ENTITY_HANDLER = new RomAddress(0x05, 0x7EF8);
+    private static final RomAddress PLAYERPROJECTILE_MUSICAL_NOTE_ENTITY_HANDLER = RomSymbols.MusicalNoteEntityHandler;
     /** Data_019_44FC at $19:$44FC. */
-    private static final RomAddress PLAYERPROJECTILE_DATA_019_44FC = new RomAddress(0x19, 0x44FC);
+    private static final RomAddress PLAYERPROJECTILE_DATA_019_44FC = RomSymbols.Data_019_44FC;
 
     /** OwlStatueSpriteVariants at $18:$5DF7. */
-    private static final RomAddress ROOMOBJECT_OWL_STATUE_SPRITE_VARIANTS = new RomAddress(0x18, 0x5DF7);
+    private static final RomAddress ROOMOBJECT_OWL_STATUE_SPRITE_VARIANTS = RomSymbols.OwlStatueSpriteVariants;
     /** ChestItemSpriteTable at $07:$7B57. */
-    private static final RomAddress ROOMOBJECT_CHEST_ITEM_SPRITE_TABLE = new RomAddress(0x07, 0x7B57);
+    private static final RomAddress ROOMOBJECT_CHEST_ITEM_SPRITE_TABLE = RomSymbols.ChestItemSpriteTable;
     /** Unknown011SpriteVariants at $03:$5235. */
-    private static final RomAddress ROOMOBJECT_UNKNOWN011_SPRITE_VARIANTS = new RomAddress(0x03, 0x5235);
+    private static final RomAddress ROOMOBJECT_UNKNOWN011_SPRITE_VARIANTS = RomSymbols.Unknown011SpriteVariants;
     /** CrystalSwitchSpriteVariants at $15:$4320. */
-    private static final RomAddress ROOMOBJECT_CRYSTAL_SWITCH_SPRITE_VARIANTS = new RomAddress(0x15, 0x4320);
+    private static final RomAddress ROOMOBJECT_CRYSTAL_SWITCH_SPRITE_VARIANTS = RomSymbols.CrystalSwitchSpriteVariants;
 
     /** GoombaSpriteVariants at $07:$65CE. */
-    private static final RomAddress SIDEVIEW_GOOMBA_SPRITE_VARIANTS = new RomAddress(0x07, 0x65CE);
+    private static final RomAddress SIDEVIEW_GOOMBA_SPRITE_VARIANTS = RomSymbols.GoombaSpriteVariants;
     /** Data_007_6348 used by both autonomous side-view platforms. */
-    private static final RomAddress SIDEVIEW_AUTOMATIC_PLATFORM_OAM = new RomAddress(0x07, 0x6348);
+    private static final RomAddress SIDEVIEW_AUTOMATIC_PLATFORM_OAM = RomSymbols.Data_007_6348;
 
     /** ZolSpriteVariants at $06:$7C09. */
-    private static final RomAddress SLIMEENEMY_ZOL_SPRITE_VARIANTS = new RomAddress(0x06, 0x7C09);
+    private static final RomAddress SLIMEENEMY_ZOL_SPRITE_VARIANTS = RomSymbols.ZolSpriteVariants;
     /** GelSpriteVariants at $06:$7BFA. */
-    private static final RomAddress SLIMEENEMY_GEL_SPRITE_VARIANTS = new RomAddress(0x06, 0x7BFA);
+    private static final RomAddress SLIMEENEMY_GEL_SPRITE_VARIANTS = RomSymbols.GelSpriteVariants;
     /** StarSpriteVariants at $07:$7247. */
-    private static final RomAddress SLIMEENEMY_STAR_SPRITE_VARIANTS = new RomAddress(0x07, 0x7247);
+    private static final RomAddress SLIMEENEMY_STAR_SPRITE_VARIANTS = RomSymbols.StarSpriteVariants;
 
     /** GibdoTurtleRockSpriteVariants from azle.sym. */
-    private static final RomAddress UNDEADENEMY_GIBDO_TURTLE_ROCK_SPRITE_VARIANTS = new RomAddress(0x6, 0x7e77);
+    private static final RomAddress UNDEADENEMY_GIBDO_TURTLE_ROCK_SPRITE_VARIANTS =
+            RomSymbols.GibdoTurtleRockSpriteVariants;
     /** GibdoSpriteVariants from azle.sym. */
-    private static final RomAddress UNDEADENEMY_GIBDO_SPRITE_VARIANTS = new RomAddress(0x6, 0x7e6f);
+    private static final RomAddress UNDEADENEMY_GIBDO_SPRITE_VARIANTS = RomSymbols.GibdoSpriteVariants;
 
     /** ZombieSpriteVariants at $18:$63F8. */
-    private static final RomAddress UNDEADENEMY_ZOMBIE_SPRITE_VARIANTS = new RomAddress(0x18, 0x63F8);
+    private static final RomAddress UNDEADENEMY_ZOMBIE_SPRITE_VARIANTS = RomSymbols.ZombieSpriteVariants;
     /** BooBuddyEntityHandler at $06:$79A9. */
-    private static final RomAddress UNDEADENEMY_BOO_BUDDY_ENTITY_HANDLER = new RomAddress(0x06, 0x79A9);
+    private static final RomAddress UNDEADENEMY_BOO_BUDDY_ENTITY_HANDLER = RomSymbols.BooBuddyEntityHandler;
     /** StalfosAggressiveSpriteVariants at $06:$4AA8. */
-    private static final RomAddress UNDEADENEMY_STALFOS_AGGRESSIVE_SPRITE_VARIANTS = new RomAddress(0x06, 0x4AA8);
+    private static final RomAddress UNDEADENEMY_STALFOS_AGGRESSIVE_SPRITE_VARIANTS =
+            RomSymbols.StalfosAggressiveSpriteVariants;
     /** StalfosEvasive2SpriteVariants at $15:$4E7D. */
-    private static final RomAddress UNDEADENEMY_STALFOS_EVASIVE2_SPRITE_VARIANTS = new RomAddress(0x15, 0x4E7D);
+    private static final RomAddress UNDEADENEMY_STALFOS_EVASIVE2_SPRITE_VARIANTS =
+            RomSymbols.StalfosEvasive2SpriteVariants;
     /** GhiniSpriteVariants at $04:$5BFC. */
-    private static final RomAddress UNDEADENEMY_GHINI_SPRITE_VARIANTS = new RomAddress(0x04, 0x5BFC);
+    private static final RomAddress UNDEADENEMY_GHINI_SPRITE_VARIANTS = RomSymbols.GhiniSpriteVariants;
     /** GiantGhiniSpriteRectVariants at $04:$5D26. */
-    private static final RomAddress UNDEADENEMY_GIANT_GHINI_SPRITE_RECT_VARIANTS = new RomAddress(0x04, 0x5D26);
+    private static final RomAddress UNDEADENEMY_GIANT_GHINI_SPRITE_RECT_VARIANTS =
+            RomSymbols.GiantGhiniSpriteRectVariants;
 
     /** Kid72SpriteVariants from azle.sym. */
-    private static final RomAddress VILLAGENPC_KID72_SPRITE_VARIANTS = new RomAddress(0x6, 0x605d);
+    private static final RomAddress VILLAGENPC_KID72_SPRITE_VARIANTS = RomSymbols.Kid72SpriteVariants;
 
     /** WitchRatSpriteVariants at $15:$788D. */
-    private static final RomAddress VILLAGENPC_WITCH_RAT_SPRITE_VARIANTS = new RomAddress(0x15, 0x788D);
+    private static final RomAddress VILLAGENPC_WITCH_RAT_SPRITE_VARIANTS = RomSymbols.WitchRatSpriteVariants;
     /** Data_005_4780 at $05:$4780. */
-    private static final RomAddress VILLAGENPC_DATA_005_4780 = new RomAddress(0x05, 0x4780);
+    private static final RomAddress VILLAGENPC_DATA_005_4780 = RomSymbols.Data_005_4780;
     /** MarinIndoorSpriteVariants at $05:$4E0A. */
-    private static final RomAddress VILLAGENPC_MARIN_INDOOR_SPRITE_VARIANTS = new RomAddress(0x05, 0x4E0A);
+    private static final RomAddress VILLAGENPC_MARIN_INDOOR_SPRITE_VARIANTS = RomSymbols.MarinIndoorSpriteVariants;
     /** MarinCreditsSpriteVariants at $05:$4E2A. */
-    private static final RomAddress VILLAGENPC_MARIN_CREDITS_SPRITE_VARIANTS = new RomAddress(0x05, 0x4E2A);
+    private static final RomAddress VILLAGENPC_MARIN_CREDITS_SPRITE_VARIANTS = RomSymbols.MarinCreditsSpriteVariants;
     /** Tarin3SpriteVariants at $05:$4932. */
-    private static final RomAddress VILLAGENPC_TARIN3_SPRITE_VARIANTS = new RomAddress(0x05, 0x4932);
+    private static final RomAddress VILLAGENPC_TARIN3_SPRITE_VARIANTS = RomSymbols.Tarin3SpriteVariants;
     /** Tarin1SpriteVariants at $05:$4912. */
-    private static final RomAddress VILLAGENPC_TARIN1_SPRITE_VARIANTS = new RomAddress(0x05, 0x4912);
+    private static final RomAddress VILLAGENPC_TARIN1_SPRITE_VARIANTS = RomSymbols.Tarin1SpriteVariants;
     /** MarinAtTalTalAndInStoreSpriteVariants at $18:$5EB7. */
     private static final RomAddress VILLAGENPC_MARIN_AT_TAL_TAL_AND_IN_STORE_SPRITE_VARIANTS =
-            new RomAddress(0x18, 0x5EB7);
+            RomSymbols.MarinAtTalTalAndInStoreSpriteVariants;
     /** Kid71SpriteVariants at $06:$604D. */
-    private static final RomAddress VILLAGENPC_KID71_SPRITE_VARIANTS = new RomAddress(0x06, 0x604D);
+    private static final RomAddress VILLAGENPC_KID71_SPRITE_VARIANTS = RomSymbols.Kid71SpriteVariants;
     /** MadamMeowMeowSpriteVariants at $06:$5B56. */
-    private static final RomAddress VILLAGENPC_MADAM_MEOW_MEOW_SPRITE_VARIANTS = new RomAddress(0x06, 0x5B56);
+    private static final RomAddress VILLAGENPC_MADAM_MEOW_MEOW_SPRITE_VARIANTS = RomSymbols.MadamMeowMeowSpriteVariants;
     /** Data_006_5C51 at $06:$5C51. */
-    private static final RomAddress VILLAGENPC_DATA_006_5C51 = new RomAddress(0x06, 0x5C51);
+    private static final RomAddress VILLAGENPC_DATA_006_5C51 = RomSymbols.Data_006_5C51;
 
     private static final int[] MAPS = {-1, 1, 3, 6, 7, 10, 22, 31, 128, 129, 130, 131};
     private static final EntitySpriteRegistrationData INSTANCE = new EntitySpriteRegistrationData();

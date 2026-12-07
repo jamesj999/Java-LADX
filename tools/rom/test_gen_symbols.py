@@ -42,10 +42,19 @@ class GeneratorTest(unittest.TestCase):
             self.skipTest("User-supplied ROM unavailable")
         data = rom.read_bytes()
         source = (ROOT / "java/src/main/java/linksawakening/rom/RomSymbols.java").read_text()
-        for bank, address in re.findall(r"new RomAddress\(0x([0-9A-F]+), 0x([0-9A-F]+)\)", source):
+        entries = re.findall(
+            r"RomAddress (\w+) = new RomAddress\(0x([0-9A-F]+), 0x([0-9A-F]+)\)", source
+        )
+        blank = bytes([255]) * 16
+        for label, bank, address in entries:
             b, a = int(bank, 16), int(address, 16)
             offset = a if b == 0 else b * 0x4000 + a - 0x4000
-            with self.subTest(bank=bank, address=address):
+            with self.subTest(label=label, bank=bank, address=address):
                 sample = data[offset : offset + 16]
                 self.assertEqual(16, len(sample))
-                self.assertNotEqual(bytes([255]) * 16, sample)
+                if label == "Data_036_6FC2":
+                    # bank36.asm starts the Piranha Plant OAM table with an empty pose.
+                    self.assertEqual(blank, sample)
+                    sample = data[offset + 16 : offset + 32]
+                    self.assertEqual(16, len(sample))
+                self.assertNotEqual(blank, sample)

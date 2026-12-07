@@ -6,7 +6,7 @@ import static linksawakening.world.entity.EntityRomConstants.ENTITY_FISHERMAN_UN
 import java.util.List;
 import linksawakening.entity.EntitySpriteDefinition;
 import linksawakening.rom.Rom;
-import linksawakening.rom.RomAddress;
+import linksawakening.rom.RomSymbols;
 import linksawakening.world.entity.EntityFrameExecution;
 import linksawakening.world.entity.EntityHandlerRegistry;
 import linksawakening.world.entity.EntityMotionMath;
@@ -29,7 +29,7 @@ final class FishermanUnderBridgeHandler {
     private EntitySpriteDefinition body, boat, flying;
 
     private FishermanUnderBridgeHandler(Rom rom) {
-        bob = rom.u8Table(new RomAddress(7, 0x45EF), 8);
+        bob = rom.u8Table(RomSymbols.Data_007_45EF, 8);
     }
 
     static void install(EntityHandlerRegistry registry, Rom rom) {
