@@ -2,8 +2,11 @@ package linksawakening.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.nio.file.Path;
+import linksawakening.app.screen.GameplayScreen;
+import linksawakening.app.screen.RoomPictureScreen;
 import linksawakening.save.SaveRamStore;
 import linksawakening.state.Direction;
 import linksawakening.state.EaglesTowerState;
@@ -63,7 +66,14 @@ final class EaglesTowerGameplayTest {
             game.headlessButton("b", true);
             game.headlessFrame();
             game.headlessButton("b", false);
-            for (int i = 0; i < 250; i++) game.headlessFrame();
+            var screens = game.state().screens();
+            for (int i = 0; i < 400 && screens.currentScreen() instanceof GameplayScreen; i++) game.headlessFrame();
+            assertInstanceOf(RoomPictureScreen.class, screens.currentScreen());
+            assertEquals(0, rooms.dungeon().dungeonProgressFlagsSnapshot()[6] & 4);
+            for (int i = 0; i < 600 && screens.currentScreen() instanceof RoomPictureScreen; i++) game.headlessFrame();
+            assertInstanceOf(GameplayScreen.class, screens.currentScreen());
+            // The final pillar resumes its countdown when gameplay returns.
+            for (int i = 0; i < 60 && (rooms.dungeon().view().progressFlag(6) & 4) == 0; i++) game.headlessFrame();
             result = rooms.dungeon().eaglesTower();
             // The west-side throw rebounds into the room $14 pit.
             assertEquals(new EaglesTowerState(0x16, 0x50, 0x27, 4), result);

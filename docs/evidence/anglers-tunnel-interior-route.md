@@ -15,7 +15,7 @@ Frames count from the first input after staging. Remaining key counts and checkp
 | Frame | Room | Observation |
 |---:|:---:|---|
 | 170 / 1,392 | 77 / 6A | First scroll, then dungeon map |
-| 2,660 / 3,774 / 9,470 | 71 / 65 / 7B | First three chest keys. In 71, a bomb and a push into deep water open the approach |
+| 2,659 / 3,774 / 9,470 | 71 / 65 / 7B | First three chest keys. In 71, a bomb and a push into deep water open the approach |
 | 10,778 / 12,575 / 14,247 | 79 / 75 / 6A | Two doors and a key block consume the three keys |
 | 15,367 / 16,671 | 69 / 7C | Room event triggers. The basement key settles at (56,117). Link leaves it there |
 | 21,266 / 24,258 | 68 / 64 | Fourth chest key acquired and spent at the miniboss door |
@@ -27,11 +27,11 @@ Frames count from the first input after staging. Remaining key counts and checkp
 | 35,508 / 35,538 | 1E | Thwomp falls through Y71 and settles at Y100 |
 | 35,569 / 35,669 | 1E | Link boards at (82,81) and rides to (82,32) as the Thwomp returns to Y48 |
 | 35,791 / 36,646 | 72 / 76 | Link jumps left to the ladder, exits the basement and earns the Nightmare Key |
-| 41,887 / 48,144 | 7A | Continue returns Link to the entrance with the Nightmare Key |
-| 46,967 / 50,335 | 7C / 6E | Link retrieves the submerged small key and spends it at the key block |
-| 52,526 / 52,981 | 66 / FF | Nightmare door opens and Link swims down into Angler Fish’s arena |
-| 54,779 / 55,347 | FF | The defeated boss drops its heart container. Link collects it and reaches nine full hearts |
-| 56,395 | 62 | Surf Harp recorded in the dungeon instrument flags |
+| 42,143 / 48,400 | 7A | Continue returns Link to the entrance with the Nightmare Key |
+| 47,223 / 50,591 | 7C / 6E | Link retrieves the submerged small key and spends it at the key block |
+| 52,782 / 53,237 | 66 / FF | Nightmare door opens and Link swims down into Angler Fish’s arena |
+| 55,035 / 55,603 | FF | The defeated boss drops its heart container. Link collects it and reaches nine full hearts |
+| 56,651 | 62 | Surf Harp recorded in the dungeon instrument flags |
 
 ## Original-ROM comparisons
 
@@ -65,7 +65,8 @@ python tools/anglers-tunnel/compare.py --rom "$ROM"
 
 Input-file SHA-256 digests, including the checkpoint annotations:
 
-- Java, 56,395 frames: `8b41f8f362e46a0c4fb42b4ea104ec76eae1f75f24655b6299ba3202af53dc5b`
+- Java, 56,651 frames: `ef285142940763b7e3c3a6fd13ae944ca28e7e6d6ef5580816b94d3bf7a07590`
+- Prior Java recording, 56,395 frames: `8b41f8f362e46a0c4fb42b4ea104ec76eae1f75f24655b6299ba3202af53dc5b`
 - Prior Java recording at integrated develop, 36,035 frames: `fb0d182cbb5967809b2add70807639baff45a99f2a5915067d1c1a531dbde896`
 - Original entrance, 3,403 frames: `553a68b857e79f3a9440d2d5e18c452a9e8223d5385ae01629d3dc146bdf99eb`
 
@@ -79,3 +80,5 @@ Java recording to the D3 doorway. Its 185,864-frame state trace SHA-256
 remained `c0a3c03fc61c60d6413072df0bd618eabc3589041ca9512eeff20fbdf834bed0`.
 
 After the Face Shrine chest fix, opening the first key chest with Bombs equipped no longer laid a bomb. The former input stopped in $6B before the third key. The revised 56,395-frame Java route opens the first chest with B on frame 2659 and explicitly presses A for the bomb on frame 2660. The integrated replay again reached the Surf Harp.
+
+The ROM-backed Pegasus Boots and Feather change in `73e702ca` shifted the first jump’s ending X in room `$70` from 117 to 110 after 28 jump frames. The old recording then reached the second-key checkpoint in `$6B`. Reverting just the top-down jump change in a local diagnostic replay restored all checkpoints in the prior recording. The new Java recording retimes the gap approaches and subsequent encounters and re-records the end of the hidden glint sequence and the approach to the stairs. It allows 256 additional frames before the first Continue and reaches the Surf Harp in room `$62` at (80,58) with 72 health. All 37 checkpoint labels, expected rooms and key counts carry over.
