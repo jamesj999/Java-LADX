@@ -1,7 +1,7 @@
 # Testing
 
 Run Gradle from `java/` with JDK 21. The local pre-merge gate is
-`LA_ROM=/absolute/path/azle.gbc ./gradlew spotlessApply test`.
+`LA_ROM=/absolute/path/azle.gbc ./gradlew spotlessApply check`.
 Public CI cannot distribute a ROM; it runs `spotlessCheck compileJava compileTestJava romFreeTest distZip -PallPlatforms`
 plus Python checks. Both Java source sets compile with lint as errors.
 Passing tests bound verified behavior; they do not prove game-wide parity.
@@ -19,8 +19,11 @@ Passing tests bound verified behavior; they do not prove game-wide parity.
   `./gradlew test --tests fully.qualified.ClassName` with `LA_ROM` configured.
   Never check in a ROM or extracted fixture to satisfy CI.
 - **Opening-route replays:** `tools/opening/*.tsv` are shared button routes;
-  `MainOpeningRouteTest` is separately excluded from the default suite.
+  the `known-gap` case in `MainOpeningRouteTest` runs through `knownGapTest`.
   Other route tests and capture harnesses exercise their documented scopes.
+  Mark extended controller replays with `@linksawakening.testing.RouteReplay`
+  alongside `@RequiresRom`. Run them with `routeReplayTest`, or run
+  `fullTest` for both `test` and `routeReplayTest`.
   Add a separate route for new coverage; preserve canonical fixtures and hashes.
   `captureOpeningRoute` pairs with `tools/opening/capture.py` and `compare.py`.
   Record the route SHA-256, completed checkpoints, terminal state and comparison

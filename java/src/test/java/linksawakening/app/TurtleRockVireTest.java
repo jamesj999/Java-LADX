@@ -16,6 +16,7 @@ import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.OcarinaSong;
 import linksawakening.testing.RequiresRom;
+import linksawakening.testing.RouteReplay;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.motion.FloatingItemMotion;
@@ -27,6 +28,7 @@ import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
+@RouteReplay
 final class TurtleRockVireTest {
     private enum PostRodRoute {
         NONE,

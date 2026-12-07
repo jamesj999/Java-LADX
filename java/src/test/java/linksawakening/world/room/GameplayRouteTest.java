@@ -1,8 +1,10 @@
 package linksawakening.world.room;
 
+import linksawakening.testing.RouteReplay;
 import org.junit.jupiter.api.Test;
 
 @linksawakening.testing.RequiresRom
+@RouteReplay
 final class GameplayRouteTest {
 
     @Test

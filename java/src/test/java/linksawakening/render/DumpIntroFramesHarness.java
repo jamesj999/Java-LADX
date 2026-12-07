@@ -28,7 +28,7 @@ final class DumpIntroFramesHarness {
                 Rom.of(rom), sceneId -> loader.load(BackgroundSceneCatalog.forCutsceneScene(sceneId)));
         GameFrameSceneBuilder builder = new GameFrameSceneBuilder();
 
-        File outDir = new File(System.getProperty("java.io.tmpdir"), "intro-frames");
+        File outDir = new File("build", "intro-frames");
         outDir.mkdirs();
 
         int[] frames = {

@@ -15,6 +15,7 @@ import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
+import linksawakening.testing.RouteReplay;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.RomRandomByteSource;
@@ -23,6 +24,7 @@ import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
+@RouteReplay
 final class FaceShrineRouteTest {
     private static final Pattern FIELDS = Pattern.compile("\\s+");
 

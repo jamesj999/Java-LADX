@@ -35,6 +35,7 @@ import linksawakening.state.FollowerFlags;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.Tunic;
 import linksawakening.testing.RequiresRom;
+import linksawakening.testing.RouteReplay;
 import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.RoomEntity;
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 @RequiresRom
+@RouteReplay
 final class EaglesTowerRouteTest {
     private static final Pattern FIELDS = Pattern.compile("\\s+");
     private static final Pattern CHORD = Pattern.compile("\\+");

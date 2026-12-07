@@ -89,12 +89,15 @@ tasks.register('runAudioBrowser', JavaExec) {
     mainClass = 'linksawakening.audio.browser.AudioBrowserMain'
 }
 
-test {
-    // ROM-backed replays read controller fixtures outside the Java project.
-    inputs.files(fileTree('../tools/opening') { include '*-route.tsv' })
-    inputs.files(fileTree('../tools/turtle-rock') { include '*-java.tsv' })
-    useJUnitPlatform()
+// Controller fixtures shared with the replay tools live outside the Java project.
+def controllerFixtures = fileTree('../tools') {
+    include 'opening/*-route.tsv', 'anglers-tunnel/*-java.tsv', 'eagles-tower/*-java.tsv',
+        'eagles-tower/instrument-exit.tsv', 'face-shrine/*-java.tsv', 'key-cavern/*.tsv', 'turtle-rock/*-java.tsv'
 }
+def testForks = providers.gradleProperty('testForks').map { value ->
+    if (!value.isInteger() || value.toInteger() < 1) throw new GradleException('testForks must be a positive integer')
+    value.toInteger()
+}.getOrElse(Math.min(4, Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))))
 
 // Offline framebuffer capture used by tools/intro/compare.py.
 tasks.register('captureIntro', JavaExec) {
@@ -166,6 +169,25 @@ tasks.withType(Test).configureEach {
     else if (name == 'knownGapTest') useJUnitPlatform { includeTags 'known-gap' }
     else useJUnitPlatform { excludeTags 'known-gap' }
 }
+tasks.named('test', Test) {
+    inputs.files(controllerFixtures)
+    useJUnitPlatform { excludeTags 'route-replay' }
+    maxParallelForks = testForks
+}
+tasks.register('routeReplayTest', Test) {
+    group = 'verification'
+    description = 'Run extended controller route regressions'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    inputs.files(controllerFixtures)
+    useJUnitPlatform { includeTags 'route-replay' }
+    maxParallelForks = testForks
+}
+tasks.register('fullTest') {
+    group = 'verification'
+    description = 'Run the default tests and extended controller route regressions'
+    dependsOn 'test', 'routeReplayTest'
+}
 tasks.register('romFreeTest', Test) {
     description = 'Run only tests independent of the user ROM'
     testClassesDirs = sourceSets.test.output.classesDirs
@@ -187,7 +209,7 @@ tasks.register('verifyRom') {
 }
 tasks.withType(Test).configureEach { dependsOn 'verifyRom' }
 
-// Keep dual-pipeline scene reports from the full and ROM-free suites separate.
+// Keep dual-pipeline scene reports separate for each test task.
 tasks.withType(Test).configureEach {
     systemProperty 'sceneParity.task', name
     systemProperty 'sceneParity.probe', providers.gradleProperty('sceneParityProbe').getOrElse('false')
@@ -225,5 +247,4 @@ tasks.withType(Test).configureEach {
     }
 }
 
-// The Java lifecycle already includes both linted compilations and test.
-tasks.named('check') { dependsOn 'spotlessCheck' }
+tasks.named('check') { dependsOn 'spotlessCheck', 'fullTest' }

@@ -16,10 +16,12 @@ import linksawakening.rom.RomSymbols;
 import linksawakening.state.FollowerFlags;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
+import linksawakening.testing.RouteReplay;
 import linksawakening.world.transition.Warp;
 import org.junit.jupiter.api.Test;
 
 @RequiresRom
+@RouteReplay
 final class SignpostMamuRouteTest {
     @Test
     void carryFrogsSongFromSignpostMazeToTalTalMountain() throws Exception {

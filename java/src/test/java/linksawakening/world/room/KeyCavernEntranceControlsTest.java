@@ -13,6 +13,7 @@ import linksawakening.app.GameSession;
 import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.testing.RequiresRom;
+import linksawakening.testing.RouteReplay;
 import linksawakening.world.entity.RomRandomByteSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,6 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Controlled D3 entrance setup followed by the shared Key Cavern buttons. */
 @RequiresRom
+@RouteReplay
 final class KeyCavernEntranceControlsTest {
     private static final Pattern ROUTE_FIELDS = Pattern.compile("\\s+");
 

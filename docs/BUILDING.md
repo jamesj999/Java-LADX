@@ -12,7 +12,8 @@ Place your ROM at java/src/main/resources/rom/azle.gbc, or pass
 The verifyRom helper reports a non-fatal MD5 mismatch against
 07c211479386825042efb4ad31bb525f, from LADX-Disassembly/ladx.md5.
 
-./gradlew test runs the default suite when a ROM is available. Without one,
+./gradlew test runs the default suite, and ./gradlew routeReplayTest runs the
+extended controller replays. Use ./gradlew fullTest to run both. Without a ROM,
 ROM integration tests are skipped with a reason. ./gradlew romFreeTest
 excludes tests tagged rom. Mark every new ROM integration test class with
 @linksawakening.testing.RequiresRom (including indirect ROM consumers).
@@ -108,8 +109,8 @@ slot. Closing the menu does not undo edits or automatically save them.
 Java uses Spotless with Palantir Java Format. From `java/`, run
 `./gradlew spotlessApply` before committing and `./gradlew spotlessCheck` to
 check formatting without edits. With a local ROM configured, the pre-merge gate
-is `./gradlew spotlessApply check` (`spotlessApply test` remains the regression
-oracle). `check` includes `spotlessCheck`, both Java compilations and tests.
+is `./gradlew spotlessApply check`. `check` includes `spotlessCheck`, both Java
+compilations and `fullTest`.
 
 Error Prone 2.43.0 (Gradle plugin 5.0.0) and javac lint run for main and tests.
 All enabled diagnostics fail compilation through `-Werror`; Error Prone errors
@@ -121,10 +122,12 @@ reason, checked by `architecture.SuppressionReasonTest`. The complete check
 triage and preserved suspected defect are in
 [build-hardening.md](archive/history/build-hardening.md).
 
-The daemon heap is bounded at 3 GB without heap dumps. Parallelism and build
-caching remain opt-in for this single-project, local-ROM workflow.
+The daemon heap is bounded at 3 GB without heap dumps. Project parallelism and
+build caching remain opt-in. The `test` and `routeReplayTest` tasks use half the
+available processors, rounded down and bounded to one through four test JVMs,
+subject to Gradle's worker limit. Set `-PtestForks=1` for a serial run.
 
-`test` is the default regression oracle, including `@RequiresRom` integrations
+`fullTest` runs the full regression suite, including `@RequiresRom` integrations
 when a ROM is available. `romFreeTest` excludes ROM-tagged tests. `knownGapTest`
 is a separate opt-in task for a deliberately excluded pre-existing route gap;
 it is not part of the default gate. Do not weaken tests or route fixtures.
