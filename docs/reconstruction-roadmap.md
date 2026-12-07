@@ -236,6 +236,27 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [trade for the boomerang and recover the offered item](evidence/trading-sequence.md#goriyas-boomerang-exchange). [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
   and [trading checks](../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)
   cover these interactions.
+- The fresh-file Java replay continues from the Sea Lily’s Bell through Marin’s
+  recruitment and the walrus to Yarna Desert.
+  [Escort checkpoints](evidence/marin-walrus.md#fresh-java-escort-and-desert-entry)
+- Fresh-file continuation is verified from Face Shrine’s BE Small Key through
+  the B6 Nightmare Key and Coral Triangle, Mamu’s paid Frog’s Song lesson,
+  Bird Key cave and pickup, Eagle’s Tower entry, and Mirror Shield pickup.
+  [B6 and Coral Triangle](evidence/face-shrine-entrance-route.md#fresh-file-c6-key-block-and-b6-nightmare-key)
+  [Coral Triangle and Mamu lesson](evidence/face-shrine-entrance-route.md#fresh-file-coral-triangle-exit-and-paid-frogs-song-lesson)
+  [Bird Key](evidence/face-shrine-entrance-route.md#fresh-file-rooster-revival-and-bird-key)
+  [Tower entry](evidence/face-shrine-entrance-route.md#fresh-file-bird-key-through-eagles-tower-entry)
+  [Mirror Shield](evidence/face-shrine-entrance-route.md#fresh-file-eagles-tower-entry-through-the-mirror-shield)
+- The funded branch continues from Bird Key through Eagle’s Tower entry,
+  Mirror Shield, four-pillar collapse, Nightmare Key, Organ exit, and Turtle
+  Rock entry.
+  [Funded tower continuation](evidence/catfish-maw-route.md#funded-bird-key-pickup-through-eagles-tower-entry)
+  [Mirror Shield and collapse](evidence/catfish-maw-route.md#funded-eagles-tower-entry-through-the-mirror-shield)
+  [Nightmare Key](evidence/catfish-maw-route.md#funded-tower-collapse-through-the-nightmare-key)
+  [Organ exit](evidence/catfish-maw-route.md#funded-nightmare-key-through-the-organ-exit)
+  [Turtle Rock entry](evidence/catfish-maw-route.md#funded-organ-exit-through-turtle-rock-entry)
+- The Color Dungeon opening is verified through the cemetery tombstone puzzle.
+  [Color Dungeon entrance evidence](evidence/color-dungeon-entrance.md#color-dungeon-cemetery-entrance)
 - [Scroll landing and grass movement](evidence/overworld-scroll-entry.md) have
   controlled source evidence for preserved entry coordinates/fractions and
   world-frame slowdown timing. The [grass overlay](evidence/link-grass-overlay.md)
@@ -249,15 +270,23 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 
 ## Pending
 
+- Continue the fresh-file replay from the Eagle’s Tower Mirror Shield checkpoint in
+  `tools/eagles-tower/fresh-collapse-partial-java.tsv` through pillar collapse,
+  Grim Creeper, Evil Eagle, Organ exit, Turtle Rock, Wind Fish’s Egg, and `THE END`.
+- Color Dungeon interior and Fairy Queen tunic rewards remain pending after the
+  opened cemetery entrance.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
-  timing, follower behavior, and complete reward/presentation comparisons.
+  timing, follower behavior, complete reward/presentation comparisons, audio
+  parity gaps, and the documented `known-gap` `hFrameCounter` load-frame pause
+  (`knownGapTest`).
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
-- The fresh-file Java replay continues from the Bell through Marin’s recruitment and the walrus to Yarna Desert. [Escort checkpoints](evidence/marin-walrus.md#fresh-java-escort-and-desert-entry)
 
 ## How verification works
 
 Use [BUILDING.md](BUILDING.md) for tests and emulator capture/comparison tools.
-ROM tests use `@RequiresRom` and `TestRom`; ROM-free tests run independently.
+ROM tests use `@RequiresRom` and `TestRom`; ROM-free tests run independently. The
+Gradle verification tasks include `test`, `romFreeTest`, `routeReplayTest` and
+`fullTest`.
 Opening routes replay normal buttons from a fresh game in Java and PyBoy.
 Record route hashes, checkpoints, state and RGB555 comparison regions. Explicit
 input overrides, setup injection, clock alignment and timing differences must
