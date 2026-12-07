@@ -16,9 +16,8 @@ import org.junit.jupiter.api.Test;
 @RequiresRom
 final class RoosterRouteTest {
     private static final List<String> FOOTHILLS = List.of(
-            "1F:E4", "1F:F4", "00:92", "00:A2", "00:A1", "00:A0", "00:90", "00:80", "00:70", "00:60",
-            "00:61", "00:51", "00:63", "00:53", "00:52", "00:42", "00:43", "00:44", "00:45", "00:46",
-            "00:36", "00:26", "00:25");
+            "1F:E4", "1F:F4", "00:92", "00:A2", "00:A1", "00:A0", "00:90", "00:80", "00:70", "00:60", "00:61", "00:51",
+            "00:63", "00:53", "00:52", "00:42", "00:43", "00:44", "00:45", "00:46", "00:36", "00:26", "00:25");
 
     @Test
     void revivedRoosterFollowsFromMabeIntoTalTalHeights() throws Exception {
@@ -103,9 +102,12 @@ final class RoosterRouteTest {
                 String arrival = "%02X:%02X".formatted(room >>> 8, room & 0xFF);
                 arrivals.add(arrival);
                 assertTrue(session.story().followerFlags().roosterFollowing(), arrival);
-                assertEquals(1, rooms.requireActiveRoom().entities().loadedEntities().stream()
-                        .filter(entity -> entity.type() == 0xD5)
-                        .count(), arrival);
+                assertEquals(
+                        1,
+                        rooms.requireActiveRoom().entities().loadedEntities().stream()
+                                .filter(entity -> entity.type() == 0xD5)
+                                .count(),
+                        arrival);
             }
             for (String button : buttons) game.headlessButton(button, false);
         }

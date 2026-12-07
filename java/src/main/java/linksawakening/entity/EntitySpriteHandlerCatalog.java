@@ -76,6 +76,7 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_PAIRODD = 0x57;
     static final int ENTITY_PAIRODD_PROJECTILE = 0x58;
     static final int ENTITY_WATER_TEKTITE = 0x99;
+    static final int ENTITY_CHEEP_CHEEP_JUMPING = 0xAC;
     static final int ENTITY_FISH = 0xCC;
     static final int ENTITY_BOW_WOW = 0x6D;
     static final int ENTITY_DOG = 0x6F;
@@ -123,6 +124,8 @@ public final class EntitySpriteHandlerCatalog {
     public static final int ENTITY_MIMIC = 0x28;
     public static final int ENTITY_MINI_MOLDORM = 0x29;
     public static final int ENTITY_MOLDORM = 0x59;
+    public static final int ENTITY_HOT_HEAD = 0x62;
+    public static final int ENTITY_MR_WRITE = 0x76;
     public static final int ENTITY_TELEPHONE = 0x80;
     public static final int ENTITY_RICHARD = 0x95;
     public static final int ENTITY_RICHARD_FROG = 0x96;

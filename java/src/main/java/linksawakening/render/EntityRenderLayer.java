@@ -1,8 +1,8 @@
 package linksawakening.render;
 
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HOT_HEAD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD_FROG;
-import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOT_HEAD;
 
 import linksawakening.dialog.DialogController;
 import linksawakening.entity.EntitySpriteDefinition;

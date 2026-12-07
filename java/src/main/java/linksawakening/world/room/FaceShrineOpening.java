@@ -60,7 +60,8 @@ final class FaceShrineOpening implements DungeonOpening {
             case DRAW_BOTTOM -> {
                 draw(contents.room(), dependencies.romData(), false);
                 if (++stage == 4) {
-                    dependencies.roomState().overworldRoomStatus()[contents.room().roomId()] |=
+                    dependencies.roomState()
+                                    .overworldRoomStatus()[contents.room().roomId()] |=
                             RoomSessionRules.ROOM_STATUS_EVENT_2;
                     openDoor(contents, dependencies);
                     sound.play(GameplaySoundEvent.PUZZLE_SOLVED);

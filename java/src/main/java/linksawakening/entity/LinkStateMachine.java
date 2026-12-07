@@ -88,8 +88,8 @@ final class LinkStateMachine {
 
     void applyPitGroundPhysics() {
         // $02:7549 takes the Hookshot ground-physics path before ordinary pit suction.
-        if (linkServices.get().itemRegistry.item(InventoryItem.HOOKSHOT.romValue())
-                instanceof Hookshot hookshot && hookshot.blocksMotion()) return;
+        if (linkServices.get().itemRegistry.item(InventoryItem.HOOKSHOT.romValue()) instanceof Hookshot hookshot
+                && hookshot.blocksMotion()) return;
         var pit = linkAirborne.get().pit();
         // A landing pull can start a fall before the ordinary ground pass.
         // $02:75B6 still samples a normal or warp pit on that same frame.

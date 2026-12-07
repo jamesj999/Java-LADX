@@ -8,7 +8,6 @@ import linksawakening.audio.music.MusicTrackIds;
 import linksawakening.audio.music.RoomMusicContext;
 import linksawakening.entity.EntitySpriteHandlerCatalog;
 import linksawakening.state.PlayerState;
-import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.room.ActiveRoom;
 import linksawakening.world.room.RoomSession;
 import linksawakening.world.transition.TransitionController;
@@ -33,7 +32,7 @@ public final class MusicDirector implements MusicRequests {
         if (context.indoor() && context.swordLevel() != 0 && !context.scrollingTransition()) {
             for (var entity : room.entities().slots()) {
                 switch (entity.type()) {
-                    case EntityRomConstants.ENTITY_MR_WRITE -> residentTrack = context.roomId() == 0xD9
+                    case EntitySpriteHandlerCatalog.ENTITY_MR_WRITE -> residentTrack = context.roomId() == 0xD9
                             ? MusicTrackIds.MUSIC_CHRISTINE_HOUSE
                             : MusicTrackIds.MUSIC_MR_WRITE_HOUSE;
                     case EntitySpriteHandlerCatalog.ENTITY_TELEPHONE -> residentTrack = MusicTrackIds.MUSIC_ULRIRA;

@@ -106,7 +106,8 @@ final class EaglesTowerRouteTest {
             var recovery = Files.readAllLines(directory.resolve("post-collapse-java.tsv"));
             // Branch from the west end of $15 before the recovery route heads to $17.
             int westStairSection = recovery.indexOf("# Reach the west stair through $12 and the $06 pit landing.");
-            int split = westStairSection + recovery.subList(westStairSection, recovery.size()).indexOf("down 170");
+            int split = westStairSection
+                    + recovery.subList(westStairSection, recovery.size()).indexOf("down 170");
             inputs.addAll(recovery.subList(0, split));
             inputs.addAll(Files.readAllLines(directory.resolve("shield-after-collapse-java.tsv")));
             inputs.addAll(Files.readAllLines(directory.resolve("shield-to-recovery-java.tsv")));
@@ -643,12 +644,13 @@ final class EaglesTowerRouteTest {
                             default -> {}
                         }
                         if (!mirrorShieldCollected && fields[2].startsWith("recovery-")) {
-                            assertEquals(1, diagnostics.playerState().equipmentLevels().shieldLevel());
+                            assertEquals(
+                                    1,
+                                    diagnostics.playerState().equipmentLevels().shieldLevel());
                         }
                         if (fields[2].equals("recovery-shield-chest")) {
                             assertEquals(
-                                    mirrorShieldCollected ? 0xA1 : 0xA0,
-                                    RoomNavigationFixture.objectAt(rooms, 0x23));
+                                    mirrorShieldCollected ? 0xA1 : 0xA0, RoomNavigationFixture.objectAt(rooms, 0x23));
                         }
                         if (fields[2].equals("recovery-hinox")) {
                             assertEquals(0, diagnostics.headlessState().smallKeys());
@@ -829,8 +831,8 @@ final class EaglesTowerRouteTest {
                     assertEquals(68, d.headlessState().x());
                     assertEquals(50, d.headlessState().y());
                 }
-                case "ocarina-equipped" ->
-                    assertEquals(InventoryItem.OCARINA.romValue(), player.inventory().itemA());
+                case "ocarina-equipped" -> assertEquals(
+                        InventoryItem.OCARINA.romValue(), player.inventory().itemA());
                 case "ocarina-playing" -> assertTrue(session.transitions().ocarinaPlaying());
                 default -> throw new AssertionError("Unknown route checkpoint: " + line);
             }
@@ -905,14 +907,18 @@ final class EaglesTowerRouteTest {
                 int y = diagnostics.headlessState().y();
                 boolean recoil = diagnostics.link().status().ignoringContactCollisions();
                 if (recoil && !blocked) {
-                    System.out.printf("Tal Tal block f%d (%d,%d) speedY %d%n",
+                    System.out.printf(
+                            "Tal Tal block f%d (%d,%d) speedY %d%n",
                             frame, x, y, diagnostics.link().position().romSpeedY());
                     blocked = true;
                 }
-                if (!split && rooms.requireActiveRoom().entities().loadedEntities().stream()
-                        .filter(e -> e.type() == 0xE2
-                                && e.spriteDefinition().address() == RomSymbols.Unknown046SpriteVariants.address())
-                        .count() >= 2) {
+                if (!split
+                        && rooms.requireActiveRoom().entities().loadedEntities().stream()
+                                        .filter(e -> e.type() == 0xE2
+                                                && e.spriteDefinition().address()
+                                                        == RomSymbols.Unknown046SpriteVariants.address())
+                                        .count()
+                                >= 2) {
                     System.out.printf("Tal Tal split f%d (%d,%d)%n", frame, x, y);
                     split = true;
                 }
@@ -984,16 +990,17 @@ final class EaglesTowerRouteTest {
             }
             if (entry < 0) continue;
             int age = i - entry;
-            String original = switch (age) {
-                case 43 -> "5eba96927f61165cd2c9bb98a80c902be13d4ef60a7fa0bb9ce16f631bdfd742";
-                case 46 -> "46e8d99f74b459399fffdec08202a664dbf2dda9020ad984ac2cdcd97e0f958c";
-                case 205 -> "165ec01c77551773567a59f7d2c0c38c72548c87c85ef5dec50c3d988c885db3";
-                case 253 -> "c88864b78b06f4b2fe8cbd5c0d0efda336a6a2270ba2035b6f8178c7a2df486a";
-                case 400 -> "16b9232122bdb2b42c983bbbee6cbe8e14d9dffd4f6815c7f6221bbadb1df146";
-                // PyBoy presents the first outgoing fade frame one frame after the ROM handler.
-                case 476 -> "950f9343d64aff42c82437c2d2400659ace1aaed44e1bf2feb74c48821d59248";
-                default -> null;
-            };
+            String original =
+                    switch (age) {
+                        case 43 -> "5eba96927f61165cd2c9bb98a80c902be13d4ef60a7fa0bb9ce16f631bdfd742";
+                        case 46 -> "46e8d99f74b459399fffdec08202a664dbf2dda9020ad984ac2cdcd97e0f958c";
+                        case 205 -> "165ec01c77551773567a59f7d2c0c38c72548c87c85ef5dec50c3d988c885db3";
+                        case 253 -> "c88864b78b06f4b2fe8cbd5c0d0efda336a6a2270ba2035b6f8178c7a2df486a";
+                        case 400 -> "16b9232122bdb2b42c983bbbee6cbe8e14d9dffd4f6815c7f6221bbadb1df146";
+                            // PyBoy presents the first outgoing fade frame one frame after the ROM handler.
+                        case 476 -> "950f9343d64aff42c82437c2d2400659ace1aaed44e1bf2feb74c48821d59248";
+                        default -> null;
+                    };
             if (original != null) {
                 assertInstanceOf(RoomPictureScreen.class, screens.currentScreen());
                 var digest = MessageDigest.getInstance("SHA-256");
@@ -1021,8 +1028,7 @@ final class EaglesTowerRouteTest {
     }
 
     private static int towerLayoutStatus(RoomSession rooms) {
-        return rooms.dungeon().overworldRoomStatusSnapshot()[0x0E]
-                & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED;
+        return rooms.dungeon().overworldRoomStatusSnapshot()[0x0E] & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED;
     }
 
     private static void assertOpenTowerLadder(RoomSession rooms) {
@@ -1055,8 +1061,7 @@ final class EaglesTowerRouteTest {
         assertEquals(0, player.progression().ocarinaSongFlags());
         assertEquals(
                 0,
-                rooms.dungeon().overworldRoomStatusSnapshot()[0x0E]
-                        & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED);
+                rooms.dungeon().overworldRoomStatusSnapshot()[0x0E] & RoomSessionRules.OW_ROOM_STATUS_LAYOUT_CHANGED);
         assertEquals(0x74, RoomNavigationFixture.objectAt(rooms, 0x35));
 
         for (String direction : new String[] {"down", "right", "left", "up", "down+right", "down+left"}) {

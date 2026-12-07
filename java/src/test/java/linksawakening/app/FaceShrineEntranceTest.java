@@ -62,9 +62,12 @@ final class FaceShrineEntranceTest {
             var steadyDust = dust(room);
             assertTrue(steadyDust.size() >= 4 && steadyDust.size() <= 5, steadyDust.toString());
             assertTrue(steadyDust.stream().anyMatch(entity -> entity.spriteVariant() == 1));
-            assertTrue(steadyDust.stream().allMatch(entity ->
-                    Set.of(0x18, 0x58, 0x28, 0x48, 0x38, 0x20, 0x50, 0x40).contains(entity.x())
-                            && entity.y() >= 0x47 && entity.y() <= 0x4E && entity.z() == 0));
+            assertTrue(steadyDust.stream()
+                    .allMatch(entity -> Set.of(0x18, 0x58, 0x28, 0x48, 0x38, 0x20, 0x50, 0x40)
+                                    .contains(entity.x())
+                            && entity.y() >= 0x47
+                            && entity.y() <= 0x4E
+                            && entity.z() == 0));
             assertFalse(room.hasWarps());
             assertEquals(0x10, rooms.dungeon().overworldRoomStatusSnapshot()[0x8C] & 0x30);
             advance(game, 132);

@@ -6,8 +6,8 @@ import linksawakening.world.entity.EntityStatus;
 import linksawakening.world.entity.EntityTickStage;
 import linksawakening.world.entity.RoomEntity;
 import linksawakening.world.entity.RoomEntityCombatRules;
-import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
 import linksawakening.world.entity.event.RoomObjectChange;
+import linksawakening.world.entity.event.SideViewPlatformLinkRequest;
 import linksawakening.world.entity.motion.RomVectorMath;
 
 /** Paired counterweights, bank $07:61D2. The partner is selected by ROM placement order. */

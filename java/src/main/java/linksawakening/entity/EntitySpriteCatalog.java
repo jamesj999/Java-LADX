@@ -1,6 +1,6 @@
 package linksawakening.entity;
 
-import static linksawakening.world.entity.EntityRomConstants.ENTITY_HOT_HEAD;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HOT_HEAD;
 import static linksawakening.world.entity.EntityRoomLoader.RoomTable.COLOR_DUNGEON;
 import static linksawakening.world.entity.EntityRoomLoader.RoomTable.INDOORS_A;
 import static linksawakening.world.entity.EntityRoomLoader.RoomTable.INDOORS_B;

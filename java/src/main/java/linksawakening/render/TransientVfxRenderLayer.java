@@ -3,7 +3,6 @@ package linksawakening.render;
 import linksawakening.gpu.EntitySpriteTileSnapshot;
 import linksawakening.vfx.CutLeavesEffectRenderer;
 import linksawakening.vfx.TransientVfxSystem;
-import linksawakening.vfx.TransientVfxType;
 import linksawakening.world.transition.ScrollController;
 
 /** TransientVfxRenderLayer supplies frame rendering inputs or composition.  Hardware analogue: transient OBJ effects. */
@@ -57,29 +56,37 @@ final class TransientVfxRenderLayer implements HardwareRenderLayer {
         for (int slotIndex = 0; slotIndex < slots.size(); slotIndex++) {
             var slot = slots.get(slotIndex);
 
-            if (slot.type() == TransientVfxType.LAVA_SPLASH) {
-                if (entityTiles != null && slot.worldX() < 0xA8 && slot.worldY() < 0x88) {
-                    // RenderTranscientLavaSplash writes four 8x16 OBJs in right-to-left order.
-                    int x = slot.worldX() - 8 + shakeX;
-                    int y = slot.worldY() - 16;
-                    OamDrawing.draw8x16(context, entityTiles, 0x6C, x + 16, y, true, false, objectPalette0);
-                    OamDrawing.draw8x16(context, entityTiles, 0x6E, x + 8, y, true, false, objectPalette0);
-                    OamDrawing.draw8x16(context, entityTiles, 0x6E, x, y, false, false, objectPalette0);
-                    OamDrawing.draw8x16(context, entityTiles, 0x6C, x - 8, y, false, false, objectPalette0);
+            switch (poses.pose(slot, frameCounter)) {
+                case VfxPoseCache.EntityTilePose pose -> {
+                    if (entityTiles == null || slot.worldX() >= 0xA8 || slot.worldY() >= 0x88) continue;
+                    var sprites = pose.sprites();
+                    for (int i = 0; i < sprites.size(); i++) {
+                        var sprite = sprites.get(i);
+                        OamDrawing.draw8x16(
+                                context,
+                                entityTiles,
+                                sprite.tileId(),
+                                slot.worldX() + sprite.x() + shakeX,
+                                slot.worldY() + sprite.y(),
+                                sprite.flipX(),
+                                false,
+                                objectPalette0);
+                    }
                 }
-                continue;
-            }
-            var pose = poses.pose(slot, frameCounter);
-            for (int i = 0; i < pose.size(); i++) {
-                var sprite = pose.get(i);
-                OamDrawing.draw8(
-                        context,
-                        sprite.tile(),
-                        slot.worldX() + sprite.x() + shakeX,
-                        slot.worldY() + sprite.y(),
-                        (sprite.attributes() & ATTR_FLIP_X) != 0,
-                        (sprite.attributes() & ATTR_FLIP_Y) != 0,
-                        palette);
+                case VfxPoseCache.EffectPose pose -> {
+                    var sprites = pose.sprites();
+                    for (int i = 0; i < sprites.size(); i++) {
+                        var sprite = sprites.get(i);
+                        OamDrawing.draw8(
+                                context,
+                                sprite.tile(),
+                                slot.worldX() + sprite.x() + shakeX,
+                                slot.worldY() + sprite.y(),
+                                (sprite.attributes() & ATTR_FLIP_X) != 0,
+                                (sprite.attributes() & ATTR_FLIP_Y) != 0,
+                                palette);
+                    }
+                }
             }
         }
     }

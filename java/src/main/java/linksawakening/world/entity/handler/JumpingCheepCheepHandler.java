@@ -40,38 +40,35 @@ final class JumpingCheepCheepHandler {
         int countdown = frame.slot().transitionCountdown(slot);
         int x = entity.x();
         int y = entity.y();
-        int variant = fish.state == 5
+        int variant = fish.isStomped()
                 ? entity.spriteVariant()
-                : ((frame.inputs().frame() >> 3) & 1) | (fish.speedX < 0 ? 2 : 0);
-        int flip = fish.state == 5 ? 0x40 : 0;
+                : ((frame.inputs().frame() >> 3) & 1) | (fish.movesLeft() ? 2 : 0);
+        int flip = fish.isStomped() ? 0x40 : 0;
         boolean applyGround = false;
-        if (fish.turnCountdown > 0) fish.turnCountdown--;
+        fish.tickTurnCountdown();
 
-        switch (fish.state) {
+        switch (fish.state()) {
             case 0 -> {
-                fish.surfaceY = y;
-                fish.state = 1;
+                fish.setSurfaceY(y);
+                fish.setState(1);
             }
             case 1 -> {
                 frame.slot().setTransitionCountdown(slot, 0x30 + (random.getAsInt() & 0x7F));
-                fish.speedX = (random.getAsInt() & 1) == 0 ? -12 : 12;
-                fish.state = 2;
+                fish.setSpeedX((random.getAsInt() & 1) == 0 ? -12 : 12);
+                fish.setState(2);
             }
             case 2 -> {
                 if (countdown == 0) {
-                    fish.speedY = -44;
-                    fish.state = 3;
+                    fish.setSpeedY(-44);
+                    fish.setState(3);
                     frame.emit(new TransientVfxRequest(TransientVfxType.WATER_SPLASH, x, (y - 8) & 255));
                     frame.emit(new EntityCombatEvent(
                             slot, entity.type(), 0, false, EntityCombatEvent.SoundChannel.JINGLE, 0x24));
                 } else {
-                    if (fish.turnCountdown == 0) {
-                        fish.turnCountdown = (random.getAsInt() & 0x3F) | 0x10;
-                        fish.speedX = -fish.speedX;
-                    }
+                    if (fish.readyToTurn()) fish.turn((random.getAsInt() & 0x3F) | 0x10);
                     int nextX = fish.moveX(x);
                     var collision = frame.inputs().backgroundCollision();
-                    if (!collision.blocks(entity, fish.speedX < 0 ? 1 : 0, nextX, y)) x = nextX;
+                    if (!collision.blocks(entity, fish.movesLeft() ? 1 : 0, nextX, y)) x = nextX;
                     applyGround = true;
                 }
             }
@@ -79,12 +76,12 @@ final class JumpingCheepCheepHandler {
                 if (countdown == 0) {
                     y = fish.moveY(y);
                     applyGround = true;
-                    if (++fish.speedY == 24) fish.state = 4;
+                    if (fish.applyJumpGravity() == 24) fish.setState(4);
                 }
             }
             case 4 -> {
-                if (y > fish.surfaceY) {
-                    fish.state = 1;
+                if (y > fish.surfaceY()) {
+                    fish.setState(1);
                 } else {
                     y = fish.moveY(y);
                     applyGround = true;
@@ -92,7 +89,7 @@ final class JumpingCheepCheepHandler {
             }
             case 5 -> {
                 frame.slot().orPhysicsFlags(slot, 0xC0);
-                fish.speedY = frame.background().entityGroundStatus(slot) == 0 ? (byte) (fish.speedY + 1) : 6;
+                fish.updateStompFall(frame.background().entityGroundStatus(slot) == 0);
                 if (y >= 0x88) {
                     frame.lifecycle().disableEntityWithoutPersistence(slot);
                     return false;
@@ -100,7 +97,7 @@ final class JumpingCheepCheepHandler {
                 applyGround = y < 0x70;
                 y = fish.moveY(y);
             }
-            default -> throw new IllegalStateException("Invalid jumping Cheep Cheep state " + fish.state);
+            default -> throw new IllegalStateException("Invalid jumping Cheep Cheep state " + fish.state());
         }
 
         slotFrame.updated(EntitySnapshots.withMotion(entity, x, y, variant, flip, entity.z(), -1, false));

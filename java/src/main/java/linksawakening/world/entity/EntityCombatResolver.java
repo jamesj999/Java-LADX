@@ -434,7 +434,7 @@ public final class EntityCombatResolver {
             var fish = runtime.motions
                     .get(JumpingCheepCheepMotion.class, JumpingCheepCheepMotion::new)
                     .fish(slot.entity.slot());
-            if (fish == null || fish.state == 5) return false;
+            if (fish == null || fish.isStomped()) return false;
         }
         var peaHatMotion = runtime.motions.get(PeaHatMotion.class, PeaHatMotion::new);
         slot.peaHatGrounded =

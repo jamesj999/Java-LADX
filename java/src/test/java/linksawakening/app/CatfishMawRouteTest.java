@@ -924,8 +924,12 @@ final class CatfishMawRouteTest {
                     case "c9" -> assertRoutePosition(h, 5, 0xC9, 23, 32);
                     case "dash-jump" -> {
                         assertRoutePosition(h, 5, 0xCF, 136, 93);
-                        assertEquals(InventoryItem.PEGASUS_BOOTS.romValue(), player.inventory().itemA());
-                        assertEquals(InventoryItem.ROCS_FEATHER.romValue(), player.inventory().itemB());
+                        assertEquals(
+                                InventoryItem.PEGASUS_BOOTS.romValue(),
+                                player.inventory().itemA());
+                        assertEquals(
+                                InventoryItem.ROCS_FEATHER.romValue(),
+                                player.inventory().itemB());
                     }
                     case "tiles" -> {
                         assertEquals(0xD6, h.d().headlessState().room());
@@ -936,9 +940,11 @@ final class CatfishMawRouteTest {
                         assertEquals(6, player.ammunition().bombCount());
                     }
                     case "three-wizrobes" -> {
-                        assertEquals(1, session.rooms().requireActiveRoom().entities().loadedEntities().stream()
-                                .filter(entity -> entity.type() == 0x21)
-                                .count());
+                        assertEquals(
+                                1,
+                                session.rooms().requireActiveRoom().entities().loadedEntities().stream()
+                                        .filter(entity -> entity.type() == 0x21)
+                                        .count());
                         assertEquals(4, player.ammunition().bombCount());
                     }
                     case "d1-clear" -> {
@@ -986,7 +992,9 @@ final class CatfishMawRouteTest {
                     case "c3" -> assertRoutePosition(h, 5, 0xC3, 24, 32);
                     case "tile-key" -> {
                         assertEquals(0xC3, h.d().headlessState().room());
-                        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+                        assertEquals(
+                                InventoryItem.SHIELD.romValue(),
+                                player.inventory().itemB());
                         assertNotNull(h.entity(0x30));
                     }
                     case "c3-key" -> {
@@ -996,8 +1004,11 @@ final class CatfishMawRouteTest {
                     case "c3-block" -> {
                         assertEquals(0xC3, h.d().headlessState().room());
                         assertEquals(0, h.d().headlessState().smallKeys());
-                        assertEquals(0x0D, session.rooms().requireActiveRoom()
-                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x18]);
+                        assertEquals(
+                                0x0D,
+                                session.rooms()
+                                        .requireActiveRoom()
+                                        .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x18]);
                     }
                     case "ba" -> assertRoutePosition(h, 5, 0xBA, 141, 64);
                     case "horse-shutters" -> {
@@ -1743,7 +1754,9 @@ final class CatfishMawRouteTest {
                                     default -> 0;
                                 };
                         assertEquals(expectedHealth, session.entityState().entityHealth(eagle.slot()));
-                        assertEquals(InventoryItem.SHIELD.romValue(), player.inventory().itemB());
+                        assertEquals(
+                                InventoryItem.SHIELD.romValue(),
+                                player.inventory().itemB());
                         assertEquals(2, player.equipmentLevels().shieldLevel());
                     }
                     case "heart" -> {
@@ -1763,8 +1776,11 @@ final class CatfishMawRouteTest {
                                     case "organ-hint" -> 0x156;
                                     default -> -1;
                                 };
-                        assertEquals(dialogId >= 0, diagnostics.dialogController().isActive());
-                        if (dialogId >= 0) assertEquals(dialogId, diagnostics.dialogController().romDialogId());
+                        assertEquals(
+                                dialogId >= 0, diagnostics.dialogController().isActive());
+                        if (dialogId >= 0)
+                            assertEquals(
+                                    dialogId, diagnostics.dialogController().romDialogId());
                         assertEquals(
                                 !complete,
                                 session.rooms().requireActiveRoom().entities().loadedEntities().stream()
@@ -2064,20 +2080,32 @@ final class CatfishMawRouteTest {
                     case "c6-locked" -> {
                         assertRoutePosition(h, 5, 0xC6, 36, 32);
                         assertEquals(1, state.smallKeys());
-                        assertEquals(0xDE, h.d().roomSession().rooms().requireActiveRoom()
-                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x11]);
+                        assertEquals(
+                                0xDE,
+                                h.d().roomSession()
+                                        .rooms()
+                                        .requireActiveRoom()
+                                        .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x11]);
                     }
                     case "c6-unlocked" -> {
                         assertEquals(0xC6, state.room());
                         assertEquals(0, state.smallKeys());
-                        assertEquals(0x0D, h.d().roomSession().rooms().requireActiveRoom()
-                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x11]);
+                        assertEquals(
+                                0x0D,
+                                h.d().roomSession()
+                                        .rooms()
+                                        .requireActiveRoom()
+                                        .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x11]);
                     }
                     case "nightmare-key" -> {
                         assertEquals(0xB6, state.room());
                         assertEquals(1, state.nightmareKey());
-                        assertEquals(0xA1, h.d().roomSession().rooms().requireActiveRoom()
-                                .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
+                        assertEquals(
+                                0xA1,
+                                h.d().roomSession()
+                                        .rooms()
+                                        .requireActiveRoom()
+                                        .roomObjectsArea()[RoomConstants.ROOM_OBJECTS_BASE + 0x23]);
                     }
                     case "d1-continue" -> {
                         assertEquals(0xD4, state.room());
@@ -2096,7 +2124,8 @@ final class CatfishMawRouteTest {
                     case "c4-locked", "c4-open" -> {
                         assertEquals(0xC4, state.room());
                         assertEquals(1, state.nightmareKey());
-                        var objects = h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
+                        var objects =
+                                h.d().roomSession().rooms().requireActiveRoom().roomObjectsArea();
                         boolean opened = fields[2].equals("c4-open");
                         assertEquals(opened ? 0x43 : 0xA4, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x04]);
                         assertEquals(opened ? 0x44 : 0xA5, objects[RoomConstants.ROOM_OBJECTS_BASE + 0x05]);

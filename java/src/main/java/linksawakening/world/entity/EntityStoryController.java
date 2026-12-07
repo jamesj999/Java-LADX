@@ -374,7 +374,7 @@ public final class EntityStoryController {
     }
 
     public boolean hasEaglesTowerProgress() {
-        return state.hasEaglesTowerProgress;
+        return state.hasEaglesTowerProgress();
     }
 
     public boolean hasInstrument5() {

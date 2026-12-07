@@ -125,7 +125,8 @@ public final class EntityBackgroundMechanics {
         // $15:744E uses the normal vertical collision point ($03:7ACD).
         // The object query samples (x - 1, y - 7). The bridge probes y - 14 up or y - 3 down.
         int probeOffsetY = bridgeState.direction() == HookshotBridgeMotion.PULL_UP_DIRECTION ? -7 : 4;
-        RoomEntityObjectSample object = this.physicsTables.readObjectQuery()
+        RoomEntityObjectSample object = this.physicsTables
+                .readObjectQuery()
                 .sampleOrAbsent(moved.withPosition((moved.x() + 1) & 0xFF, (moved.y() + probeOffsetY) & 0xFF));
         boolean clear = object.sampled()
                 && object.objectId() != EntityRomConstants.OBJECT_HOOKSHOT_BRIDGE_REPLACEMENT

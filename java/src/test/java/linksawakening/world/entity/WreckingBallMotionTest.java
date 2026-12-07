@@ -42,7 +42,9 @@ final class WreckingBallMotionTest {
         assertTrue(runtime.commands().throwLiftedEntity(0));
 
         for (int frame = 0; frame < 250; frame++) {
-            assertEquals(RoomEntity.SLOT_COUNT, runtime.inspection().snapshot().loadedEntities().size());
+            assertEquals(
+                    RoomEntity.SLOT_COUNT,
+                    runtime.inspection().snapshot().loadedEntities().size());
             runtime.tick(EntityTestFrames.frame(runtime, frame, 40, 64, () -> 0));
             if (!runtime.inspection().snapshot().slots().get(pillarSlot).loaded()) break;
         }

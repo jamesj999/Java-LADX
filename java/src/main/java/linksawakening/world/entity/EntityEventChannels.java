@@ -135,7 +135,8 @@ final class EntityEventChannels {
         ghostQuestEvents.add(event);
     }
 
-    private final List<RoomObjectChange> roomObjectChanges = outbox.channel(RoomObjectChange.class, "roomObjectChanges");
+    private final List<RoomObjectChange> roomObjectChanges =
+            outbox.channel(RoomObjectChange.class, "roomObjectChanges");
 
     void roomObjectChange(RoomObjectChange cell) {
         roomObjectChanges.add(cell);

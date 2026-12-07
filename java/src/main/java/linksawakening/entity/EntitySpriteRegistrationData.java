@@ -16,6 +16,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOW_WOW;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BUSH_CRAWLER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BUTTERFLY;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BUZZ_BLOB;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CHEEP_CHEEP_JUMPING;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CHEST_WITH_ITEM;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CROW;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CRYSTAL_SWITCH;
@@ -129,7 +130,6 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_YIP_YIP;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZOMBIE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ZORA;
-import static linksawakening.world.entity.EntityRomConstants.ENTITY_CHEEP_CHEEP_JUMPING;
 
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;

@@ -80,10 +80,9 @@ final class RoomEntitySimulation {
         int bgPalette = muralRoom ? light.backgroundPalette(frameCounter) : 0;
         configureRuntimeForFrame(loaded);
         if (muralRoom) loaded.entities().inspection().mural().setLight(light.effectAddress(), bgPalette);
-        var towerPuzzle = isEaglesTower(loaded)
-                ? loaded.entities().inspection().wreckingBallPuzzle()
-                : null;
-        if (towerPuzzle != null) towerPuzzle.setFinalPillar(effects.roomState().eaglesTower().pillars() == 3);
+        var towerPuzzle = isEaglesTower(loaded) ? loaded.entities().inspection().wreckingBallPuzzle() : null;
+        if (towerPuzzle != null)
+            towerPuzzle.setFinalPillar(effects.roomState().eaglesTower().pillars() == 3);
         // rLY is not a meaningful value in the host renderer. Keep the
         // non-emulator policy explicit while preserving the ROM seed update.
         dependencies.entityRandomByteSource().beginFrame(frameCounter & 0xFF, 0);

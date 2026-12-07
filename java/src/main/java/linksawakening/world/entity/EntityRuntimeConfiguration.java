@@ -283,7 +283,7 @@ public final class EntityRuntimeConfiguration {
     }
 
     public void setHasEaglesTowerProgress(boolean collected) {
-        story.hasEaglesTowerProgress = collected;
+        story.setHasEaglesTowerProgress(collected);
     }
 
     public void setHasInstrument5(boolean collected) {

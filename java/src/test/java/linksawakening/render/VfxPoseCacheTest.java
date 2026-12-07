@@ -1,20 +1,22 @@
 package linksawakening.render;
 
-import static linksawakening.vfx.TransientVfxType.BUSH_LEAVES;
-import static linksawakening.vfx.TransientVfxType.LASER_BEAM;
-import static linksawakening.vfx.TransientVfxType.MOVING_SPARKLE;
-import static linksawakening.vfx.TransientVfxType.SMOKE;
-import static linksawakening.vfx.TransientVfxType.SWORD_BEAM;
-import static linksawakening.vfx.TransientVfxType.SWORD_POKE;
-import static linksawakening.vfx.TransientVfxType.WATER_SPLASH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import java.util.List;
 import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.vfx.TransientVfxType;
 import org.junit.jupiter.api.Test;
 
 final class VfxPoseCacheTest {
+    // The existing lava renderer submits these entity tile pairs in right-to-left OAM order.
+    private static final List<VfxPoseCache.EntityTileSprite> LAVA_SPLASH_SPRITES = List.of(
+            new VfxPoseCache.EntityTileSprite(8, -16, 0x6C, true),
+            new VfxPoseCache.EntityTileSprite(0, -16, 0x6E, true),
+            new VfxPoseCache.EntityTileSprite(-8, -16, 0x6E, false),
+            new VfxPoseCache.EntityTileSprite(-16, -16, 0x6C, false));
+
     @Test
     void everyCachedPhaseMatchesTheExistingRenderer() {
         var renderer = new SceneConstructionFixture().state.cutLeavesEffectRenderer();
@@ -25,6 +27,14 @@ final class VfxPoseCacheTest {
                     for (int frame = 0; frame < 4; frame++)
                         for (int slot = 0; slot < 2; slot++) {
                             var state = new TransientVfxSystem.Slot(slot, type, countdown, 70, 50, variant);
+                            var pose = cache.pose(state, frame);
+                            if (type == TransientVfxType.LAVA_SPLASH) {
+                                assertEquals(
+                                        LAVA_SPLASH_SPRITES,
+                                        assertInstanceOf(VfxPoseCache.EntityTilePose.class, pose)
+                                                .sprites());
+                                continue;
+                            }
                             var expected =
                                     switch (type) {
                                         case BUSH_LEAVES -> renderer.renderBushLeaves(70, 50, countdown);
@@ -37,7 +47,8 @@ final class VfxPoseCacheTest {
                                                 70, 50, countdown, frame, slot, variant);
                                         default -> renderer.renderPoof(70, 50, countdown);
                                     };
-                            var actual = cache.pose(state, frame);
+                            var actual = assertInstanceOf(VfxPoseCache.EffectPose.class, pose)
+                                    .sprites();
                             assertEquals(expected.size(), actual.size(), type.toString());
                             for (int i = 0; i < actual.size(); i++) {
                                 var a = actual.get(i);

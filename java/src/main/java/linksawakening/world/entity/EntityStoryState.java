@@ -28,7 +28,7 @@ final class EntityStoryState {
     private SavedRoomStatusView savedRoomStatus = SavedRoomStatusView.NONE;
     private int houseInstrument3Flags;
     private boolean hasInstrument5;
-    boolean hasEaglesTowerProgress;
+    private boolean hasEaglesTowerProgress;
 
     // wC167 blocks equipment, inventory, map and save inputs during scripted exchanges.
     private boolean scriptedInteractionLocked;
@@ -271,6 +271,14 @@ final class EntityStoryState {
 
     void setHasInstrument5(boolean collected) {
         hasInstrument5 = collected;
+    }
+
+    boolean hasEaglesTowerProgress() {
+        return hasEaglesTowerProgress;
+    }
+
+    void setHasEaglesTowerProgress(boolean collected) {
+        hasEaglesTowerProgress = collected;
     }
 
     int readHouseInstrument3Flags() {
