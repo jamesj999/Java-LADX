@@ -45,11 +45,33 @@ final class CatfishMawRouteReplay {
         TOWER_PILLARS,
         TOWER_NIGHTMARE_KEY,
         TOWER_ORGAN_EXIT,
-        TURTLE_ROCK_ENTRANCE
+        TURTLE_ROCK_ENTRANCE,
+        TURTLE_ROCK_GIBDO_KEY,
+        TURTLE_ROCK_MARIN,
+        TURTLE_ROCK_BLAINO,
+        TURTLE_ROCK_THUNDER_DRUM_EXIT,
+        WIND_FISH_EGG,
+        WIND_FISH_ENDING;
+
+        boolean reachesTurtleRock() {
+            return this == TURTLE_ROCK_ENTRANCE || continuesPastTurtleRockEntrance();
+        }
+
+        boolean continuesPastTurtleRockEntrance() {
+            return switch (this) {
+                case TURTLE_ROCK_GIBDO_KEY,
+                        TURTLE_ROCK_MARIN,
+                        TURTLE_ROCK_BLAINO,
+                        TURTLE_ROCK_THUNDER_DRUM_EXIT,
+                        WIND_FISH_EGG,
+                        WIND_FISH_ENDING -> true;
+                default -> false;
+            };
+        }
     }
 
     static void replayEntrance(RouteEnd end) throws Exception {
-        var h = TradeSequenceHarness.newGame();
+        var h = TradeSequenceHarness.newGame(!end.continuesPastTurtleRockEntrance());
         try (var game = h.game) {
             var player = h.d().playerState();
             player.vitals().setMaxHearts(8);
@@ -751,7 +773,7 @@ final class CatfishMawRouteReplay {
                                 || end == RouteEnd.TOWER_PILLARS
                                 || end == RouteEnd.TOWER_NIGHTMARE_KEY
                                 || end == RouteEnd.TOWER_ORGAN_EXIT
-                                || end == RouteEnd.TURTLE_ROCK_ENTRANCE) {
+                                || end.reachesTurtleRock()) {
                             replayMamuFunds(h);
                             replayMamuFundsExit(h);
                             replayMamuFundsD5(h, end);
@@ -1051,8 +1073,7 @@ final class CatfishMawRouteReplay {
                         assertEquals(158, player.wallet().rupees());
                         if (end != RouteEnd.MAMU_FUNDS) {
                             replayMamuUpperChest(h);
-                            boolean withOrgan =
-                                    end == RouteEnd.TOWER_ORGAN_EXIT || end == RouteEnd.TURTLE_ROCK_ENTRANCE;
+                            boolean withOrgan = end == RouteEnd.TOWER_ORGAN_EXIT || end.reachesTurtleRock();
                             boolean withNightmareKey = end == RouteEnd.TOWER_NIGHTMARE_KEY || withOrgan;
                             boolean withCollapse = end == RouteEnd.TOWER_PILLARS || withNightmareKey;
                             boolean withMirrorShield = end == RouteEnd.MIRROR_SHIELD || withCollapse;
@@ -1076,7 +1097,10 @@ final class CatfishMawRouteReplay {
                                     if (withCollapse) replayFundedTowerPillars(h);
                                     if (withNightmareKey) replayFundedTowerNightmareKey(h);
                                     if (withOrgan) replayFundedTowerOrganExit(h);
-                                    if (end == RouteEnd.TURTLE_ROCK_ENTRANCE) replayFundedTurtleRockEntrance(h);
+                                    if (end.reachesTurtleRock()) replayFundedTurtleRockEntrance(h);
+                                    if (end.continuesPastTurtleRockEntrance()) {
+                                        CatfishMawTurtleRockReplay.replay(h, end);
+                                    }
                                 } else {
                                     assertEquals(8, player.vitals().health());
                                 }

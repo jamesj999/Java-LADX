@@ -17,10 +17,12 @@ import linksawakening.world.entity.RoomEntity;
 final class TradeSequenceHarness {
     final GameSession game;
     private final DialogTextLoader dialogs;
+    private final Runnable stepFrame;
 
-    private TradeSequenceHarness(GameSession game, DialogTextLoader dialogs) {
+    private TradeSequenceHarness(GameSession game, DialogTextLoader dialogs, Runnable stepFrame) {
         this.game = game;
         this.dialogs = dialogs;
+        this.stepFrame = stepFrame;
     }
 
     static TradeSequenceHarness start() throws Exception {
@@ -28,22 +30,26 @@ final class TradeSequenceHarness {
         game.initializeHeadlessIntro();
         game.state().options().replace(AppConfig.parse("{\"debugEnabled\":true}"));
         game.onKeyEvent(GLFW_KEY_F2, GLFW_PRESS);
-        return withDialogs(game);
+        return withDialogs(game, game::headlessFrame);
     }
 
     static TradeSequenceHarness newGame() throws Exception {
-        var game = new GameSession((pcm, sampleRate) -> {});
-        game.initializeHeadlessNewGame();
-        return withDialogs(game);
+        return newGame(true);
     }
 
-    private static TradeSequenceHarness withDialogs(GameSession game) throws Exception {
+    static TradeSequenceHarness newGame(boolean renderFrames) throws Exception {
+        var game = new GameSession((pcm, sampleRate) -> {});
+        game.initializeHeadlessNewGame();
+        return withDialogs(game, renderFrames ? game::headlessFrame : game::stepWithoutRender);
+    }
+
+    private static TradeSequenceHarness withDialogs(GameSession game, Runnable stepFrame) throws Exception {
         Rom rom;
         try (InputStream stream = TestRom.open()) {
             if (stream == null) throw new IOException("ROM required");
             rom = Rom.of(stream.readAllBytes());
         }
-        return new TradeSequenceHarness(game, DialogTextLoader.loadFromRom(rom));
+        return new TradeSequenceHarness(game, DialogTextLoader.loadFromRom(rom), stepFrame);
     }
 
     HeadlessGameDriver.Diagnostics d() {
@@ -51,12 +57,12 @@ final class TradeSequenceHarness {
     }
 
     void frames(int count) {
-        for (int i = 0; i < count; i++) game.headlessFrame();
+        for (int i = 0; i < count; i++) stepFrame.run();
     }
 
     void press(String button) {
         game.headlessButton(button, true);
-        game.headlessFrame();
+        stepFrame.run();
         game.headlessButton(button, false);
     }
 
@@ -71,7 +77,7 @@ final class TradeSequenceHarness {
     boolean runUntilDialog(int limit) {
         for (int i = 0; i < limit; i++) {
             if (d().dialogController().isActive()) return true;
-            game.headlessFrame();
+            stepFrame.run();
         }
         return d().dialogController().isActive();
     }
@@ -87,7 +93,7 @@ final class TradeSequenceHarness {
                 game.headlessButton("a", frame % 24 < 8);
             }
             int cooldown = d().dialogController().dialogCooldown();
-            game.headlessFrame();
+            stepFrame.run();
             // The entity may open its reply on the very frame the previous dialog finishes closing.
             if (d().dialogController().dialogCooldown() > cooldown) break;
         }
@@ -106,7 +112,7 @@ final class TradeSequenceHarness {
         for (int frame = 0;
                 frame < 240 && visible.length() < 12 && d().dialogController().isActive();
                 frame++) {
-            game.headlessFrame();
+            stepFrame.run();
             visible = letters(d().dialogController().visibleText());
         }
         if (visible.length() < 4) return false;

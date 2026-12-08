@@ -2956,3 +2956,143 @@ Organ-to-D8 connection and its retained save state were exercised in Java.
 python tools/flame-shooter/overland-entry.py "$ROM"
 python tools/flame-shooter/head.py "$ROM"
 ```
+
+## Funded Turtle Rock to the Thunder Drum exit
+
+The funded session continues from the existing Turtle Rock entrance in
+`$07:$5D (80,124)`. The only staged setup is the existing Catfish’s Maw
+entrance. All later actions, including the ordinary Continue selections,
+use controller inputs on the same file. The new route tests advance the
+production simulation without composing gameplay frames. The checkpoints
+below record Java state. The separate staged Turtle Rock Java and emulator
+replays provide the local encounter references.
+
+Link clears Vire, opens the west and east key paths, and collects the
+Gibdo’s key and the room’s bombs and powder. He takes Manbo’s Mambo to the
+pond and goes to Mabe. Dusting the raccoon in `$51` restores Tarin. Indoor
+Marin in `$92` then teaches the Ballad of the Wind Fish, setting the song
+mask to `$07`. The route gets the Shovel and Bow from the shop through
+ordinary shop, theft and Continue inputs. The Bow provides the arrow for
+the Turtle Rock statue and its Small Key.
+
+Back in Turtle Rock, Link opens the remaining locks and defeats Blaino.
+He uses the warp during the trip to the crystal in `$52`, defeats Smasher,
+and reaches the Rod chest above Blaino. The Rod lights both `$46` torches
+and opens the way through the ice. Link spends the torch key for Cue Ball,
+steers the `$32` floor filler to reveal the Nightmare Key chest, defeats
+Hot Head with the Rod, and takes the normal Thunder Drum exit.
+
+| Input frames after the D8 entrance | Room and position | Checkpoint |
+| ---: | --- | --- |
+| 6,441 | `$07:$57 (140,40)` | Vire cleared. |
+| 17,281 | `$07:$4C (40,60)` | West Small Key collected. |
+| 28,977 | `$07:$58 (42,26)` | East switch pressed before Continue. |
+| 36,050 | `$07:$5A (42,58)` | East Small Key collected with the west key retained. |
+| 39,124 | `$07:$45 (140,58)` | Bomb refill after spending the first two keys. |
+| 43,240 | `$07:$3E (104,26)` | Powder refill and health pickup. |
+| 43,832 | `$07:$3E (41,60)` | Gibdo cleared and its key collected. |
+| 55,945 | `$00:$51 (107,65)` | Tarin restored with powder. |
+| 62,358 | `$00:$92 (40,92)` | Marin starts dialog `$04`. |
+| 65,666 | `$00:$92 (40,92)` | Ballad learned and selected. |
+| 70,787 | `$00:$93 (72,98)` | Bow owned with 20 arrows. |
+| 115,988 | `$07:$41 (40,62)` | Statue Small Key awarded after an arrow hit. |
+| 121,919 | `$07:$3F (131,77)` | Blaino cleared, shutters open and warp available. |
+| 132,354 | `$07:$52 (71,98)` | Crystal toggled by bombs. |
+| 135,880 | `$07:$5B (95,109)` | Smasher cleared and shutters open. |
+| 138,028 | `$07:$37 (55,42)` | Magic Rod collected. |
+| 144,459 | `$07:$46 (132,58)` | Small Key collected after lighting both torches. |
+| 150,712 | `$07:$38 (141,107)` | Cue Ball cleared after spending the torch key. |
+| 152,174 | `$07:$32 (136,58)` | Nightmare Key collected. |
+| 160,879 | `$07:$34 (80,114)` | Hot Head cleared and its Heart Container collected. |
+| 161,344 | `$07:$30 (80,58)` | Thunder Drum awarded and dialog `$107` open. |
+| 162,970 | `$00:$10 (88,16)` | Normal instrument exit with the Ballad and seven instrument bits. |
+
+The original setup supplies the first four instrument bits. The funded
+route earns the Wind Marimba, Organ of Evening Calm and Thunder Drum.
+The funded branch leaves Face Shrine after taking its rupees and before
+fighting Facade, so the Coral Triangle bit is still clear at the D8 exit.
+The connected replay returns to Face Shrine to earn it before playing
+Marin’s Ballad at the Egg.
+
+| Annotated suffix | Input frames | SHA-256 |
+| --- | ---: | --- |
+| [turtle-rock-keys.txt](../../java/src/test/resources/catfish-maw/turtle-rock-keys.txt) | 43,832 | `884ba0ab7e6c513683421587e366edef045075ae099da6d2fec6fc622110a2c1` |
+| [turtle-rock-to-mabe.txt](../../java/src/test/resources/catfish-maw/turtle-rock-to-mabe.txt) | 26,955 | `4f19abdbbf9155ca50839bd9979ce21103c32328284d5db2af14e7bcc79bc545` |
+| [mabe-to-blaino.txt](../../java/src/test/resources/catfish-maw/mabe-to-blaino.txt) | 51,132 | `1c8e9eba89918cbf1c5cbf70ed6fa55b44029d8e264860bdc2db99abaa9e5b26` |
+| [blaino-to-thunder-drum-exit.txt](../../java/src/test/resources/catfish-maw/blaino-to-thunder-drum-exit.txt) | 41,051 | `2e5b358d310063934824d315f479e77999914675d4299647755b66e08249b6d3` |
+
+## Coral Triangle and the Wind Fish’s Egg
+
+From the Thunder Drum exit, Link returns to Face Shrine on the same file.
+He uses the retained room progress to collect keys and ammunition, defeats
+Facade with bombs, and takes the Coral Triangle. Its award supplies the
+eighth instrument bit. Link restocks arrows and hearts at the Mabe shop
+before walking up Mt. Tamaranch and playing the Ballad. The Egg’s door
+tiles and permanent overworld status bit change before Link enters.
+
+| Input frames after the D8 entrance | Room and position | Checkpoint |
+| ---: | --- | --- |
+| 175,021 | `$05:$D4 (80,124)` | Face Shrine reentered. |
+| 205,216 | `$05:$C5 (113,112)` | Face Shrine Smasher cleared. |
+| 232,955 | `$05:$C7 (108,45)` | Dodongo Snakes cleared. |
+| 257,980 | `$05:$B6 (56,76)` | Face Shrine Nightmare Key collected. |
+| 262,568 | `$05:$CD (136,32)` | Ammunition restocked for Facade. |
+| 274,105 | `$05:$BC (80,72)` | Facade cleared and its Heart Container collected. |
+| 274,396 | `$05:$B5 (80,59)` | Coral Triangle awarded with dialog `$105` and all eight instrument bits present. |
+| 277,095 | `$00:$8C (56,64)` | Normal Face Shrine instrument exit. |
+| 289,839 | `$0E:$A1 (92,96)` | Arrow purchase brings the total to 25. |
+| 292,320 | | Restocked to 96 health and 25 arrows, with 35 rupees left. |
+| 295,849 | `$00:$06 (88,74)` | Egg closed with all eight instrument bits present. |
+| 299,240 | `$00:$06 (88,74)` | Egg opened after playing the Ballad. Door tiles `$C1/$CB` and room status bit `$10` verified. |
+| 299,547 | `$08:$70 (80,124)` | Egg entered with six Magic Powder and 25 arrows. |
+
+| Annotated suffix | Input frames | SHA-256 |
+| --- | ---: | --- |
+| [thunder-drum-exit-to-coral-triangle.txt](../../java/src/test/resources/catfish-maw/thunder-drum-exit-to-coral-triangle.txt) | 114,125 | `793f34d39deb1b62382d03a38bb3984fdcfa601e3c86053745a8433884101309` |
+| [coral-triangle-to-wind-fish-egg.txt](../../java/src/test/resources/catfish-maw/coral-triangle-to-wind-fish-egg.txt) | 22,452 | `5e65b32475e6d1c9b0ede421d0e8aa32b154c3ee8619b031a52d70d743ba634f` |
+
+## Final Nightmare and THE END
+
+The file uses the unread-clue maze. The arena sequence uses three doses
+of Magic Powder for the opening form, the level-one Sword for Agahnim,
+Moldorm and Ganon, and the earned Magic Rod for Lanmola. Link equips the
+Bow and Roc’s Feather, lines up below Dethl, and jumps the arm sweeps.
+Sixteen upward arrows reduce Dethl from 255 to 239 HP. The final hit leaves
+Link with four health units and nine arrows. The death count at the Egg
+entrance is retained through the credits.
+
+| Input frames after the D8 entrance | Room and position | Checkpoint |
+| ---: | --- | --- |
+| 302,051 | `$08:$73 (81,128)` | Eight turns through the maze. |
+| 302,375 | `$08:$74 (88,80)` | Final Nightmare dialog `$F5`. |
+| 305,094 | `$08:$74 (88,72)` | Three powder doses used and Agahnim active. |
+| 309,313 | `$08:$74 (82,98)` | Moldorm form. |
+| 310,777 | `$08:$74 (88,54)` | Ganon form. |
+| 312,574 | `$08:$74 (95,74)` | Ganon cleared with 20 health units left. |
+| 313,075 | `$08:$74 (96,58)` | Magic Rod defeats Lanmola and Dethl appears at 255 HP. |
+| 314,012 | `$08:$74 (135,95)` | First arrow hits Dethl. |
+| 314,532 | `$08:$74 (135,95)` | Twelfth arrow hits Dethl. |
+| 314,848 | `$08:$74 (135,95)` | Sixteenth arrow hits Dethl and opens defeat dialog `$F6`. |
+| 315,526 | `$08:$74 (135,95)` | Stairs dialog `$D7`. |
+| 315,961 | `$08:$74 (80,18)` | Credits handoff complete at subtype/subscene 1/0. |
+| 316,839 / 318,735 / 320,502 | | Owl and Wind Fish dialogs `$CF`, `$D0` and `$D2`. |
+| 323,935 | | White transition at 3/2. |
+| 328,257 | | Staff roll at subtype 8. |
+| 336,980 | | **THE END** at 9/1. |
+
+| Annotated suffix | Input frames | SHA-256 |
+| --- | ---: | --- |
+| [wind-fish-egg-to-the-end.txt](../../java/src/test/resources/catfish-maw/wind-fish-egg-to-the-end.txt) | 37,433 | `a7767bfa6d8d59b579ca1bba3d80693f5985b3642a8d1ec711d2e70a4f74527e` |
+
+The terminal Java display buffer has `Arrays.hashCode` value `1921524723`.
+The full funded connection is verified in Java. The prior ROM comparison
+uses separately staged encounter and credits runs. [Final Nightmare and
+ending evidence](final-nightmare.md#dethl-defeat-through-the-end).
+
+Run the following commands from `java/`.
+
+```sh
+./gradlew spotlessApply && ./gradlew spotlessCheck compileJava compileTestJava romFreeTest --warning-mode all --console=plain
+LA_ROM=/Users/jamesjohnson/Documents/Personal/LinksAwakening/java/src/main/resources/rom/azle.gbc ./gradlew routeReplayTest --tests 'linksawakening.app.CatfishMawTurtleRockRouteTest' --warning-mode all --console=plain
+LA_ROM=/Users/jamesjohnson/Documents/Personal/LinksAwakening/java/src/main/resources/rom/azle.gbc ./gradlew test --warning-mode all --console=plain
+```
