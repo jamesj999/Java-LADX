@@ -241,20 +241,29 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Escort checkpoints](evidence/marin-walrus.md#fresh-java-escort-and-desert-entry)
 - Fresh-file continuation is verified from Face Shrine’s BE Small Key through
   the B6 Nightmare Key and Coral Triangle, Mamu’s paid Frog’s Song lesson,
-  Bird Key cave and pickup, Eagle’s Tower entry, and Mirror Shield pickup.
+  Bird Key cave and pickup, Eagle’s Tower entry, Mirror Shield pickup,
+  four-pillar collapse, Grim Creeper, Nightmare Key, Evil Eagle, and the
+  Organ of Evening Calm exit to overworld `$0E` (14,452 checkpoints over
+  1,024,544 frames).
   [B6 and Coral Triangle](evidence/face-shrine-entrance-route.md#fresh-file-c6-key-block-and-b6-nightmare-key)
   [Coral Triangle and Mamu lesson](evidence/face-shrine-entrance-route.md#fresh-file-coral-triangle-exit-and-paid-frogs-song-lesson)
   [Bird Key](evidence/face-shrine-entrance-route.md#fresh-file-rooster-revival-and-bird-key)
   [Tower entry](evidence/face-shrine-entrance-route.md#fresh-file-bird-key-through-eagles-tower-entry)
   [Mirror Shield](evidence/face-shrine-entrance-route.md#fresh-file-eagles-tower-entry-through-the-mirror-shield)
+  [Collapse through Organ exit](evidence/face-shrine-entrance-route.md#fresh-file-eagles-tower-collapse-through-the-organ-exit)
 - The funded branch continues from Bird Key through Eagle’s Tower entry,
-  Mirror Shield, four-pillar collapse, Nightmare Key, Organ exit, and Turtle
-  Rock entry.
+  Mirror Shield, four-pillar collapse, Nightmare Key, Organ exit, Turtle
+  Rock entry, Magic Rod, Hot Head, Thunder Drum exit, Tarin’s restoration,
+  Marin’s Ballad, Face Shrine’s Coral Triangle, Wind Fish’s Egg, Final
+  Nightmare, and `THE END`.
   [Funded tower continuation](evidence/catfish-maw-route.md#funded-bird-key-pickup-through-eagles-tower-entry)
   [Mirror Shield and collapse](evidence/catfish-maw-route.md#funded-eagles-tower-entry-through-the-mirror-shield)
   [Nightmare Key](evidence/catfish-maw-route.md#funded-tower-collapse-through-the-nightmare-key)
   [Organ exit](evidence/catfish-maw-route.md#funded-nightmare-key-through-the-organ-exit)
   [Turtle Rock entry](evidence/catfish-maw-route.md#funded-organ-exit-through-turtle-rock-entry)
+  [Turtle Rock and Thunder Drum exit](evidence/catfish-maw-route.md#funded-turtle-rock-to-the-thunder-drum-exit)
+  [Coral Triangle and Egg entry](evidence/catfish-maw-route.md#coral-triangle-and-the-wind-fishs-egg)
+  [Final Nightmare and THE END](evidence/catfish-maw-route.md#final-nightmare-and-the-end)
 - The Color Dungeon opening is verified through the cemetery tombstone puzzle.
   [Color Dungeon entrance evidence](evidence/color-dungeon-entrance.md#color-dungeon-cemetery-entrance)
 - [Scroll landing and grass movement](evidence/overworld-scroll-entry.md) have
@@ -270,9 +279,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 
 ## Pending
 
-- Continue the fresh-file replay from the Eagle’s Tower Mirror Shield checkpoint in
-  `tools/eagles-tower/fresh-collapse-partial-java.tsv` through pillar collapse,
-  Grim Creeper, Evil Eagle, Organ exit, Turtle Rock, Wind Fish’s Egg, and `THE END`.
+- Continue the fresh-file replay from the Eagle’s Tower Organ exit in overworld
+  `$0E` (`tools/eagles-tower/fresh-organ-exit-java.tsv`) through Turtle Rock,
+  Wind Fish’s Egg, and `THE END`.
 - Color Dungeon interior and Fairy Queen tunic rewards remain pending after the
   opened cemetery entrance.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position

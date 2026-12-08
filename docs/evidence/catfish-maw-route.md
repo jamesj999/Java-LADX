@@ -3089,10 +3089,10 @@ The full funded connection is verified in Java. The prior ROM comparison
 uses separately staged encounter and credits runs. [Final Nightmare and
 ending evidence](final-nightmare.md#dethl-defeat-through-the-end).
 
-Run the following commands from `java/`.
+Run the following commands from `java/` with `ROM` set to the local English DX v1.0 ROM:
 
 ```sh
 ./gradlew spotlessApply && ./gradlew spotlessCheck compileJava compileTestJava romFreeTest --warning-mode all --console=plain
-LA_ROM=/Users/jamesjohnson/Documents/Personal/LinksAwakening/java/src/main/resources/rom/azle.gbc ./gradlew routeReplayTest --tests 'linksawakening.app.CatfishMawTurtleRockRouteTest' --warning-mode all --console=plain
-LA_ROM=/Users/jamesjohnson/Documents/Personal/LinksAwakening/java/src/main/resources/rom/azle.gbc ./gradlew test --warning-mode all --console=plain
+LA_ROM="$ROM" ./gradlew routeReplayTest --tests 'linksawakening.app.CatfishMawTurtleRockRouteTest' --warning-mode all --console=plain
+LA_ROM="$ROM" ./gradlew test --warning-mode all --console=plain
 ```
