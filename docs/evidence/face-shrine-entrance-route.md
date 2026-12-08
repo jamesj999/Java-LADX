@@ -1020,3 +1020,151 @@ for byte.
 The original-ROM comparison uses its own staged start and verifies the
 Hookshot crossing and chest award.
 [Staged Mirror Shield comparison](eagles-tower-entrance-route.md#mirror-shield-pickup-in-1a)
+
+## Fresh-file Eagle’s Tower collapse through the Organ exit
+
+The controller suffixes continue from the Mirror Shield chest in
+`$06:$1A` at frame 955,254 with 24 health and the level-two shield.
+The collapse recording retains the exploratory inputs through the
+first pillar and the return to the tile room. Link shields through the
+returning tiles, retrieves the ball in `$14`, pushes the block into the pit,
+and carries the ball to `$19`. The third pillar finishes breaking during
+Link’s Game Over sequence. Continue retains the pillar flags and the ball.
+[Collapse inputs](../../tools/eagles-tower/fresh-collapse-java.tsv)
+
+Link restores the first-floor crystal setting, drops the ball onto the lower
+floor of `$1D`, and throws it north across the barrier in `$1C`. Matching the
+three cards reveals a chest. Link leaves it closed and returns through
+`$1B`, `$17` and the tile room. Two bombs open the south passages in
+`$14` and `$18`. The chest anchors a Hookshot crossing back to the ball,
+which Link carries north for the final pillar throw.
+
+After the collapse, Link uses Continue and restores the crystal setting in
+`$08`. He crosses Hinox’s room, uses a bomb to switch the crystal in `$1D`,
+and reaches the relocated upper floor. Link defeats Grim Creeper’s bats
+with the sword and pushes the two blocks in `$24` to reveal the key chest.
+After opening the Nightmare door, he falls through the pit in `$2B`.
+Mambo returns him to the entrance. The recording keeps the spike-hall
+Game Over and Continue, followed by a return through the miniboss warp.
+[Organ exit inputs](../../tools/eagles-tower/fresh-organ-exit-java.tsv)
+
+For the first three Eagle hits, Link draws low passes toward the ladder,
+climbs below the flight line and fires the Hookshot upward. He lands three
+more upward shots from the platform during the wind, dive and wind phases.
+The fight costs no health. Link catches the falling Heart Container at
+x=72 and descends the ladder to the passage to `$2C`. The Organ and hint
+dialogs lead to the normal instrument warp to the tower’s overworld entrance.
+
+| Frame | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 955,254 | Mirror Shield pickup in `$1A (56,58)` | 24 |
+| 965,856 | First pillar breaks in `$15`, with room bit `$20` set | 28 |
+| 969,566 | Original exploratory suffix ends in `$13 (80,111)` with the ball parked in `$14` | 12 |
+| 971,552 | Second pillar breaks in `$14`, with room bit `$20` set | 8 |
+| 973,184 | Third pillar breaks in `$19`, with room bit `$20` set | 0 |
+| 990,800 | Ball settled north of the card-room barrier at (89,11) in `$1C` | 24 |
+| 992,264 / 995,556 | The card match reveals chest `$A0` at cell `$28` in `$1C`. It is still closed on return through both bomb passages. | 16 / 12 |
+| 996,352 | Fourth pillar counted in `$18 (84,112)` | 6 |
+| 996,384 / 996,907 | ROM-backed exterior collapse cinematic starts, then returns to the room | 4 |
+| 996,939 | D7 collapse bit `$04` and the fourth room bit `$20` commit | 4 |
+| 997,000 / 997,483 | Collapse suffix ends in `$18`, then Continue restores health at the entrance with all four pillar flags intact | 4 / 40 |
+| 1,004,532 | Settles at the relocated stair landing in `$2A (136,32)` | 24 |
+| 1,005,386 | Grim Creeper’s intro `$26` opens in `$28` | 24 |
+| 1,006,538 / 1,006,555 / 1,007,040 | The last bat is gone and the clear bit `$20` sets. The shutters finish opening, then Grim Creeper despawns. | 24 |
+| 1,008,107 | Both blocks placed and the key chest appears at `$24` cell `$28` | 24 |
+| 1,008,618 | Opens the chest at (136,58). Current and persistent D7 Nightmare Key flags are set, and room `$24` gains chest bit `$10`. | 24 |
+| 1,012,182 / 1,012,317 | Opens the Nightmare door in `$2D`, setting north-door bit `$04`, then reaches `$2B` | 12 |
+| 1,015,181 / 1,015,356 | Continue in `$0E`, then the miniboss warp reaches `$28` with the key and open door retained | 40 |
+| 1,017,694 | Rooftop `$E8` with the rider’s intro `$BA` open, Hookshot on A and Mirror Shield on B | 32 |
+| 1,019,081 / 1,019,401 / 1,019,721 | First three Hookshot hits reduce Evil Eagle to 10, 8 and 6 HP | 32 |
+| 1,020,053 / 1,020,375 / 1,020,679 | Last three hits reduce Evil Eagle to 4, 2 and 0 HP. Defeat dialog `$B9` opens on the final hit. | 32 |
+| 1,021,674 / 1,021,769 | Heart Container raises capacity to ten hearts and sets clear bit `$20` in `$E8`, then health finishes refilling | 32 / 80 |
+| 1,022,766 / 1,023,928 | Organ award dialog `$106` and hint `$156` in `$2C`. D7 flags are `$07` and the rooster still follows. | 80 |
+| 1,024,392 | Organ entity unloads and the rooster flag clears in `$2C` before the warp | 80 |
+| 1,024,544 | Settled in overworld `$0E (88,50)` with the Organ, Mirror Shield, four pillar flags and D7 flags `$07` | 80 |
+
+Frames count completed updates. The stock trace uses zero-based row indices.
+Read-only discovery diagnostics supplied entity HP, inventory, room bits,
+chest cells and the follower flag. At the exit, Link keeps the
+Mirror Shield, level-two Bracelet, Flippers, Bird Key, Hookshot, Sword,
+Bombs, Pegasus Boots, Roc’s Feather, Ocarina, Shovel and Magic Powder.
+The Hookshot is on A and the Mirror Shield is on B. Link has 26 bombs,
+all three songs learned (`$07`), Mambo selected, 19 rupees and zero Small
+Keys. The D7 Nightmare Key flag remains set and overworld `$0E` status
+is `$90`.
+
+Set `mirror_route` to the complete input through frame 955,254 from the
+preceding section, `ROM` to the local English DX v1.0 ROM, and `out` to a
+local output directory.
+
+```sh
+cat "$mirror_route" tools/eagles-tower/fresh-collapse-java.tsv \
+  tools/eagles-tower/fresh-organ-exit-java.tsv > "$out/full.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/full.tsv" -PopeningOutput="$out/stock")
+```
+
+The two suffixes add 684 and 523 fixed controller commands over 41,746
+and 27,544 frames. Stock `OpeningRouteCapture` completed 14,452 checkpoints
+and 1,024,544 frames with the normal Continue allowed. The full input
+preserves the Mirror Shield input byte for byte, and its first 939,386
+and 955,254 stock trace rows match the tower entry and Mirror Shield
+captures. The first 997,000 rows also match the standalone collapse
+capture. The 69,291 rows from the Mirror Shield pickup through the exit
+match the corresponding discovery samples byte for byte. The earlier
+original-ROM comparisons used separate staged starts and inputs.
+[Staged Eagle’s Tower comparison](eagles-tower-entrance-route.md#fourth-pillar-and-tower-collapse)
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input prefix through frame 939,386 | `68f7e090abc2b4b7f6004dd611e1e116c561ecdc0d98419cb52c58fe0d02e9db` |
+| Stock Java trace prefix through frame 939,386 | `479d1a61bf2e63b5c0f33cf97e6cf84d6fe31d8649208d0b26ae7af5af807e1b` |
+| Full Java input prefix through frame 955,254 | `b7521e8141e34568493f3679ee96594533e9655d2347f90d7935880a6ee3e040` |
+| Stock Java trace prefix through frame 955,254 | `899aedf57e4a1e54adcd26652585986b3dc6ad9fc143fd3985d79cd3f71eda68` |
+| Collapse input suffix | `a8faeaa7a2078c9462591537719bae987b36187dbc2fa99564ce5c790b3b623a` |
+| Organ exit input suffix | `657564429a572e09444a96d2b10754449bea7f7d68cdbd138c4feffd5c1c2d8b` |
+| Full Java input | `4891052cc8de9ce4615c21ae90daad4285a91299a5ec4a461ac62a15e45ca1f7` |
+| Stock Java trace prefix through frame 997,000 | `dd4d29c5e85ab9202a458034413eec411cc177d6e3196815c749ad5d07652b2d` |
+| Full stock Java trace | `f4c1a10ef6cb7a25aea2b3f09d3b31ffc845846dca74cc5a29cdb9b456774731` |
+
+<details>
+<summary>Assemble the Mirror Shield prefix from the checked-in inputs</summary>
+
+Run this from the repository root in Bash. It leaves `out` and
+`mirror_route` set for the replay above.
+
+```bash
+out=$(mktemp -d)
+k=tools/key-cavern
+{
+  (
+    cd tools/opening
+    cat bowwow-rescue-route.tsv \
+      {bowwow-swamp-rom,bottle-grotto-torches-rom,bottle-grotto-first-key-rom,bottle-grotto-bracelet-rom}-extension.tsv \
+      bottle-grotto-{nightmare-key,genie-approach,genie-fight}-extension.tsv \
+      {bowwow-homecoming,trendy-yoshi-doll,papahl-ribbon,yipyip-approach,yipyip-trade,sale-bananas,ukuku-prairie,kiki-bridge}-extension.tsv \
+      kanalet-leaves-java-extension.tsv slime-key-java-extension.tsv
+  )
+  sed '/^#/d' "$k/fresh-handoff-java.tsv"
+  awk '!/^#/ && NF && ++n <= 32 {print $1, $2, 0}' "$k/entrance.tsv"
+  sed '/^#/d' "$k/fresh-room-51-java-probe.tsv"
+  cat "$k"/fresh-{continue,boots}-java.tsv
+  sed '/^#/d' "$k/fresh-post-nightmare-java.tsv"
+  cat "$k"/fresh-{pairodd,key-blocks,bell,bell-exit,honeycomb,pineapple}-java.tsv
+  head -n 73 "$k/fresh-marin-shore-java.tsv"
+  cat "$k"/fresh-{dream-ocarina,marin-ballad,ballad-to-d4}-java.tsv \
+    "$k"/fresh-ballad-d4-{three-keys,fourth-key,flippers,surf-harp}-java.tsv \
+    "$k"/fresh-{ballad-manbos-mambo,ballad-ghost-d5}-java.tsv \
+    "$k"/fresh-catfish-maw-{stocked,hookshot,nightmare-key}-java.tsv
+  head -n 413 "$k/fresh-catfish-maw-small-key-and-slime-eel-java.tsv"
+  cat "$k"/fresh-catfish-maw-slime-eel-award-java.tsv \
+    "$k"/fresh-southern-face-shrine-{ruins,key}-java.tsv \
+    "$k"/fresh-face-shrine-{entrance,bracelet,smasher,be-key,nightmare-key,coral-triangle}-java.tsv \
+    "$k"/fresh-{mamu,mamu-to-bird-key,bird-key-to-eagles-tower}-java.tsv
+} > "$out/d7.tsv"
+mirror_route="$out/mirror.tsv"
+cat "$out/d7.tsv" tools/eagles-tower/fresh-mirror-shield-java.tsv > "$mirror_route"
+shasum -a 256 "$out/d7.tsv" "$mirror_route"
+```
+
+</details>
