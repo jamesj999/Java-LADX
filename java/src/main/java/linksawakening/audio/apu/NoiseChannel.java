@@ -42,6 +42,9 @@ final class NoiseChannel {
     }
 
     void writeEnvelope(int value) {
+        if (active && (value & 0xF8) != 0) {
+            volume = EnvelopeStep.writeZeroPace(volume, envelopeRegister, value);
+        }
         envelopeRegister = value & 0xFF;
         // NR42 stores the initial volume; NR44 trigger reloads the live envelope.
         if (!dacEnabled()) {

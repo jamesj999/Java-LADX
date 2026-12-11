@@ -42,7 +42,7 @@ public final class FrameAudioPlayer implements FrameMusicPlayer {
         effects = new SoundEffectPlayer(apu, rom);
         catalog = MusicCatalog.fromRom(rom);
         effectRequestedMusic = id -> play(catalog.requireTrack(id));
-        music.setSoundEffectState(effects::ownsChannel, effects::takeWaveRestoreRequest);
+        music.setSoundEffectState(effects::ownsChannel, effects::blocksWaveformLoad, effects::takeWaveRestoreRequest);
     }
 
     @Override

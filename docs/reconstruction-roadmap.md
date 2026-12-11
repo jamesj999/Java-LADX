@@ -295,10 +295,16 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   aligns the first Java update with PyBoy tick 89 and matches all 17 noise
   requests. Java mean DC drops from 11,295.496 to 0.053 PCM16 units per side.
   Java emits 3,200,000 sample frames at the engine's 60 Hz and PyBoy emits
-  3,212,423. Register traffic and waveform differences remain. Channel
-  stealing fidelity is Milestone 4.2.
+  3,212,423. Register traffic and waveform differences remain.
   [Aligned intro measurements](intro-audio-validation.md#milestone-41--dac-filter-and-frame-origin)
   [Audio guide](audio-engine-guide.md)
+- Audio Milestone 4.2 covers shared jingle, wave, and noise ownership,
+  ROM-priority dispatch, and the measured zero-pace CGB envelope live
+  writes. Across three controlled music-plus-SFX scenarios, Java matched
+  97 selected writes from PyBoy 2.8.1, including the first resumed note on
+  each channel. Wave RAM is restored on the next eligible music event.
+  Broader register and PCM parity remain open.
+  [Channel handoff and envelope evidence](intro-audio-validation.md#milestone-42-shared-channel-handoff-and-cgb-envelope-writes)
 
 ## Pending
 

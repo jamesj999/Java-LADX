@@ -26,14 +26,68 @@ Included:
 - A standalone AWT/Swing browser launched by Gradle.
 - Dialog/messagebox and gameplay SFX routed through the real `SoundEffectPlayer` path, sharing one APU and PCM output with music (see the end of this guide).
 - SFX pointer-table reads and bank `0x1F` SFX routine execution from the user-supplied ROM.
+- ROM SFX priority and music channel arbitration in `FrameAudioPlayer`.
 
 Not included yet:
 
 - Gameplay SFX coverage for every ROM event (only events wired by the engine so far are emitted).
-- Jingle/SFX priority and channel stealing.
 - CPU-level execution of the original music routines.
 - Console volume-knob and speaker coloration, external VIN audio, and
   model-specific DAC turn-off fades.
+
+## Shared music and SFX channels
+
+`FrameAudioPlayer` dispatches SFX before ticking the score, following
+`PlayAudioStep` at `00:08A4–08D6`. The request copy at `1F:7FCC–7FEB` moves
+HRAM requests into separate WRAM slots. `1F:401E–4031` dispatches jingle,
+wave, then noise and clears the request slots at the end of the dispatch.
+
+| Namespace | HRAM request | WRAM request / continuation | Begin / continue tables | Usual music inhibit bit |
+| --- | --- | --- | --- | --- |
+| Jingle | `FFF2` | `D360 / D361` | `1F:4100 / 4182` | Ch1 `D31F.7` |
+| Wave | `FFF3` | `D370 / D371` | `1F:541B / 5461` | Ch3 `D33F.7` |
+| Noise | `FFF4` | `D378 / D379` | `1F:63EC / 646C` | Ch4 `D34F.7` |
+
+Priority is a combination of dispatcher locks and incoming handler checks.
+The ROM interpreter executes both. A rejected request can clear its slot
+and run the active continuation on that same tick. Requests to a slot before
+an update overwrite the previous pending request for that slot.
+
+| Namespace | Dispatcher check | Selected handler checks |
+| --- | --- | --- |
+| Jingle | `1F:4204–422C` checks `D3C6`. Treasure Found `01` bypasses the lock, cancels active/pending Wave SFX, and also claims Ch2/Ch3 at `1F:422D–4257`. | Move Selection `0A` and Close Inventory `12` reject active Validate `13` at `1F:44CE–44D3` and `1F:464B–4650`. Fairy Heal `1A` rejects its own retrigger at `1F:47EF–47F4`. |
+| Wave | `1F:53ED–541A` checks `D3C8` with a bypass for Monkey `14`. | Monkey rejects its own retrigger at `1F:5C80–5C85`. Low Hearts `04` waits for an idle wave slot and returns early during Treasure Found at `1F:5564–5576`. |
+| Noise | `1F:64EC–6511` checks `D3C9` with no request-ID bypass. | Explosion `0C` accepts over Cut Grass `05` and rejects Sword Swing A `02` and Spin Attack `03` at `1F:67B4–67BE`. Cut Grass rejects `02`, `03`, `0C`, and Enemy Destroyed `13` at `1F:661F–6633`. |
+
+Both music banks suppress note writes via the channel inhibit bits
+(`1B:46BF`, `1E:4733`) while advancing the score countdowns and definition
+pointers. The wave continuation slot also gates opcode `9D` waveform loads
+(`1B:43CA`, `1E:4446`). It has a separate purpose from the Ch3 inhibit bit.
+For example, Shadow Disperse `21` installs a wave continuation and claims
+Ch2 at `1F:61A2–61CC`. Square articulation can resume at a scheduled
+tick within the current note using its saved high frequency byte
+(`1B:47A4–47E3`, `1E:4813–4841`). Wave volume modulation pauses its own
+counter during an override (`1B:444E`, `1E:44CA`).
+
+The SFX handlers perform their own release writes and clear their inhibit bits
+(`1F:53BB–53D8`, `1F:632D–6346`, `1F:7A07–7A1F`). Wave release can
+mark `D3E7` for restoration. Music restores its latest selected waveform
+with the DAC off at the next Ch3 event, which can be a rest
+(`1B:42AB–42D2`, `1E:432F`). The next audible note uses the score's
+current timing and instrument. The special noise `FF` sequence is skipped
+while Ch4 is inhibited (`1B:4667`, `1E:46DB`).
+
+`MUSIC_NONE` (`00`) in `D368` means no new track request and leaves the
+routine on its regular update path (`1B:401E`, `1E:401E`). An explicit
+Java transport stop uses the ROM's `MUSIC_SILENCE` (`FF`) cleanup. Both
+silence and a new track clear jingle/wave ownership and retain only
+noise IDs `05`, `0C`, `1A`, `24`, `2A`, `2E`, and `3F`
+(`1B:410F / 433C / 4E57`, `1E:4137 / 43C0 / 4D2A`).
+
+The APU models the measured CGB live-write volume changes for active square
+and noise channels when both envelope paces are zero. Trigger reloads the
+initial volume, and DAC-off writes still disable the generator immediately.
+[Channel-stealing and envelope measurements](intro-audio-validation.md#milestone-42-shared-channel-handoff-and-cgb-envelope-writes)
 
 ## Source Of Truth
 

@@ -73,16 +73,21 @@ final class RomSoundEffectEngine implements linksawakening.rom.RomRoutineCpu.Bus
         }
     }
 
-    void start(SoundEffect effect) {
+    boolean start(SoundEffect effect) {
         Objects.requireNonNull(effect, "effect");
         tables.beginHandlerAddress(effect);
         tables.continueHandlerAddress(effect);
         // Requests and continuation ids are distinct in _PlaySfx (1F:401E).
         // Keep the other namespaces alive, including their ownership flags.
-        write8(activeAddress(effect.namespace()), effect.id());
+        int requestSlot = activeAddress(effect.namespace());
+        write8(requestSlot, effect.id());
         if ((apu.readRegister(GameBoyApu.NR52) & 0x80) == 0) enableApu();
         cpu.runFrom(entryAddress(effect.namespace()));
-        write8(activeAddress(effect.namespace()), 0);
+        // Rejection can clear the request and dispatch the old continuation, or return
+        // early without installing the request (e.g. 1F:55FE during treasure).
+        boolean accepted = read8(requestSlot) != 0 && read8(requestSlot + 1) == effect.id();
+        write8(requestSlot, 0);
+        return accepted;
     }
 
     void tick60Hz() {
@@ -106,7 +111,12 @@ final class RomSoundEffectEngine implements linksawakening.rom.RomRoutineCpu.Bus
 
     boolean ownsChannel(int channel) {
         if (channel < 1 || channel > 4) throw new IllegalArgumentException("Channel out of range: " + channel);
-        return (channel == 3 && read8(0xD371) != 0) || (read8(0xD30F + channel * 0x10) & 0x80) != 0;
+        return (read8(0xD30F + channel * 0x10) & 0x80) != 0;
+    }
+
+    boolean blocksWaveformLoad() {
+        // Music opcode 9D checks the wave continuation slot separately from the channel inhibit bit.
+        return read8(0xD371) != 0;
     }
 
     boolean takeWaveRestoreRequest() {

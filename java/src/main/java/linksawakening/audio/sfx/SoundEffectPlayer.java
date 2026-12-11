@@ -15,7 +15,7 @@ public final class SoundEffectPlayer implements SoundEffectPlayback {
     private final SoundEffectCatalog catalog;
     private final RomSoundEffectEngine engine;
 
-    // Last requested identity; only observable while effectSelected and the engine is playing.
+    // Last accepted audition request, while the engine has a continuation.
     private SoundEffect currentEffect;
     private boolean effectSelected;
 
@@ -59,12 +59,11 @@ public final class SoundEffectPlayer implements SoundEffectPlayback {
             throw new IllegalArgumentException("Unknown sound effect: " + effect.name());
         }
 
-        currentEffect = effect;
-        effectSelected = true;
-        engine.start(effect);
-        if (!engine.isPlaying()) {
-            effectSelected = false;
+        if (engine.start(effect)) {
+            currentEffect = effect;
+            effectSelected = true;
         }
+        if (!engine.isPlaying()) effectSelected = false;
     }
 
     @Override
@@ -105,6 +104,10 @@ public final class SoundEffectPlayer implements SoundEffectPlayback {
 
     public boolean ownsChannel(int channel) {
         return engine.ownsChannel(channel);
+    }
+
+    public boolean blocksWaveformLoad() {
+        return engine.blocksWaveformLoad();
     }
 
     public boolean takeWaveRestoreRequest() {

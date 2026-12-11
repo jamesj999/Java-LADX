@@ -21,3 +21,13 @@ allprojects {
         }
     }
 }
+allprojects {
+    afterEvaluate {
+        tasks.register('captureChannelStealing', JavaExec) {
+            dependsOn testClasses
+            classpath = sourceSets.test.runtimeClasspath
+            mainClass = 'linksawakening.audio.music.SharedAudioRomTest'
+            args providers.gradleProperty('stealingTrace').get()
+        }
+    }
+}

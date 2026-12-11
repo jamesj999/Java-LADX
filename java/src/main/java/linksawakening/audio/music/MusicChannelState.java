@@ -12,6 +12,7 @@ final class MusicChannelState {
     int envelope;
     int dutyLength;
     int waveOutputLevel;
+    int noteFrequencyHigh;
     boolean active;
     boolean playingRest;
 
@@ -30,6 +31,7 @@ final class MusicChannelState {
         envelope = 0;
         dutyLength = 0;
         waveOutputLevel = 0;
+        noteFrequencyHigh = 0;
         active = false;
         playingRest = false;
     }

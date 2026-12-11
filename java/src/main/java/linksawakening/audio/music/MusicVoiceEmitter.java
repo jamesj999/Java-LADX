@@ -55,9 +55,8 @@ final class MusicVoiceEmitter {
     int interruptedChannels;
 
     void observeEffectOwnership() {
-        for (int channel = 1; channel <= 3; channel++) {
-            if (driver.sfxOwnsChannel.test(channel)) interruptedChannels |= 1 << channel;
-        }
+        if (driver.sfxOwnsChannel.test(1)) interruptedChannels |= 1 << 1;
+        if (driver.sfxOwnsChannel.test(3)) interruptedChannels |= 1 << 3;
     }
 
     final int[] softwareEnvelope = new int[4];
@@ -81,11 +80,21 @@ final class MusicVoiceEmitter {
         this.apu = apu;
     }
 
-    void loadWaveform() {
-        if (driver.sfxOwnsChannel.test(3)) return;
+    private void loadWaveform() {
         driver.writeRegister(GameBoyApu.NR30, 0);
         for (int i = 0; i < WAVE_RAM_BYTES; i++) {
             apu.writeWaveRam(i, driver.readByte(driver.trackBank, waveformPointer + i));
+        }
+    }
+
+    void restoreWaveform() {
+        if (driver.sfxOwnsChannel.test(3)) return;
+        boolean interrupted = (interruptedChannels & (1 << 3)) != 0;
+        boolean restoreRequested = driver.takeWaveRestoreRequest.getAsBoolean();
+        // 1B:42AB / 1E:432F restore before the next music channel 3 event, including a rest.
+        if (restoreRequested || (interrupted && !driver.blocksWaveformLoad.getAsBoolean())) {
+            if (waveformPointer != 0) loadWaveform();
+            interruptedChannels &= ~(1 << 3);
         }
     }
 
@@ -113,8 +122,12 @@ final class MusicVoiceEmitter {
 
         if (state.channel == 3) {
             waveformPointer = first | (second << 8);
-            loadWaveform();
             state.waveOutputLevel = third;
+            if (driver.blocksWaveformLoad.getAsBoolean() || driver.sfxOwnsChannel.test(3)) {
+                interruptedChannels |= 1 << 3;
+                return;
+            }
+            loadWaveform();
             driver.writeRegister(GameBoyApu.NR30, 0x80);
             driver.writeRegister(GameBoyApu.NR32, third);
             return;
@@ -137,11 +150,11 @@ final class MusicVoiceEmitter {
         int frequency = frequencyRegister(noteCode);
         int low = frequency & 0xFF;
         int high = ((frequency >>> 8) & 0x07) | TRIGGER;
-        int bit = 1 << state.channel;
-        boolean interrupted = (interruptedChannels & bit) != 0;
-        if (!driver.sfxOwnsChannel.test(state.channel)) interruptedChannels &= ~bit;
+        state.noteFrequencyHigh = high;
 
         if (state.channel == 1) {
+            boolean interrupted = (interruptedChannels & (1 << 1)) != 0;
+            if (!driver.sfxOwnsChannel.test(1)) interruptedChannels &= ~(1 << 1);
             if (driver.usesSharedChip() || interrupted) driver.writeRegister(GameBoyApu.NR10, 0);
             driver.writeRegister(GameBoyApu.NR11, state.dutyLength);
             driver.writeRegister(GameBoyApu.NR12, state.envelope);
@@ -157,11 +170,7 @@ final class MusicVoiceEmitter {
                 channel3VolumeEffectMode = 1;
                 channel3VolumeEffectCounter = 0;
             }
-            // label_01B_42AB restores the music waveform on the next wave note.
-            if (!driver.sfxOwnsChannel.test(3)) {
-                boolean restoreRequested = driver.takeWaveRestoreRequest.getAsBoolean();
-                if ((interrupted || restoreRequested) && waveformPointer != 0) loadWaveform();
-            }
+            restoreWaveform();
             driver.writeRegister(GameBoyApu.NR30, 0x80);
             driver.writeRegister(GameBoyApu.NR32, state.waveOutputLevel);
             driver.writeRegister(GameBoyApu.NR33, low);
@@ -199,7 +208,8 @@ final class MusicVoiceEmitter {
 
     void tickArticulation(MusicChannelState state) {
         if (state.channel == 3) {
-            tickChannel3VolumeEffect(state);
+            // 1B:452B parses a new event when the countdown expires, bypassing the old note's effect.
+            if (state.lengthCounter > 1) tickChannel3VolumeEffect(state);
             return;
         }
         if (state.channel > 2 || state.playingRest) {
@@ -217,10 +227,10 @@ final class MusicVoiceEmitter {
         int[] envelopeTable = softwareEnvelopeTable();
         int envelope = envelopeTable[Math.min(envelopeIndex, envelopeTable.length - 1)];
         articulationApplied[index] = true;
-        if ((interruptedChannels & (1 << state.channel)) != 0) return;
         if (state.channel == 1) {
             driver.writeRegister(GameBoyApu.NR12, envelope);
-            driver.writeRegister(GameBoyApu.NR14, apu.readRegister(GameBoyApu.NR14) | TRIGGER);
+            // 1B:47E0 uses the score's saved note high byte even if a jingle last wrote NR14.
+            driver.writeRegister(GameBoyApu.NR14, state.noteFrequencyHigh);
         } else {
             driver.writeRegister(GameBoyApu.NR22, envelope);
             driver.writeRegister(GameBoyApu.NR24, apu.readRegister(GameBoyApu.NR24) | TRIGGER);
@@ -228,13 +238,16 @@ final class MusicVoiceEmitter {
     }
 
     void tickChannel3VolumeEffect(MusicChannelState state) {
-        if (state.playingRest || channel3VolumeEffectMode == 0 || channel3VolumeEffectMode == 2) {
+        // 1B:444E skips the modulation routine while owned, so its separate counter pauses.
+        if (state.playingRest
+                || channel3VolumeEffectMode == 0
+                || channel3VolumeEffectMode == 2
+                || driver.sfxOwnsChannel.test(3)) {
             return;
         }
 
         channel3VolumeEffectCounter++;
         if (channel3VolumeEffectCounter == 13) channel3VolumeEffectMode = 2;
-        if ((interruptedChannels & (1 << 3)) != 0) return;
         if (channel3VolumeEffectCounter == 3) {
             driver.writeRegister(GameBoyApu.NR32, 0x40);
         } else if (channel3VolumeEffectCounter == 5 || channel3VolumeEffectCounter == 10) {

@@ -21,6 +21,7 @@ public final class MusicDriver {
     };
 
     IntPredicate sfxOwnsChannel = channel -> false;
+    BooleanSupplier blocksWaveformLoad = () -> false;
     BooleanSupplier takeWaveRestoreRequest = () -> false;
 
     private boolean playing;
@@ -39,7 +40,13 @@ public final class MusicDriver {
     }
 
     public void setSoundEffectState(IntPredicate ownsChannel, BooleanSupplier waveRestoreRequest) {
+        setSoundEffectState(ownsChannel, () -> ownsChannel.test(3), waveRestoreRequest);
+    }
+
+    void setSoundEffectState(
+            IntPredicate ownsChannel, BooleanSupplier waveformBlocked, BooleanSupplier waveRestoreRequest) {
         sfxOwnsChannel = Objects.requireNonNull(ownsChannel);
+        blocksWaveformLoad = Objects.requireNonNull(waveformBlocked);
         takeWaveRestoreRequest = Objects.requireNonNull(waveRestoreRequest);
     }
 
@@ -164,6 +171,7 @@ public final class MusicDriver {
             if (MusicOpcode.isEnd(opcode)) {
                 loadNextDefinition(state);
             } else if (MusicOpcode.isRest(opcode)) {
+                if (state.channel == 3) voice.restoreWaveform();
                 voice.silenceChannel(state);
                 consumeTime(state);
                 return;

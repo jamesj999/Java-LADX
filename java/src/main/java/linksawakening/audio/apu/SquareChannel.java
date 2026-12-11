@@ -64,6 +64,9 @@ final class SquareChannel {
     }
 
     void writeEnvelope(int value) {
+        if (active && (value & 0xF8) != 0) {
+            volume = EnvelopeStep.writeZeroPace(volume, envelopeRegister, value);
+        }
         envelopeRegister = value & 0xFF;
         // The initial volume is reloaded by trigger, not by an NRx2 write.
         if (!dacEnabled()) {

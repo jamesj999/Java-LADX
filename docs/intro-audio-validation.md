@@ -1,5 +1,66 @@
 # Intro audio validation
 
+## Milestone 4.2 — Shared channel handoff and CGB envelope writes
+
+The shared-channel comparison used English DX v1.0 and PyBoy 2.8.1 in CGB
+mode. The probe boots with zeroed save RAM, pauses gameplay, and invokes the
+ROM's request copy at `1F:7FCC` and audio step at `00:08A4` once per captured
+tick. Tick zero loads the score on both sides. The probe verifies 125
+annotated `LDH` write sites against the supplied ROM before hooking them.
+
+| Music / channel | Requests by tick and resulting ROM continuation ID | Release | First resumed note | Matched writes / compared ticks |
+| --- | --- | ---: | ---: | ---: |
+| Overworld `05` / Ch1 | 7 Puzzle Solved `02→02`, 8 Enemy Hit `03→02`, 13 Treasure Found `01→01` | 123 | 128 | 34 / 122 |
+| Overworld `05` / Ch3 | 7 Link Hurt `03→03`, 8 Seashell `01→01`, 13 Low Hearts `04→01` | 44 | 48 | 44 / 42 |
+| Mysterious Forest `09` / Ch4 | 7 Cut Grass `05→05`, 8 Explosion `0C→0C`, 9 Cut Grass `05→0C` | 86 | 90 | 19 / 84 |
+
+All 97 compared writes match in register, value, order, and driver tick.
+The comparison includes every hooked write to the selected channel between
+the first request and the resumed note. At the resumed note it includes
+only the envelope or output level, frequency, and trigger writes. ROM
+initialization, sweep, DAC, and length write sequences can differ from
+Java's. The score-only Java runs confirm that the resumed notes occur on
+the original timeline. Ch3 releases with NR30 off on tick 44, writes
+NR32=`40` on tick 46 as its paused modulation resumes, and reloads all 16
+wave bytes on tick 48. The ROM-backed Java test also checks all 16 bytes
+against its initial music waveform. These checkpoints cover driver
+handoff for the selected effects. The earlier intro clock, waveform, and
+broader register-traffic differences remain open.
+[Driver addresses and priority rules](audio-engine-guide.md#shared-music-and-sfx-channels)
+
+Gradle verification passed 1,400 ROM-free tests and 239 filtered
+audio/APU/opening tests. The filtered run skipped one opt-in live OpenAL
+test and excluded the `known-gap` tag. The existing audio golden hashes
+passed unchanged.
+
+Reproduce the write comparison with PyBoy 2.8.1 and a local ROM.
+
+```sh
+java/gradlew -p java -I ../tools/audio/capture.gradle captureChannelStealing \
+  -Pla.rom="$ROM" -PstealingTrace="$OUTPUT/shared-registers.txt"
+python tools/audio/compare_channel_stealing.py \
+  --rom "$ROM" --java-trace "$OUTPUT/shared-registers.txt"
+```
+
+For the CGB envelope probe, gameplay was paused with `DI; JR -2` in WRAM.
+Each isolated channel used NR50=`77`, its own NR51 route, and zero envelope
+pace. A pulse used frequency `700`; noise used NR43=`03`. Each phase was
+sampled after two PyBoy ticks. All three channels returned the same digital
+peaks. Java's ROM-free test checks those volume steps from its pre-filter
+DAC swing, which has a different scale from the PyBoy PCM buffer.
+
+| Trigger value in NRx2 | Live NRx2 writes | Initial, live, then retriggered peak |
+| --- | --- | --- |
+| `38` | `78`, then `70` | 3 → 4 → 12 → 7 |
+| `F8` | `78` | 15 → 0 → 7 |
+| `30` | `78` | 3 → 12 → 7 |
+
+Before the fix, Java's live peak stayed at the triggered volume. Matching
+the zero-pace branches of PyBoy 2.8.1's `nrx2_glitch` covers the increment,
+wrap, and both direction flips. The earlier initial-volume-only write
+behavior and DAC-off behavior are preserved. Nonzero-pace glitches and
+hardware frame-sequencer phase remain outside this measured change.
+
 ## Milestone 4.1 — DAC, filter, and frame origin
 
 The production Java APU runs the CGB analog response by default. Enabled DACs
