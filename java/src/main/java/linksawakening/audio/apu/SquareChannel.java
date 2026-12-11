@@ -66,7 +66,7 @@ final class SquareChannel {
     void writeEnvelope(int value) {
         envelopeRegister = value & 0xFF;
         // The initial volume is reloaded by trigger, not by an NRx2 write.
-        if ((envelopeRegister & 0xF8) == 0) {
+        if (!dacEnabled()) {
             active = false;
         }
     }
@@ -102,7 +102,7 @@ final class SquareChannel {
 
     double render() {
         if (!dacEnabled()) return 0.0;
-        if (!active) return 1.0; // Digital zero through an enabled DAC.
+        if (!active) return GameBoyApu.dacOutput(0);
 
         int duty = (dutyRegister >>> 6) & 0x03;
         double steps = frequencyHertz() * 8.0 / sampleRate;
@@ -115,7 +115,7 @@ final class SquareChannel {
             phase = (phase + span) % 8.0;
             remaining -= span;
         }
-        return 1.0 - (highTime / steps) * volume / 7.5;
+        return GameBoyApu.dacOutput((highTime / steps) * volume);
     }
 
     boolean dacEnabled() {
@@ -174,7 +174,7 @@ final class SquareChannel {
     private void trigger() {
         length.trigger((frequencyHigh & 0x40) != 0);
         sweepNegateUsed = false;
-        active = (envelopeRegister & 0xF8) != 0;
+        active = dacEnabled();
         volume = (envelopeRegister >>> 4) & 0x0F;
         // Trigger reloads the period timer, but does not reset the duty step.
         phase = Math.floor(phase);

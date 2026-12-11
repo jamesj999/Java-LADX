@@ -32,7 +32,8 @@ Not included yet:
 - Gameplay SFX coverage for every ROM event (only events wired by the engine so far are emitted).
 - Jingle/SFX priority and channel stealing.
 - CPU-level execution of the original music routines.
-- Perfect analog filtering or hardware speaker coloration.
+- Console volume-knob and speaker coloration, external VIN audio, and
+  model-specific DAC turn-off fades.
 
 ## Source Of Truth
 
@@ -48,9 +49,7 @@ Primary disassembly files:
 - `LADX-Disassembly/tools/generate_music.py`
 - `LADX-Disassembly/src/constants/sfx.asm`
 
-Runtime ROM:
-
-- `java/src/main/resources/rom/azle.gbc`
+Supply your own ROM as `$ROM` and select it with `LA_ROM` or `-Pla.rom`.
 
 Banked ROM addresses use the project convention:
 
@@ -204,7 +203,34 @@ Important registers:
 - Channel 4: `NR41..NR44`
 - Mixer/master: `NR50..NR52`
 
-`GameBoyApu.renderInto(samples, offset, frames)` writes interleaved signed 16-bit stereo samples into caller-owned storage. It is deterministic and safe to test directly. The mixer respects `NR51` routing and `NR50` volume.
+`GameBoyApu.renderInto(samples, offset, frames)` writes interleaved signed
+16-bit stereo samples into caller-owned storage. The frame player and browser
+mixer both pass this layout through to OpenAL.
+
+- CH1, CH2, and CH4 connect their DACs when `NR12`, `NR22`, or `NR42` has
+  any bit set in `$F8`. CH3 uses `NR30` bit 7. A DAC-off write also disables
+  the generator immediately. An inactive generator with a connected DAC
+  supplies digital zero and therefore contributes analog +1 when routed.
+- Each enabled DAC uses the same negative-slope transfer, `1 - digital / 7.5`.
+  Digital 0 and 15 map to +1 and −1. CH3 shifts the digital nibble according
+  to `NR32` before conversion. A disconnected DAC contributes analog zero.
+- `NR51` independently sums CH1–4 into the low-nibble right and high-nibble
+  left outputs. `NR50` scales each sum by `(level + 1) / 8`. The VIN input
+  is unconnected.
+- The left and right high-pass capacitors follow the master volume stage.
+  Each sample emits `out = in - capacitor` and updates the capacitor to
+  `in - out * charge`. The sample-rate factor is
+  `clockCharge^(4194304 / sampleRate)`. CGB is the default at `0.998943`
+  per APU clock. A DMG filter response is available at `0.999958` while
+  the register model remains CGB. With all DACs disconnected, both outputs
+  are silent and the capacitors hold their charge across render calls.
+  An explicit APU reset clears both capacitors.
+
+The optional mixer observer captures pre-filter stereo PCM from the same
+render pass. The intro/title comparison pairs the first Java update with
+PyBoy tick 89 and shows the CGB HPF reducing mean DC from 11,295.496 to
+0.053 PCM16 units per side. [Hardware model](https://raw.githubusercontent.com/gbdev/pandocs/master/src/Audio_details.md)
+[Aligned intro measurements](intro-audio-validation.md#milestone-41--dac-filter-and-frame-origin)
 
 Keep the APU independent from ROM parsing and OpenAL. It should know only registers, wave RAM, channels, and sample rate.
 
@@ -223,7 +249,12 @@ It queues 1024-frame stereo buffers and keeps a small buffer pool. Driver ticks 
 samples per music tick = sampleRate / 60, with remainder carried forward
 ```
 
-Do not move 60 Hz ticking to Swing timers or wall-clock timing. Doing so makes playback depend on UI scheduling and causes drift.
+The gameplay transport also carries the sample-rate remainder across 60 Hz
+updates. At 48 kHz this yields 800 stereo frames per update. A full Game Boy
+video frame spans 70,224 T-cycles at 4,194,304 Hz (59.72750057 Hz), so PyBoy
+usually yields 803 or 804 samples per tick at the same sample rate. The
+comparison pairs frame origins and measures the shared PCM prefix per frame
+to keep this clock difference from accumulating across the comparison.
 
 Cleanup is intentionally defensive. If OpenAL initialization or playback fails, the browser should still open where possible and show a concise status message.
 

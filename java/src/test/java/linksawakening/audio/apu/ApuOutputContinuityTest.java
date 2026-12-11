@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import linksawakening.audio.apu.GameBoyApu.HighPassResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ApuOutputContinuityTest {
@@ -32,22 +34,30 @@ class ApuOutputContinuityTest {
         assertTrue(peak < 32767, "all four full-volume channels mix without clipping: " + peak);
     }
 
-    @Test
-    void constantDacBiasDecaysUsingTheCgbCapacitorChargeFactor() {
-        GameBoyApu apu = new GameBoyApu(48000);
+    @ParameterizedTest
+    @CsvSource({"DMG, 0.999958, 44100", "DMG, 0.999958, 48000", "CGB, 0.998943, 44100", "CGB, 0.998943, 48000"})
+    void constantDacBiasDecaysAndTheDisconnectedCapacitorHolds(
+            HighPassResponse response, double clockCharge, int rate) {
+        GameBoyApu apu = new GameBoyApu(rate, response);
         apu.writeRegister(GameBoyApu.NR52, 0x80);
         apu.writeRegister(GameBoyApu.NR50, 0x77);
-        apu.writeRegister(GameBoyApu.NR51, 0x44);
+        apu.writeRegister(GameBoyApu.NR51, 0x40);
         apu.writeRegister(GameBoyApu.NR30, 0x80);
         apu.writeRegister(GameBoyApu.NR32, 0); // Digital zero, DAC still enabled.
         apu.writeRegister(GameBoyApu.NR34, 0x80);
         short[] pcm = renderPcm(apu, 800);
-        double charge = Math.pow(0.998943, 4194304.0 / 48000);
+        double charge = Math.pow(clockCharge, 4_194_304.0 / rate);
         for (int i = 0; i < 800; i++) {
             assertEquals((short) Math.round(4096 * Math.pow(charge, i)), pcm[i * 2]);
+            assertEquals(0, pcm[i * 2 + 1]);
         }
         apu.writeRegister(GameBoyApu.NR30, 0);
         assertArrayEquals(new short[1600], renderPcm(apu, 800), "all DACs off disconnects output");
+        apu.writeRegister(GameBoyApu.NR30, 0x80);
+        apu.writeRegister(GameBoyApu.NR51, 0x44);
+        assertArrayEquals(new short[] {(short) Math.round(4096 * Math.pow(charge, 800)), 4096}, renderPcm(apu, 1));
+        renderPcm(apu, 4_000);
+        assertArrayEquals(new short[1600], renderPcm(apu, 800), "a steady bias settles to PCM zero");
     }
 
     @Test

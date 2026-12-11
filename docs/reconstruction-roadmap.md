@@ -290,11 +290,15 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   world-frame slowdown timing. The [grass overlay](evidence/link-grass-overlay.md)
   matches one aligned right-entry frame at RGB555 precision. Link body tile and
   attribute uploads now follow [gameplay VBlank transfer priority](evidence/link-body-vblank.md).
-- [Intro audio measurements](intro-audio-validation.md) cover production PCM,
-  source noise requests/writes, and isolated noise-envelope behavior. Measured
-  noise corrections are implemented; sample-clock, mixer, waveform and other
-  audio differences remain. See the [audio guide](audio-engine-guide.md) for
-  current session wiring. No full audio parity claim is made.
+- Audio Milestone 4.1 covers bipolar DACs, NR51 stereo routing, NR50 gain,
+  and independent CGB high-pass filters. The 4,000-frame intro/title probe
+  aligns the first Java update with PyBoy tick 89 and matches all 17 noise
+  requests. Java mean DC drops from 11,295.496 to 0.053 PCM16 units per side.
+  Java emits 3,200,000 sample frames at the engine's 60 Hz and PyBoy emits
+  3,212,423. Register traffic and waveform differences remain. Channel
+  stealing fidelity is Milestone 4.2.
+  [Aligned intro measurements](intro-audio-validation.md#milestone-41--dac-filter-and-frame-origin)
+  [Audio guide](audio-engine-guide.md)
 
 ## Pending
 
@@ -326,5 +330,5 @@ produce a completion manifest.
 
 The [dated log](archive/history/reconstruction-log.md) remains historical evidence,
 including the earlier successful rescue and its then-current limitations.
-Current evidence pages are indexed in [README.md](README.md); local `/tmp`
+Current evidence pages are indexed in [README.md](README.md). Local
 captures may no longer exist. This status page does not rewrite those records.

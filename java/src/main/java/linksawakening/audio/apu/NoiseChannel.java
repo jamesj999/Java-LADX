@@ -44,7 +44,7 @@ final class NoiseChannel {
     void writeEnvelope(int value) {
         envelopeRegister = value & 0xFF;
         // NR42 stores the initial volume; NR44 trigger reloads the live envelope.
-        if ((envelopeRegister & 0xF8) == 0) {
+        if (!dacEnabled()) {
             active = false;
         }
     }
@@ -88,14 +88,14 @@ final class NoiseChannel {
 
     double render() {
         if (!dacEnabled()) return 0.0;
-        if (!active) return 1.0;
+        if (!active) return GameBoyApu.dacOutput(0);
         double steps = lfsrStepsPerSample();
-        if (steps == 0) return digitalOutput();
+        if (steps == 0) return analogOutput();
         double remaining = steps;
         double sum = 0;
         while (remaining > 0) {
             double span = Math.min(remaining, 1.0 - lfsrStepAccumulator);
-            sum += digitalOutput() * span;
+            sum += analogOutput() * span;
             lfsrStepAccumulator += span;
             remaining -= span;
             if (lfsrStepAccumulator >= 1.0) {
@@ -110,12 +110,12 @@ final class NoiseChannel {
         return (envelopeRegister & 0xF8) != 0;
     }
 
-    private double digitalOutput() {
-        return 1.0 - ((lfsr & 1) == 0 ? volume / 7.5 : 0);
+    private double analogOutput() {
+        return GameBoyApu.dacOutput((lfsr & 1) == 0 ? volume : 0);
     }
 
     private void trigger() {
-        active = (envelopeRegister & 0xF8) != 0;
+        active = dacEnabled();
         volume = (envelopeRegister >>> 4) & 0x0F;
         length.trigger();
         lfsr = 0x7FFF;

@@ -1,4 +1,92 @@
-# Intro audio capture milestone — 2026-11-07
+# Intro audio validation
+
+## Milestone 4.1 — DAC, filter, and frame origin
+
+The production Java APU runs the CGB analog response by default. Enabled DACs
+map digital 0–15 to analog +1 to −1. NR51 routes each DAC independently to
+left and right, and NR50 applies gains 1–8 normalized by 8. An inactive
+generator with an enabled DAC contributes +1. A DAC-off write disables its
+generator and contributes zero immediately. The two high-pass capacitors
+hold their charge while all DACs are off and emit silence during that time.
+The CGB and DMG charge factors at 48 kHz are approximately 0.911730 and
+0.996337 per sample, derived from `0.998943` and `0.999958` per APU clock
+respectively. [Hardware reference](https://raw.githubusercontent.com/gbdev/pandocs/master/src/Audio_details.md)
+
+The no-input run used English DX v1.0, PyBoy 2.8.1 in CGB mode with its
+built-in boot ROM and zeroed save RAM, and 48 kHz stereo on both sides.
+The ROM SHA-256 is
+`c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
+The route definition `no-input;after-first-sea-stage;4000-frames` hashes to
+`7ca709b426a0e2f7ba870f3ab9323a9e4e7911fecaf97ae0904eae69eb9ba70c`.
+
+Java frame 0 advances the initialized sea state. PyBoy first reaches that
+state (`wGameplaySubtype == $03`) after tick 88, so the comparison pairs
+Java frame 0 with PyBoy tick 89. All 17 noise requests matched by frame and
+ID, from thunder at frame 127 through the last sea wave at 2593. Both
+captures first show the title reveal at 3395 (PyBoy subtype `$08`) and DX
+title at 3428 (subtype `$0B`). Java reaches stable title at 3588.
+
+The probe installed 110 verified APU write hooks in the disassembled audio
+and intro routines. Of 3,235 observed Java writes and 8,340 hooked PyBoy
+writes, 797 shared the same register, value, and aligned frame, with repeats
+counted up to their observed multiplicity.
+
+| Register | Java writes | PyBoy writes | Same value and frame |
+| --- | ---: | ---: | ---: |
+| NR42 | 37 | 38 | 34 |
+| NR43 | 65 | 76 | 63 |
+| NR44 | 67 | 78 | 63 |
+| NR50 | 1 | 3,993 | 0 |
+| NR51 | 1 | 2 | 0 |
+
+The write comparison covers annotated direct writes and `LDH [C], A` in
+those sources. It excludes boot, initialization before the origins, wave RAM,
+and indirect writes through other instructions. The counts describe write
+traffic at the two frame origins. The narrower per-effect comparison below
+measures noise driver calls independently of the video ticks in which they run.
+
+Java emitted 3,200,000 stereo sample frames (800 per update). PyBoy emitted
+3,212,423, a difference of 12,423 samples or 0.2588125 seconds. The rational
+70,224-cycle clock gives 3,214,599 whole samples over 4,000 full frames.
+PyBoy emitted 2,595 × 804, 1,395 × 803, 5 × 757, and one tick each of 115,
+437, 482, 484, and 555 samples. The live transports use the engine's 60 Hz
+clock. The probe compares the first `min(Java, PyBoy)` samples of each paired
+frame, for 3,197,858 sample pairs without resampling or phase fitting.
+
+| PCM16 on paired spans | Stereo RMS | Mean DC per side | Sample correlation vs. PyBoy per side | Frame RMS correlation vs. PyBoy |
+| --- | ---: | ---: | ---: | ---: |
+| Java before HPF | 11,672.218890 | 11,295.496113 | −0.145550 | −0.173447 |
+| Java after HPF | 1,292.407730 | 0.052959 | −0.002503 | 0.542452 |
+| PyBoy | 2,021.021241 | 1,359.140014 | — | — |
+
+The paired left and right PCM are identical within each source for this
+route. The Java tap captures the actual mixer output before filtering.
+PyBoy supplies unipolar digital sums promoted from PCM8 to PCM16, so this
+measurement describes its buffer. It leaves cycle-level write timing,
+oscillator phase, and hardware analog amplitude unverified.
+
+Run with JDK 21, a user-supplied `$ROM`, an absolute local capture directory
+`$OUTPUT`, and Python with PyBoy 2.8.1 and NumPy.
+
+```sh
+java/gradlew -p java -I ../tools/audio/capture.gradle captureIntroAudio \
+  -Pla.rom="$ROM" -PaudioOutput="$OUTPUT" -PaudioFrames=4000
+python tools/audio/intro-audio-align-probe.py --rom "$ROM" --output "$OUTPUT"
+```
+
+The [probe](../tools/audio/intro-audio-align-probe.py) writes
+`intro-audio-alignment.json` beside the Java trace and local WAVs. Keep
+the ROM-derived WAVs outside Git.
+
+Verification passed 1,391 ROM-free cases and 225 filtered audio/opening
+cases. The regular filtered run skipped the opt-in OpenAL live test. Both
+of its cases passed separately with OpenAL Soft's null backend. All six
+existing register and PCM goldens passed without updates. The Java
+[opening house route](../tools/opening/house-route.tsv) completed all 22
+checkpoints through the front-door exit, with route SHA-256
+`e6065107a5ef0ed993855dc4e7acfabe8f4bfb5756106b5032bfede2e12b5142`.
+
+## Intro audio capture milestone — 2026-11-07
 
 The production `GameSession` now supports an injected headless PCM output and
 reset-intro initialization. `IntroAudioCapture` captures its actual shared
@@ -66,13 +154,11 @@ From the repository root, with JDK 21 and the Python dependencies installed:
 
 ```sh
 java/gradlew -p java -I ../tools/audio/capture.gradle captureIntroAudio \
-  -PaudioOutput=/tmp/ladx-intro-audio -PaudioFrames=3000
-python tools/audio/compare.py --output /tmp/ladx-intro-audio --frames 3000
+  -Pla.rom="$ROM" -PaudioOutput="$OUTPUT" -PaudioFrames=3000
+python tools/audio/compare.py --rom "$ROM" --output "$OUTPUT" --frames 3000
 ```
 
-The Java task honors `-Pla.rom` / `LA_ROM`; Python accepts `--rom`.
-Use the same user-supplied ROM for both. The actual Python environment for
-this run was `/tmp/ladx-visual-venv/bin/python`. Local output contains
+Use the same user-supplied ROM for both. Local output contains
 `engine.wav`, `emulator.wav`, `engine.jsonl`, `emulator.jsonl`,
 `comparison.json` and `envelopes.json`. Both WAVs begin at their declared
 intro origins; the emulator JSONL also retains boot records. WAVs and traces
@@ -123,7 +209,7 @@ clock; the engine does not model instruction-level execution time.
 Reproduce after the ordinary engine capture:
 
 ```sh
-python tools/audio/trace_noise_writes.py --frames 1600
+python tools/audio/trace_noise_writes.py --rom "$ROM" --output "$OUTPUT/noise-writes.jsonl" --frames 1600
 ```
 
 It writes local `noise-writes.jsonl` and `noise-writes.summary.json` alongside
@@ -185,22 +271,23 @@ sound buffer, without the hardware bipolar DAC conversion or high-pass filter.
 Its WAV amplitudes therefore cannot calibrate hardware analog output gain.
 [Pan Docs audio details](https://raw.githubusercontent.com/gbdev/pandocs/master/src/Audio_details.md)
 describes the separate digital generator, negative-slope DAC and HPF stages.
-The engine currently uses centered channel waveforms with no analog HPF;
-its DAC DC-offset behavior is also incomplete. The earlier soundtrack RMS
+The engine in that capture used centered channel waveforms without an
+analog HPF. The earlier soundtrack RMS
 and correlation are descriptive buffer metrics, not proof that an amplitude
 ratio should be corrected. Full DAC/mixer/phase fidelity remains open.
 
 Reproduction with JDK 21 and the same Python environment:
 
 ```sh
-java/gradlew -p java -I ../tools/audio/capture.gradle captureIsolatedNoise
-python tools/audio/compare_isolated_noise.py
+java/gradlew -p java -I ../tools/audio/capture.gradle captureIsolatedNoise \
+  -Pla.rom="$ROM" -PnoiseWav="$OUTPUT/noise-engine.wav"
+python tools/audio/compare_isolated_noise.py --rom "$ROM" --output "$OUTPUT"
 ```
 
-The optional `--before-wav /path/noise-engine-before.wav` includes a local
+The optional `--before-wav "$OUTPUT/noise-engine-before.wav"` includes a local
 pre-fix capture; the recorded before WAV was generated at 3dc177b with the
 same capture harness before changing `NoiseChannel`. Local artifacts are
-`/tmp/ladx-intro-audio/noise-{engine-before,engine,emulator}.wav` and
+`noise-{engine-before,engine,emulator}.wav` and
 `noise-isolation.json`. The focused `NoiseEnvelopeWriteTest` and existing
 `GameBoyApuTest` passed (13 tests total). A new 3000-update production intro
 capture retained the exact prior WAV SHA256

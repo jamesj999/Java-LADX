@@ -31,12 +31,30 @@ public final class GameBoyApu {
     public static final int NR52 = 0x26;
 
     private static final int REGISTER_COUNT = NR52 + 1;
+    private static final int CLOCK_HZ = 4_194_304;
     private static final double MIX_AMPLITUDE = 4096.0;
 
     private static final RegisterObserver NO_OBSERVER = (register, value) -> {};
 
-    // CGB capacitor charge factor at the 4,194,304 Hz APU clock (Pan Docs,
-    // Audio_details.md, "Obscure Behavior"). Convert it to the output sample rate.
+    /** Analog filter response, independent of the CGB register model. */
+    public enum HighPassResponse {
+        DMG(0.999958),
+        CGB(0.998943);
+
+        // Capacitor charge per APU clock (Pan Docs, Audio Details).
+        private final double clockCharge;
+
+        HighPassResponse(double clockCharge) {
+            this.clockCharge = clockCharge;
+        }
+    }
+
+    /** Diagnostic tap carrying stereo PCM at the mixer output before filtering. */
+    @FunctionalInterface
+    public interface MixerObserver {
+        void accept(short left, short right);
+    }
+
     private final double capacitorCharge;
     private double leftCapacitor;
     private double rightCapacitor;
@@ -49,13 +67,18 @@ public final class GameBoyApu {
     // Mutable diagnostic subscription data; the synthesizer always has one non-null sink.
     // Replacing a subscription does not replace any channel or audio collaborator.
     private final List<RegisterObserver> registerObservers = new ArrayList<>(List.of(NO_OBSERVER));
+    private MixerObserver mixerObserver;
 
     public GameBoyApu(int sampleRate) {
+        this(sampleRate, HighPassResponse.CGB);
+    }
+
+    public GameBoyApu(int sampleRate, HighPassResponse highPassResponse) {
         if (sampleRate <= 0) {
             throw new IllegalArgumentException("sampleRate must be positive");
         }
         this.sampleRate = sampleRate;
-        capacitorCharge = Math.pow(0.998943, 4_194_304.0 / sampleRate);
+        capacitorCharge = Math.pow(highPassResponse.clockCharge, (double) CLOCK_HZ / sampleRate);
         channel1 = new SquareChannel(sampleRate);
         channel2 = new SquareChannel(sampleRate);
         channel3 = new WaveChannel(sampleRate);
@@ -81,6 +104,11 @@ public final class GameBoyApu {
     /** Primitive diagnostic tap; null disables observation. */
     public void setPrimitiveRegisterObserver(RegisterObserver observer) {
         registerObservers.set(0, Objects.requireNonNullElse(observer, NO_OBSERVER));
+    }
+
+    /** Observes one sample pair per rendered frame, including silence. Null disables the tap. */
+    public void setMixerObserver(MixerObserver observer) {
+        mixerObserver = observer;
     }
 
     public void writeRegister(int register, int value) {
@@ -153,13 +181,29 @@ public final class GameBoyApu {
         if (frames < 0) throw new IllegalArgumentException("frames must be non-negative");
         Objects.checkFromIndexSize(sampleOffset, Math.multiplyExact(frames, 2), pcm.length);
         Arrays.fill(pcm, sampleOffset, sampleOffset + frames * 2, (short) 0);
-        if (!masterEnabled()) return;
+        MixerObserver observer = mixerObserver;
+        if (!masterEnabled()) {
+            if (observer != null) {
+                for (int frame = 0; frame < frames; frame++) observer.accept((short) 0, (short) 0);
+            }
+            return;
+        }
+
+        boolean connected =
+                channel1.dacEnabled() || channel2.dacEnabled() || channel3.dacEnabled() || channel4.dacEnabled();
+        double leftVolume = leftVolume();
+        double rightVolume = rightVolume();
 
         for (int frame = 0; frame < frames; frame++) {
             channel1.tick();
             channel2.tick();
             channel3.tick();
             channel4.tick();
+            // Length clocks still advance while the DACs are disconnected.
+            if (!connected) {
+                if (observer != null) observer.accept((short) 0, (short) 0);
+                continue;
+            }
             double sample1 = channel1.render();
             double sample2 = channel2.render();
             double sample3 = channel3.render();
@@ -193,19 +237,17 @@ public final class GameBoyApu {
                 right += sample4;
             }
 
-            // The capacitors follow NR50, persist across render calls, and disconnect
-            // when all DACs are off. Four channels need at most +/-8 after the HPF;
-            // the 4096 scale leaves that range representable without routine clipping.
-            if (channel1.dacEnabled() || channel2.dacEnabled() || channel3.dacEnabled() || channel4.dacEnabled()) {
-                left *= leftVolume();
-                right *= rightVolume();
-                double leftOut = left - leftCapacitor;
-                double rightOut = right - rightCapacitor;
-                leftCapacitor = left - leftOut * capacitorCharge;
-                rightCapacitor = right - rightOut * capacitorCharge;
-                pcm[sampleOffset + frame * 2] = toPcm(leftOut, 1);
-                pcm[sampleOffset + frame * 2 + 1] = toPcm(rightOut, 1);
-            }
+            left *= leftVolume;
+            right *= rightVolume;
+            if (observer != null) observer.accept(toPcm(left), toPcm(right));
+
+            // Separate capacitors follow NR50 and hold their charge when disconnected.
+            double leftOut = left - leftCapacitor;
+            double rightOut = right - rightCapacitor;
+            leftCapacitor = left - leftOut * capacitorCharge;
+            rightCapacitor = right - rightOut * capacitorCharge;
+            pcm[sampleOffset + frame * 2] = toPcm(leftOut);
+            pcm[sampleOffset + frame * 2 + 1] = toPcm(rightOut);
         }
     }
 
@@ -242,8 +284,13 @@ public final class GameBoyApu {
         return (((registers[NR50] >>> 4) & 0x07) + 1) / 8.0;
     }
 
-    private static short toPcm(double sample, double volume) {
-        int scaled = (int) Math.round(sample * volume * MIX_AMPLITUDE);
+    /** Negative-slope transfer for an enabled DAC. The input may be averaged over a sample. */
+    static double dacOutput(double digital) {
+        return 1.0 - digital / 7.5;
+    }
+
+    private static short toPcm(double sample) {
+        int scaled = (int) Math.round(sample * MIX_AMPLITUDE);
         if (scaled > Short.MAX_VALUE) {
             return Short.MAX_VALUE;
         }

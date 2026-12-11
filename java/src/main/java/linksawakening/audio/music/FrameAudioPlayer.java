@@ -71,6 +71,11 @@ public final class FrameAudioPlayer implements FrameMusicPlayer {
         apu.setPrimitiveRegisterObserver(observer);
     }
 
+    /** Observes the stereo mixer PCM before the APU high-pass filter. */
+    public void setMixerObserver(GameBoyApu.MixerObserver observer) {
+        apu.setMixerObserver(observer);
+    }
+
     public void playSoundEffect(SoundEffect effect) {
         effects.request(effect);
     }

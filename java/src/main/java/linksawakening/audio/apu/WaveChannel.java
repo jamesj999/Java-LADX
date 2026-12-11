@@ -41,7 +41,7 @@ final class WaveChannel {
 
     void writeDac(int value) {
         dacRegister = value & 0xFF;
-        if ((dacRegister & 0x80) == 0) {
+        if (!dacEnabled()) {
             active = false;
         }
     }
@@ -87,7 +87,7 @@ final class WaveChannel {
 
     double render() {
         if (!dacEnabled()) return 0.0;
-        if (!active) return 1.0;
+        if (!active) return GameBoyApu.dacOutput(0);
         int level = (outputLevelRegister >>> 5) & 3;
         double steps = frequencyHertz() * 32.0 / sampleRate;
         double remaining = steps;
@@ -99,7 +99,7 @@ final class WaveChannel {
             position = (position + span) % 32.0;
             remaining -= span;
         }
-        return 1.0 - digitalSum / steps / 7.5;
+        return GameBoyApu.dacOutput(digitalSum / steps);
     }
 
     boolean dacEnabled() {
@@ -108,7 +108,7 @@ final class WaveChannel {
 
     private void trigger() {
         length.trigger();
-        active = (dacRegister & 0x80) != 0;
+        active = dacEnabled();
         position = 0.0;
     }
 
