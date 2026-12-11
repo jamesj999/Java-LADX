@@ -98,6 +98,11 @@ final class DefaultLinkAnimationRole implements LinkAnimationRole {
     }
 
     @Override
+    public void showRomStandingUpPose() {
+        linkAnimator.showRomStandingUpPose();
+    }
+
+    @Override
     public void showRomFallenPose() {
         linkAnimator.showRomFallenPose();
     }

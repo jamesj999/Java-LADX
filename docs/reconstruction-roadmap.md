@@ -239,6 +239,7 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [trade for the boomerang and recover the offered item](evidence/trading-sequence.md#goriyas-boomerang-exchange). [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
   and [trading checks](../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)
   cover these interactions.
+- [Crazy Tracy and Mad Batter](evidence/koholint-side-quests.md) support medicine purchases, lethal-hit revival, and all three powder-triggered ammunition upgrades with saved capacities and room flags.
 - The fresh-file Java replay continues from the Sea Lily’s Bell through Marin’s
   recruitment and the walrus to Yarna Desert.
   [Escort checkpoints](evidence/marin-walrus.md#fresh-java-escort-and-desert-entry)

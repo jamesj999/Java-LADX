@@ -256,7 +256,7 @@ final class EntityCollisionTypes {
 
     static int hitboxHeight(int type) {
         if (type == EntityRomConstants.ENTITY_MASTER_STALFOS) return 4;
-        if (type == ENTITY_GRANDPA_ULRIRA) return 0x0A;
+        if (type == ENTITY_GRANDPA_ULRIRA || type == ENTITY_CRAZY_TRACY) return 0x0A;
         if ((type & 0xFF) == ENTITY_WITCH) {
             return 0x0E;
         }

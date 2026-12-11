@@ -154,6 +154,10 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
                 int tunic = playerState.equipmentLevels().tunicType();
                 playerLink.animation().showDreamBed(request.value() == 0 ? 7 : tunic == 0 ? 0 : tunic + 1);
             }
+            case MAD_BATTER -> {
+                playerLink.apply(LinkCommandAdapter.from(request));
+                playerLink.animation().showRomStandingUpPose();
+            }
             case MOTION_BLOCK -> playerLink.apply(LinkCommandAdapter.from(request));
             case MERMAID_SUBMERGED, MERMAID_SURFACED -> {
                 playerLink

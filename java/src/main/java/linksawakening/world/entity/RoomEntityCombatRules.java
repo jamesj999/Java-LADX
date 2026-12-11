@@ -78,7 +78,7 @@ public final class RoomEntityCombatRules {
 
     static final int ENTITY_GRANDPA_ULRIRA = EntityRomConstants.ENTITY_GRANDPA_ULRIRA;
     static final int ENTITY_MADAM_MEOWMEOW = 0x79;
-    static final int ENTITY_CRAZY_TRACY = 0x7B;
+    public static final int ENTITY_CRAZY_TRACY = 0x7B;
 
     static final int ENTITY_HOLE_FILLER = 0xB1;
     static final int ENTITY_PAPAHL = 0xB6;

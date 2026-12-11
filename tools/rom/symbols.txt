@@ -1101,3 +1101,12 @@ Data_019_78FE
 Data_019_7843
 Data_019_784B
 SeashellMansionEntityHandler
+
+# Crazy Tracy and Mad Batter presentation and reward tables
+CrazyTracySpriteAttributes
+MedicineSpriteAttributes
+MedicinePriceDecimal
+MadBatterUpgradedMaximumTable
+MadBatterUpgradeDialogs
+Data_018_5090
+MadBatterSpriteVariants

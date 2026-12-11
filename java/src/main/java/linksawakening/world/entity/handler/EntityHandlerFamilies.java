@@ -174,10 +174,15 @@ public final class EntityHandlerFamilies {
         SeashellMansionHandler.install(registry, rom, rewards);
     }
 
+    public static void installMadBatter(EntityHandlerRegistry registry, Rom rom, PlayerRewards rewards) {
+        MadBatterHandler.install(registry, rom, rewards);
+    }
+
     public static void installShop(EntityHandlerRegistry registry, Rom rom, ShopPurchases purchases) {
         ShopOwnerHandler.install(registry, rom, purchases);
         TrendyGameHandler.install(registry, rom, purchases);
         GoriyaHandler.install(registry, rom, purchases);
+        CrazyTracyHandler.install(registry, rom, purchases);
     }
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {

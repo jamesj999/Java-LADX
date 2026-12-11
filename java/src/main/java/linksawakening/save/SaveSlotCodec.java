@@ -88,6 +88,8 @@ final class SaveSlotCodec {
         bytes[main + SaveRamLayout.MAIN_HEART_PIECES_OFFSET] =
                 (byte) playerState.progression().heartPieces();
         writeRupees(main, playerState.wallet().rupees());
+        bytes[main + SaveRamLayout.MAIN_PURCHASED_MEDICINE_COUNT_OFFSET] =
+                (byte) playerState.progression().purchasedMedicineCount();
         bytes[main + SaveRamLayout.MAIN_MAX_MAGIC_POWDER_OFFSET] =
                 (byte) encodeBcd(playerState.ammunition().maxMagicPowder());
         bytes[main + SaveRamLayout.MAIN_MAX_BOMBS_OFFSET] =

@@ -68,6 +68,7 @@ public final class PlayerInitialization {
         progression.boomerangTradedItem = 0;
         progression.exchangingTradeSequenceItem = 0;
         progression.medicineCount = 0;
+        progression.purchasedMedicineCount = 0;
         progression.tailKeyCount = 0;
         progression.anglerKeyCount = 0;
         progression.faceKeyCount = 0;

@@ -75,6 +75,36 @@ public final class PlayerRewards {
         progression.setSeashells(0);
     }
 
+    public int ammunitionCapacity(InventoryItem item) {
+        return switch (item) {
+            case MAGIC_POWDER -> ammunition.maxMagicPowder();
+            case BOMBS -> ammunition.maxBombs();
+            case BOW -> ammunition.maxArrows();
+            default -> throw new IllegalArgumentException("No ammunition capacity for " + item);
+        };
+    }
+
+    /** Mad Batter writes the new maximum and refills the corresponding resource (18:5023). */
+    public void applyAmmunitionUpgrade(InventoryItem item, int maximum) {
+        switch (item) {
+            case MAGIC_POWDER -> {
+                ammunition.setMaxMagicPowder(maximum);
+                ammunition.setMagicPowderCount(maximum);
+                inventory.giveInventoryItem(InventoryItem.MAGIC_POWDER.romValue());
+                ammunition.setHasToadstool(false);
+            }
+            case BOMBS -> {
+                ammunition.setMaxBombs(maximum);
+                ammunition.setBombCount(maximum);
+            }
+            case BOW -> {
+                ammunition.setMaxArrows(maximum);
+                ammunition.setArrowCount(maximum);
+            }
+            default -> throw new IllegalArgumentException("No ammunition capacity for " + item);
+        }
+    }
+
     public void applyBeachSwordReward() {
         inventory.giveInventoryItem(InventoryItem.SWORD.romValue());
         equipmentLevels.setSwordLevel(1);

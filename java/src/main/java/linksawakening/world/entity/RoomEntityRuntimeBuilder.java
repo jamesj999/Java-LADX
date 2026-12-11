@@ -555,8 +555,10 @@ public final class RoomEntityRuntimeBuilder {
             eggSong.ifPresent(event -> event.install(entityHandlers));
             tileGlintPuzzle.ifPresent(puzzle -> puzzle.install(entityHandlers));
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
-            seashellMansionRewards.ifPresent(playerRewards ->
-                    EntityHandlerFamilies.installSeashellMansion(entityHandlers, romData, playerRewards));
+            seashellMansionRewards.ifPresent(playerRewards -> {
+                EntityHandlerFamilies.installSeashellMansion(entityHandlers, romData, playerRewards);
+                EntityHandlerFamilies.installMadBatter(entityHandlers, romData, playerRewards);
+            });
             ocarinaLessons.ifPresent(
                     lesson -> EntityHandlerFamilies.installOcarinaTeachers(entityHandlers, romData, lesson));
             shopPurchases.ifPresent(purchases -> EntityHandlerFamilies.installShop(entityHandlers, romData, purchases));

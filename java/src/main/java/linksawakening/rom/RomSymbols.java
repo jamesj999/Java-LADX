@@ -886,4 +886,11 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_019_7843 = new RomAddress(0x19, 0x7843);
     public static final RomAddress Data_019_784B = new RomAddress(0x19, 0x784B);
     public static final RomAddress SeashellMansionEntityHandler = new RomAddress(0x19, 0x71BC);
+    public static final RomAddress CrazyTracySpriteAttributes = new RomAddress(0x06, 0x5E63);
+    public static final RomAddress MedicineSpriteAttributes = new RomAddress(0x06, 0x5E93);
+    public static final RomAddress MedicinePriceDecimal = new RomAddress(0x06, 0x5F89);
+    public static final RomAddress MadBatterUpgradedMaximumTable = new RomAddress(0x18, 0x4F90);
+    public static final RomAddress MadBatterUpgradeDialogs = new RomAddress(0x18, 0x4F93);
+    public static final RomAddress Data_018_5090 = new RomAddress(0x18, 0x5090);
+    public static final RomAddress MadBatterSpriteVariants = new RomAddress(0x18, 0x50BB);
 }

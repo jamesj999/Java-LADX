@@ -138,6 +138,8 @@ public final class SaveRamLayout {
     // wRichardSpokenFlag at DB55, relative to wOverworldRoomStatus at D800.
     // wRichardSpokenFlag ($DB55), relative to wOverworldRoomStatus ($D800).
     public static final int MAIN_RICHARD_SPOKEN_FLAG_OFFSET = 0x355;
+    // wPurchasedMedicineCount ($DB75), relative to wOverworldRoomStatus ($D800).
+    public static final int MAIN_PURCHASED_MEDICINE_COUNT_OFFSET = 0x375;
     // wMaxMagicPowder ($DB76), relative to wOverworldRoomStatus ($D800).
     public static final int MAIN_MAX_MAGIC_POWDER_OFFSET = 0x376;
     // wMaxBombs ($DB77), relative to wOverworldRoomStatus ($D800).

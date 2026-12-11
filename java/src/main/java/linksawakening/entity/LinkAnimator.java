@@ -149,6 +149,13 @@ final class LinkAnimator {
         linkAnimationState.get().movingThisFrame = false;
     }
 
+    /** Mad Batter's standing-up pose ($18:50D9), preserving Link's facing. */
+    void showRomStandingUpPose() {
+        romAnimationStateOverride = 0x04;
+        linkItemState.get().romAttackStepAnimationCountdown = 0;
+        linkAnimationState.get().movingThisFrame = false;
+    }
+
     /** Applies HoldEntityAboveLink's got-item pose and interaction lock. */
     void showHeldItemPose() {
         linkStateMachine.get().status().romInteractiveMotionBlocked(true);

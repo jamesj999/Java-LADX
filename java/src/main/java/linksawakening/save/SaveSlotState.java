@@ -163,6 +163,11 @@ public record SaveSlotState(
         return progression.quest().tradeSequenceItem();
     }
 
+    public int purchasedMedicineCount() {
+        return Byte.toUnsignedInt(
+                rawSlot[SaveRamLayout.mainOffset() + SaveRamLayout.MAIN_PURCHASED_MEDICINE_COUNT_OFFSET]);
+    }
+
     public int medicineCount() {
         return progression.quest().medicineCount();
     }

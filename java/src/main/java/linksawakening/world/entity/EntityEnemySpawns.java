@@ -119,6 +119,11 @@ public final class EntityEnemySpawns {
         return EntityEnemySpawns.enemyBombSpawnsSpawnEnemyBomb(this, inputs);
     }
 
+    /** The scene bomb has the ordinary bomb handler's zero origin ($18:4F65). */
+    public void spawnMadBatterBomb(int x, int y) {
+        EntityEnemySpawns.enemyBombSpawnsSpawnEnemyBomb(this, new EnemyBombSpawn(x, y, 0, 0x20, 0, 0, 0, false, 0));
+    }
+
     public int spawnTarinTransformationBomb(RoomEntity tarin) {
         return EntityEnemySpawns.enemyBombSpawnsSpawnEnemyBomb(
                 this, new EnemyBombSpawn(tarin.x(), tarin.y(), tarin.z(), 0x20, 0, 0, 0, false, 0x4C));

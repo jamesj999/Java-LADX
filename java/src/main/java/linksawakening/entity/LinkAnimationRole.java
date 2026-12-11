@@ -40,6 +40,8 @@ public interface LinkAnimationRole {
 
     void showRomFallenPose();
 
+    void showRomStandingUpPose();
+
     boolean dialogGotItemActive();
 
     int dialogGotItem();

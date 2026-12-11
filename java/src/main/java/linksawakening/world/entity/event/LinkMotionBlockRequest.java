@@ -16,7 +16,12 @@ public record LinkMotionBlockRequest(int sourceSlot, int positionDeltaX, int pos
         BED_JUMP,
         DREAM_SLEEP,
         MERMAID_SUBMERGED,
-        MERMAID_SURFACED
+        MERMAID_SURFACED,
+        MAD_BATTER
+    }
+
+    public static LinkMotionBlockRequest madBatter(int slot) {
+        return new LinkMotionBlockRequest(slot, 0, 0, 2, Effect.MAD_BATTER);
     }
 
     public static LinkMotionBlockRequest mermaidDive(int slot, boolean submerged) {

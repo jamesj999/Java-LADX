@@ -57,6 +57,7 @@ public final class EntityProjectileController {
     private final RomEnemyCombatTables enemyCombatTables;
     private final EntitySlots slots;
     private final EntityProjectileState state;
+    private boolean madBatterPowderHit;
 
     EntityProjectileController(
             boolean indoorRoom,
@@ -239,6 +240,12 @@ public final class EntityProjectileController {
         return projectileObjectCollision(projectile, object, frame, projectile.slot());
     }
 
+    public boolean consumeMadBatterPowderHit() {
+        boolean hit = madBatterPowderHit;
+        madBatterPowderHit = false;
+        return hit;
+    }
+
     boolean collideMagicPowderWithEntities(RoomEntity sprinkle, int frame) {
         int sourceSlot = sprinkle.slot();
         int sourceVisualY = (sprinkle.y() - sprinkle.z()) & 0xFF;
@@ -256,6 +263,11 @@ public final class EntityProjectileController {
                     || target.spriteVariant() < 0
                     || ((sprinkle.x() - target.x() + 0x0C) & 0xFF) >= 0x18
                     || ((target.y() - target.z() - sourceVisualY + 0x0C) & 0xFF) >= 0x18) {
+                continue;
+            }
+            // The dormant Batter reacts before the ordinary damage and ignore-hits checks ($03:7673).
+            if (target.type() == EntityRomConstants.ENTITY_MAD_BATTER) {
+                madBatterPowderHit |= !target.spriteDefinition().supported();
                 continue;
             }
             var tarinRaccoonMotion = this.motions.get(TarinRaccoonMotion.class, TarinRaccoonMotion::new);

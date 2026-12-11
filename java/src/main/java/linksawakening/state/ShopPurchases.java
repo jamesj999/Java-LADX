@@ -18,6 +18,35 @@ public final class ShopPurchases {
         return secondInstrument ? 1 : 0;
     }
 
+    public boolean hasMedicine() {
+        return player.progression().hasMedicine();
+    }
+
+    public int medicinePriceIndex(int killCount) {
+        return (killCount & 1) | (player.progression().purchasedMedicineCount() == 7 ? 2 : 0);
+    }
+
+    public boolean canAffordMedicine(int price) {
+        return player.wallet().rupees() >= price;
+    }
+
+    public boolean recordMedicinePurchase() {
+        var progression = player.progression();
+        progression.purchasedMedicineCount = (progression.purchasedMedicineCount + 1) & 7;
+        return progression.purchasedMedicineCount == 0;
+    }
+
+    public void giveMedicine(int price) {
+        player.progression().setHasMedicine(true);
+        player.wallet().queueRupeeDebit(price);
+    }
+
+    public boolean healAfterMedicinePurchase() {
+        if (player.vitals().fullHearts()) return false;
+        player.vitals().requestFullHeal();
+        return true;
+    }
+
     public int boomerangTradedItem() {
         return player.progression().boomerangTradedItem();
     }

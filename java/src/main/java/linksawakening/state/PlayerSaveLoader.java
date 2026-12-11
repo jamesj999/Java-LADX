@@ -53,6 +53,7 @@ public final class PlayerSaveLoader {
         progression.boomerangTradedItem = saved.boomerangTradedItem();
         progression.setExchangingTradeSequenceItem(saved.exchangingTradeSequenceItem());
         progression.setMedicineCount(saved.medicineCount());
+        progression.purchasedMedicineCount = saved.purchasedMedicineCount() & 7;
         progression.setTailKeyCount(saved.tailKeyCount());
         progression.setAnglerKeyCount(saved.anglerKeyCount());
         progression.setFaceKeyCount(saved.faceKeyCount());

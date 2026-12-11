@@ -4,6 +4,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EntityEnemyInspection;
 
 /**
@@ -15,6 +16,12 @@ public final class RoomSessionInspection {
 
     public static EntityEnemyInspection enemies(RoomSession session) {
         return loadedRoom(session).entities().enemies();
+    }
+
+    public static void setPieceOfPowerKillCount(RoomSession session, int count) {
+        var roomState = component(session, RoomEntitySessionState.class);
+        roomState.enemyDropCounters(
+                new EnemyDropResolver.CounterState(roomState.enemyDropCounters().guardianAcornCounter(), count));
     }
 
     static RoomRuntime loadedRoom(RoomSession session) {

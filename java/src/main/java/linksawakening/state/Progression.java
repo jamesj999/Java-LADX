@@ -48,6 +48,7 @@ public final class Progression {
 
     int exchangingTradeSequenceItem;
     int medicineCount;
+    int purchasedMedicineCount;
     int tailKeyCount;
     int anglerKeyCount;
     int faceKeyCount;
@@ -105,6 +106,10 @@ public final class Progression {
 
     public void setExchangingTradeSequenceItem(int value) {
         exchangingTradeSequenceItem = clamp(value, 0, 0xFF);
+    }
+
+    public int purchasedMedicineCount() {
+        return purchasedMedicineCount;
     }
 
     public int medicineCount() {
