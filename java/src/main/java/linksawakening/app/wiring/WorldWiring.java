@@ -74,6 +74,7 @@ final class WorldWiring {
                 .setMarinInAnimalVillage(true));
         rooms.entityState().setOcarinaLessons(new OcarinaLessons(player));
         rooms.entityState().setSeashellMansionRewards(player.playerRewards());
+        rooms.entityState().setMinigamePlayer(player);
         rooms.entityState().setShopPurchases(new ShopPurchases(player));
 
         rooms.progress().onMapBoundaryWarp(player.equipmentLevels()::clearActivePowerUpForWarp);

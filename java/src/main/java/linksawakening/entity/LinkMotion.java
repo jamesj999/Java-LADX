@@ -91,6 +91,7 @@ final class LinkMotion {
                         && !linkAirborne.get().directionalLedgeJumpMotionLocked()
                 ? leadingEdgeCollisionMask(candidatePixelX, candidatePixelY, moveDirection)
                 : 0;
+        if (!isXAxis && signedSpeed > 0 && tryRaftWaterfall(candidatePixelX, candidatePixelY)) return;
         if (probeMask != 0) {
             // BackgroundCollisionHandler $02:6EC6 / $02:6F01 restores the
             // blocked axis, then Data_002_6E39 shifts the other axis by
@@ -115,6 +116,19 @@ final class LinkMotion {
 
         position.subX(candidateSubX);
         position.subY(candidateSubY);
+    }
+
+    // $02:6E7D–6EA7 branches from the last descending collision probe into the ledge fall.
+    private boolean tryRaftWaterfall(int pixelX, int pixelY) {
+        if (linkStateMachine.get().status().slowWalkingSpeed() == 0
+                || linkAirborne.get().overworldLedgeFallActive()
+                || !linkControls.get().accessPlayerHasFlippers()
+                || linkEntityEffects.get().roosterCarryActive
+                || linkServices.get().collision.objectIdAtPoint(pixelX + 9, pixelY + 15) != 0xE9) {
+            return false;
+        }
+        startOverworldLedgeFall(false);
+        return true;
     }
 
     /**
@@ -290,11 +304,16 @@ final class LinkMotion {
             return false;
         }
 
+        startOverworldLedgeFall(true);
+        return true;
+    }
+
+    private void startOverworldLedgeFall(boolean alignX) {
         linkStateMachine.get().dash().resetPegasusBoots();
         linkAnimator
                 .get()
                 .ledgeJumpRenderY(position.pixelY() - linkAirborne.get().accessZPixels());
-        position.subX((position.romEntityX() & 0xF0) << Link.SUB_PIXEL_SHIFT);
+        if (alignX) position.subX((position.romEntityX() & 0xF0) << Link.SUB_PIXEL_SHIFT);
         position.subY(position.subY() - (8 << Link.SUB_PIXEL_SHIFT));
         linkStateMachine.get().status().motionState(LinkMotionState.UNSTUCKING);
         linkStateMachine.get().roomPhysics().physicsModifier(0);
@@ -302,7 +321,6 @@ final class LinkMotion {
         // The collision changes wLinkMotionState only. The dispatcher runs
         // LinkMotionUnstuckingHandler on the following frame ($02:4960).
         linkServices.get().soundSink.play(GameplaySoundEvent.LEDGE_FALL);
-        return true;
     }
 
     /** Ports LinkMotionUnstuckingHandler's initial downward search. */

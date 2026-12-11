@@ -34,6 +34,8 @@ public interface RoomRooms {
     /** Current palette plane, or null before the first room load. */
     int[][] palettesOrNull();
 
+    boolean fishingPondActive();
+
     boolean heartPiecePickupActive();
 
     String instrumentTrace();

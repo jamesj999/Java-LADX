@@ -27,6 +27,8 @@ import linksawakening.world.entity.HorsePieceMotion;
 import linksawakening.world.entity.HotHeadController;
 import linksawakening.world.entity.KanaletKnight;
 import linksawakening.world.entity.MasterStalfosController;
+import linksawakening.world.entity.MinigameRoom;
+import linksawakening.world.entity.MinigameRoutine;
 import linksawakening.world.entity.RammableThwomp;
 import linksawakening.world.entity.RoosterRevival;
 import linksawakening.world.entity.SlimeEelController;
@@ -185,7 +187,8 @@ public final class EntityHandlerFamilies {
         CrazyTracyHandler.install(registry, rom, purchases);
     }
 
-    public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
+    public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom, MinigameRoom minigame) {
+        if (minigame != null) MinigameRoutine.install(registry, rom, minigame);
         DreamShrineBed.install(registry);
         ColorGuardianHandler.install(registry);
         FairyQueenPresentation.install(registry);

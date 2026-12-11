@@ -44,6 +44,8 @@ public interface LinkMotionRole {
 
     int romSlowWalkingSpeed();
 
+    void configureRaftMotion(boolean mounted, boolean nearby);
+
     int romItemUsageContext();
 
     void blockNextRomMotionFrame();

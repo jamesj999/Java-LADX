@@ -1,4 +1,6 @@
-# Crazy Tracy and Mad Batter
+# Koholint side quests
+
+## Crazy Tracy and Mad Batter
 
 Crazy Tracy is entity `$7B` in indoor map/room `$0E/$AD`. The entrance is in overworld room `$45`. The entrance, interior and entity list are at `09:57B9`, `0B:67FC` and `16:5009`. The handler reads the head and body OAM at `06:5E63` and the medicine OAM at `06:5E93`.
 
@@ -12,4 +14,28 @@ The three Mad Batter entrances use map `$1F`. Forest overworld room `$52` enters
 - Every cave begins with the same offer order in `18:4F90–4FC4`. After dialog `$0E1`, it offers powder, bombs or arrows (`$0E2–$0E4`), skipping completed upgrades. Declining advances to the next available offer.
 - At `18:5004–5051`, the scene opens `$0E5`, writes capacities of 40/60/60 to `$DB76–$DB78` and refills the selected ammunition (`$DB4C` powder, `$DB4D` bombs, `$DB45` arrows). The powder upgrade restores the inventory item and clears toadstool ownership. After departure it sets the room's `$20` bit (`18:5076`, `18:7FB9`).
 
-The [headless session tests](../../java/src/test/java/linksawakening/app/CrazyTracyAndMadBatterTest.java) load rooms and dialogs from `$ROM`, use gameplay buttons to select offers and sprinkle powder, write and reopen SRAM, and check inventory quantities and the three room flags. They stage room entry and initial resources directly. No emulator frame comparison was performed.
+The [headless session tests](../../java/src/test/java/linksawakening/app/CrazyTracyAndMadBatterTest.java) load rooms and dialogs from the user-supplied ROM, use gameplay buttons to select offers and sprinkle powder, write and reopen SRAM, and check inventory quantities and the three room flags. They stage room entry and initial resources directly. No emulator frame comparison was performed.
+
+## Fishing Pond
+
+The Mabe Village fisherman stands in overworld room `$81` (objects `1A:4038`, entities `16:53A3`). The pond warp leads to side-view map/room `$0F/$B1` (objects `0B:690C`, entities `16:501F`). Its return warp leads back to overworld `$81`. Overworld `$B1` contains the entrance to Grandma Ulrira's house (`1A:4BC8` → `0B:66F0`).
+
+- The fisherman is entity `$54`, dispatched at `04:5F5C`. His offer is dialog `$045` at `04:5FD8`. The reply at `04:5FEF` opens `$046` on decline and `$04E` when Link cannot afford the 10-rupee fee. Accepting queues the fee in `$DB92` and opens the instructions (`$047`). Closing them runs the warp at `04:6041` → `04:67FB`. The side-view dispatcher at `04:60A4` sets `wC167` (`$C167`) to 1, and the controller at `04:60D0` blocks normal Link movement and spawns three small and two large fish.
+- A or B starts casting at `04:6154`, with the lure spawned at `04:617B`. The lure falls and enters the water at `04:629F`. The in-water routine (`04:6308`) reels on A or B and allows an up/right lure twitch at `04:63B9`. The fish handlers (`04:643A`, `04:6721`) share bite detection at `04:679B`. The hooked routine (`04:657A`) uses the fish position to choose between bringing it in (`04:6665`) and losing it with dialog `$049` (`04:6677`).
+- The landing routine at `04:6689` queues 5 rupees for a small fish or 20 for a large fish. The fish in slot `$0F` also gives a Piece of Heart the first time, setting bit `$10` in Indoor B room status `$DAB1` and the active room status. On reentry, the room loader at `00:313A–316B` restores the active status from Indoor B. The retry branch at `04:61E5` queues the next fee when affordable, or routes decline and insufficient funds to the return warp routine at `04:6247`.
+
+The [ROM routine and live session tests](../../java/src/test/java/linksawakening/app/FishingPondAndRaftShopTest.java) cover the offer, the ten-rupee fee and both directions of the pond warp. The live controller route lands a small fish for five rupees, attempts an unaffordable retry and returns to Mabe Village. A second route lands the prize fish for twenty rupees and a Piece of Heart, declines the retry, saves through the session and reloads from SRAM. Catching that fish after reload awards twenty rupees and leaves the heart-piece count unchanged. Both casts use controller buttons, with rightward cast aiming and alternating reel presses for the prize fish.
+
+The engine runs the bank-$04 actors together in the live entity pass and uses the room's ROM warp records and the session's dialog, resource and room-save services. The tests stage the fisherman approach and starting wallet. They verify gameplay state with headless input. Fishing-specific Link poses and original sound timing have no emulator comparison.
+
+## Raft Shop
+
+The entrance in overworld room `$3F` (`09:55DE`) leads to map/room `$10/$B0` (`0B:68D7`, entity list `16:501C`). The interior returns to `$3F`, where entity `$6A` appears in the outdoor entity list at `16:527B`. Entity `$6A` serves as shopkeeper indoors and raft outdoors, using the dispatcher at `05:535E`.
+
+- The shopkeeper offers the ride in dialog `$0F0` at `05:538A`. The reply routine at `05:539C` returns to the initial state on decline and opens `$04E` for an unaffordable offer. Acceptance queues 100 rupees in `$DB92`, sets `wD477` (`$D477`) and opens dialog `$0F1`. Link exits the building and approaches the raft. At `05:5455–5485` the raft checks proximity, places Link five pixels above its visual Y, retains its own active state and clears the readiness byte.
+- While mounted, the raft writes the current room ID and follows Link's X and Y at `05:5490–54C1`, copying Z when Link's motion state is `$02`. Ground status resets the raft's mounting state at `05:5440–544A`. The slow-walking flag lets the entity take the shared position adjustment during scrolling (`00:3A35–3A49`). The ground physics branch at `02:76EC` reaches the current routine at `02:7C50`, which applies directional speed tables at `02:7C40` and `02:7C48`. The shared Link movement routines handle directional input (`02:4523–4561`) and Roc's Feather (`00:14CB`).
+- The course screens include `$4E/$4F`, `$5E/$5F` and `$6E/$6F`. Their entity lists start at `16:52AE`, `16:52B1`, `16:52EC`, `16:52F1`, `16:5338` and `16:533B` respectively. Floating supplies use entities `$86` and `$E5` (handlers `06:7B0B` and `06:7B1C`). The outdoor pickup checks Link's height against `$0C` at `06:7B80` before the overlap test and reward dispatch. The floating rupee handler queues 10 rupees at `06:7BB9`.
+
+The headless route walks into the shop, tests decline and insufficient funds, pays, exits through the south door and walks onto the raft from the dock approach. Controller input takes the ride through `$3F → $3E → $3D → $4D → $4E`. The test checks drift without direction input, the Flippers-gated waterfall descent, raft retention across scrolls and a Feather jump that collects a ten-rupee floating item in `$4D`. A separate controller test returns to the dock immediately after boarding and checks that raft motion and item context clear on ground contact.
+
+The bank-$05 handler produces the shop and raft state. The engine keeps the mounted actor through room scrolls and uses the existing Link motion and floating-pickup rules with the ROM current tables. The headless runs stage the starting funds, equipment and dock approach. Alternate course routes, sprite alignment during scrolling and audio timing have no emulator comparison.

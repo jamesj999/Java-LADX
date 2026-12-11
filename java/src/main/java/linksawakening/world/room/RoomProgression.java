@@ -51,6 +51,7 @@ final class RoomProgression implements RoomProgress {
     @Override
     public void resetGameOverSwitchBlocks() {
         dependencies.entityFrame().clearRecentRoomEntityClears();
+        dependencies.entityFrame().raft().reset();
         dependencies.terrain().resetGameOverSwitchBlocks();
     }
 

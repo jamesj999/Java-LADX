@@ -307,6 +307,7 @@ public final class SaveCoordinator implements SaveActions {
     }
 
     private void enterGameplay() {
+        world.roomSession().entityState().resetRaftRide();
         state.screens().fileMenu().clear();
         state.screens().fileSave().clear();
         navigator.show(ScreenKind.GAMEPLAY);

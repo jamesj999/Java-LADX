@@ -4,6 +4,7 @@ import java.util.List;
 import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.state.OcarinaLessons;
 import linksawakening.state.PlayerRewards;
+import linksawakening.state.PlayerState;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
@@ -67,6 +68,14 @@ public interface RoomEntityState {
     void setOcarinaLessons(OcarinaLessons lesson);
 
     void setSeashellMansionRewards(PlayerRewards rewards);
+
+    void setMinigamePlayer(PlayerState player);
+
+    boolean raftMounted();
+
+    boolean nearRaft();
+
+    void resetRaftRide();
 
     void setShopPurchases(ShopPurchases purchases);
 

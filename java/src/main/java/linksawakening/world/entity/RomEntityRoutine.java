@@ -21,7 +21,8 @@ import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.TransientVfxRequest;
 
 /** Runs one room's ROM entity family against the Java session and entity slots. */
-abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits ColorDungeonBoss, FinalNightmare, Vire {
+abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus
+        permits ColorDungeonBoss, FinalNightmare, MinigameRoutine, Vire {
     private final int type;
     private final RomAddress handler, initializer;
     // Local labels .takeHalfDamages and .damageModifiersEnd within the bank-$03 routine.
@@ -66,7 +67,7 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Colo
     private static final int hLinkPositionZ = 0xFFA2;
     private static final int hLinkDirection = 0xFF9E;
     private static final int wIsLinkInTheAir = 0xC146;
-    private static final int wLinkMotionState = 0xC11C;
+    static final int wLinkMotionState = 0xC11C;
     private static final int wInvincibilityCounter = 0xDBC7;
     private static final int wIsLinkImmuneToCollisionDamage = 0xC1C6;
     private static final int wIgnoreLinkCollisionsCountdown = 0xC13E;

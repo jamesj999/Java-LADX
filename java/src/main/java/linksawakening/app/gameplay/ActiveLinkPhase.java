@@ -77,6 +77,15 @@ public final class ActiveLinkPhase {
         configureRoomMotion();
         playerLink.motion().setGelClinging(this.rooms.entityState().gelClingingToLink(), this.clock.value());
         this.motion.capture(this.playerLink);
+        playerLink
+                .motion()
+                .configureRaftMotion(
+                        rooms.entityState().raftMounted(), rooms.entityState().nearRaft());
+        // Bank $04 owns Link's controls in the pond and requests the return through the warp queue.
+        if (rooms.rooms().fishingPondActive()) {
+            roomTransitionCoordinator.handleWarpAndIndoorBoundaries(playerLink);
+            return;
+        }
         if (playerLink.airborne().romMotionState() == 0x0A) {
             roomTransitionCoordinator.handleWarpAndIndoorBoundaries(playerLink);
             return;

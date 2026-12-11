@@ -17,7 +17,12 @@ public record LinkMotionBlockRequest(int sourceSlot, int positionDeltaX, int pos
         DREAM_SLEEP,
         MERMAID_SUBMERGED,
         MERMAID_SURFACED,
-        MAD_BATTER
+        MAD_BATTER,
+        RAFT_POSITION
+    }
+
+    public static LinkMotionBlockRequest raftPosition(int slot, int deltaX, int deltaY) {
+        return new LinkMotionBlockRequest(slot, deltaX, deltaY, 0, Effect.RAFT_POSITION);
     }
 
     public static LinkMotionBlockRequest madBatter(int slot) {

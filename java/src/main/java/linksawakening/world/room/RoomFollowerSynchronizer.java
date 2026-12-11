@@ -67,6 +67,7 @@ final class RoomFollowerSynchronizer {
                 .seashellMansionRewards(dependencies.dropState().seashellMansionRewards())
                 .ocarinaLessons(dependencies.dropState().ocarinaLessons())
                 .shopPurchases(dependencies.dropState().shopPurchases())
+                .minigame(dependencies.dropState().minigameFor(loaded.room()))
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())
                 .enemyCombatTables(dependencies.enemyCombatTables())
                 .chestContentsTable(dependencies.chestContentsTable())

@@ -1,4 +1,27 @@
 # Curated RGBDS ROM labels, one per line.
+# Fishing Pond and Rapids Ride runtime and characterization.
+CopyLinkFinalPositionToPosition
+FishermanFishingGameEntityHandler
+EntityRaftOwnerHandler
+EntityInitRaftRaftOwner
+FishermanIdleHandler
+FishermanProposingHandler
+FishermanExplainingRulesHandler
+func_004_6154
+label_004_61BA
+func_004_61E5
+func_004_6247
+func_004_6689
+func_005_538A
+func_005_539C
+jr_005_5411
+func_005_546C
+func_005_5490
+label_002_7C50
+BackgroundCollisionHandler
+OpenDialogInTable0
+OpenDialogInTable1
+RenderActiveEntitySpritesPair
 SfxPointersTable1
 SfxPointersTable2
 WaveSfxHandlersTable1

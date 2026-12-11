@@ -166,6 +166,9 @@ public final class LinkWriteApplier implements LinkWriteSink.Positions, LinkWrit
                                 request.effect() == LinkMotionBlockRequest.Effect.MERMAID_SUBMERGED ? 1 : 0);
                 playerLink.apply(LinkCommandAdapter.from(request));
             }
+            case RAFT_POSITION -> playerLink
+                    .position()
+                    .offsetRomPosition(request.positionDeltaX(), request.positionDeltaY());
             case MOVING_BLOCK_PUSH -> {
                 playerLink.motion().resetPegasusBoots();
                 playerLink.position().clearRomPositionIncrement();

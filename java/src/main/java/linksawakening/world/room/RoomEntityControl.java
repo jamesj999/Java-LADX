@@ -5,6 +5,7 @@ import java.util.Objects;
 import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.state.OcarinaLessons;
 import linksawakening.state.PlayerRewards;
+import linksawakening.state.PlayerState;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.event.DialogRequest;
 import linksawakening.world.entity.event.LinkAttackClearRequest;
@@ -158,6 +159,26 @@ final class RoomEntityControl implements RoomEntityState {
     @Override
     public void setSeashellMansionRewards(PlayerRewards rewards) {
         dependencies.entityFrame().setSeashellMansionRewards(rewards);
+    }
+
+    @Override
+    public void setMinigamePlayer(PlayerState player) {
+        dependencies.entityFrame().setMinigamePlayer(player);
+    }
+
+    @Override
+    public boolean raftMounted() {
+        return dependencies.entityFrame().raft().mounted();
+    }
+
+    @Override
+    public boolean nearRaft() {
+        return dependencies.entityFrame().raft().nearby();
+    }
+
+    @Override
+    public void resetRaftRide() {
+        dependencies.entityFrame().raft().reset();
     }
 
     @Override

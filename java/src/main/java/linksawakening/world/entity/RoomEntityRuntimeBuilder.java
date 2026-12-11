@@ -24,6 +24,13 @@ public final class RoomEntityRuntimeBuilder {
     // Builder input; validated or resolved to an explicit source by build().
     private final RoomEntitySnapshot initial;
     private boolean indoorRoom;
+    private MinigameRoom minigame;
+
+    public RoomEntityRuntimeBuilder minigame(MinigameRoom value) {
+        minigame = value;
+        return this;
+    }
+
     private Optional<TileGlintPuzzle> tileGlintPuzzle = Optional.empty();
 
     private Optional<EggSongEvent> eggSong = Optional.empty();
@@ -554,7 +561,7 @@ public final class RoomEntityRuntimeBuilder {
         if (this.hasRom()) {
             eggSong.ifPresent(event -> event.install(entityHandlers));
             tileGlintPuzzle.ifPresent(puzzle -> puzzle.install(entityHandlers));
-            EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
+            EntityHandlerFamilies.installRomHandlers(entityHandlers, romData, minigame);
             seashellMansionRewards.ifPresent(playerRewards -> {
                 EntityHandlerFamilies.installSeashellMansion(entityHandlers, romData, playerRewards);
                 EntityHandlerFamilies.installMadBatter(entityHandlers, romData, playerRewards);

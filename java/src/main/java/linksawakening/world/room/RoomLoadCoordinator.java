@@ -20,6 +20,7 @@ import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityRoomLoader;
 import linksawakening.world.entity.LibraryBooks;
+import linksawakening.world.entity.MinigameRoom;
 import linksawakening.world.entity.RomEnemyCombatTables;
 import linksawakening.world.entity.RomRandomByteSource;
 import linksawakening.world.entity.RoomEntityRuntimeBuilder;
@@ -176,6 +177,14 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     @Override
+    public boolean fishingPondActive() {
+        RoomRuntime loaded = rooms.currentOrNull();
+        if (loaded == null) return false;
+        var room = loaded.room();
+        return MinigameRoom.isPond(room.mapCategory(), room.mapId(), room.roomId());
+    }
+
+    @Override
     public boolean heartPiecePickupActive() {
         return rooms.test(room -> room.entities().inspection().heartPiecePickupActive());
     }
@@ -258,6 +267,8 @@ final class RoomLoadCoordinator implements RoomRooms {
         // The controller in the approach room clears wMazeSignpostGoal ($18:6298).
         if (roomId == 0xB4) dependencies.puzzles().nextMazeSign(0);
         musicSelectionIsScroll = scrolling;
+        var raft = dependencies.entityFrame().raft();
+        if (!scrolling) raft.leaveCourse();
         int occupiedSlots = outgoingEntitySlots(scrolling);
         dependencies.location().postIncrementRoomLoadSerial();
         dependencies.location().indoorMapPosition(-1);
@@ -277,6 +288,17 @@ final class RoomLoadCoordinator implements RoomRooms {
                         occupiedSlots);
         dependencies.gpu().loadAnimatedTilesGroup(dependencies.romData(), room.animatedTilesGroup());
         RoomRuntime loaded = this.setActiveRoom(room, null, puzzles, overrides);
+        if (raft.mounted() && room.entities().loadedEntities().stream().noneMatch(e -> e.type() == MinigameRoom.RAFT)) {
+            int slot = loaded.entities()
+                    .enemySpawns()
+                    .spawnPuzzleActor(
+                            MinigameRoom.RAFT,
+                            dependencies.followers().followingLinkX() & 0xFF,
+                            (dependencies.followers().followingLinkY() + 5) & 0xFF,
+                            0);
+            if (slot < 0) raft.leaveCourse();
+            loaded.room().replaceEntities(loaded.entities().inspection().view());
+        }
         dependencies.roomStoryState().updateWitchEnvironment(loaded);
         dependencies.overworldCollision().setRoom(loaded.room().roomObjectsArea());
         dependencies.overworldCollision().setGbcOverlay(loaded.room().gbcOverlay());
@@ -302,6 +324,7 @@ final class RoomLoadCoordinator implements RoomRooms {
 
     RoomRuntime loadIndoor(PreviousPalettes previous, int mapId, int roomId, int mapCategory, int transitionDirection) {
         musicSelectionIsScroll = transitionDirection < 4;
+        dependencies.entityFrame().raft().leaveCourse();
         if (!musicSelectionIsScroll) dependencies.roomState().resetEggMazeProgress();
         if (!musicSelectionIsScroll) dependencies.entityRandomByteSource().clearWorldSeed();
         LiftedEntityState carried = musicSelectionIsScroll && mapId == 6 && mapCategory == Warp.CATEGORY_INDOOR
@@ -446,6 +469,7 @@ final class RoomLoadCoordinator implements RoomRooms {
                 .seashellMansionRewards(dependencies.entityFrame().seashellMansionRewards())
                 .ocarinaLessons(dependencies.entityFrame().ocarinaLessons())
                 .shopPurchases(dependencies.entityFrame().shopPurchases())
+                .minigame(dependencies.entityFrame().minigameFor(active))
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())
                 .enemyCombatTables(dependencies.enemyCombatTables())
                 .chestContentsTable(dependencies.chestContentsTable())

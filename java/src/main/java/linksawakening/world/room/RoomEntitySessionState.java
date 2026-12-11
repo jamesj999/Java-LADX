@@ -4,12 +4,48 @@ import java.util.Optional;
 import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.state.OcarinaLessons;
 import linksawakening.state.PlayerRewards;
+import linksawakening.state.PlayerState;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EnemyProjectileCollision;
+import linksawakening.world.entity.MinigameRoom;
+import linksawakening.world.transition.Warp;
 
 /** Session-level entity output queues, drop registers and per-frame gates; no loaded-room alias. */
 final class RoomEntitySessionState {
+    private PlayerState minigamePlayer;
+    private final MinigameRoom.RaftRide raft = new MinigameRoom.RaftRide();
+
+    void setMinigamePlayer(PlayerState player) {
+        minigamePlayer = player;
+    }
+
+    MinigameRoom.RaftRide raft() {
+        return raft;
+    }
+
+    MinigameRoom minigameFor(ActiveRoom room) {
+        if (minigamePlayer == null) return null;
+        int id = room.roomId();
+        int map = room.mapId();
+        MinigameRoom.Kind kind = null;
+        Warp pondWarp = null;
+        if (room.mapCategory() == Warp.CATEGORY_OVERWORLD) {
+            if (id == 0x81) {
+                kind = MinigameRoom.Kind.FISHERMAN;
+                pondWarp = room.firstWarp();
+            } else if (id == 0x3F || raft.mounted()) {
+                kind = MinigameRoom.Kind.RAPIDS;
+            }
+        } else if (MinigameRoom.isPond(room.mapCategory(), map, id)) {
+            kind = MinigameRoom.Kind.POND;
+            pondWarp = room.firstWarp();
+        } else if (room.mapCategory() == Warp.CATEGORY_INDOOR && map == 0x10 && id == 0xB0) {
+            kind = MinigameRoom.Kind.RAFT_SHOP;
+        }
+        return kind == null ? null : new MinigameRoom(minigamePlayer, raft, kind, pondWarp);
+    }
+
     private Optional<PlayerRewards> seashellMansionRewards = Optional.empty();
 
     void setSeashellMansionRewards(PlayerRewards rewards) {

@@ -213,11 +213,12 @@ final class LinkSwimming {
             index = switch (linkStateMachine.get().roomPhysics().physicsRoomId()) {
                 case 0x3E -> 1;
                 case 0x3D -> 2;
-                case 0x3C, 0x3F -> 3;
+                case 0x3C -> 3;
+                case 0x3F -> 0;
                 default -> -1;
             };
         }
-        if (index < 0) return;
+        if (index < 0 || index > 7) return;
         int x = linkServices.get().linkMotionTables.waterCurrentSpeedX(index);
         int y = linkServices.get().linkMotionTables.waterCurrentSpeedY(index);
         linkMotion.get().position().lastRomSpeedX(x & 255);

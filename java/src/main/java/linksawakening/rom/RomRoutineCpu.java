@@ -70,6 +70,17 @@ public final class RomRoutineCpu {
         pc = address & 0xFFFF;
     }
 
+    private void decimalAdjust() {
+        int correction = flagH || (!flagN && (a & 0x0F) > 9) ? 0x06 : 0;
+        if (flagC || (!flagN && a > 0x99)) {
+            correction |= 0x60;
+            flagC = true;
+        }
+        a = (a + (flagN ? -correction : correction)) & 0xFF;
+        flagZ = a == 0;
+        flagH = false;
+    }
+
     private void rotateAccumulator(boolean left, boolean throughCarry) {
         int outgoing = left ? a >>> 7 : a & 1;
         int incoming = throughCarry ? (flagC ? 1 : 0) : outgoing;
@@ -180,6 +191,7 @@ public final class RomRoutineCpu {
             case 0x24 -> h = inc8(h);
             case 0x25 -> h = dec8(h);
             case 0x26 -> h = next8();
+            case 0x27 -> decimalAdjust();
             case 0x28 -> jr(flagZ);
             case 0x29 -> addHL(getHL());
             case 0x2A -> {

@@ -29,6 +29,11 @@ public final class Wallet {
         return addRupeeBuffer;
     }
 
+    /** Replaces the pending binary credit with the buffer written by a ROM reward. */
+    public void setRupeeCredit(int amount) {
+        addRupeeBuffer = amount & 0xFFFF;
+    }
+
     public int subtractRupeeBuffer() {
         return subtractRupeeBuffer;
     }

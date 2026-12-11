@@ -191,6 +191,12 @@ final class DefaultLinkMotionRole implements LinkMotionRole {
     }
 
     @Override
+    public void configureRaftMotion(boolean mounted, boolean nearby) {
+        linkStateMachine.status().slowWalkingSpeed(mounted ? 1 : 0);
+        linkStateMachine.status().itemUsageContext(mounted || nearby ? 0x80 : 0);
+    }
+
+    @Override
     public int romSlowWalkingSpeed() {
         return linkStateMachine.status().slowWalkingSpeed();
     }

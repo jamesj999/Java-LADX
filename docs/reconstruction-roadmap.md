@@ -239,7 +239,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [trade for the boomerang and recover the offered item](evidence/trading-sequence.md#goriyas-boomerang-exchange). [Shop checks](../java/src/test/java/linksawakening/app/ShopPurchaseRomTest.java)
   and [trading checks](../java/src/test/java/linksawakening/app/TradeSequenceRomTest.java)
   cover these interactions.
-- [Crazy Tracy and Mad Batter](evidence/koholint-side-quests.md) support medicine purchases, lethal-hit revival, and all three powder-triggered ammunition upgrades with saved capacities and room flags.
+- [Crazy Tracy and Mad Batter](evidence/koholint-side-quests.md#crazy-tracy-and-mad-batter) support medicine purchases, lethal-hit revival, and all three powder-triggered ammunition upgrades with saved capacities and room flags.
+- [Fishing Pond](evidence/koholint-side-quests.md#fishing-pond) is playable through the live ROM actor adapter. Controller tests cover paid entry, casting and reeling, both reward sizes, the saved one-time Piece of Heart and return to Mabe Village.
+- [Raft Shop and Rapids Ride](evidence/koholint-side-quests.md#raft-shop) are playable through the live raft handler, ROM current tables and existing floating pickups. Controller tests cover payment, boarding, room scrolls through `$4E`, a Feather pickup and dock dismount. The side-quest evidence records the tested route and presentation limits.
 - The fresh-file Java replay continues from the Sea Lily’s Bell through Marin’s
   recruitment and the walrus to Yarna Desert.
   [Escort checkpoints](evidence/marin-walrus.md#fresh-java-escort-and-desert-entry)
