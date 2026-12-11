@@ -82,9 +82,8 @@ final class EquipmentWiring {
                                                 inputs.link().position().romEntityY(),
                                                 inputs.link().animation().romEntityZ(),
                                                 romDirection);
-                                if (spawned) {
-                                    inputs.link().equipment().startRomItemAttackStep();
-                                }
+                                // UseSword clears the attack-step countdown even when allocation fails.
+                                inputs.link().equipment().clearRomAttackStepAnimationCountdown();
                                 return spawned;
                             }
                         }));

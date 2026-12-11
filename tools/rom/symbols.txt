@@ -1084,3 +1084,20 @@ label_003_71C0
 
 # Fairy Queen sprite rectangle (two consecutive variants)
 Data_020_69E0
+
+# Seashell Mansion room and entity display tables
+IndoorsBE9Entities
+Data_019_7193
+Unknown070SpriteVariants
+Unknown071SpriteVariants
+Data_019_7418
+Unknown072SpriteVariants
+Data_019_75A0
+Data_019_7620
+Unknown073SpriteVariants
+Data_019_78CC
+Data_019_78DC
+Data_019_78FE
+Data_019_7843
+Data_019_784B
+SeashellMansionEntityHandler

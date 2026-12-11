@@ -86,6 +86,9 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   Live trajectories, damage and pictures still differ. Earlier
   [fixed-pose and injected-handler comparisons](evidence/slime-eye-half-motion.md)
   remain scoped to those encounters.
+- The [Seashell Mansion](evidence/seashell-mansion.md) awards bonus shells at exact counts of
+  five and ten and reveals the Level-2 Sword at twenty or more. ROM-backed tests cover
+  room flags, the SRAM upgrade, sword damage tiers and the full-health beam.
 - The fresh-file Java replay carries the Angler Key from Yarna Desert to
   the waterfall in overworld `$2B`, then crosses the drained cliff from `$1B`
   and enters Angler’s Tunnel. A staged Java test also verifies the cliff and

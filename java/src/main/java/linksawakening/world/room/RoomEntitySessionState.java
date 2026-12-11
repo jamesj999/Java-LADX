@@ -3,12 +3,23 @@ package linksawakening.world.room;
 import java.util.Optional;
 import linksawakening.gameplay.GameplaySoundSink;
 import linksawakening.state.OcarinaLessons;
+import linksawakening.state.PlayerRewards;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EnemyProjectileCollision;
 
 /** Session-level entity output queues, drop registers and per-frame gates; no loaded-room alias. */
 final class RoomEntitySessionState {
+    private Optional<PlayerRewards> seashellMansionRewards = Optional.empty();
+
+    void setSeashellMansionRewards(PlayerRewards rewards) {
+        seashellMansionRewards = Optional.of(rewards);
+    }
+
+    Optional<PlayerRewards> seashellMansionRewards() {
+        return seashellMansionRewards;
+    }
+
     private Optional<ShopPurchases> shopPurchases = Optional.empty();
 
     private Optional<OcarinaLessons> ocarinaLessons = Optional.empty();

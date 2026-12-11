@@ -265,6 +265,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_MAGIC_ROD_FIREBALL = 0x04;
     public static final int ENTITY_MAGIC_POWDER_SPRINKLE = 0x08;
     public static final int ENTITY_MUSICAL_NOTE = 0xC9;
+    public static final int ENTITY_SEASHELL_MANSION = 0xCF;
     public static final int ENTITY_SWORD_BEAM = 0xDF;
     public static final int ENTITY_BOMB = 0x02;
     public static final int ENTITY_SWORD_SHIELD_PICKUP = 0x31;

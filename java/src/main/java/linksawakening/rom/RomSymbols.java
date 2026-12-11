@@ -871,4 +871,19 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress OpenDialogInTable2 = new RomAddress(0x00, 0x237C);
     public static final RomAddress label_003_71C0 = new RomAddress(0x03, 0x71C0);
     public static final RomAddress Data_020_69E0 = new RomAddress(0x20, 0x69E0);
+    public static final RomAddress IndoorsBE9Entities = new RomAddress(0x16, 0x512F);
+    public static final RomAddress Data_019_7193 = new RomAddress(0x19, 0x7193);
+    public static final RomAddress Unknown070SpriteVariants = new RomAddress(0x19, 0x73A9);
+    public static final RomAddress Unknown071SpriteVariants = new RomAddress(0x19, 0x73AD);
+    public static final RomAddress Data_019_7418 = new RomAddress(0x19, 0x7418);
+    public static final RomAddress Unknown072SpriteVariants = new RomAddress(0x19, 0x756B);
+    public static final RomAddress Data_019_75A0 = new RomAddress(0x19, 0x75A0);
+    public static final RomAddress Data_019_7620 = new RomAddress(0x19, 0x7620);
+    public static final RomAddress Unknown073SpriteVariants = new RomAddress(0x19, 0x7879);
+    public static final RomAddress Data_019_78CC = new RomAddress(0x19, 0x78CC);
+    public static final RomAddress Data_019_78DC = new RomAddress(0x19, 0x78DC);
+    public static final RomAddress Data_019_78FE = new RomAddress(0x19, 0x78FE);
+    public static final RomAddress Data_019_7843 = new RomAddress(0x19, 0x7843);
+    public static final RomAddress Data_019_784B = new RomAddress(0x19, 0x784B);
+    public static final RomAddress SeashellMansionEntityHandler = new RomAddress(0x19, 0x71BC);
 }

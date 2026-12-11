@@ -64,6 +64,7 @@ final class RoomFollowerSynchronizer {
                 .tileGlintPuzzle(loaded.contents().puzzles().tileGlints())
                 .indoorRoom(loaded.room().mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
+                .seashellMansionRewards(dependencies.dropState().seashellMansionRewards())
                 .ocarinaLessons(dependencies.dropState().ocarinaLessons())
                 .shopPurchases(dependencies.dropState().shopPurchases())
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())

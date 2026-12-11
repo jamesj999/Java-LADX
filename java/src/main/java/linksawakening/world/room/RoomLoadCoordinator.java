@@ -443,6 +443,7 @@ final class RoomLoadCoordinator implements RoomRooms {
                 .tileGlintPuzzle(puzzles.tileGlints())
                 .indoorRoom(active.mapCategory() != Warp.CATEGORY_OVERWORLD)
                 .randomByteSupplier(dependencies.entityRandomByteSource())
+                .seashellMansionRewards(dependencies.entityFrame().seashellMansionRewards())
                 .ocarinaLessons(dependencies.entityFrame().ocarinaLessons())
                 .shopPurchases(dependencies.entityFrame().shopPurchases())
                 .spriteHandlers(dependencies.entitySpriteHandlerCatalog())

@@ -93,10 +93,12 @@ public final class RoomBoundaryController {
             RoomBoundaryDecision sideViewDecision = sideViewVerticalDecision(state, state.hasWarps());
             if (sideViewDecision != null) return sideViewDecision;
         }
-        // $02:6D21 uses the room warp on either horizontal edge of these underwater rooms.
+        // $02:6D21–6D2D use the room warp on either horizontal edge.
         if (sideScrolling
                 && state.hasWarps()
-                && (state.roomId() == 0xFD || state.roomId() == 0xF5)
+                && (state.roomId() == 0xFD
+                        || state.roomId() == 0xF5
+                        || (state.mapId() == 0x10 && state.roomId() == 0xE9))
                 && (x < SCROLL_LEFT || x >= SCROLL_RIGHT)) {
             return new RoomBoundaryDecision(
                     RoomBoundaryDecision.Type.SIDE_SCROLL_HORIZONTAL_WARP, ScrollController.NONE, 0, 0);

@@ -21,6 +21,7 @@ import linksawakening.world.entity.event.LinkFacingRequest;
 import linksawakening.world.entity.event.LinkFallenPoseRequest;
 import linksawakening.world.entity.event.LinkHeldItemPoseRequest;
 import linksawakening.world.entity.event.LinkMotionBlockRequest;
+import linksawakening.world.entity.event.LinkSwordFinalPoseRequest;
 import linksawakening.world.entity.event.MamuStageCue;
 import linksawakening.world.entity.event.RoomObjectChange;
 import linksawakening.world.entity.event.RoomStatusPersistenceRequest;
@@ -278,6 +279,10 @@ public final class EntityFrameExecution {
 
     public void emit(LinkMotionBlockRequest event) {
         events.linkMotionBlock(event);
+    }
+
+    public void emit(LinkSwordFinalPoseRequest event) {
+        events.linkSwordFinalPose(event);
     }
 
     public void emit(FacadeFloor event) {

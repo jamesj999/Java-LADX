@@ -60,6 +60,21 @@ public final class PlayerRewards {
         }
     }
 
+    public int seashellCount() {
+        return progression.seashells();
+    }
+
+    public boolean hasLevelTwoSword() {
+        return equipmentLevels.swordLevel() >= 2;
+    }
+
+    /** Seashell Mansion's sword award (19:76F5–7703). */
+    public void applyMansionSwordReward() {
+        equipmentLevels.setSwordLevel(2);
+        vitals.requestFullHeal();
+        progression.setSeashells(0);
+    }
+
     public void applyBeachSwordReward() {
         inventory.giveInventoryItem(InventoryItem.SWORD.romValue());
         equipmentLevels.setSwordLevel(1);

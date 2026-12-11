@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import linksawakening.rom.Rom;
 import linksawakening.state.OcarinaLessons;
+import linksawakening.state.PlayerRewards;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.AnglerFishController;
 import linksawakening.world.entity.BlainoController;
@@ -167,6 +168,10 @@ public final class EntityHandlerFamilies {
         MamuHandler.install(registry, rom, lesson);
         MarinBalladHandler.install(registry, rom, lesson);
         ManboHandler.install(registry, rom, lesson);
+    }
+
+    public static void installSeashellMansion(EntityHandlerRegistry registry, Rom rom, PlayerRewards rewards) {
+        SeashellMansionHandler.install(registry, rom, rewards);
     }
 
     public static void installShop(EntityHandlerRegistry registry, Rom rom, ShopPurchases purchases) {

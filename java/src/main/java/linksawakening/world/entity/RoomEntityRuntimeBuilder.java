@@ -11,6 +11,7 @@ import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
 import linksawakening.state.OcarinaLessons;
+import linksawakening.state.PlayerRewards;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.handler.EntityHandlerFamilies;
 import linksawakening.world.entity.motion.WarpMotion;
@@ -52,6 +53,13 @@ public final class RoomEntityRuntimeBuilder {
     private boolean chestContentsTableSupplied;
     private boolean romTablesSupplied;
     private boolean romDataSupplied;
+
+    private Optional<PlayerRewards> seashellMansionRewards = Optional.empty();
+
+    public RoomEntityRuntimeBuilder seashellMansionRewards(Optional<PlayerRewards> rewards) {
+        seashellMansionRewards = Objects.requireNonNull(rewards);
+        return this;
+    }
 
     private Optional<ShopPurchases> shopPurchases = Optional.empty();
 
@@ -547,6 +555,8 @@ public final class RoomEntityRuntimeBuilder {
             eggSong.ifPresent(event -> event.install(entityHandlers));
             tileGlintPuzzle.ifPresent(puzzle -> puzzle.install(entityHandlers));
             EntityHandlerFamilies.installRomHandlers(entityHandlers, romData);
+            seashellMansionRewards.ifPresent(playerRewards ->
+                    EntityHandlerFamilies.installSeashellMansion(entityHandlers, romData, playerRewards));
             ocarinaLessons.ifPresent(
                     lesson -> EntityHandlerFamilies.installOcarinaTeachers(entityHandlers, romData, lesson));
             shopPurchases.ifPresent(purchases -> EntityHandlerFamilies.installShop(entityHandlers, romData, purchases));

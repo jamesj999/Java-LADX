@@ -78,6 +78,26 @@ final class SwordBeamRuntimeTest {
     }
 
     @Test
+    void beamDamagesGibdoAtTheFixedLevelTwoTierAndIsConsumed() throws IOException {
+        byte[] bytes = loadRom();
+        var rom = TestRoms.partial(bytes);
+        var damage = new RomEnemyCombatTables(EntityRomTestData.view(bytes));
+        int type = EntityRomConstants.ENTITY_GIBDO;
+        var runtime = gibdoRuntime(rom, damage);
+        int slot = runtime.spawns().spawnSwordBeam(0x40, 0x40, 0, 0);
+        int initialHealth = runtime.enemies().enemyHealth(0);
+        int expectedDamage = damage.resolveAttackDamage(type, 1).numericDamage();
+        assertTrue(expectedDamage > 0);
+
+        for (int frame = 0; frame < 12 && runtime.inspection().activeProjectileCount() != 0; frame++) {
+            tick(runtime, frame, 0x40, 0x40, 0);
+        }
+
+        assertEquals(initialHealth - expectedDamage, runtime.enemies().enemyHealth(0));
+        assertFalse(runtime.inspection().snapshot().slots().get(slot).loaded());
+    }
+
+    @Test
     void swordBeamStopsOnTheCommonObjectIntersection() throws IOException {
         RoomEntityRuntime runtime = runtime();
         int slot = runtime.spawns().spawnSwordBeam(0x40, 0x40, 0, 0);
@@ -141,6 +161,36 @@ final class SwordBeamRuntimeTest {
         tick(runtime, 3, 0x40, 0x50, 0);
         assertFalse(runtime.inspection().snapshot().slots().get(slot).loaded());
         assertTrue(runtime.enemies().transientVfxRequests().isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, false, false, 0", "2, false, false, 1", "2, true, false, 2", "2, true, true, 2"})
+    void nativeMeleeUsesRomSwordDamage(int level, boolean redMail, boolean pieceOfPower, int tier) throws IOException {
+        byte[] bytes = loadRom();
+        var damage = new RomEnemyCombatTables(EntityRomTestData.view(bytes));
+        var runtime = gibdoRuntime(TestRoms.partial(bytes), damage);
+        int initialHealth = runtime.enemies().enemyHealth(0);
+        int expectedDamage = damage.resolveAttackDamage(EntityRomConstants.ENTITY_GIBDO, tier)
+                .numericDamage();
+        var attack = new EnemyAttackContext(level, redMail, pieceOfPower, false, false);
+        var events = runtime.combat()
+                .resolveCombat(new EnemyCombatFrame(0, 0x40, 0x40, false, 0, true, true, 0x58, 1, 0x48, 1, attack));
+
+        assertEquals(expectedDamage, events.getFirst().enemyDamage());
+        assertEquals(initialHealth - expectedDamage, runtime.enemies().enemyHealth(0));
+    }
+
+    private static RoomEntityRuntime gibdoRuntime(Rom rom, RomEnemyCombatTables damage) {
+        var catalog = new EntitySpriteHandlerCatalog(rom);
+        int type = EntityRomConstants.ENTITY_GIBDO;
+        var sprite = catalog.forEntityType(type, EntityRoomLoader.RoomTable.INDOORS_B);
+        var slots = new ArrayList<>(emptySnapshot().slots());
+        slots.set(0, new RoomEntity(0, 0, type, 0x50, 0x40, EntityStatus.ACTIVE, sprite, 0, 0, 0, 0, -1, false));
+        return new RoomEntityRuntimeBuilder(new RoomEntitySnapshot(slots))
+                .spriteHandlers(catalog)
+                .enemyCombatTables(damage)
+                .randomByteSupplier(() -> 0)
+                .build();
     }
 
     private static RoomEntityRuntime runtime() throws IOException {

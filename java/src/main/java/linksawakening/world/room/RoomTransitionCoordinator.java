@@ -332,8 +332,13 @@ public final class RoomTransitionCoordinator {
             return true;
         }
         if (boundary.type() == RoomBoundaryDecision.Type.SIDE_SCROLL_HORIZONTAL_WARP) {
-            // ApplyMapFadeOutTransition ($00:0C83) fades the music silently at the water exit.
-            transitionController.startDoorFade(true, () -> applyWarp(room.firstWarp(), link));
+            if (room.mapId() == 0x10 && room.roomId() == 0xE9) {
+                // The Mansion uses ApplyMapFadeOutTransitionWithNoise ($02:6D2D).
+                startEntranceWarp(room.firstWarp(), link, true);
+            } else {
+                // ApplyMapFadeOutTransition ($00:0C83) fades the music silently at the water exit.
+                transitionController.startDoorFade(true, () -> applyWarp(room.firstWarp(), link));
+            }
             return true;
         }
         if (boundary.type() == RoomBoundaryDecision.Type.SIDE_SCROLL_VERTICAL_WARP && room.hasWarps()) {
