@@ -16,6 +16,7 @@ from pyboy import PyBoy
 
 args = argparse.ArgumentParser()
 args.add_argument("--route", type=Path, default=ROOT / "tools/opening/house-route.tsv")
+args.add_argument("--rom", type=Path, default=ROOT / "java/src/main/resources/rom/azle.gbc")
 args.add_argument(
     "--body-trace-from",
     type=int,
@@ -46,7 +47,7 @@ OUT = args.output
 OUT.joinpath("original").mkdir(parents=True, exist_ok=True)
 OUT.joinpath("emulator.json").unlink(missing_ok=True)
 p = PyBoy(
-    str(ROOT / "java/src/main/resources/rom/azle.gbc"),
+    str(args.rom),
     window="null",
     sound_emulated=False,
     cgb=True,
@@ -194,6 +195,7 @@ if args.body_trace_from is not None:
     for bank, address in (
         (0, 0x022F),
         (0, 0x024D),
+        (1, 0x4513),  # WorldLoad6 increments the subtype to interactive.
         (0, 0x1B58),
         (0, 0x1C51),
         (0x20, 0x54F5),

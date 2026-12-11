@@ -316,13 +316,21 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   each channel. Wave RAM is restored on the next eligible music event.
   Broader register and PCM parity remain open.
   [Channel handoff and envelope evidence](intro-audio-validation.md#milestone-42-shared-channel-handoff-and-cgb-envelope-writes)
+- Milestone 5.2 measured four ROM graphics requests each for the house exit,
+  forest cave entry and Tail Cave entry. PyBoy 2.8.1 showed 15, 17 and 16
+  display ticks with the counter held, respectively. The candidate Java
+  clock matched those aligned deltas and audio continued through the holds.
+  The change was withdrawn after 43 extended replay failures and three
+  default regressions. The Rolling Bones fresh-game route still fails in
+  room `$52` and remains in `knownGapTest`.
+  [Load-frame measurements and regression results](evidence/frame-counter-load.md)
 
 ## Pending
 
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, complete reward/presentation comparisons, audio
-  parity gaps, and the documented `known-gap` `hFrameCounter` load-frame pause
-  (`knownGapTest`).
+  parity gaps, and integration of the measured `hFrameCounter` load-frame
+  pause with the controller replays.
 - Dynamic ROM OAM allocation; see [rendering](RENDERING.md).
 
 ## How verification works

@@ -273,7 +273,9 @@ The Java room-load phase counts its own transition updates, while a single
 ROM graphics request can span multiple emulator screen observations. The
 measured screen stalls therefore do not specify which Java updates should
 hold the clock. Pausing it for every transition would also alter the observed
-ordinary scroll timing. No global clock correction was applied.
+ordinary scroll timing. Milestone 5.2 later measured three full warp loads
+and tested an aligned Java clock schedule.
+[Load-frame measurements and regression results](frame-counter-load.md)
 
 To repeat the ROM measurement, run the opening capture with
 `--body-trace-from 113` on the rescue route prefix through checkpoint 118.
