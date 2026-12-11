@@ -2,9 +2,11 @@ package linksawakening.entity;
 
 import java.util.Objects;
 import linksawakening.equipment.EquipmentItem;
+import linksawakening.rom.RomBank;
 import linksawakening.state.Direction;
 import linksawakening.state.InventoryItem;
 import linksawakening.state.LinkMotionState;
+import linksawakening.state.Tunic;
 
 /** Pose selection and scripted presentation for ROM UpdateLinkAnimation ($02:47BC). */
 final class LinkAnimator {
@@ -154,6 +156,32 @@ final class LinkAnimator {
         linkAnimationState.get().direction = Direction.DOWN;
         linkItemState.get().romAttackStepAnimationCountdown = 0;
         linkAnimationState.get().movingThisFrame = false;
+    }
+
+    /** Recolors palette entry 2 once every four frames as in TunicFairyState6. */
+    void showTunicTransformation(Tunic choice, int step) {
+        var services = linkServices.get();
+        int[] palette = services.tunicPalette.forTunic(
+                services.playerState.equipmentLevels().tunicType());
+        int color = palette[2];
+        int red = toRgb555Component(color >>> 16);
+        int green = toRgb555Component(color >>> 8);
+        int blue = toRgb555Component(color);
+        if (choice == Tunic.RED) {
+            red = Math.min(31, red + step);
+            green = Math.max(1, green - step);
+            blue = Math.max(5, blue - step);
+        } else {
+            red = Math.max(3, red - step);
+            green += Integer.signum(16 - green) * Math.min(step, Math.abs(16 - green));
+            blue = Math.min(31, blue + step);
+        }
+        palette[2] = RomBank.decodeRgb555(red | (green << 5) | (blue << 10));
+        linkAnimationState.get().tunicTransformationPalette = palette;
+    }
+
+    private static int toRgb555Component(int decoded) {
+        return ((decoded & 0xFF) * 31 + 127) / 255;
     }
 
     /** HandleGotItemB's power-up pose, distinct from lifting a physical object. */

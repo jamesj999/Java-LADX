@@ -6,6 +6,7 @@ import linksawakening.app.gameplay.ActiveLinkPhase;
 import linksawakening.app.gameplay.AnimatedTilesPhase;
 import linksawakening.app.gameplay.CombatPhase;
 import linksawakening.app.gameplay.DialogStoryPhase;
+import linksawakening.app.gameplay.FairyQueen;
 import linksawakening.app.gameplay.FrameInputCache;
 import linksawakening.app.gameplay.GameplayControl;
 import linksawakening.app.gameplay.GameplaySimulation;
@@ -137,7 +138,20 @@ final class GameplayWiring {
                 s.world().roomTransitionCoordinator(),
                 s.player().link(),
                 state.sounds());
+        var fairyQueen = new FairyQueen(
+                s.world().roomSession(),
+                s.player().link(),
+                s.player().playerState(),
+                new FairyQueen.DialogSource(s.ui().dialogController(), s.ui().dialogTextLoader()),
+                () -> s.input().inputState().wasPressed(s.input().inputConfig().aKey()),
+                event -> state.sounds().sink().play(event),
+                s.world().roomTransitionCoordinator(),
+                () -> {
+                    var sword = s.player().equipmentController().activeSword();
+                    if (sword != null) sword.cancelAttack();
+                });
         var dialogStory = new DialogStoryPhase(new DialogStoryPhase.Inputs()
+                .fairyQueen(fairyQueen)
                 .debugNoClip(state.debug())
                 .dialogController(s.ui().dialogController())
                 .dialogSounds(control.dialogSounds())

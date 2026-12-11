@@ -19,6 +19,7 @@ import linksawakening.world.transition.TransitionController;
 
 /** Advances dialog and opening-story gates before player motion. Retained for one simulation. */
 public final class DialogStoryPhase {
+    private final FairyQueen fairyQueen;
     private final DebugState debugState;
     private final DialogController dialogController;
     private final DialogSoundRouting dialogSounds;
@@ -32,6 +33,7 @@ public final class DialogStoryPhase {
     private final TransitionController transitionController;
 
     public DialogStoryPhase(Inputs inputs) {
+        this.fairyQueen = inputs.fairyQueen;
         this.debugState = Objects.requireNonNull(inputs.debugNoClip);
         this.dialogController = Objects.requireNonNull(inputs.dialogController);
         this.dialogSounds = Objects.requireNonNull(inputs.dialogSounds);
@@ -76,6 +78,14 @@ public final class DialogStoryPhase {
             this.dialogController.tick();
             this.dialogSounds.route();
         }
+        if (fairyQueen != null
+                && fairyQueen.tick(inventoryMenu.isFullyClosed()
+                        && !scrollController.isActive()
+                        && !transitionController.isInputBlocked()
+                        && playerLink.airborne().romMotionState() == 0)) {
+            completeGameplayFrame(dialogController);
+            return false;
+        }
         this.story.updateNewGameMarinPresentation();
         if (this.story.tickNewGameWakeUp()) {
             completeGameplayFrame(this.dialogController);
@@ -91,6 +101,13 @@ public final class DialogStoryPhase {
 
     /** Named construction inputs, consumed once by the phase constructor. */
     public static final class Inputs {
+        private FairyQueen fairyQueen;
+
+        public Inputs fairyQueen(FairyQueen value) {
+            this.fairyQueen = value;
+            return this;
+        }
+
         private DebugState debugNoClip;
         private DialogController dialogController;
         private DialogSoundRouting dialogSounds;

@@ -870,4 +870,5 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress func_036_6D4D = new RomAddress(0x36, 0x6D4D);
     public static final RomAddress OpenDialogInTable2 = new RomAddress(0x00, 0x237C);
     public static final RomAddress label_003_71C0 = new RomAddress(0x03, 0x71C0);
+    public static final RomAddress Data_020_69E0 = new RomAddress(0x20, 0x69E0);
 }

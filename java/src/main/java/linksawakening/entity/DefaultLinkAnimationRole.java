@@ -1,5 +1,7 @@
 package linksawakening.entity;
 
+import linksawakening.state.Tunic;
+
 /** Delegates animation operations to state owners used by ROM {@code UpdateLinkAnimation}. */
 final class DefaultLinkAnimationRole implements LinkAnimationRole {
     private final LinkAnimationState linkAnimationState;
@@ -133,6 +135,16 @@ final class DefaultLinkAnimationRole implements LinkAnimationRole {
     @Override
     public void showHeldItemPose() {
         linkAnimator.showHeldItemPose();
+    }
+
+    @Override
+    public void showTunicTransformation(Tunic choice, int step) {
+        linkAnimator.showTunicTransformation(choice, step);
+    }
+
+    @Override
+    public void clearTunicTransformationPalette() {
+        linkAnimationState.tunicTransformationPalette = null;
     }
 
     @Override

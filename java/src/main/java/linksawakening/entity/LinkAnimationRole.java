@@ -1,5 +1,7 @@
 package linksawakening.entity;
 
+import linksawakening.state.Tunic;
+
 /** Animation operations from LinkMotionDefault and its related ROM routines. */
 public interface LinkAnimationRole {
     boolean isTarinShieldPresentationVisible();
@@ -51,6 +53,10 @@ public interface LinkAnimationRole {
     void clearDialogGotItem();
 
     void showHeldItemPose();
+
+    void showTunicTransformation(Tunic choice, int step);
+
+    void clearTunicTransformationPalette();
 
     void showPowerUpPickupPose();
 

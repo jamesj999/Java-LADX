@@ -262,6 +262,11 @@ public final class RoomTransitionCoordinator {
         transitionController.startDoorFade(fadeMusic, () -> applyWarp(target, link));
     }
 
+    /** TunicFairyStateB uses the chamber's first warp and a map fade without stairs SFX. */
+    public void startFairyQueenExit(Warp exit, Link link) {
+        transitionController.startFadeOut(() -> applyWarp(exit, link));
+    }
+
     private void applyWarp(Warp warp, Link link) {
         boundaryOperations.applyWarp(warp, link);
     }

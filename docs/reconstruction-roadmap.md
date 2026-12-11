@@ -274,8 +274,11 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Turtle Rock and Thunder Drum exit](evidence/catfish-maw-route.md#funded-turtle-rock-to-the-thunder-drum-exit)
   [Coral Triangle and Egg entry](evidence/catfish-maw-route.md#coral-triangle-and-the-wind-fishs-egg)
   [Final Nightmare and THE END](evidence/catfish-maw-route.md#final-nightmare-and-the-end)
-- The Color Dungeon opening is verified through the cemetery tombstone puzzle.
-  [Color Dungeon entrance evidence](evidence/color-dungeon-entrance.md#color-dungeon-cemetery-entrance)
+- The Color Dungeon is verified from the cemetery tombstone puzzle through
+  the guardian quiz, key and chest puzzles, three boss encounters and the
+  Fairy Queen exit. Java verifies both tunics, switching and Red Mail save
+  persistence. PyBoy confirms the reward writes and cemetery warp.
+  [Color Dungeon entrance and interior evidence](evidence/color-dungeon-entrance.md)
 - [Scroll landing and grass movement](evidence/overworld-scroll-entry.md) have
   controlled source evidence for preserved entry coordinates/fractions and
   world-frame slowdown timing. The [grass overlay](evidence/link-grass-overlay.md)
@@ -296,8 +299,6 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   A Continue in `$0A` can therefore scroll to a stale neighbor (for example
   `$0A:$F9 → $0A:$F6` in the published Eagle’s Tower prefix). Fixing this also
   requires updating that prefix segment alongside the warp loader.
-- Color Dungeon interior and Fairy Queen tunic rewards remain pending after the
-  opened cemetery entrance.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, complete reward/presentation comparisons, audio
   parity gaps, and the documented `known-gap` `hFrameCounter` load-frame pause

@@ -52,6 +52,8 @@ public interface RoomRooms {
     /** -1 outside an active shop, 0 for empty hands, or the one-based merchandise type. */
     boolean scriptedInteractionLocked();
 
+    void setScriptedInteractionLocked(boolean locked);
+
     int shopItemInHand();
 
     LiftedEntityState liftedEntityState();

@@ -59,19 +59,23 @@ final class ColorShellTypeHandler {
         var frameInput = state.inputs();
 
         if (slotState.status() == EntityStatus.ACTIVE && !slotState.wasInitializing()) {
-            ColorShellMotion.Update shellUpdate = state.motion(ColorShellMotion.class, ColorShellMotion::new)
-                    .advance(new ColorShellFrame(
-                            slotState.entity(),
-                            frameInput.frame(),
-                            frameInput.linkEntityX(),
-                            frameInput.linkEntityY(),
-                            frameInput.randomByteSupplier(),
-                            frameInput.backgroundCollision(),
-                            state.slot().ignoreHits(slotState.entity().slot()),
-                            state.roomInspection().colorShellWorld(),
-                            state.entities()));
+            var motion = state.motion(ColorShellMotion.class, ColorShellMotion::new);
+            ColorShellMotion.Update shellUpdate = motion.advance(new ColorShellFrame(
+                    slotState.entity(),
+                    frameInput.frame(),
+                    frameInput.linkEntityX(),
+                    frameInput.linkEntityY(),
+                    frameInput.randomByteSupplier(),
+                    frameInput.backgroundCollision(),
+                    state.slot().ignoreHits(slotState.entity().slot()),
+                    state.roomInspection().colorShellWorld(),
+                    state.entities()));
             slotState.updated(shellUpdate.entity());
-            state.slot().setIgnoreHits(slotState.entity().slot(), shellUpdate.nextIgnoreHitsCountdown());
+            int slot = slotState.entity().slot();
+            state.slot().setIgnoreHits(slot, shellUpdate.nextIgnoreHitsCountdown());
+            // Bank $36 sets flags on the live entity, including no damage and no projectile hits
+            // after seating a shell. Keep the ROM-authored shadow and collision radius.
+            state.slot().setPhysicsFlags(slot, (state.slot().physicsFlags(slot) & 0x1F) | motion.physicsFlags(slot));
             if (shellUpdate.unloadRequested()) {
                 state.lifecycle().requestPersistentClearMask(persistentClearMask(slotState.entity()));
                 state.lifecycle()

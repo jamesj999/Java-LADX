@@ -134,6 +134,11 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     @Override
+    public void setScriptedInteractionLocked(boolean locked) {
+        rooms.update(locked, (room, value) -> room.entities().configuration().setScriptedInteractionLocked(value));
+    }
+
+    @Override
     public boolean scriptedInteractionLocked() {
         return rooms.test(room -> room.entities().inspection().scriptedInteractionLocked());
     }

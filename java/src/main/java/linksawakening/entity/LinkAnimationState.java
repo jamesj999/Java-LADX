@@ -15,6 +15,7 @@ import linksawakening.state.Direction;
 
 /** Link animation state state and operations used by ROM {@code UpdateLinkAnimation}. */
 final class LinkAnimationState {
+    int[] tunicTransformationPalette;
     private final LinkComponentRef<LinkAirborne> linkAirborne;
     private final LinkComponentRef<LinkMotion> linkMotion;
 

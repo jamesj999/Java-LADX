@@ -28,6 +28,20 @@ final class LinkSpriteComposer {
         this.linkStateMachine = linkStateMachine;
     }
 
+    private int[] linkPalette() {
+        int[] transformation = linkAnimationState.get().tunicTransformationPalette;
+        if (transformation != null) return transformation;
+        return (linkServices.get().playerState.vitals().invincibilityCounter() & 0x04) != 0
+                // DrawLinkSprite's GBC path selects object palette 4 from bit 2
+                // of wInvincibilityCounter while Link is flashing.
+                ? linkServices.get().tunicPalette.objectPaletteView(4)
+                : linkServices
+                        .get()
+                        .tunicPalette
+                        .tunicView(
+                                linkServices.get().playerState.equipmentLevels().tunicType());
+    }
+
     static void drawTile(
             byte[] buffer, Tile tile, int screenX, int screenY, boolean flipX, boolean flipY, int[] palette) {
         for (int ty = 0; ty < 8; ty++) {
@@ -66,16 +80,7 @@ final class LinkSpriteComposer {
         int originX = linkMotion.get().position().pixelX() + offsetX;
         int renderY = bodyY;
         int originY = renderY + offsetY;
-        int[] palette = (linkServices.get().playerState.vitals().invincibilityCounter() & 0x04) != 0
-                // DrawLinkSprite's GBC path selects object palette 4 from bit 2
-                // of wInvincibilityCounter while Link is flashing.
-                ? linkServices.get().tunicPalette.objectPaletteView(4)
-                : linkServices
-                        .get()
-                        .tunicPalette
-                        .tunicView(
-                                linkServices.get().playerState.equipmentLevels().tunicType());
-
+        int[] palette = linkPalette();
         if (linkStateMachine.get().door().revolvingDoorPaletteVariant() >= 0
                 && linkStateMachine.get().door().revolvingDoorFrame() < 0x38) {
             palette = linkServices
@@ -123,16 +128,7 @@ final class LinkSpriteComposer {
         int originX = linkMotion.get().position().pixelX() + offsetX;
         int renderY = bodyY;
         int originY = renderY + offsetY;
-        int[] palette = (linkServices.get().playerState.vitals().invincibilityCounter() & 0x04) != 0
-                // DrawLinkSprite's GBC path selects object palette 4 from bit 2
-                // of wInvincibilityCounter while Link is flashing.
-                ? linkServices.get().tunicPalette.objectPaletteView(4)
-                : linkServices
-                        .get()
-                        .tunicPalette
-                        .tunicView(
-                                linkServices.get().playerState.equipmentLevels().tunicType());
-
+        int[] palette = linkPalette();
         if (linkStateMachine.get().door().revolvingDoorPaletteVariant() >= 0
                 && linkStateMachine.get().door().revolvingDoorFrame() < 0x38) {
             palette = linkServices

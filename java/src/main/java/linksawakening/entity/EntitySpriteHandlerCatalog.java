@@ -20,6 +20,7 @@ public final class EntitySpriteHandlerCatalog {
     static final int ENTITY_BUTTERFLY = 0x6E;
     static final int ENTITY_HOOKSHOT_CHAIN = 0x03;
     static final int ENTITY_CRYSTAL_SWITCH = 0x66;
+    public static final int ENTITY_BIG_FAIRY = 0x84;
     public static final int ENTITY_THWOMP = 0xD8;
     public static final int ENTITY_DODONGO_SNAKE = 0x60;
     public static final int ENTITY_BOULDERS = 0x45;

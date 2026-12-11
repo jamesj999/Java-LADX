@@ -5,6 +5,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ARMOS_KNIG
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ARMOS_STATUE;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_ARROW;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BEETLE_SPAWNER;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BIG_FAIRY;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BLOOPER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOMB;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BOMBER;
@@ -1499,6 +1500,10 @@ final class EntitySpriteRegistrationData {
 
     private static EntitySpriteRecipe select(int entityType, EntityRoomLoader.RoomTable roomTable, int mapId) {
 
+        if (entityType == ENTITY_BIG_FAIRY && roomTable == EntityRoomLoader.RoomTable.COLOR_DUNGEON) {
+            var sprites = RomSymbols.Data_020_69E0;
+            return EntitySpriteRecipe.rectangle(entityType, sprites.bank(), sprites.address(), 2, 6, 0);
+        }
         EntitySpriteRecipe result;
         result = contextualObjectLookupFloatingItem(entityType, roomTable, mapId);
         if (result.matched()) return result;

@@ -752,11 +752,31 @@ final class EntitySlotPipeline {
                         state.physicsTables().readGroundInteractionSideScrolling(),
                         frameInput.romLinkDirection(),
                         frameInput.frame());
+        if (isDungeonColorShell(state, thrown) && thrown.z() == 0) {
+            var ground = state.physicsTables()
+                    .readGroundInteraction()
+                    .apply(
+                            thrown,
+                            frameInput.frame(),
+                            state.physicsTables().readEntityGroundStatus(thrown.slot()),
+                            0,
+                            false);
+            if (ground.pitTransition() != null) {
+                // EntityFallHandler ($03:4CCD) snaps the shell to its socket quadrant.
+                state.slots().replace(slotState.index(), withStatus(thrown, EntityStatus.FALLING));
+                return false;
+            }
+        }
         state.slots().replace(slotState.index(), thrown);
         if (thrown.status() == EntityStatus.THROWN) {
             state.liftThrow().collideThrownEntityWithEntities(thrown, frameInput.frame());
         }
         return false;
+    }
+
+    private static boolean isDungeonColorShell(EntityFrameExecution state, RoomEntity entity) {
+        return state.roomInspection().entityMapId() == EntityRomConstants.MAP_COLOR_DUNGEON
+                && ColorShellMotion.isColorShellType(entity.type());
     }
 
     private static boolean advanceFalling(EntityFrameExecution state) {
@@ -855,14 +875,15 @@ final class EntitySlotPipeline {
         var frameInput = state.inputs();
 
         if (!state.handlers().tick(EntityTickStage.PHASE_2_STUNNED, state)) return false;
+        // EntityGetLiftedUp ($03:4E35) permits the Color Shell's STUNNED status.
+        boolean liftable = isDungeonColorShell(state, slotState.entity())
+                || (isLiftableEntity(slotState.entity())
+                        && (slotState.entity().type() == EntityRomConstants.ENTITY_BOMB
+                                || (state.slot().physicsFlags(slotState.entity().slot())
+                                                & EntityRomConstants.ENTITY_PHYSICS_GRABBABLE)
+                                        != 0));
         if (state.linkState().readPowerBraceletButtonHeld()
-                && isLiftableEntity(slotState.entity())
-                && (slotState.entity().type() == EntityRomConstants.ENTITY_BOMB
-                        || (state.physicsTables()
-                                                .readEnemyPhysicsFlags(
-                                                        slotState.entity().slot())
-                                        & EntityRomConstants.ENTITY_PHYSICS_GRABBABLE)
-                                != 0)
+                && liftable
                 && RoomEntityPickupRules.overlapsLink(
                         slotState.entity(), frameInput.linkEntityX(), frameInput.linkEntityY())) {
             if (state.playerCommands().beginLift(slotState.entity().slot(), frameInput.romLinkDirection())) {

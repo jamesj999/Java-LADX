@@ -371,6 +371,10 @@ public final class EntityRuntimeConfiguration {
         roomVariables.setRoomEventResolved(resolved);
     }
 
+    public void setScriptedInteractionLocked(boolean locked) {
+        story.setScriptedInteractionLocked(locked);
+    }
+
     public void setSwitchBlockAnimationActive(boolean active) {
         this.roomVariables.writeSwitchBlockAnimationActive(active);
     }

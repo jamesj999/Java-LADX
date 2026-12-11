@@ -1081,3 +1081,6 @@ func_036_4F9B
 func_036_6D4D
 OpenDialogInTable2
 label_003_71C0
+
+# Fairy Queen sprite rectangle (two consecutive variants)
+Data_020_69E0

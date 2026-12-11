@@ -178,6 +178,7 @@ public final class EntityHandlerFamilies {
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         DreamShrineBed.install(registry);
         ColorGuardianHandler.install(registry);
+        FairyQueenPresentation.install(registry);
         ColorGhoulHandler.install(registry, rom);
         HopperHandler.install(registry, rom);
         MarinJourney.install(registry, rom);

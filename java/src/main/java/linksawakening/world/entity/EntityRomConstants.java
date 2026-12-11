@@ -52,6 +52,7 @@ public final class EntityRomConstants {
     public static final int ENTITY_COLOR_GUARDIAN_BLUE = EntitySpriteHandlerCatalog.ENTITY_COLOR_GUARDIAN_BLUE;
     public static final int ENTITY_COLOR_GUARDIAN_RED = EntitySpriteHandlerCatalog.ENTITY_COLOR_GUARDIAN_RED;
 
+    public static final int ENTITY_BIG_FAIRY = EntitySpriteHandlerCatalog.ENTITY_BIG_FAIRY;
     public static final int ENTITY_ROTOSWITCH_RED = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_RED;
     public static final int ENTITY_ROTOSWITCH_YELLOW = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_YELLOW;
     public static final int ENTITY_ROTOSWITCH_BLUE = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_BLUE;
