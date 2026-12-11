@@ -141,7 +141,10 @@ public final class EntityRoomLoader {
             requireRange(streamOffset, 1, "entity stream type");
             int type = romData.u8(RomAddress.fromOffset(streamOffset++));
             // The ROM clear cache stores one byte per recent room. The ninth $0A switch still loads.
-            boolean cleared = sourceLoadOrder < Byte.SIZE && (clearedMask & (1 << sourceLoadOrder)) != 0;
+            boolean colorDungeonBoss = table == RoomTable.COLOR_DUNGEON
+                    && type == ColorDungeonBoss.bossForRoom(ColorDungeonBoss.MAP, roomId);
+            boolean cleared =
+                    !colorDungeonBoss && sourceLoadOrder < Byte.SIZE && (clearedMask & (1 << sourceLoadOrder)) != 0;
             if (cleared) {
                 sourceLoadOrder++;
                 continue;
@@ -198,6 +201,9 @@ public final class EntityRoomLoader {
             int type, /* Optional saved-room flags; absence bypasses persistence unload rules. */
             byte[] roomStatusTable,
             boolean hasBirdKey) {
+        if (table == RoomTable.COLOR_DUNGEON
+                && type == ColorDungeonBoss.bossForRoom(ColorDungeonBoss.MAP, roomId)
+                && roomStatusTable != null) return (roomStatusAt(roomStatusTable, roomId) & 0x30) != 0;
         if (table == RoomTable.INDOORS_B && type == 0xA7 && roomStatusTable != null)
             return (roomStatusAt(roomStatusTable, roomId) & 0x20) != 0;
         if (type == ENTITY_KEY_DROP_POINT) {

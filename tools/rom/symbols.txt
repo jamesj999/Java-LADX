@@ -1068,3 +1068,16 @@ Data_020_4870
 RedTunicPalette
 BlueTunicPalette
 ApplyLinkCollisionWithEnemy
+
+# Color Dungeon bosses and their spawned actors
+EntityInitAvalaunch
+EntityInitGiantBuzzBlob
+EntityInitHardHitBeetle
+AvalaunchEntityHandler
+GiantBuzzBlobEntityHandler
+HardhitBeetleEntityHandler
+BouncingBoulderEntityHandler
+func_036_4F9B
+func_036_6D4D
+OpenDialogInTable2
+label_003_71C0

@@ -21,14 +21,14 @@ import linksawakening.world.entity.event.LinkMotionBlockRequest;
 import linksawakening.world.entity.event.TransientVfxRequest;
 
 /** Runs one room's ROM entity family against the Java session and entity slots. */
-abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits FinalNightmare, Vire {
+abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits ColorDungeonBoss, FinalNightmare, Vire {
     private final int type;
     private final RomAddress handler, initializer;
     // Local labels .takeHalfDamages and .damageModifiersEnd within the bank-$03 routine.
     private static final RomAddress CONTACT_DAMAGE_HALVING = RomSymbols.ApplyLinkCollisionWithEnemy.plus(0xD4);
     private static final RomAddress CONTACT_DAMAGE_ACCUMULATE = CONTACT_DAMAGE_HALVING.plus(2);
     private static final int ROOM_CLEAR_MASKS = 0xCF00, SPAWN_ROOM = 0xC3E0, LOAD_ORDER = 0xC460;
-    private static final int X = 0xC200,
+    static final int X = 0xC200,
             Y = 0xC210,
             STATUS = 0xC280,
             STATE = 0xC290,
@@ -48,12 +48,12 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
     private static final int wOAMNextAvailableSlot = 0xC3C0;
     private static final int wOAMBytesUsed = 0xC3C1;
     private static final int wActiveEntityIndex = 0xC123;
-    private static final int hActiveEntityStatus = 0xFFEA;
+    static final int hActiveEntityStatus = 0xFFEA;
     private static final int hActiveEntityType = 0xFFEB;
     private static final int hActiveEntityPosX = 0xFFEE;
     private static final int hActiveEntityPosY = 0xFFEF;
     private static final int hActiveEntityVisualPosY = 0xFFEC;
-    private static final int hActiveEntityState = 0xFFF0;
+    static final int hActiveEntityState = 0xFFF0;
     private static final int hActiveEntitySpriteVariant = 0xFFF1;
     private static final int hIsGBC = 0xFFFE;
     private static final int wTransitionSequenceCounter = 0xC16B;
@@ -61,8 +61,8 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
     private static final int hMapRoom = 0xFFF6;
     private static final int hMapId = 0xFFF7;
     private static final int hFrameCounter = 0xFFE7;
-    private static final int hLinkPositionX = 0xFF98;
-    private static final int hLinkPositionY = 0xFF99;
+    static final int hLinkPositionX = 0xFF98;
+    static final int hLinkPositionY = 0xFF99;
     private static final int hLinkPositionZ = 0xFFA2;
     private static final int hLinkDirection = 0xFF9E;
     private static final int wIsLinkInTheAir = 0xC146;
@@ -111,6 +111,10 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
     private final RomRoutineCpu cpu = new RomRoutineCpu(this);
     private int bank;
     private EntityFrameExecution frame;
+
+    final EntityFrameExecution frame() {
+        return frame;
+    }
 
     RomEntityRoutine(Rom rom, int type, RomAddress handler, RomAddress initializer) {
         this.type = type;
@@ -185,16 +189,17 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
             ram[wOAMNextAvailableSlot] = ram[wOAMBytesUsed] = 0;
             write8(wActiveEntityIndex, s);
             write8(hActiveEntityStatus, read8(STATUS + s));
-            write8(hActiveEntityType, type);
+            write8(hActiveEntityType, e.type());
             write8(hActiveEntityPosX, read8(X + s));
             write8(hActiveEntityPosY, read8(Y + s));
             write8(hActiveEntityVisualPosY, read8(Y + s) - read8(Z + s));
             write8(hActiveEntityState, read8(STATE + s));
             write8(hActiveEntitySpriteVariant, read8(VARIANT + s));
             run(RomSymbols.UpdateEntityTimers, s);
+            beforeHandler(f, e);
             run(entry, s);
-            publishSlots(f, s);
-            publishEffects(f, s);
+            publishSlots(f, s, entry);
+            publishEffects(f, s, e.type());
         } finally {
             frame = null;
         }
@@ -226,6 +231,7 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
         }
         run(initializer, s);
         publishProperties(frame, s);
+        afterInitialize(e);
     }
 
     private void importSlots(EntityFrameExecution f) {
@@ -238,7 +244,7 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                             : e.status().value());
             write8(ENTITY_TYPE + i, e.type());
             if (!e.loaded()) continue;
-            if (e.type() == type) {
+            if (ownsType(e.type())) {
                 // Player projectiles run in the native Java slot pass.
                 write8(HEALTH + i, f.slot().health(i));
                 write8(FLASH + i, f.slot().flashCountdown(i));
@@ -297,10 +303,14 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
         ram[wSubtractHealthBuffer] = ram[hLinkInteractiveMotionBlocked] = 0;
     }
 
-    private void publishSlots(EntityFrameExecution f, int active) {
+    private void publishSlots(EntityFrameExecution f, int active, RomAddress entry) {
         for (int i = 0; i < RoomEntity.SLOT_COUNT; i++) {
-            if (read8(ENTITY_TYPE + i) != type) continue;
+            int slotType = read8(ENTITY_TYPE + i);
             RoomEntity e = f.entityAt(i);
+            if (!ownsType(slotType)) {
+                if (!e.loaded() && read8(STATUS + i) != 0) publishNativeSpawn(f, i, slotType);
+                continue;
+            }
             if (i != active && e.status() == EntityStatus.INIT) continue;
             if (read8(STATUS + i) == 0) {
                 if (e.loaded()) f.lifecycle().disableEntityWithoutPersistence(i);
@@ -312,11 +322,11 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                 e = new RoomEntity(
                         i,
                         order == 0xFF ? -1 : order,
-                        type,
+                        slotType,
                         read8(X + i),
                         read8(Y + i),
                         EntityStatus.ACTIVE,
-                        EntitySpriteDefinition.unsupported(type),
+                        EntitySpriteDefinition.unsupported(slotType),
                         -1,
                         0,
                         0,
@@ -331,8 +341,8 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                         default -> EntityStatus.ACTIVE;
                     };
             e = EntitySnapshots.withStatus(e, status).withPosition(read8(X + i), read8(Y + i));
-            e = EntitySnapshots.withZ(e, read8(Z + i));
-            if (active == i) e = withOam(e);
+            e = EntitySnapshots.withZ(e, heightForJava(i));
+            if (active == i) e = withOam(e, slotType == type ? handler : entry);
             f.replaceEntityInSlot(e);
             publishProperties(f, i);
         }
@@ -349,7 +359,7 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
         f.slot().setTransitionCountdown(s, read8(TIMER + s));
     }
 
-    private RoomEntity withOam(RoomEntity e) {
+    private RoomEntity withOam(RoomEntity e, RomAddress spriteHandler) {
         var entries = new ArrayList<DynamicSprite>();
         for (int p = OAM; p < OAM + 0x70; p += 4) {
             int x = read8(p + 1), y = read8(p);
@@ -363,14 +373,15 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                     false));
         }
         if (entries.isEmpty()) return e.withSpriteVariant(-1);
-        var def = EntitySpriteDefinition.dynamic(type, handler.bank(), handler.address(), 0, List.of(entries));
+        var def = EntitySpriteDefinition.dynamic(
+                e.type(), spriteHandler.bank(), spriteHandler.address(), 0, List.of(entries));
         return EntitySnapshots.withDefinition(e, def, 0);
     }
 
-    private void publishEffects(EntityFrameExecution f, int s) {
+    private void publishEffects(EntityFrameExecution f, int s, int activeType) {
         int clearedRoom = ROOM_CLEAR_MASKS + f.roomInspection().entityRoomId();
         if (read8(clearedRoom) != 0) {
-            f.lifecycle().requestPersistentClearMask(read8(clearedRoom));
+            if (usesRecentRoomClearCache()) f.lifecycle().requestPersistentClearMask(read8(clearedRoom));
             write8(clearedRoom, 0);
         }
         publishSpecialEffects(f);
@@ -378,13 +389,13 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
             f.requestMusic(read8(wMusicTrackToPlay));
             ram[wMusicTrackToPlay] = 0;
         }
-        sound(s, hJingle, EntityCombatEvent.SoundChannel.JINGLE);
-        sound(s, hWaveSfx, EntityCombatEvent.SoundChannel.WAVE);
-        sound(s, hNoiseSfx, EntityCombatEvent.SoundChannel.NOISE);
+        sound(s, activeType, hJingle, EntityCombatEvent.SoundChannel.JINGLE);
+        sound(s, activeType, hWaveSfx, EntityCombatEvent.SoundChannel.WAVE);
+        sound(s, activeType, hNoiseSfx, EntityCombatEvent.SoundChannel.NOISE);
         if (read8(wSubtractHealthBuffer) != 0 || read8(wIgnoreLinkCollisionsCountdown) != 0) {
             f.inputs()
                     .projectileEvents()
-                    .add(EntityProjectileEvent.builder(s, type, EntityProjectileEvent.Kind.LINK_DAMAGE)
+                    .add(EntityProjectileEvent.builder(s, activeType, EntityProjectileEvent.Kind.LINK_DAMAGE)
                             .linkDamage(read8(wSubtractHealthBuffer))
                             .linkSpeedX(read8(hLinkSpeedX))
                             .linkSpeedY(read8(hLinkSpeedY))
@@ -402,13 +413,31 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
         }
     }
 
+    int heightForJava(int slot) {
+        return read8(Z + slot);
+    }
+
+    boolean usesRecentRoomClearCache() {
+        return true;
+    }
+
+    boolean ownsType(int entityType) {
+        return entityType == type;
+    }
+
+    void afterInitialize(RoomEntity entity) {}
+
+    void beforeHandler(EntityFrameExecution f, RoomEntity entity) {}
+
+    void publishNativeSpawn(EntityFrameExecution f, int slot, int entityType) {}
+
     void importSpecialInput(EntityFrameExecution f) {}
 
     void publishSpecialEffects(EntityFrameExecution f) {}
 
-    private void sound(int slot, int address, EntityCombatEvent.SoundChannel channel) {
+    private void sound(int slot, int activeType, int address, EntityCombatEvent.SoundChannel channel) {
         if (ram[address] == 0) return;
-        frame.events().sound(slot, type, channel, read8(address));
+        frame.events().sound(slot, activeType, channel, read8(address));
         ram[address] = 0;
     }
 }

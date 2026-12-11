@@ -92,7 +92,10 @@ final class RoomScrollNavigation {
                 int layoutOffset = roomState.indoorMapLayoutOffset(activeRoom.mapId());
                 if (layoutOffset >= 0 && layoutOffset + adjacentPosition < romData.size()) {
                     int roomId = romData.u8(RomAddress.fromOffset(layoutOffset + adjacentPosition));
-                    if (roomId != 0) {
+                    // MapLayout11 uses $00 for the boss room as well as its empty cells.
+                    if (roomId != 0
+                            || (activeRoom.mapId() == 0xFF
+                                    && adjacentPosition == roomState.findIndoorMapPosition(0xFF, 0))) {
                         return roomId;
                     }
                 }

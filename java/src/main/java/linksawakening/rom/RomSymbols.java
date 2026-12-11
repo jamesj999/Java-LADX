@@ -859,4 +859,15 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress RedTunicPalette = new RomAddress(0x21, 0x5528);
     public static final RomAddress BlueTunicPalette = new RomAddress(0x21, 0x5530);
     public static final RomAddress ApplyLinkCollisionWithEnemy = new RomAddress(0x03, 0x6CD5);
+    public static final RomAddress EntityInitAvalaunch = new RomAddress(0x03, 0x4BDC);
+    public static final RomAddress EntityInitGiantBuzzBlob = new RomAddress(0x03, 0x4C2D);
+    public static final RomAddress EntityInitHardHitBeetle = new RomAddress(0x03, 0x4BCB);
+    public static final RomAddress AvalaunchEntityHandler = new RomAddress(0x36, 0x5BF7);
+    public static final RomAddress GiantBuzzBlobEntityHandler = new RomAddress(0x36, 0x54E2);
+    public static final RomAddress HardhitBeetleEntityHandler = new RomAddress(0x36, 0x4CB6);
+    public static final RomAddress BouncingBoulderEntityHandler = new RomAddress(0x36, 0x5B5E);
+    public static final RomAddress func_036_4F9B = new RomAddress(0x36, 0x4F9B);
+    public static final RomAddress func_036_6D4D = new RomAddress(0x36, 0x6D4D);
+    public static final RomAddress OpenDialogInTable2 = new RomAddress(0x00, 0x237C);
+    public static final RomAddress label_003_71C0 = new RomAddress(0x03, 0x71C0);
 }

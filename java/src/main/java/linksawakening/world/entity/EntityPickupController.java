@@ -389,10 +389,10 @@ public final class EntityPickupController {
 
     void spawnEnemyDrop(RoomEntity source, int itemType) {
         int freeSlot = this.slots.findFree(this.slots.size() - 1);
-        if (freeSlot < 0) {
-            return;
-        }
+        if (freeSlot >= 0) spawnEnemyDrop(source, itemType, freeSlot);
+    }
 
+    void spawnEnemyDrop(RoomEntity source, int itemType, int freeSlot) {
         EntitySpriteDefinition definition = this.slotProperties.spriteDefinitionFor(itemType);
         int variant = definition.supported() ? definition.initialVariant() : -1;
         if (itemType == EntityRomConstants.ENTITY_KEY_DROP_POINT

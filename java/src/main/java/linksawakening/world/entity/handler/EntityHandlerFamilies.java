@@ -9,6 +9,7 @@ import linksawakening.state.OcarinaLessons;
 import linksawakening.state.ShopPurchases;
 import linksawakening.world.entity.AnglerFishController;
 import linksawakening.world.entity.BlainoController;
+import linksawakening.world.entity.ColorDungeonBoss;
 import linksawakening.world.entity.CueBallController;
 import linksawakening.world.entity.DesertLanmola;
 import linksawakening.world.entity.DodongoSnakeController;
@@ -32,6 +33,7 @@ import linksawakening.world.entity.SlimeEyeController;
 import linksawakening.world.entity.SmasherController;
 import linksawakening.world.entity.TurtleRockHeadController;
 import linksawakening.world.entity.WreckingBallMotion;
+import linksawakening.world.entity.motion.FloatingItemMotion;
 
 /** Ordered family registration; the slot phases establish tick execution order. */
 public final class EntityHandlerFamilies {
@@ -219,6 +221,25 @@ public final class EntityHandlerFamilies {
     }
 
     public static void installRomBosses(EntityHandlerRegistry registry, Rom rom) {
+        for (int type : new int[] {
+            EntityRomConstants.ENTITY_AVALAUNCH,
+            EntityRomConstants.ENTITY_GIANT_BUZZ_BLOB,
+            EntityRomConstants.ENTITY_HARDHIT_BEETLE,
+            EntityRomConstants.ENTITY_BOUNCING_BOULDER,
+            FloatingItemMotion.ENTITY_FLOATING_ITEM
+        }) {
+            registry.registerTick(type, EntityTickStage.PHASE_1_BEFORE_STATUS_TIMERS, f -> {
+                int room = f.roomInspection().entityRoomId();
+                int boss = ColorDungeonBoss.bossForRoom(f.roomInspection().entityMapId(), room);
+                if (boss < 0
+                        || (type != boss
+                                && type != EntityRomConstants.ENTITY_BOUNCING_BOULDER
+                                && !(boss == EntityRomConstants.ENTITY_GIANT_BUZZ_BLOB
+                                        && type == FloatingItemMotion.ENTITY_FLOATING_ITEM))) return true;
+                return registry.motion(ColorDungeonBoss.class, () -> new ColorDungeonBoss(rom, boss))
+                        .advance(f);
+            });
+        }
         DesertLanmola.install(registry, rom);
         registry.registerTick(
                 EntityRomConstants.ENTITY_EVIL_EAGLE,

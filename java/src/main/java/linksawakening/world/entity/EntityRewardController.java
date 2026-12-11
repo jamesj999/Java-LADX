@@ -469,8 +469,11 @@ public final class EntityRewardController {
             } else {
                 owner.lifecycle.clearEntity(entity.slot());
             }
-            return new EntityPickupEvent(
-                    entity.slot(), entity.type(), persistentClearMask, floating ? entity.spriteVariant() : -1);
+            int sourceVariant = floating ? entity.spriteVariant() : -1;
+            if (floating
+                    && owner.roomVariables.readEntityMapId() == ColorDungeonBoss.MAP
+                    && owner.roomVariables.readEntityRoomId() == 3) sourceVariant = 1; // $36:503C supplies powder.
+            return new EntityPickupEvent(entity.slot(), entity.type(), persistentClearMask, sourceVariant);
         }
 
         private void startDungeonKeyPickup(RoomEntity entity) {

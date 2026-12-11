@@ -691,6 +691,10 @@ public final class EntityProjectileController {
     }
 
     void applyPlayerProjectileDamage(RoomEntity target, int damageType, int speedX, int speedY) {
+        if (roomVariables.readEntityMapId() == ColorDungeonBoss.MAP && ColorDungeonBoss.usesRomCombat(target.type())) {
+            roomVariables.queueColorDungeonItemHit(target.slot(), damageType);
+            return;
+        }
         this.playerProjectileDamageFrameStep.run(target, damageType, speedX, speedY);
     }
 

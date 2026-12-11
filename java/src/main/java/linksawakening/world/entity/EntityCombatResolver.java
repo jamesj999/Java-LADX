@@ -240,7 +240,8 @@ public final class EntityCombatResolver {
         var frame = slot.inputs;
 
         // Bank 15 invokes bank 3 at each form-specific hitbox, including the moving tail.
-        if (slot.entity.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE) return false;
+        if (slot.entity.type() == EntityRomConstants.ENTITY_FINAL_NIGHTMARE
+                || ColorDungeonBoss.usesRomCombat(slot.entity.type())) return false;
         if (slot.entity.loaded() && slot.entity.type() == EntityRomConstants.ENTITY_SLIME_EYE) {
             runtime.slimeEye.resolveCombat(new SlimeEyeCombatFrame(
                     slot.entity,

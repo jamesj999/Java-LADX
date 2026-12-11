@@ -68,6 +68,10 @@ public final class EntityRomConstants {
     public static final int ENTITY_GHOMA = 0x5E;
     public static final int ENTITY_EVIL_EAGLE = 0x63;
     public static final int ENTITY_GRIM_CREEPER = 0xBC;
+    public static final int ENTITY_AVALAUNCH = 0xF4;
+    public static final int ENTITY_BOUNCING_BOULDER = 0xF5;
+    public static final int ENTITY_GIANT_BUZZ_BLOB = 0xF8;
+    public static final int ENTITY_HARDHIT_BEETLE = 0xF9;
     public static final int ENTITY_FINAL_NIGHTMARE = 0xE6;
     public static final int ENTITY_FLAME_SHOOTER = 0xE2;
     public static final int ENTITY_TURTLE_ROCK_HEAD = 0x7F;

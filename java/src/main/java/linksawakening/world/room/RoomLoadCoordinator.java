@@ -15,6 +15,7 @@ import linksawakening.physics.OverworldCollision;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomSymbols;
 import linksawakening.rom.RomTables;
+import linksawakening.world.entity.ColorDungeonBoss;
 import linksawakening.world.entity.EnemyDropResolver;
 import linksawakening.world.entity.EntityRomConstants;
 import linksawakening.world.entity.EntityRoomLoader;
@@ -616,6 +617,14 @@ final class RoomLoadCoordinator implements RoomRooms {
     }
 
     private void configureDoorAndEventState(RoomContents contents) {
+        if (ColorDungeonBoss.bossForRoom(
+                                contents.room().mapId(), contents.room().roomId())
+                        >= 0
+                && (dependencies.roomSessionViews().activeRoomStatusFlags(contents.room())
+                                & (ROOM_STATUS_EVENT_1 | ROOM_STATUS_EVENT_2))
+                        != 0) {
+            contents.puzzles().activeRoomEvent(0);
+        }
         if (contents.room().shutterDoorMask() != 0 && contents.room().mapCategory() != Warp.CATEGORY_OVERWORLD) {
             boolean ordinaryEventPending = contents.puzzles().activeRoomEvent() != 0
                     && ((contents.puzzles().activeRoomEvent() & EVENT_EFFECT_MASK) == EVENT_EFFECT_OPEN_LOCKED_DOORS

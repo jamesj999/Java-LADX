@@ -23,6 +23,18 @@ final class EntityRoomVariables {
         floorSwitchPressed = pressed;
     }
 
+    private final int[] colorDungeonItemHits = new int[RoomEntity.SLOT_COUNT];
+
+    void queueColorDungeonItemHit(int slot, int damageType) {
+        if (colorDungeonItemHits[slot] == 0) colorDungeonItemHits[slot] = damageType + 1;
+    }
+
+    int takeColorDungeonItemHit(int slot) {
+        int damageType = colorDungeonItemHits[slot] - 1;
+        colorDungeonItemHits[slot] = 0;
+        return damageType;
+    }
+
     private int screenShakeCountdown;
 
     int screenShakeCountdown() {
