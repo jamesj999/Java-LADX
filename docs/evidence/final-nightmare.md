@@ -37,7 +37,7 @@ dialog requests directly. It exercises these responses in order:
 The [PyBoy script](../../tools/final-nightmare/checkpoints.py) ran with PyBoy
 2.8.1 and ROM SHA-256
 `c95dd3d9cb798e86c28e3269554e458d434bf3277b96cadf5bc81cfacfb5ee60`.
-Run it with `python tools/final-nightmare/checkpoints.py /path/to/azle.gbc`.
+Run it with `python tools/final-nightmare/checkpoints.py "$ROM"`.
 It starts with blank SRAM, redirects the initial house door to $73, clears
 the house entities, positions Link at the exit, then walks into the real pit.
 The arena had entity $E6 in slot 0, dialog state $06 and room status $C0.
@@ -88,7 +88,7 @@ with $E6 in slot 0. Movement followed coordinates, so the input frame counts
 can differ. [Java route](../../java/src/test/java/linksawakening/app/EggMazeGameplayTest.java)
 and [PyBoy reproduction](../../tools/final-nightmare/egg-maze.py).
 
-Run `python tools/final-nightmare/egg-maze.py /path/to/azle.gbc` with the
+Run `python tools/final-nightmare/egg-maze.py "$ROM"` with the
 English DX v1.0 ROM. The opening-house replay also completed its 22 checkpoints
 with the established Java frame trace SHA-256
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
@@ -212,3 +212,83 @@ setup. The connected controller input stream was replayed in Java.
 The opening-house regression completed 22 checkpoints at (88,82) in room
 $A2 with shield 1 and 24 health. Its Java trace reproduced SHA-256
 `58565839226a6f7532af1d267747c7be3566ebfb92b4a4e7873480fe4526332b`.
+
+## Fresh-file Thunder Drum exit through THE END
+
+Append [fresh-thunder-drum-to-the-end-java.tsv](../../tools/turtle-rock/fresh-thunder-drum-to-the-end-java.tsv)
+(1,480 commands, 45,696 frames) to the fresh-file chain ending at the
+[fresh Thunder Drum exit](turtle-rock-encounters.md#fresh-file-blaino-defeat-through-thunder-drum-exit)
+at frame 1,194,688. From `$00:$10 (88,16)`, Link has 88 health across 11
+hearts, all eight instruments, Magic Rod, Bow with 19 arrows, 20 Magic Powder,
+22 Bombs, Feather, Sword and Ocarina song mask `$07`.
+
+Link travels to the closed Wind Fish’s Egg in `$00:$06 (88,74)`, selects and
+plays the Ballad of the Wind Fish, and opens the shell (door tiles `$C1/$CB`,
+overworld status bit `$10`). He enters `$08:$70 (80,124)` with the library
+clue unread and maze offset 0, then solves the repeating sequence left, left,
+up, right, right, up, left, up. He defeats all six Final Nightmare shadows:
+three Powder hits on Giant Gel leave 17 Powder; sword reflections clear
+Agahnim; sword hits clear Moldorm; sword spins reduce Ganon to 231 HP; Magic
+Rod clears Lanmola; and 16 upward arrows defeat Dethl at 239 HP, leaving
+three arrows and four health. Link climbs the stairs to `EndingScreen`,
+advances Owl and Wind Fish dialogs `$CF`, `$D0`, `$D2`, and reaches `THE END`
+at frame 1,240,384 (subtype/subscene 9/1).
+
+The death count remains 59 from Egg entry through the ending. The terminal
+9/1 display buffer Java `Arrays.hashCode` is `1921524723`, matching the
+isolated nonzero-death ending check.
+
+| Frame | Checkpoint | Verified state |
+| ---: | --- | --- |
+| 1,194,688 | Thunder Drum exit | `$00:$10 (88,16)`, 88 health (11 hearts), 8 instruments, Magic Rod, Bow (19 arrows), 20 Powder, 22 Bombs, Feather, Sword, Ocarina songs `$07` |
+| 1,197,979 | Egg arrival | `$00:$06 (88,74)`, door closed |
+| 1,198,243 | Ballad selected | Ocarina on B, song index `0` |
+| 1,201,370 | Egg opened | Door tiles `$C1/$CB`, overworld status bit `$10` set |
+| 1,201,677 | Egg entry | `$08:$70 (80,124)`, clue unread, maze offset `0` |
+| 1,204,181 | Maze complete | `$08:$73 (81,128)` after left, left, up, right, right, up, left, up |
+| 1,206,696 | Giant Gel | First shadow active |
+| 1,207,482 | Agahnim | Three Powder hits cleared Giant Gel; 17 Powder left |
+| 1,211,751 | Moldorm | Sword reflections cleared Agahnim |
+| 1,213,215 | Ganon | Sword hits cleared Moldorm |
+| 1,215,227 | Lanmola | Sword spins reduced Ganon to 231 HP |
+| 1,215,513 | Dethl | Magic Rod cleared Lanmola; Dethl starts at 255 HP |
+| 1,218,252 | Dethl defeated | 239 HP after 16th arrow hit, 3 arrows and 4 health left, dialog `$F6` |
+| 1,218,930 | Stairs | Stairs at `(80,48)`, dialog `$D7` |
+| 1,219,365 | Credits handoff | Link at `(80,18)`, `EndingScreen` subtype/subscene `1/0` |
+| 1,220,243 / 1,222,139 / 1,223,906 | Owl and Wind Fish dialogs | `$CF`, `$D0`, `$D2` |
+| 1,231,661 | Staff Roll | Subtype/subscene `8/2` |
+| 1,240,384 | THE END | Subtype/subscene `9/1`, display buffer `Arrays.hashCode` `1921524723`, death count `59` |
+
+Reproduce the stock `OpeningRouteCapture` run by setting `organ_route` to the
+assembled input through the Organ exit, `ROM` to the user-supplied ROM and
+`out` to an output directory:
+
+```sh
+cat "$organ_route" \
+  tools/turtle-rock/fresh-organ-to-turtle-rock-java.tsv \
+  tools/turtle-rock/fresh-turtle-rock-gibdo-key-java.tsv \
+  tools/turtle-rock/fresh-gibdo-key-to-bow-java.tsv \
+  tools/turtle-rock/fresh-bow-to-blaino-java.tsv \
+  tools/turtle-rock/fresh-blaino-to-thunder-drum-exit-java.tsv \
+  tools/turtle-rock/fresh-thunder-drum-to-the-end-java.tsv > "$out/fresh-the-end.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/fresh-the-end.tsv" -PopeningOutput="$out/stock")
+```
+
+The stock capture reports 21,507 checkpoints, `bowwow_state: 0` and route
+SHA-256 `da69cf1fde085f44fb5e001c5e27879518f772b899776c051e9b514fb1fd5b94`.
+Its `java-trace.tsv` has 1,240,384 rows and SHA-256
+`73dc44ce5894b981337a6cdd055ef74a4cd47159b9f98e04c00d1d6959817f32`. The
+first 1,024,544 rows match the published Organ exit trace
+(`f4c1a10ef6cb7a25aea2b3f09d3b31ffc845846dca74cc5a29cdb9b456774731`); the
+first 1,194,688 rows match the Thunder Drum exit trace
+(`25fa121f5a9724835443017a2831202f34bd46d32a37625b253e30f7e750e6eb`).
+
+| Recording | Commands / rows | Frames | SHA-256 |
+| --- | ---: | ---: | --- |
+| Thunder Drum exit through THE END suffix | 1,480 | 45,696 | `c0c2889d53ee7a3a775904ab37a0ae03912a4bbc896a61d8d778daeaeb342bd1` |
+| Full fresh-file Java input | 21,507 | 1,240,384 | `da69cf1fde085f44fb5e001c5e27879518f772b899776c051e9b514fb1fd5b94` |
+| Full stock `OpeningRouteCapture` `java-trace.tsv` | 1,240,384 | 1,240,384 | `73dc44ce5894b981337a6cdd055ef74a4cd47159b9f98e04c00d1d6959817f32` |
+
+This verifies a continuous fresh-file controller playthrough in Java. Original-ROM
+comparisons remain scoped to the individual PyBoy probes documented above.

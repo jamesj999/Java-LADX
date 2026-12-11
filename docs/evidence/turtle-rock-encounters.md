@@ -100,6 +100,170 @@ the moving head and restores his health during combat. The two runs use
 different attack positions. A controls-only fight and frame-aligned
 comparisons of neck collision, sprites and audio remain open.
 
+## Fresh-file Organ exit through Turtle Rock entry
+
+The [controller suffix](../../tools/turtle-rock/fresh-organ-to-turtle-rock-java.tsv)
+continues from the [fresh Eagle’s Tower Organ exit](face-shrine-entrance-route.md#fresh-file-eagles-tower-collapse-through-the-organ-exit).
+At frame 1,024,544 Link has 80 health, 26 Bombs, 14 Magic Powder,
+two arrows, 19 rupees and no Bow. The first seven dungeon progress bytes
+are `03 03 03 03 02 03 07`. The tower entrance’s room status is `$90`.
+The Ocarina song mask is `$07` and Manbo’s Mambo is selected.
+
+Link descends the eastern caves and crosses the upper bridges with the
+Hookshot. He climbs the western ridge, bombs the cave entrance in `$13`
+and raises the Mirror Shield against the flame. On the far side, he
+rearranges the inventory for Turtle Rock, selects Frog’s Song and wakes
+the head. The level-one Sword defeats it and Link enters the dungeon.
+
+| Frame | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 1,024,582 | Descends the tower ladder to overworld `$0E (88,88)` | 80 |
+| 1,027,597 / 1,028,186 | Exits the eastern passage in `$1D (24,48)`, then climbs to `$0C (53,102)` | 60 |
+| 1,031,174 | Leaves the western caves at `$15 (136,64)` | 52 |
+| 1,033,311 / 1,033,406 | Bomb opens the wall in `$13 (88,26)`, then Link enters `$1F:$FE (112,124)` | 40 |
+| 1,033,846 / 1,033,847 | Mirror Shield blocks and splits the flame in `$1F:$EE (135,72)` | 40 |
+| 1,034,418 | Exits the flame cave to overworld `$03 (72,80)` | 40 |
+| 1,036,654 | Frog’s Song wakes the head in `$10` and raises it to 16 HP | 20 |
+| 1,038,363 / 1,038,683 | Head reaches zero HP, then room status changes to `$A0` | 20 |
+| 1,038,992 | Turtle Rock title dialog in `$07:$5D (80,124)` | 20 |
+
+The entrance checkpoint retains all seven instruments, 25 Bombs, 14 Magic
+Powder, two arrows, 19 rupees and 53 recorded deaths. Sword is on A and the
+Ocarina is on B with Frog’s Song selected. The inventory cursor is at slot 3,
+and the D8 entrance room status is `$8C`.
+
+The headless replay rendered all 1,038,992 frames from New Game and sampled
+14,890 controller commands. It used a retained framebuffer in memory and
+the stock trace row format. The first 1,024,544 trace rows match the
+published Organ exit trace. The checkpoints above count completed updates.
+
+Append the suffix to the complete 1,024,544-frame input in the Organ exit
+evidence. Set `organ_route` to that assembled TSV, `ROM` to the local
+English DX v1.0 ROM, and `out` to a local output directory.
+
+```sh
+cat "$organ_route" tools/turtle-rock/fresh-organ-to-turtle-rock-java.tsv > "$out/d8-entry.tsv"
+(cd java && ./gradlew captureOpeningRoute -Pla.rom="$ROM" \
+  -PopeningAllowContinue=true -PopeningRoute="$out/d8-entry.tsv" -PopeningOutput="$out/stock")
+```
+
+| Recording | SHA-256 |
+| --- | --- |
+| Full Java input through the Organ exit | `4891052cc8de9ce4615c21ae90daad4285a91299a5ec4a461ac62a15e45ca1f7` |
+| Java trace through the Organ exit | `f4c1a10ef6cb7a25aea2b3f09d3b31ffc845846dca74cc5a29cdb9b456774731` |
+| Turtle Rock entry suffix (438 commands, 14,448 frames) | `1fb3795bd670ca11a0ce6a189edce3bae254ac7415dd307160a84bfa3da9b88d` |
+| Full Java input through Turtle Rock entry | `028e4db5528b5aec4fa4f541e7bde5f52179c933f94f30262633278c7216d20d` |
+| Full rendered Java trace through Turtle Rock entry | `9f49023f443100839d45055f6d7de110b6426b86f9669415b9aee1c922caa19f` |
+
+## Fresh-file Gibdo key and Bow
+
+From the Turtle Rock lobby, the fresh replay follows the funded key route
+with the inventory arranged during the approach. A normal Continue and a
+38-frame wait before confirming it synchronize the frame counter for the
+successful Vire retry. Link takes a key on each side of the dungeon, spends
+both, refills Bombs and Powder, and collects the Gibdo key in `$3E`.
+
+Manbo’s Mambo takes Link first to the lobby and then, after he walks out,
+to Manbo’s Pond. He crosses Ukuku Prairie to Mabe, buys three hearts and
+leaves the shop with the Bow while the shopkeeper faces north. The shop’s
+Bow award sets the arrow count to 20. The route already owns the Shovel
+and the Ballad on arrival, so it can go directly to the Bow shelf.
+
+| Frame | Fresh Java checkpoint | Health |
+| ---: | --- | ---: |
+| 1,046,607 | Vire cleared in `$07:$57 (140,40)` | 16 |
+| 1,057,447 | West key collected at `$07:$4C (40,60)` | 28 |
+| 1,069,143 | East switch pressed in `$07:$58 (42,26)` before Continue | 0 |
+| 1,076,216 | Second key collected at `$07:$5A (42,58)` | 12 |
+| 1,079,290 | Bomb refill at `$07:$45 (140,58)` after spending both keys | 28 |
+| 1,083,998 | Gibdo key collected at `$07:$3E (41,60)`, with 20 Powder and 25 Bombs | 36 |
+| 1,086,164 | Mambo lands at `$00:$45 (56,96)` | 32 |
+| 1,092,992 | Three-heart purchase settled at `$0E:$A1 (92,96)`, with 12 rupees left | 52 |
+| 1,093,839 | Bow acquired and theft dialog dismissed outside the shop at `$00:$93 (72,98)` | 52 |
+
+Append [Gibdo key inputs](../../tools/turtle-rock/fresh-turtle-rock-gibdo-key-java.tsv)
+and [Bow inputs](../../tools/turtle-rock/fresh-gibdo-key-to-bow-java.tsv) in
+that order to the full Turtle Rock entry input above. Link has 20 arrows,
+20 Magic Powder, 25 Bombs, Manbo’s Mambo selected and 56 recorded deaths
+at the Bow checkpoint. The Bracelet is on A and the Sword is on B.
+
+| Recording | SHA-256 |
+| --- | --- |
+| Gibdo key suffix (2,145 commands, 45,006 frames) | `b308ff4a3afccd75d49bf2621a4e19b3323d41b483e86af3b0f5f126e80a137f` |
+| Full Java input through the Gibdo key | `25090940a63a1a8bd2ac46f9431319fe1452554183fdda184fc4d3674859a566` |
+| Java trace through the Gibdo key | `5e461897b0fd40621e16370bdba2b8b13d56342e58973770cc668b8652583cf9` |
+| Bow suffix (135 commands, 9,841 frames) | `dc6de001c633048be7b938fd5cdedcd46806fcfe4f76d853ec6c6aa97cf56fb0` |
+| Full Java input through the Bow | `b054cbeaafddea7435f5632039a2921973fa77b1e595188c0fc55b82f161f39c` |
+| Java trace through the Bow | `3833ccf0e6114413165848fc9b2ed0529a6fe13d45bc03b9b503e329ed433974` |
+
+## Fresh-file Bow through Blaino defeat
+
+The [Bow-to-Blaino inputs](../../tools/turtle-rock/fresh-bow-to-blaino-java.tsv)
+continue from the Bow checkpoint at frame 1,093,839 with 52 health, 20 arrows,
+20 Magic Powder, 25 Bombs, one D8 Small Key, 12 rupees, Ocarina song mask
+`$07` and seven instruments. Link crosses the `$0A:$B9` through `$0A:$BC` Tal
+Tal caves alive, with a minimum of four health, instead of taking a Continue in
+`MAP_CAVE_B` (`$0A`). He uses three normal Continues outside `$0A`: one on the
+overworld and two in Vire’s room (`$07:$57`).
+
+Link re-enters Turtle Rock, clears the third lock in `$07:$43`, shoots the
+statue eye in `$07:$41` for its key, spends keys on the gear approach, climbs
+to `$07:$37`, and defeats Blaino in `$07:$3F`. Both shutters are open and
+`dungeonProgressFlags[7] & 1 == 1`, so the miniboss warp is active. He retains
+8 health, 19 arrows, 20 Magic Powder and 24 Bombs.
+
+| Frame | Checkpoint | Position | Health | Inventory |
+| ---: | --- | --- | ---: | --- |
+| 1,093,839 | Bow pickup | `$00:$93 (72,98)` | 52 | 20 arrows, 20 Powder, 25 Bombs, 1 D8 key |
+| 1,109,567 | Tal Tal east exit | `$00:$18 (136,18)` | 4 | 20 arrows, 20 Powder, 25 Bombs, 1 D8 key |
+| 1,145,199 | `third-lock` | `$07:$43 (149,103)` | 12 | 20 arrows, 20 Powder, 25 Bombs, 0 D8 keys |
+| 1,147,350 | `statue-key` | `$07:$41 (39,61)` | 8 | 19 arrows, 20 Powder, 24 Bombs, 1 D8 key |
+| 1,149,640 | `gear-keys-spent` | `$07:$43 (10,32)` | 8 | 19 arrows, 20 Powder, 24 Bombs, 1 D8 key |
+| 1,151,741 | `upper37` | `$07:$37 (40,80)` | 8 | 19 arrows, 20 Powder, 24 Bombs, 0 D8 keys |
+| 1,153,637 | `blaino-cleared` | `$07:$3F (131,77)` | 8 | 19 arrows, 20 Powder, 24 Bombs, 0 D8 keys; shutters open, warp flag set |
+
+| Recording | Commands | Frames | SHA-256 |
+| --- | ---: | ---: | --- |
+| Bow-to-Blaino suffix | 1,612 | 59,798 | `46cff7c00cd6a5f230db095d190feb6dddf84a001cb69597367b2120f3280e61` |
+| Full Java input through Blaino defeat | 18,782 | 1,153,637 | `11628ae9f74a83f03f95d591d7c4267f1a8109da5dba43c094c2de3edc656adb` |
+| Java trace through Blaino defeat | | | `f3f767cc009b4c2b458912d6ef7080f42b7ef461157351e5cc28b9dea591a980` |
+
+## Fresh-file Blaino defeat through Thunder Drum exit
+
+The [Blaino-to-Thunder-Drum inputs](../../tools/turtle-rock/fresh-blaino-to-thunder-drum-exit-java.tsv)
+continue from `blaino-cleared` at frame 1,153,637. Link returns to flip the
+crystal switch in `$07:$52`, defeats Smasher in `$07:$5B`, opens the `$07:$37`
+Magic Rod chest, takes Blaino’s warp, lights the `$07:$46` torches for the
+Small Key, defeats Cue Ball in `$07:$38`, and collects the Nightmare Key in
+`$07:$32`. He traverses the ice passages, defeats Hot Head in `$07:$34` and
+takes the Heart Container (11 hearts, 88 health), then collects the Thunder
+Drum in `$07:$30`. This sets bit `$02` across all eight
+`dungeonProgressFlags[0..7]`. The normal instrument warp exits to overworld
+`$00:$10 (88,16)` with Magic Rod, Bow (19 arrows), 20 Magic Powder, 22 Bombs,
+Roc’s Feather, Sword and Ocarina songs `$07`.
+
+| Frame | Checkpoint | Position | Health | Inventory and keys |
+| ---: | --- | --- | ---: | --- |
+| 1,153,637 | Blaino cleared | `$07:$3F (131,77)` | 8 | 19 arrows, 20 Powder, 24 Bombs, 7 instruments, 0/0 keys |
+| 1,164,072 | Crystal toggled | `$07:$52 (71,98)` | 8 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/0 keys |
+| 1,167,598 | Smasher cleared | `$07:$5B (95,109)` | 49 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/0 keys |
+| 1,169,746 | Magic Rod | `$07:$37 (55,42)` | 56 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/0 keys |
+| 1,175,587 | Torch room | `$07:$46 (80,115)` | 40 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/0 keys |
+| 1,176,177 | Torch key | `$07:$46 (132,58)` | 32 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 1/0 keys |
+| 1,182,430 | Cue Ball cleared | `$07:$38 (141,107)` | 24 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/0 keys |
+| 1,183,892 | Nightmare Key | `$07:$32 (136,58)` | 24 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/1 keys |
+| 1,192,597 | Hot Head cleared & Heart Container | `$07:$34 (80,114)` | 88 | 19 arrows, 20 Powder, 22 Bombs, 7 instruments, 0/1 keys |
+| 1,193,062 | Thunder Drum | `$07:$30 (80,58)` | 88 | 19 arrows, 20 Powder, 22 Bombs, 8 instruments, 0/1 keys |
+| 1,194,688 | Turtle Rock exit | `$00:$10 (88,16)` | 88 | 19 arrows, 20 Powder, 22 Bombs, 8 instruments, 0/1 keys |
+
+| Recording | Commands | Frames | SHA-256 |
+| --- | ---: | ---: | --- |
+| Blaino-to-Thunder-Drum suffix | 1,245 | 41,051 | `de914da220a9dc1e14dce67a5d44d061547d672343c9a8ed74a7e01c1ea7a9b0` |
+| Full Java input through Thunder Drum exit | 20,027 | 1,194,688 | `6d1b1848611e1aa8fb04b1994d750496380576db26b3dfa97a74cedbbaa85108` |
+| Java trace through Thunder Drum exit | | | `25fa121f5a9724835443017a2831202f34bd46d32a37625b253e30f7e750e6eb` |
+
+Continue with [Fresh-file Thunder Drum exit through THE END](final-nightmare.md#fresh-file-thunder-drum-exit-through-the-end).
+
 ## Vire at the first junction
 
 From a staged Turtle Rock entrance at (80,64) with a level-one sword on A and

@@ -251,6 +251,16 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
   [Tower entry](evidence/face-shrine-entrance-route.md#fresh-file-bird-key-through-eagles-tower-entry)
   [Mirror Shield](evidence/face-shrine-entrance-route.md#fresh-file-eagles-tower-entry-through-the-mirror-shield)
   [Collapse through Organ exit](evidence/face-shrine-entrance-route.md#fresh-file-eagles-tower-collapse-through-the-organ-exit)
+- The fresh-file chain continues from the Organ exit through Turtle Rock
+  entry (1,038,992), Gibdo key and Bow (1,093,839), Blaino defeat (1,153,637),
+  Magic Rod, Hot Head and Thunder Drum exit (1,194,688), Wind Fish’s Egg, all
+  six Final Nightmare shadows and `THE END`: 21,507 checkpoints over
+  1,240,384 frames, verified with stock `OpeningRouteCapture`.
+  [Turtle Rock entry](evidence/turtle-rock-encounters.md#fresh-file-organ-exit-through-turtle-rock-entry)
+  [Gibdo key and Bow](evidence/turtle-rock-encounters.md#fresh-file-gibdo-key-and-bow)
+  [Blaino defeat](evidence/turtle-rock-encounters.md#fresh-file-bow-through-blaino-defeat)
+  [Thunder Drum exit](evidence/turtle-rock-encounters.md#fresh-file-blaino-defeat-through-thunder-drum-exit)
+  [Final Nightmare and THE END](evidence/final-nightmare.md#fresh-file-thunder-drum-exit-through-the-end)
 - The funded branch continues from Bird Key through Eagle’s Tower entry,
   Mirror Shield, four-pillar collapse, Nightmare Key, Organ exit, Turtle
   Rock entry, Magic Rod, Hot Head, Thunder Drum exit, Tarin’s restoration,
@@ -279,9 +289,13 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 
 ## Pending
 
-- Continue the fresh-file replay from the Eagle’s Tower Organ exit in overworld
-  `$0E` (`tools/eagles-tower/fresh-organ-exit-java.tsv`) through Turtle Rock,
-  Wind Fish’s Egg, and `THE END`.
+- `MAP_CAVE_B` (`$0A`) Continue respawns can use stale indoor-layout neighbors:
+  `RoomLoadCoordinator.loadWarpGeneration` does not refresh `indoorRoom`
+  (`wIndoorRoom`) on non-dungeon `CATEGORY_INDOOR` warps before recording the
+  respawn point, unlike `MapFadeOut`/`SetSpawnLocation` at `$00:190F–$00:19D8`.
+  A Continue in `$0A` can therefore scroll to a stale neighbor (for example
+  `$0A:$F9 → $0A:$F6` in the published Eagle’s Tower prefix). Fixing this also
+  requires updating that prefix segment alongside the warp loader.
 - Color Dungeon interior and Fairy Queen tunic rewards remain pending after the
   opened cemetery entrance.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
