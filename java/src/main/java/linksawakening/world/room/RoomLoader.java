@@ -1,10 +1,13 @@
 package linksawakening.world.room;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import linksawakening.entity.EntitySpriteCatalog;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
 import linksawakening.rom.RomSymbols;
+import linksawakening.state.Tunic;
 import linksawakening.world.entity.EntityRoomLoader;
 import linksawakening.world.entity.RoomEntitySnapshot;
 import linksawakening.world.transition.Warp;
@@ -15,6 +18,7 @@ public final class RoomLoader {
     private static final int ROOM_SECTION_OW_SECOND_HALF = 0x80;
 
     private final Rom romData;
+    private final Supplier<Tunic> tunic;
     private final RoomObjectParser parser;
     private final RoomTilemapBuilder tilemapBuilder;
     private final RoomPaletteLoader paletteLoader;
@@ -23,6 +27,11 @@ public final class RoomLoader {
 
     /** Uses the caller-owned typed ROM; no copy or bank-alignment check is introduced. */
     public RoomLoader(Rom romData) {
+        this(romData, () -> Tunic.GREEN);
+    }
+
+    public RoomLoader(Rom romData, Supplier<Tunic> tunic) {
+        this.tunic = Objects.requireNonNull(tunic);
         this.romData = romData;
         this.parser = new RoomObjectParser(romData);
         this.tilemapBuilder = new RoomTilemapBuilder(romData);
@@ -248,16 +257,25 @@ public final class RoomLoader {
         int tarinFlag = inputs.palettes().tarinFlag();
         int shieldLevel = inputs.palettes().shieldLevel();
 
+        var selection = entitySpriteCatalog.load(
+                table,
+                roomId,
+                mapId,
+                table == EntityRoomLoader.RoomTable.OVERWORLD ? roomStatus : null,
+                sideScrolling,
+                tarinFlag,
+                shieldLevel);
+        if (table != EntityRoomLoader.RoomTable.OVERWORLD && roomId == 0xAA) {
+            Tunic activeTunic = tunic.get();
+            if (activeTunic != Tunic.GREEN) {
+                int[][] palettes = selection.objectPalettes();
+                paletteLoader.applyIndoorTunicColor(palettes, activeTunic);
+                selection = selection.withObjectPalettes(palettes);
+            }
+        }
         return entityLoader
                 .load(table, roomId, clearedEntitiesMask, mapId, roomStatus, hasBirdKey, inputs.occupiedSlots())
-                .withSpriteSelection(entitySpriteCatalog.load(
-                        table,
-                        roomId,
-                        mapId,
-                        table == EntityRoomLoader.RoomTable.OVERWORLD ? roomStatus : null,
-                        sideScrolling,
-                        tarinFlag,
-                        shieldLevel));
+                .withSpriteSelection(selection);
     }
 
     private static EntityRoomLoader.RoomTable entityTableForIndoorMap(int mapId) {

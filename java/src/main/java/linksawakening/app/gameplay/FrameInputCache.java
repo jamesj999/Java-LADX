@@ -6,6 +6,7 @@ import linksawakening.app.state.FrameClock;
 import linksawakening.dialog.DialogController;
 import linksawakening.entity.Link;
 import linksawakening.equipment.Sword;
+import linksawakening.state.Tunic;
 import linksawakening.world.entity.EnemyAttackContext;
 import linksawakening.world.entity.EnemyCombatInputs;
 import linksawakening.world.entity.EntityPickupFrameInputs;
@@ -55,7 +56,7 @@ public final class FrameInputCache {
 
     public EnemyAttackContext attack(
             int swordLevel,
-            boolean redTunic,
+            Tunic tunic,
             boolean pieceOfPower,
             boolean spinAttack,
             boolean pegasusBoots,
@@ -64,7 +65,7 @@ public final class FrameInputCache {
             int linkZ) {
         if (attack == null
                 || attack.swordLevel() != swordLevel
-                || attack.redTunic() != redTunic
+                || attack.tunic() != tunic
                 || attack.pieceOfPower() != pieceOfPower
                 || attack.spinAttack() != spinAttack
                 || attack.pegasusBoots() != pegasusBoots
@@ -72,7 +73,7 @@ public final class FrameInputCache {
                 || attack.romDirection() != romDirection
                 || attack.linkZ() != linkZ)
             attack = new EnemyAttackContext(
-                    swordLevel, redTunic, pieceOfPower, spinAttack, pegasusBoots, usingShield, romDirection, linkZ);
+                    swordLevel, tunic, pieceOfPower, spinAttack, pegasusBoots, usingShield, romDirection, linkZ);
         return attack;
     }
 

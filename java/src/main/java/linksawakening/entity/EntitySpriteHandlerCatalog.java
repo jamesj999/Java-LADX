@@ -28,6 +28,13 @@ public final class EntitySpriteHandlerCatalog {
     public static final int ENTITY_MOVING_BLOCK_BOTTOM_LEFT = 0x48;
     public static final int ENTITY_MOVING_BLOCK_BOTTOM_RIGHT = 0x49;
     public static final int ENTITY_MOVING_BLOCK_MOVER = 0x69;
+    public static final int ENTITY_COLOR_GHOUL_RED = 0xEC;
+    public static final int ENTITY_COLOR_GHOUL_GREEN = 0xED;
+    public static final int ENTITY_COLOR_GHOUL_BLUE = 0xEE;
+    public static final int ENTITY_FLYING_HOPPER_BOMBS = 0xF2;
+    public static final int ENTITY_HOPPER = 0xF3;
+    public static final int ENTITY_COLOR_GUARDIAN_BLUE = 0xF6;
+    public static final int ENTITY_COLOR_GUARDIAN_RED = 0xF7;
     public static final int ENTITY_ROTOSWITCH_RED = 0xEF;
     public static final int ENTITY_ROTOSWITCH_YELLOW = 0xF0;
     public static final int ENTITY_ROTOSWITCH_BLUE = 0xF1;
@@ -410,6 +417,7 @@ public final class EntitySpriteHandlerCatalog {
             case OWL_STATUE -> states.owlStatue(recipe);
             case UNSUPPORTED -> EntitySpriteDefinition.unsupported(entityType);
             case FLOATING_ITEM -> effects.decodeFloatingItemMain(entityType);
+            case COLOR_GHOUL -> decoder.decodeColorGhoul(entityType);
             case COLOR_SHELL -> states.forColorShellState(entityType, 0, EntityStatus.INIT);
             case ROCK -> effects.decodeLiftableRock(roomTable);
             case OWL -> states.forOwlEvent(false);

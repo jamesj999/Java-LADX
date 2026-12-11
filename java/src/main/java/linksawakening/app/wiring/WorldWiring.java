@@ -48,13 +48,14 @@ final class WorldWiring {
             VisualServices visuals,
             OverworldCollision collision,
             RomRandomByteSource random,
+            PlayerState player,
             RoomLoadListener music,
             GameplaySoundSink sounds) {
         Rom romData = rom.romData();
         var roomSession = new RoomSession(new RoomSessionConfig(
                 romData,
                 rom.gpu(),
-                new RoomLoader(romData),
+                new RoomLoader(romData, player.equipmentLevels()::tunic),
                 new OverworldTilesetTable(romData),
                 collision,
                 new RoomSessionConfig.Presentation(visuals.transientVfxSystem(), visuals.droppableRupeeSystem(), music),

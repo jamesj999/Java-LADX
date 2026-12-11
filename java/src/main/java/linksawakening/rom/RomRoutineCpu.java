@@ -65,6 +65,11 @@ public final class RomRoutineCpu {
         a = value & 255;
     }
 
+    /** Redirects execution within the current routine from a bus hook that returns false. */
+    public void setProgramCounter(int address) {
+        pc = address & 0xFFFF;
+    }
+
     private void rotateAccumulator(boolean left, boolean throughCarry) {
         int outgoing = left ? a >>> 7 : a & 1;
         int incoming = throughCarry ? (flagC ? 1 : 0) : outgoing;

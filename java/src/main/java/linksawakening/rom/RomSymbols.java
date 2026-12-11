@@ -8,6 +8,8 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress NoiseSfxHandlersTable1 = new RomAddress(0x1F, 0x63EC);
     public static final RomAddress NoiseSfxHandlersTable2 = new RomAddress(0x1F, 0x646C);
     public static final RomAddress OverworldObjectPhysicFlags = new RomAddress(0x08, 0x4AD4);
+    public static final RomAddress Indoors1ObjectPhysicFlags = new RomAddress(0x08, 0x4BD4);
+    public static final RomAddress Indoors2ObjectPhysicFlags = new RomAddress(0x08, 0x4CD4);
     public static final RomAddress Options1ForEntity = new RomAddress(0x03, 0x42F1);
     public static final RomAddress PhysicsFlagsForEntity = new RomAddress(0x03, 0x4000);
     public static final RomAddress HitboxFlagsForEntity = new RomAddress(0x03, 0x40FB);
@@ -845,4 +847,16 @@ public final class RomSymbols { private RomSymbols() {}
     public static final RomAddress Data_014_4E41 = new RomAddress(0x14, 0x4E41);
     public static final RomAddress Data_01C_4A18 = new RomAddress(0x1C, 0x4A18);
     public static final RomAddress DialogRestoreBGMapLocationTable = new RomAddress(0x1C, 0x4A8A);
+    public static final RomAddress Unknown077SpriteVariantsPartE = new RomAddress(0x36, 0x5A94);
+    public static final RomAddress Unknown077SpriteVariantsPartD = new RomAddress(0x36, 0x5AAC);
+    public static final RomAddress Data_036_6625 = new RomAddress(0x36, 0x6625);
+    public static final RomAddress Data_036_6424 = new RomAddress(0x36, 0x6424);
+    public static final RomAddress Data_036_64BA = new RomAddress(0x36, 0x64BA);
+    public static final RomAddress Data_036_60B3 = new RomAddress(0x36, 0x60B3);
+    public static final RomAddress Data_020_6838 = new RomAddress(0x20, 0x6838);
+    public static final RomAddress Data_020_486C = new RomAddress(0x20, 0x486C);
+    public static final RomAddress Data_020_4870 = new RomAddress(0x20, 0x4870);
+    public static final RomAddress RedTunicPalette = new RomAddress(0x21, 0x5528);
+    public static final RomAddress BlueTunicPalette = new RomAddress(0x21, 0x5530);
+    public static final RomAddress ApplyLinkCollisionWithEnemy = new RomAddress(0x03, 0x6CD5);
 }

@@ -388,7 +388,11 @@ final class RoomLoadCoordinator implements RoomRooms {
         dependencies.roomStoryState().updateWitchEnvironment(loaded);
         dependencies.overworldCollision().setRoom(loaded.room().roomObjectsArea());
         dependencies.overworldCollision().setGbcOverlay(null);
-        dependencies.overworldCollision().setPhysicsTable(RomTables.PHYSICS_TABLE_INDOORS1);
+        // GetObjectPhysicsFlags ($00:2A12) adds wIsIndoor to the table page.
+        // Map $FF starts one page later, so its indoor lookups use Indoors2.
+        dependencies
+                .overworldCollision()
+                .setPhysicsTable(mapId == 0xFF ? RomTables.PHYSICS_TABLE_INDOORS2 : RomTables.PHYSICS_TABLE_INDOORS1);
         this.synchronizeSwitchBlockCollisionState();
         return loaded;
     }

@@ -88,6 +88,7 @@ record EntitySpriteRecipe(
         UNSUPPORTED,
         FLOATING_ITEM,
         COLOR_SHELL,
+        COLOR_GHOUL,
         ROCK,
         OWL,
         URCHIN,

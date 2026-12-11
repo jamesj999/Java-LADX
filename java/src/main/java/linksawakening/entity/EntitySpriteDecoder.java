@@ -10,6 +10,7 @@ import java.util.List;
 import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
+import linksawakening.rom.RomSymbols;
 
 /** Validated ROM display-list decoding for single, paired and rectangular OAM layouts. */
 final class EntitySpriteDecoder {
@@ -59,6 +60,23 @@ final class EntitySpriteDecoder {
                 initialVariant,
                 List.of(),
                 rectangleVariants);
+    }
+
+    EntitySpriteDefinition decodeColorGhoul(int type) {
+        RomAddress table = RomSymbols.Data_036_6625;
+        int color = type - EntitySpriteHandlerCatalog.ENTITY_COLOR_GHOUL_RED;
+        List<List<EntitySpriteDefinition.RectangleSprite>> variants = new ArrayList<>(8);
+        for (int direction = 0; direction < 2; direction++) {
+            RomAddress colors = romData.pointer(table.plus(direction * 2), table.bank());
+            RomAddress poses = romData.pointer(colors.plus(color * 2), table.bank());
+            for (int pose = 0; pose < 4; pose++) {
+                RomAddress sprites = romData.pointer(poses.plus(pose * 2), table.bank());
+                variants.add(decodeRectangleVariants(type, sprites.bank(), sprites.address(), 1, pose == 3 ? 4 : 2, 0)
+                        .getFirst());
+            }
+        }
+        return new EntitySpriteDefinition(
+                type, table.bank(), table.address(), EntitySpriteDefinition.Shape.RECTANGLE, 0, List.of(), variants);
     }
 
     EntitySpriteDefinition decode(EntitySpriteRecipe recipe) {

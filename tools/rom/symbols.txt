@@ -6,6 +6,8 @@ WaveSfxHandlersTable2
 NoiseSfxHandlersTable1
 NoiseSfxHandlersTable2
 OverworldObjectPhysicFlags
+Indoors1ObjectPhysicFlags
+Indoors2ObjectPhysicFlags
 Options1ForEntity
 PhysicsFlagsForEntity
 HitboxFlagsForEntity
@@ -1052,3 +1054,17 @@ Data_014_4E41
 # Dialog box row orders
 Data_01C_4A18
 DialogRestoreBGMapLocationTable
+
+# Color Dungeon non-boss actors and Link's tunic palettes
+Unknown077SpriteVariantsPartE
+Unknown077SpriteVariantsPartD
+Data_036_6625
+Data_036_6424
+Data_036_64BA
+Data_036_60B3
+Data_020_6838
+Data_020_486C
+Data_020_4870
+RedTunicPalette
+BlueTunicPalette
+ApplyLinkCollisionWithEnemy

@@ -642,7 +642,7 @@ public final class SlimeEyeController {
             EnemyAttackContext damageAttack = attack.pegasusBoots()
                     ? new EnemyAttackContext(
                             attack.swordLevel(),
-                            attack.redTunic(),
+                            attack.tunic(),
                             attack.pieceOfPower(),
                             attack.spinAttack(),
                             false,

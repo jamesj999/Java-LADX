@@ -4,6 +4,7 @@ import linksawakening.rom.Rom;
 import linksawakening.rom.RomAddress;
 import linksawakening.rom.RomBank;
 import linksawakening.rom.RomSymbols;
+import linksawakening.state.Tunic;
 
 /** LoadRoomPalettes and the IndoorSpritePaletteIndexData transition overrides ($21:5185). */
 public final class RoomPaletteLoader {
@@ -155,10 +156,15 @@ public final class RoomPaletteLoader {
 
     public int[][] loadIndoorObjectPalettes(
             int mapId, int roomId, boolean sideScrolling, int tarinFlag, int shieldLevel) {
-        // palettes.asm also rewrites indoor room $AA according to wTunicType.
-        // Preserve the ROM base row until tunic state is part of this loader's inputs.
         int paletteOffset = indoorPaletteOffset(mapId, roomId, sideScrolling, tarinFlag, shieldLevel);
         return paletteOffset < 0 ? loadGlobalObjectPalettes() : composeObjectPalettes(paletteOffset);
+    }
+
+    /** $21:4222 copies the tunic fabric color into the indoor $AA room's last OBJ row. */
+    void applyIndoorTunicColor(int[][] palettes, Tunic tunic) {
+        if (tunic == Tunic.GREEN) return;
+        RomAddress row = tunic == Tunic.RED ? RomSymbols.RedTunicPalette : RomSymbols.BlueTunicPalette;
+        palettes[7][2] = RomBank.decodeRgb555(romData.u16le(row.plus(4)));
     }
 
     private int overworldPaletteOffset(int roomId) {

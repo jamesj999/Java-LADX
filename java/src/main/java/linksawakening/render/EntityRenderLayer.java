@@ -1,5 +1,7 @@
 package linksawakening.render;
 
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_FLYING_HOPPER_BOMBS;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HOPPER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HOT_HEAD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_RICHARD_FROG;
@@ -156,7 +158,9 @@ final class EntityRenderLayer implements HardwareRenderLayer {
         if (!renderingDeath && entity.type() == 0x61 && definition.address() == 0x4404 && variant >= 0) {
             variant = (frameCounter >>> 2) & 0x0F;
         }
-        if (!renderingDeath && entity.type() == ENTITY_RICHARD_FROG) {
+        boolean hopperShadow = entity.status() != EntityStatus.LIFTED
+                && (entity.type() == ENTITY_FLYING_HOPPER_BOMBS || entity.type() == ENTITY_HOPPER);
+        if (!renderingDeath && (entity.type() == ENTITY_RICHARD_FROG || hopperShadow)) {
             renderGroundShadow(context, entities, palettes, offset, entity);
         }
         if (!renderingDeath && entity.type() == ENTITY_WINGED_OCTOROK) {

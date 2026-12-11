@@ -11,7 +11,6 @@ import linksawakening.gameplay.GameplaySoundEvent;
 import linksawakening.state.Direction;
 import linksawakening.state.PlayerState;
 import linksawakening.state.PowerUp;
-import linksawakening.state.Tunic;
 import linksawakening.ui.InventoryController;
 import linksawakening.vfx.TransientVfxSystem;
 import linksawakening.world.entity.EnemyAttackContext;
@@ -76,7 +75,7 @@ public final class CombatPhase {
                             this.playerState.equipmentLevels().runningWithPegasusBoots());
             EnemyAttackContext attackContext = this.frameInputs.attack(
                     this.playerState.equipmentLevels().swordLevel(),
-                    this.playerState.equipmentLevels().tunicType() == Tunic.RED.romValue(),
+                    this.playerState.equipmentLevels().tunic(),
                     this.playerState.equipmentLevels().activePowerUp() == PowerUp.PIECE_OF_POWER.romValue(),
                     sword != null && sword.spinAttackActive(),
                     this.playerState.equipmentLevels().runningWithPegasusBoots(),

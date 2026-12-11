@@ -54,7 +54,8 @@ final class SubsystemWiring {
         var bushes = new OverworldBushInteraction(rom, tables);
         var playerGraphics = PlayerWiring.graphics(rom);
         var visual = WorldWiring.visuals(rom, random, graphics.framebuffer());
-        var rooms = WorldWiring.rooms(romServices, visual, collision, random, navigator, audio.gameplaySoundSink());
+        var rooms = WorldWiring.rooms(
+                romServices, visual, collision, random, playerState, navigator, audio.gameplaySoundSink());
         var player = PlayerWiring.build(
                 playerState,
                 input,

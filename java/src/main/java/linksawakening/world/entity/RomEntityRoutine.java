@@ -24,6 +24,9 @@ import linksawakening.world.entity.event.TransientVfxRequest;
 abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits FinalNightmare, Vire {
     private final int type;
     private final RomAddress handler, initializer;
+    // Local labels .takeHalfDamages and .damageModifiersEnd within the bank-$03 routine.
+    private static final RomAddress CONTACT_DAMAGE_HALVING = RomSymbols.ApplyLinkCollisionWithEnemy.plus(0xD4);
+    private static final RomAddress CONTACT_DAMAGE_ACCUMULATE = CONTACT_DAMAGE_HALVING.plus(2);
     private static final int ROOM_CLEAR_MASKS = 0xCF00, SPAWN_ROOM = 0xC3E0, LOAD_ORDER = 0xC460;
     private static final int X = 0xC200,
             Y = 0xC210,
@@ -132,6 +135,11 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
 
     @Override
     public boolean hostCall(int pc, RomRoutineCpu registers) {
+        if (bank == CONTACT_DAMAGE_HALVING.bank() && pc == CONTACT_DAMAGE_HALVING.address()) {
+            // The damage event carries the nominal amount. Vitals applies Blue Mail or the acorn.
+            registers.setProgramCounter(CONTACT_DAMAGE_ACCUMULATE.address());
+            return false;
+        }
         // Global services owned by the Java session. Calls inside the entity, movement,
         // damage and OAM banks (including jump-table dispatch) execute from the ROM.
         switch (pc) {
@@ -275,7 +283,7 @@ abstract sealed class RomEntityRoutine implements RomRoutineCpu.Bus permits Fina
                 (f.linkState().readActionButtonAHeld() ? 0x10 : 0)
                         | (f.linkState().readActionButtonBHeld() ? 0x20 : 0));
         write8(wSwordLevel, attack.swordLevel());
-        write8(wTunicType, attack.redTunic() ? 1 : 0);
+        write8(wTunicType, attack.tunic().romValue());
         write8(wActivePowerUp, attack.pieceOfPower() ? 1 : 0);
         write8(wIsUsingSpinAttack, attack.spinAttack() ? 1 : 0);
         write8(wIsRunningWithPegasusBoots, attack.pegasusBoots() ? 1 : 0);

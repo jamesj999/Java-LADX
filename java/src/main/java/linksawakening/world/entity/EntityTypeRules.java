@@ -239,7 +239,8 @@ public final class EntityTypeRules {
     }
 
     static boolean usesSharedRecoil(int type) {
-        return type == ENTITY_HARDHAT_BEETLE
+        return (type >= EntityRomConstants.ENTITY_COLOR_GHOUL_RED && type <= EntityRomConstants.ENTITY_COLOR_GHOUL_BLUE)
+                || type == ENTITY_HARDHAT_BEETLE
                 || type == ENTITY_LEEVER
                 || type == ENTITY_PEAHAT
                 || type == ENTITY_WATER_TEKTITE

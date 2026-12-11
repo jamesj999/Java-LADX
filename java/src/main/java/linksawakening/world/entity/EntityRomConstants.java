@@ -44,6 +44,14 @@ public final class EntityRomConstants {
             EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_BOTTOM_RIGHT;
     public static final int ENTITY_MOVING_BLOCK_MOVER = EntitySpriteHandlerCatalog.ENTITY_MOVING_BLOCK_MOVER;
     public static final int ENTITY_KANALET_CASTLE_GATE_SWITCH = 0xE7;
+    public static final int ENTITY_COLOR_GHOUL_RED = EntitySpriteHandlerCatalog.ENTITY_COLOR_GHOUL_RED;
+    public static final int ENTITY_COLOR_GHOUL_GREEN = EntitySpriteHandlerCatalog.ENTITY_COLOR_GHOUL_GREEN;
+    public static final int ENTITY_COLOR_GHOUL_BLUE = EntitySpriteHandlerCatalog.ENTITY_COLOR_GHOUL_BLUE;
+    public static final int ENTITY_FLYING_HOPPER_BOMBS = EntitySpriteHandlerCatalog.ENTITY_FLYING_HOPPER_BOMBS;
+    public static final int ENTITY_HOPPER = EntitySpriteHandlerCatalog.ENTITY_HOPPER;
+    public static final int ENTITY_COLOR_GUARDIAN_BLUE = EntitySpriteHandlerCatalog.ENTITY_COLOR_GUARDIAN_BLUE;
+    public static final int ENTITY_COLOR_GUARDIAN_RED = EntitySpriteHandlerCatalog.ENTITY_COLOR_GUARDIAN_RED;
+
     public static final int ENTITY_ROTOSWITCH_RED = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_RED;
     public static final int ENTITY_ROTOSWITCH_YELLOW = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_YELLOW;
     public static final int ENTITY_ROTOSWITCH_BLUE = EntitySpriteHandlerCatalog.ENTITY_ROTOSWITCH_BLUE;

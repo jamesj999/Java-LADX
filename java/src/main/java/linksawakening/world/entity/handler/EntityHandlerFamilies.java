@@ -175,6 +175,9 @@ public final class EntityHandlerFamilies {
 
     public static void installRomHandlers(EntityHandlerRegistry registry, Rom rom) {
         DreamShrineBed.install(registry);
+        ColorGuardianHandler.install(registry);
+        ColorGhoulHandler.install(registry, rom);
+        HopperHandler.install(registry, rom);
         MarinJourney.install(registry, rom);
         KanaletKnight.install(registry, rom);
         registry.registerTick(RammableThwomp.TYPE, EntityTickStage.PHASE_2_BEFORE_STATUS_BRANCHES, f -> registry.motion(

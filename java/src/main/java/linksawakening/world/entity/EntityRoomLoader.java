@@ -140,7 +140,8 @@ public final class EntityRoomLoader {
 
             requireRange(streamOffset, 1, "entity stream type");
             int type = romData.u8(RomAddress.fromOffset(streamOffset++));
-            boolean cleared = sourceLoadOrder < 8 && (clearedMask & (1 << sourceLoadOrder)) != 0;
+            // The ROM clear cache stores one byte per recent room. The ninth $0A switch still loads.
+            boolean cleared = sourceLoadOrder < Byte.SIZE && (clearedMask & (1 << sourceLoadOrder)) != 0;
             if (cleared) {
                 sourceLoadOrder++;
                 continue;

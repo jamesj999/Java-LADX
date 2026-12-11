@@ -18,6 +18,10 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BUTTERFLY;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_BUZZ_BLOB;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CHEEP_CHEEP_JUMPING;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CHEST_WITH_ITEM;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_COLOR_GHOUL_BLUE;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_COLOR_GHOUL_RED;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_COLOR_GUARDIAN_BLUE;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_COLOR_GUARDIAN_RED;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CROW;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CRYSTAL_SWITCH;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_CUCCO;
@@ -32,6 +36,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_DROPPABLE_
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_FISH;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_FLOATING_ITEM;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_FLOATING_ITEM_2;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_FLYING_HOPPER_BOMBS;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_GEL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_GHINI;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_GIANT_GHINI;
@@ -50,6 +55,7 @@ import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HIDING_SLI
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HIDING_ZOL;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HINOX;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HOOKSHOT_CHAIN;
+import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_HOPPER;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_INSTRUMENT_OF_THE_SIRENS;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_IRON_MASK;
 import static linksawakening.entity.EntitySpriteHandlerCatalog.ENTITY_IRON_MASKS_MASK;
@@ -683,6 +689,22 @@ final class EntitySpriteRegistrationData {
             return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.FLOATING_ITEM, entityType);
         }
 
+        if (roomTable == EntityRoomLoader.RoomTable.COLOR_DUNGEON) {
+            if (entityType == ENTITY_COLOR_GUARDIAN_BLUE || entityType == ENTITY_COLOR_GUARDIAN_RED) {
+                RomAddress variants = entityType == ENTITY_COLOR_GUARDIAN_BLUE
+                        ? RomSymbols.Unknown077SpriteVariantsPartE
+                        : RomSymbols.Unknown077SpriteVariantsPartD;
+                return EntitySpriteRecipe.pair(entityType, variants.bank(), variants.address(), 6, 0);
+            }
+            if (entityType >= ENTITY_COLOR_GHOUL_RED && entityType <= ENTITY_COLOR_GHOUL_BLUE) {
+                return EntitySpriteRecipe.special(EntitySpriteRecipe.Kind.COLOR_GHOUL, entityType);
+            }
+            if (entityType == ENTITY_HOPPER || entityType == ENTITY_FLYING_HOPPER_BOMBS) {
+                RomAddress variants = RomSymbols.Data_020_6838;
+                return EntitySpriteRecipe.rectangle(
+                        entityType, variants.bank(), variants.address(), 8, 4, entityType == ENTITY_HOPPER ? 0 : 4);
+            }
+        }
         if (EntitySpriteGeometry.isColorShellType(entityType)) {
             // Room streams begin in INIT. The bank-$36 renderer uses its
             // inactive four-variant list until the first active handler tick.

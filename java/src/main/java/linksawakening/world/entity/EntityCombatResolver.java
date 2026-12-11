@@ -474,6 +474,10 @@ public final class EntityCombatResolver {
     static boolean entityCombatGatesAcceptDamageCountdowns(EntityCombatSlot slot) {
         var runtime = slot.runtime;
 
+        int type = slot.entity.type();
+        if (type >= EntityRomConstants.ENTITY_COLOR_GHOUL_RED
+                && type <= EntityRomConstants.ENTITY_COLOR_GHOUL_BLUE
+                && (slot.entity.spriteVariant() & 3) == 0) return false;
         var hidingZolMotion = runtime.motions.get(HidingZolMotion.class, HidingZolMotion::new);
         slot.hidingZolSwordCollision = slot.entity.type() != EntityRomConstants.ENTITY_HIDING_ZOL
                 || hidingZolMotion.allowsSwordCollision(slot.entity.slot());

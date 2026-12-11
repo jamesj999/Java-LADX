@@ -21,8 +21,8 @@ public final class PhysicsTables {
     private PhysicsTables(Rom rom) {
         physicsFlags = new int[][] {
             rom.u8Table(RomSymbols.OverworldObjectPhysicFlags, PHYSICS_FLAGS_LENGTH),
-            rom.u8Table(RomSymbols.OverworldObjectPhysicFlags.plus(PHYSICS_FLAGS_LENGTH), PHYSICS_FLAGS_LENGTH),
-            rom.u8Table(RomSymbols.OverworldObjectPhysicFlags.plus(2 * PHYSICS_FLAGS_LENGTH), PHYSICS_FLAGS_LENGTH)
+            rom.u8Table(RomSymbols.Indoors1ObjectPhysicFlags, PHYSICS_FLAGS_LENGTH),
+            rom.u8Table(RomSymbols.Indoors2ObjectPhysicFlags, PHYSICS_FLAGS_LENGTH)
         };
     }
 

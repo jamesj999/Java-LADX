@@ -1,5 +1,8 @@
 package linksawakening.world.entity;
 
+import java.util.Objects;
+import linksawakening.state.Tunic;
+
 /**
  * Player-state inputs for bank-$03's sword and shield collision paths.
  *
@@ -9,7 +12,7 @@ package linksawakening.world.entity;
  */
 public record EnemyAttackContext(
         int swordLevel,
-        boolean redTunic,
+        Tunic tunic,
         boolean pieceOfPower,
         boolean spinAttack,
         boolean pegasusBoots,
@@ -55,7 +58,28 @@ public record EnemyAttackContext(
         this(swordLevel, redTunic, pieceOfPower, spinAttack, pegasusBoots, false, 0, 0);
     }
 
+    public EnemyAttackContext(
+            int swordLevel,
+            boolean redTunic,
+            boolean pieceOfPower,
+            boolean spinAttack,
+            boolean pegasusBoots,
+            boolean usingShield,
+            int romDirection,
+            int linkZ) {
+        this(
+                swordLevel,
+                redTunic ? Tunic.RED : Tunic.GREEN,
+                pieceOfPower,
+                spinAttack,
+                pegasusBoots,
+                usingShield,
+                romDirection,
+                linkZ);
+    }
+
     public EnemyAttackContext {
+        Objects.requireNonNull(tunic);
         if (romDirection < 0 || romDirection > 3 || linkZ < 0 || linkZ > 255) {
             throw new IllegalArgumentException("Invalid shield direction or Link height");
         }
@@ -68,12 +92,16 @@ public record EnemyAttackContext(
         return new EnemyAttackContext(1, false, false, false, false);
     }
 
+    public boolean redTunic() {
+        return tunic == Tunic.RED;
+    }
+
     /** Mirrors ApplySwordDamagesToEnemy's wAttackDamageType calculation. */
     public int effectiveDamageType() {
         // ApplySwordDamagesToEnemy increments for spin before subtracting one.
         // This makes the swordless acquisition spin a normal level-one hit.
         int effectiveLevel = swordLevel;
-        if (redTunic || pieceOfPower || spinAttack || pegasusBoots) {
+        if (redTunic() || pieceOfPower || spinAttack || pegasusBoots) {
             effectiveLevel = Math.min(3, effectiveLevel + 1);
         }
         return effectiveLevel - 1;
@@ -81,6 +109,6 @@ public record EnemyAttackContext(
 
     /** Red tunic and Piece of Power select the ROM power-recoil branch. */
     public boolean powerRecoil() {
-        return redTunic || pieceOfPower;
+        return redTunic() || pieceOfPower;
     }
 }
