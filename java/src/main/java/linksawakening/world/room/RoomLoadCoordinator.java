@@ -51,7 +51,7 @@ final class RoomLoadCoordinator implements RoomRooms {
             Warp spawn = warp;
             int indoorRoom = wasIndoor ? dependencies.location().indoorMapPosition() : -1;
             if (indoorRoom < 0) indoorRoom = dependencies.location().respawnIndoorRoom();
-            if (warp.category() == Warp.CATEGORY_INDOOR && (warp.destMap() < 0x0A || warp.destMap() == 0xFF)) {
+            if (category == Warp.CATEGORY_INDOOR && (warp.destMap() < 0x0A || warp.destMap() == 0xFF)) {
                 var rom = dependencies.romData();
                 var address = warp.destMap() == 0xFF
                         ? RomSymbols.Data_014_4E3C
@@ -64,6 +64,11 @@ final class RoomLoadCoordinator implements RoomRooms {
                         rom.u8(address.plus(4)),
                         -1);
                 indoorRoom = warp.destMap() == 0xFF ? 0x3A : rom.u8(RomSymbols.Data_014_4E41.plus(warp.destMap()));
+            } else if (category == Warp.CATEGORY_INDOOR
+                    && dependencies.roomSessionViews().indoorMapLayoutOffset(warp.destMap()) >= 0) {
+                // MapFadeOut ($00:190F–1949) saves the layout index, or $40 after a full scan.
+                int position = dependencies.roomSessionViews().findIndoorMapPosition(warp.destMap(), warp.destRoom());
+                indoorRoom = position >= 0 ? position : 0x40;
             }
             dependencies.location().setRespawnPoint(spawn, indoorRoom);
         }

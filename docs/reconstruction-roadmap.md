@@ -45,6 +45,17 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 
 - Graphics: ROM-driven intro/menu scenes, overworld objects, GBC overlays,
   palettes, tilesets, animated tiles and entity/OAM rendering.
+- `MAP_CAVE_B` (`$0A`) warps save the destination's `wIndoorRoom` layout
+  index for Continue and file reload, following
+  [bank0.asm `$00:190F–$00:19D8`](../LADX-Disassembly/src/code/bank0.asm#L2860).
+  Java verifies `$F9 → $FA` by east scroll and `$B9 → $BA` by stairs after
+  Continue. In PyBoy 2.8.1, entering `$F9` from a staged `$1D` approach set
+  `wIndoorRoom` and `wSpawnLocationData+5` to `$16`. A right input from the
+  staged east seam reached `$FA` with `$17` and `$16`, respectively.
+  The [earlier Eagle’s Tower fresh-file prefix](../tools/key-cavern/fresh-bird-key-to-eagles-tower-java.tsv)
+  predates the fix and relies on the stale `$F9 → $F6` scroll in the input
+  segment starting at frame 924,415, with `$F6` recorded at
+  [checkpoint 924,515](evidence/face-shrine-entrance-route.md#fresh-file-bird-key-through-eagles-tower-entry).
 - The earlier [899-checkpoint rescue](evidence/rescue-forest-approach.md) runs from
   the opening house through the beach sword, forest, Tail Key, Tail Cave,
   Full Moon Cello and Moblin Hideout. Both engines finish in overworld
@@ -308,13 +319,6 @@ at the Sea Lily’s Bell award. [Fresh-file Key Cavern checkpoints](evidence/key
 
 ## Pending
 
-- `MAP_CAVE_B` (`$0A`) Continue respawns can use stale indoor-layout neighbors:
-  `RoomLoadCoordinator.loadWarpGeneration` does not refresh `indoorRoom`
-  (`wIndoorRoom`) on non-dungeon `CATEGORY_INDOOR` warps before recording the
-  respawn point, unlike `MapFadeOut`/`SetSpawnLocation` at `$00:190F–$00:19D8`.
-  A Continue in `$0A` can therefore scroll to a stale neighbor (for example
-  `$0A:$F9 → $0A:$F6` in the published Eagle’s Tower prefix). Fixing this also
-  requires updating that prefix segment alongside the warp loader.
 - Source RNG consumption cadence and hardware LY inputs, live combat/position
   timing, follower behavior, complete reward/presentation comparisons, audio
   parity gaps, and the documented `known-gap` `hFrameCounter` load-frame pause
